@@ -16,7 +16,7 @@ testthat::skip_on_cran()
 }
 
 .blob_hg <- function(members = .blob_members()) {
-  group_hypergraph(members, node = "state", hyperedge = "group")
+  hypergraph_membership(members, node = "state", hyperedge = "group")
 }
 
 .layers_of <- function(p, geom) {
@@ -76,7 +76,7 @@ test_that("notes add a line; unknown names are skipped", {
 test_that("a box that would sit on an earlier one moves below it", {
   # two hyperedges with the same members have the same outline and so the
   # same anchor: the second box drops by 8% of the figure's height
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(state = c("a", "b", "c", "a", "b", "c", "c", "d"),
                group = c("g1", "g1", "g1", "g2", "g2", "g2", "g3", "g3"),
                trials = c(5, 5, 5, 4, 4, 4, 1, 1)),
@@ -95,7 +95,7 @@ test_that("a box that would sit on an earlier one moves below it", {
 })
 
 test_that("a one-member hyperedge gets its box beside its node", {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(state = c("a", "b", "c", "b", "c", "d", "d"),
                group = c("g1", "g1", "g1", "g2", "g2", "g2", "solo"),
                trials = c(3, 3, 3, 2, 2, 2, 1)),
@@ -124,11 +124,14 @@ test_that("node sizes without direction are points with an area legend", {
   expect_null(p$labels$caption)
   # each label sits above its own dot, higher for larger dots
   texts <- .layers_of(p, "GeomText")
-  expect_length(texts, 9L)
+  expect_length(texts, 17L)
   value <- sizes$trials[match(hg$nodes, sizes$state)]
-  expect_equal(texts[[9L]]$data$vjust, -0.4 - 1.8 * sqrt(value / max(value)))
+  # the largest dot is 7 mm across: its radius in label heights, plus a gap
+  label_size <- texts[[17L]]$aes_params$size
+  expect_equal(texts[[17L]]$data$vjust,
+               -0.5 - (3.5 / label_size) * sqrt(value / max(value)))
   # a generic legend title without a unit or size_title
-  unitless <- group_hypergraph(.blob_members()[c("group", "state")],
+  unitless <- hypergraph_membership(.blob_members()[c("group", "state")],
                                node = "state", hyperedge = "group")
   expect_identical(plot(unitless, node_sizes = sizes)$scales$get_scales("size")$name,
                    "Event value")
@@ -184,21 +187,26 @@ test_that("a computed frequency colours and titles by itself, a data column only
   events <- data.frame(who = c("a", "b", "b", "c", "c", "a"),
                        what = rep(c("e1", "e2", "e3"), each = 2L),
                        when = rep(c(24964, 15417, 16632), each = 2L))
-  snap <- hg_snapshot(temporal_hypergraph(events, node = "who", hyperedge = "what",
+  snap <- hg_snapshot(hypergraph_temporal(events, node = "who", hyperedge = "what",
                                           time = "when"), mode = "cumulative")
   clocked <- plot(snap)
   expect_length(.layers_of(clocked, "GeomLabel"), 0L)
   expect_length(unique(clocked$layers[[1L]]$data$colour), 1L)
   expect_length(.layers_of(plot(snap, titles = "start"), "GeomLabel"), 1L)
   # no titles on panels that are titled already
-  expect_s3_class(plot(hg, dismantled = TRUE), "ggplot")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_s3_class(plot(hg, dismantled = TRUE), "gtable")
 })
 
 test_that("the default look: legends below, margins, halo, alpha 0.5", {
   hg <- .blob_hg()
   p <- plot(hg)
   expect_identical(p$theme$legend.position, "bottom")
-  expect_equal(as.numeric(p$theme$plot.margin), c(40, 130, 30, 130))
+  # narrow margins without title boxes, wide ones that keep the boxes in
+  expect_equal(as.numeric(p$theme$plot.margin), c(15, 15, 10, 15))
+  titled <- plot(hg, titles = TRUE)
+  expect_equal(as.numeric(titled$theme$plot.margin), c(40, 130, 30, 130))
   expect_equal(as.numeric(p$theme$legend.key.width), 2.5)
   expect_null(p$theme$legend.box)
   # the wide keys are for the colour bar; a discrete legend keeps default
@@ -206,11 +214,12 @@ test_that("the default look: legends below, margins, halo, alpha 0.5", {
   by_group <- plot(hg, color_by = c(Hint = "a", Question = "b", Exit = "c"))
   guide <- by_group$scales$get_scales("fill")$guide
   expect_equal(as.numeric(guide$params$theme$legend.key.width), 1.2)
-  # haloed bold labels at size 4.2, pebbles at alpha 0.5
+  # bold labels at size 3.2 over a 16-stamp white halo, pebbles at alpha 0.5
   texts <- .layers_of(p, "GeomText")
-  expect_length(texts, 9L)
-  expect_identical(texts[[9L]]$aes_params$fontface, "bold")
-  expect_identical(texts[[9L]]$aes_params$size, 4.2)
+  expect_length(texts, 17L)
+  expect_identical(texts[[17L]]$aes_params$fontface, "bold")
+  expect_identical(texts[[17L]]$aes_params$size, 3.2)
+  expect_identical(texts[[1L]]$aes_params$colour, "white")
   expect_identical(p$layers[[1L]]$aes_params$alpha, 0.5)
   # explicit arguments
   chosen <- plot(hg, alpha = 0.2, label_size = 3)
@@ -229,7 +238,7 @@ test_that("pieces = \"row\" sets disconnected pieces side by side", {
     group = c("g1", "g1", "g1", "g2", "g2", "g2", "small", "small", "lone"),
     trials = c(9, 9, 9, 8, 8, 8, 20, 20, 1)
   )
-  hg <- group_hypergraph(members, node = "state", hyperedge = "group")
+  hg <- hypergraph_membership(members, node = "state", hyperedge = "group")
   precedence <- order(-c(g1 = 9, g2 = 8, lone = 1, small = 20)[colnames(hg$incidence)],
                       colnames(hg$incidence))
   row <- .thg_row_layout(hg, seed = 1L, center = NULL, padding = 0.045,
@@ -243,7 +252,7 @@ test_that("pieces = \"row\" sets disconnected pieces side by side", {
   expect_true(all(second$x >= 1.4 - 1e-9 & second$x <= 2.4 + 1e-9))
   expect_equal(c(lone$x, lone$y), c(0.5 + 2.8, 0.5))
   # each piece is laid out exactly as it is when drawn alone
-  alone <- group_hypergraph(members[members$group %in% c("g1", "g2"), ],
+  alone <- hypergraph_membership(members[members$group %in% c("g1", "g2"), ],
                             node = "state", hyperedge = "group")
   own <- .thg_positions(alone, "bipartite", 1L, NULL, 0.045)$nodes
   expect_equal(second$x[match(own$node, second$node)] - 1.4, own$x)
@@ -285,7 +294,7 @@ test_that("the blob arguments reject bad input with hypergraphs_bad_input", {
 
 test_that("color_by = \"weight\" colours the hulls by the window counts", {
   sessions <- list(c("a", "b", "c", "a", "b", "c"), c("a", "b", "d"))
-  hg <- window_hypergraph(sessions, window = 3)
+  hg <- hypergraph_window(sessions, window = 3)
   by_weight <- plot(hg, color_by = "weight")
   by_vector <- plot(hg, color_by = stats::setNames(as.numeric(hg$window_counts),
                                                    colnames(hg$incidence)))
@@ -293,7 +302,7 @@ test_that("color_by = \"weight\" colours the hulls by the window counts", {
                    ggplot2::ggplot_build(by_vector)$data[[1L]]$fill)
   expect_gt(length(unique(by_weight$layers[[1L]]$data$colour)), 1L)
   # a hypergraph without hyperedge weights has no "weight" to colour by
-  groups <- group_hypergraph(.blob_members(), node = "state", hyperedge = "group")
+  groups <- hypergraph_membership(.blob_members(), node = "state", hyperedge = "group")
   expect_error(plot(groups, color_by = "weight", titles = FALSE),
                class = "hypergraphs_bad_input")
 })
@@ -303,8 +312,8 @@ test_that("repeated hyperedges are drawn as their distinct sets", {
     item = c("a", "b", "a", "b", "a", "b", "c", "b", "c", "d", "e"),
     basket = c(1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5)
   )
-  repeated <- group_hypergraph(events, node = "item", hyperedge = "basket")
-  distinct <- group_hypergraph(events, node = "item", hyperedge = "basket",
+  repeated <- hypergraph_membership(events, node = "item", hyperedge = "basket")
+  distinct <- hypergraph_membership(events, node = "item", hyperedge = "basket",
                                top = Inf)
   drawn <- ggplot2::ggplot_build(plot(repeated))$data
   expect_identical(drawn, ggplot2::ggplot_build(plot(distinct))$data)
@@ -316,7 +325,7 @@ test_that("repeated hyperedges are drawn as their distinct sets", {
 
 test_that("a window hypergraph is coloured by its window counts by default", {
   sessions <- list(c("a", "b", "c", "a", "b", "c"), c("a", "b", "d"))
-  hg <- window_hypergraph(sessions, window = 3)
+  hg <- hypergraph_window(sessions, window = 3)
   expect_identical(ggplot2::ggplot_build(plot(hg))$data,
                    ggplot2::ggplot_build(plot(hg, color_by = "weight",
                                               unit = "windows"))$data)
@@ -324,7 +333,7 @@ test_that("a window hypergraph is coloured by its window counts by default", {
 })
 
 test_that("node_groups colours and shapes the nodes by a partition", {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(member = c("a", "b", "c", "c", "d", "e", "e", "f", "a"),
                case = rep(c("h1", "h2", "h3"), each = 3)),
     node = "member", hyperedge = "case")
@@ -365,7 +374,7 @@ test_that("node_groups colours and shapes the nodes by a partition", {
 test_that("node_groups works on a hypergraph with repeated member sets", {
   # h1 and h2 hold the same members; without node_groups the plot draws the
   # distinct sets with nodes sized by copies, which node_groups cannot share
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(member = c("a", "b", "c", "a", "b", "c", "c", "d", "e"),
                case = rep(c("h1", "h2", "h3"), each = 3)),
     node = "member", hyperedge = "case")
@@ -379,7 +388,7 @@ test_that("node_groups works on a hypergraph with repeated member sets", {
 })
 
 test_that("color_by = \"size\" lists only the sizes of drawn hyperedges", {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(member = c("a", "b", "c", "b", "c", "d"),
                case = c("h1", "h1", "h1", "h2", "h2", "h3")),
     node = "member", hyperedge = "case")
@@ -389,7 +398,7 @@ test_that("color_by = \"size\" lists only the sizes of drawn hyperedges", {
 
 test_that("a row of pieces places isolated nodes too (R17)", {
   d <- data.frame(node = c("a", "b", "c", "d"), edge = c("x", "x", "y", "y"))
-  hg <- group_hypergraph(d, node = "node", hyperedge = "edge",
+  hg <- hypergraph_membership(d, node = "node", hyperedge = "edge",
                          nodes = c(letters[1:4], "z", "w"))
   row <- .thg_row_layout(hg, seed = 1, center = NULL, padding = 0.045,
                          precedence = seq_len(hg$n_hyperedges))

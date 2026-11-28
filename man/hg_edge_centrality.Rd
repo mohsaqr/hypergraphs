@@ -20,7 +20,7 @@ hg_edge_centrality(
 )
 }
 \arguments{
-\item{hg}{A static \code{net_hg} or a \code{\link[=temporal_hypergraph]{temporal_hypergraph()}}.}
+\item{hg}{A static \code{net_hg} or a \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
 \item{s}{One or more positive integer intersection thresholds.}
 
@@ -52,7 +52,7 @@ then ordinary shortest-path vertex centralities on that graph. At \code{s = 1}
 these are the paper's hyperedge 1-betweenness and 1-closeness.
 }
 \examples{
-h <- group_hypergraph(
+h <- hypergraph_membership(
   data.frame(member = c("a", "b", "c", "b", "c", "d"),
              event = rep(c("e1", "e2"), each = 3)),
   node = "member", hyperedge = "event"

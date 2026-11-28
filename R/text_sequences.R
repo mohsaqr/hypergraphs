@@ -18,7 +18,7 @@
 #' per document as `actor` / `time` / `action` -- the long event table
 #' every memory-network verb reads through its `action` / `actor` / `time`
 #' arguments ([hon()], [mogen()], [hypa()], [markov_order()],
-#' [hg_bootstrap()], [hg_compare()], [window_hypergraph()]):
+#' [hg_bootstrap()], [hg_compare()], [hypergraph_window()]):
 #'
 #' ```r
 #' seqs <- hg_sequences(hg, topics, actor = "student", order_by = "turn")
@@ -30,7 +30,7 @@
 #' without `actor = "actor"` joins every actor's documents into one sequence.
 #'
 #' This closes the one missing edge in the cross-family design:
-#' `hg_get(x, what = "pathways")` bridges the memory family to the others and [window_hypergraph()] bridges
+#' `hg_get(x, what = "pathways")` bridges the memory family to the others and [hypergraph_window()] bridges
 #' sequences to hypergraphs, but until now the text family dead-ended at
 #' clustering and the caller had to assemble the sequence table themselves.
 #'
@@ -90,7 +90,7 @@
 #'
 #' @seealso [hg_cluster()] for the partition, [hon()] and
 #'   [hg_bootstrap()] for what to do with the sequences,
-#'   [window_hypergraph()] to read them back into a hypergraph.
+#'   [hypergraph_window()] to read them back into a hypergraph.
 #'
 #' @examples
 #' posts <- data.frame(

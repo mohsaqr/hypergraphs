@@ -52,8 +52,9 @@ any table to return, applied after \code{converged} and \code{sort_by}.}
 \code{hg_get()}: a base data.frame. Raises \code{hypergraphs_bad_input}
 for \code{converged} or \code{sort_by} with a table other than \code{"runs"}, or
 \code{converged} with an Infomap fit. \code{print()}: \code{x}, invisibly.
-\code{plot()}: the cograph plot of the projection, coloured by the medoid
-communities.
+\code{plot()}: \code{x}, invisibly, after plotting the projection in the style
+of \code{\link[=plot.net_hg_pairwise]{plot.net_hg_pairwise()}} with each medoid community drawn as a
+shaded region around its nodes and a key below.
 }
 \description{
 Reads, prints and plots the result of \code{\link[=hg_communities]{hg_communities()}} on a hypergraph.
@@ -63,7 +64,7 @@ dat <- data.frame(
   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
   edge = rep(paste0("e", 1:4), each = 3)
 )
-h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 if (requireNamespace("igraph", quietly = TRUE)) {
   fit <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
   hg_get(fit, what = "runs")

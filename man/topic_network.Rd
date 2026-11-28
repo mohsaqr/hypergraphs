@@ -87,7 +87,7 @@ i and \code{A_ij} the raw count: \code{"association"} is \verb{A_ij / (D_i D_j)}
 \code{"equivalence"} is \verb{A_ij^2 / (D_i D_j)} (van Eck & Waltman 2009).
 
 The pairwise network of topics is the projection of the topic
-combinations that \code{\link[=group_hypergraph]{group_hypergraph()}} builds from the same topic model,
+combinations that \code{\link[=hypergraph_membership]{hypergraph_membership()}} builds from the same topic model,
 in which every document binds all the topics it contains at once.
 }
 \examples{

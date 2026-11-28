@@ -13,7 +13,7 @@
 recovery_seeds <- 1:12
 planted <- lapply(recovery_seeds, \(seed) {
   corpus <- ref_topic_corpus(seed)
-  hg <- group_hypergraph(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
+  hg <- hypergraph_membership(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
   list(seed = seed, corpus = corpus, fit = hg_topics(hg, k = 3L, nstart = 5L, seed = seed))
 })
 
@@ -39,7 +39,7 @@ test_that("the topic shares and the word probabilities are distributions, for ev
 test_that("the reported divergence is the generalised KL divergence of the reported model", {
   rows <- lapply(1:5, \(seed) {
     corpus <- ref_topic_corpus(seed)
-    hg <- group_hypergraph(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
+    hg <- hypergraph_membership(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
     # tol = 0 runs all 2000 updates: the row totals of W H equal the documents' token counts at the fixed point,
     # which the PLSA form of the fit below assumes
     fit <- hg_topics(hg, k = 3L, nstart = 1L, seed = seed, tol = 0, max_iter = 2000L)
@@ -55,7 +55,7 @@ test_that("the reported divergence is the generalised KL divergence of the repor
 
 test_that("the divergence never increases from one update to the next", {
   corpus <- ref_topic_corpus(1L)
-  hg <- group_hypergraph(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
+  hg <- hypergraph_membership(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
   # one start (seed 1), stopped after a growing number of updates: every fit is a truncation of the same path
   updates <- c(1L, 2L, 5L, 10L, 20L, 50L, 100L, 200L, 500L)
   path <- vapply(updates, \(m) hg_get(hg_topics(hg, k = 3L, nstart = 1L, seed = 1L, tol = 0, max_iter = m), what = "restarts")$divergence,
@@ -103,7 +103,7 @@ test_that("the topics of a separable corpus recover the planted topics, on every
 test_that("the final divergence over 20 starts is distributed as scikit-learn's KL NMF", {
   skip_without_python(c("scikit-learn" = "sklearn", "numpy"))
   corpus <- ref_topic_corpus(1L)
-  hg <- group_hypergraph(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
+  hg <- hypergraph_membership(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
   # 20 starts (seeds 1 to 20), each run for all 1000 updates
   ours <- hg_get(hg_topics(hg, k = 3L, nstart = 20L, seed = 1L, tol = 0, max_iter = 1000L), what = "restarts")$divergence
   script <- c(
@@ -167,6 +167,6 @@ test_that("hypergraph() of a fit counts the sets of topics each document holds a
                          size = lengths(strsplit(counted$set, " + ", fixed = TRUE)))
   expect_reference(hg_get(hypergraph(fit, threshold = 0.3, top = Inf), what = "sets"), expected,
                    reference = "independent: sets of topics with share at least the threshold, counted over the documents (Cassi et al. 2017)",
-                   covers = c("hypergraph()", "hypergraph.net_hg_topics()", "group_hypergraph()", "hg_get.net_hg()"),
+                   covers = c("hypergraph()", "hypergraph.net_hg_topics()", "hypergraph_membership()", "hg_get.net_hg()"),
                    quantity = "seed 1, topic sets at threshold 0.3", tolerance = 1e-12, key = c("group", "set"))
 })

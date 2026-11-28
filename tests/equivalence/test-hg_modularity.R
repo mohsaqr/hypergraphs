@@ -46,7 +46,7 @@ test_that("the modularity of five partitions equals HyperNetX on three planted h
                                                         weight_edge = fixture$weights$edge, unit = fixture$weights$unit,
                                                         integer = fixture$weights$integer, nodes = fixture$nodes,
                                                         partitions = fixture$partitions)))
-    hg <- group_hypergraph(fixture$memberships, node = "node", hyperedge = "edge")
+    hg <- hypergraph_membership(fixture$memberships, node = "node", hyperedge = "edge")
     edge_order <- hg_get(hg, what = "edges")$hyperedge
     grid <- expand.grid(weights = c("unit", "integer"), partition = names(fixture$partitions),
                         type = c("linear", "majority", "strict"), stringsAsFactors = FALSE)

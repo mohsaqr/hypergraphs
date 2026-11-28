@@ -3,7 +3,7 @@ testthat::skip_on_cran()
 # A connected core of overlapping hyperedges plus hyperedges sharing no member
 # with anything else -- the shape that made the reports unreadable.
 .island_fixture <- function() {
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(
       member = c("a", "b", "c", "b", "c", "d", "c", "d", "e",
                  "i1", "i2", "i3", "j1", "j2", "j3", "k1", "k2"),
@@ -18,7 +18,7 @@ testthat::skip_on_cran()
 # A dense core with one hyperedge bridging out to a satellite cluster: the
 # pendant that unbounded repulsion throws off the edge of the picture.
 .bridge_fixture <- function() {
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(
       member = c("c1", "c2", "c3", "c4", "c2", "c3", "c4", "c5",
                  "c3", "c4", "c5", "c6", "c1", "c5", "c6", "c2",
@@ -137,7 +137,7 @@ test_that("more than nine components keep their members together", {
   # the packing maps rows back through split(), whose grouping vector becomes a
   # factor: if those levels ordered as character, component 10 would collect
   # component 2's coordinates and hyperedges would be torn apart
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     do.call(rbind, lapply(1:12, function(k) data.frame(
       member = paste0("c", k, "_", 1:3), event = paste0("e", k),
       stringsAsFactors = FALSE))),
@@ -201,9 +201,8 @@ test_that("a disconnected hypergraph plots, dismantles and keeps its labels", {
   expect_s3_class(p, "ggplot")
   expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
   panels <- plot(hg, dismantled = TRUE, ncol = 2L)
-  expect_s3_class(ggplot2::ggplot_build(panels), "ggplot_built")
-  # a panel title is an identifier, so it must never be cut to the panel
-  expect_identical(panels$theme$strip.clip, "off")
+  expect_s3_class(panels, "gtable")
+  expect_length(panels$grobs, sum(lengths(hg$hyperedges) >= 2L))
 })
 
 test_that("every hyperedge label still lands inside its own pebble", {

@@ -27,8 +27,8 @@
 #'     [hg_wasserstein()].}
 #'   \item{Hypergraphs}{A hyperedge is an arbitrary set of nodes, and its
 #'     subsets need not be hyperedges. The main constructor [hypergraph()]
-#'     selects one of [group_hypergraph()], [window_hypergraph()],
-#'     [network_hypergraph()] and [temporal_hypergraph()] from its input;
+#'     selects one of [hypergraph_membership()], [hypergraph_window()],
+#'     [hypergraph_cliques()] and [hypergraph_temporal()] from its input;
 #'     [knn_hypergraph()], [dual_hypergraph()], [random_hypergraph()] and
 #'     [hg_subset()] build further hypergraphs. Descriptive measures
 #'     [hg_measures()], [hg_representations()], [hg_edges()],
@@ -71,7 +71,7 @@
 #'
 #' A text hypergraph is a hypergraph, so every hypergraph function accepts
 #' it. [simplicial()] with `type = "pathway"` builds a simplicial complex
-#' from a memory network, and [window_hypergraph()] builds a hypergraph from
+#' from a memory network, and [hypergraph_window()] builds a hypergraph from
 #' the same sequences. [pairwise_network()] projects a hypergraph to a
 #' pairwise network. [hg_sequences()] turns a clustered corpus into
 #' sequences for the memory family.
@@ -92,3 +92,10 @@
 #' @importFrom utils head
 #' @importFrom ggplot2 .data
 "_PACKAGE"
+
+# Register the hypergraphs theme for pairwise networks with cograph, so
+# splot(theme = "hypergraphs") finds it.
+.onLoad <- function(libname, pkgname) {
+  cograph::register_theme("hypergraphs", .hg_cograph_theme())
+  invisible(NULL)
+}

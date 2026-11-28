@@ -283,14 +283,48 @@
 
 .thg_clock_label <- function(origin, time_unit) {
   if (!inherits(origin, "POSIXt")) return("time (numeric steps)")
-  sprintf("%s since %s", time_unit, format(origin, if (identical(time_unit, "days") ||
-                                                          identical(time_unit, "weeks"))
-    "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S"))
+  sprintf("%s since %s", time_unit,
+          format(origin, if (.thg_at_midnight(origin) &&
+                             time_unit %in% c("days", "weeks"))
+            "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S"))
 }
 
-#' Temporal hypergraph from an edge list or co-occurrence data
+.thg_at_midnight <- function(t) {
+  seconds <- as.numeric(t) - as.numeric(as.POSIXct(format(t, "%Y-%m-%d"), tz = attr(t, "tzone") %||% ""))
+  all(abs(seconds) < 1e-6)
+}
+
+# Times on the clock as a reader gives them: date-times on a calendar clock,
+# dates when every time falls on a midnight, the numbers otherwise.
+.thg_clock_times <- function(t, origin, time_unit) {
+  if (!inherits(origin, "POSIXt")) return(t)
+  out <- origin + t * .thg_unit_seconds(time_unit)
+  if (.thg_at_midnight(out[!is.na(out)])) as.Date(format(out, "%Y-%m-%d")) else out
+}
+
+# One row per hyperedge for the print: its members in the order they joined,
+# and its start and end on the calendar when the hypergraph has one.
+.thg_edge_table <- function(x) {
+  mem <- x$memberships
+  ord <- .ho_order(match(mem$edge, x$edge_data$edge), mem$start)
+  mem <- mem[ord, , drop = FALSE]
+  members <- vapply(split(mem$node, factor(mem$edge, levels = x$edge_data$edge)),
+                    \(v) paste(unique(v), collapse = ", "), character(1L))
+  out <- data.frame(edge = x$edge_data$edge)
+  out$start <- .thg_clock_times(x$edge_data$start, x$origin, x$time_unit)
+  if (!all(is.na(x$edge_data$end))) {
+    out$end <- .thg_clock_times(x$edge_data$end, x$origin, x$time_unit)
+  }
+  out$members <- unname(members)
+  out
+}
+
+#' Build a temporal hypergraph
 #'
-#' Builds a temporal hypergraph the way a temporal network is defined from
+#' @description
+#' `hypergraph(type = "temporal")`, or for short `hypergraph_temporal()`,
+#' builds a hypergraph whose hyperedges carry a time, the way a temporal
+#' network is defined from
 #' data in this ecosystem (Dynet's `dynet()`): one row per relation, with the
 #' columns that name its ends and its clock. Two input shapes are accepted.
 #' An **edge list** names `from` and `to`, and every row is a hyperedge of
@@ -415,7 +449,7 @@
 #'   constituted = c(1, 1, 1, 2, 2, 2), concluded = c(4, 4, 4, 5, 5, 5),
 #'   sector = c("oil", "oil", "oil", "gas", "gas", "gas")
 #' )
-#' thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+#' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
 #' thg
 #' hg_snapshot(thg, at = 3)
@@ -423,12 +457,12 @@
 #' # a contact log on a calendar: instants at each date, cumulative on request
 #' contacts <- data.frame(from = c("a", "b", "c"), to = c("b", "c", "a"),
 #'                        date = as.Date(c("2024-01-01", "2024-01-05", "2024-01-09")))
-#' calls <- temporal_hypergraph(contacts, from = "from", to = "to", time = "date")
+#' calls <- hypergraph_temporal(contacts, from = "from", to = "to", time = "date")
 #' calls
 #' hg_snapshot(calls, at = as.Date("2024-01-05"))
 #' hg_snapshot(calls, at = as.Date("2024-01-05"), mode = "cumulative")
 #' @export
-temporal_hypergraph <- function(data, from = NULL, to = NULL, node = NULL,
+hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
                                 hyperedge = NULL, time = NULL, start = NULL,
                                 end = NULL, weight = NULL, nodes = NULL,
                                 time_unit = "auto",
@@ -653,7 +687,7 @@ temporal_hypergraph <- function(data, from = NULL, to = NULL, node = NULL,
 
 # One row per state occurrence: the session is the hyperedge, the state the
 # member, and the position 1..n its contact time. Sessions are named as
-# window_hypergraph() names them, so the two readings of one table agree.
+# hypergraph_window() names them, so the two readings of one table agree.
 .thg_sequence_memberships <- function(data) {
   if (inherits(data, c("tna", "netobject", "cograph_network"))) {
     data <- .coerce_sequence_input(data)
@@ -753,7 +787,7 @@ temporal_hypergraph <- function(data, from = NULL, to = NULL, node = NULL,
   structure(list(
     hyperedges = list(), incidence = incidence, nodes = nodes,
     n_nodes = n, n_hyperedges = 0L, size_distribution = integer(),
-    params = list(source = "group_hypergraph", member = "member",
+    params = list(source = "hypergraph_membership", member = "member",
                   group = "edge", weight = NULL)
   ), class = "net_hg")
 }
@@ -785,7 +819,7 @@ temporal_hypergraph <- function(data, from = NULL, to = NULL, node = NULL,
 
 .thg_check_temporal <- function(x) {
   if (!inherits(x, "net_temporal_hypergraph")) {
-    .thg_bad_input("`x` must come from temporal_hypergraph()")
+    .thg_bad_input("`x` must come from hypergraph_temporal()")
   }
 }
 
@@ -915,7 +949,7 @@ temporal_hypergraph <- function(data, from = NULL, to = NULL, node = NULL,
   if (nrow(d) == 0L) {
     hg <- .thg_empty_hypergraph(universe, sparse)
   } else {
-    hg <- group_hypergraph(d, node = "node", hyperedge = "edge", weight = "weight",
+    hg <- hypergraph_membership(d, node = "node", hyperedge = "edge", weight = "weight",
                            nodes = universe, sparse = sparse)
     hg$edge_data <- ed[match(colnames(hg$incidence), ed$edge), , drop = FALSE]
     rownames(hg$edge_data) <- NULL
@@ -964,7 +998,7 @@ temporal_hypergraph <- function(data, from = NULL, to = NULL, node = NULL,
 #' window, the growing view of a contact log; with `at` unset it is the
 #' static aggregate of everything observed.
 #'
-#' @param x A [temporal_hypergraph()].
+#' @param x A [hypergraph_temporal()].
 #' @param at One time value, as a number on the hypergraph's clock or a date
 #'   for a calendar hypergraph. `NULL` (default) is the end of observation.
 #' @param window How much time the snapshot covers, in the hypergraph's time
@@ -982,7 +1016,7 @@ temporal_hypergraph <- function(data, from = NULL, to = NULL, node = NULL,
 #'   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3"),
 #'   constituted = c(1, 1, 1, 2, 2, 2), concluded = c(4, 4, 4, 5, 5, 5)
 #' )
-#' thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+#' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
 #' hg_snapshot(thg, at = 3)
 #' hg_snapshot(thg, mode = "cumulative")
@@ -1034,7 +1068,7 @@ hg_snapshot <- function(x, at = NULL, window = 0,
 #'   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
 #'   constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
 #' )
-#' thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+#' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
 #' yearly <- hg_snapshots(thg, step = 2)
 #' names(yearly)
@@ -1054,6 +1088,54 @@ hg_snapshots <- function(x, start = NULL, end = NULL, step = NULL,
             time_unit = x$time_unit, origin = x$origin, window = grid$window)
 }
 
+# One row per snapshot: its time on the clock (and on the calendar when the
+# hypergraph has one) and the size of the hypergraph it holds.
+.thg_snapshot_table <- function(x) {
+  origin <- attr(x, "origin")
+  times <- vapply(x, function(s) as.numeric(s$params$at), numeric(1L))
+  out <- data.frame(snapshot = names(x), time = unname(times))
+  if (inherits(origin, "POSIXt")) {
+    out$datetime <- origin + out$time * .thg_unit_seconds(attr(x, "time_unit"))
+  }
+  out$n_nodes <- vapply(x, function(s) as.integer(s$n_nodes), integer(1L), USE.NAMES = FALSE)
+  out$n_hyperedges <- vapply(x, function(s) length(s$hyperedges), integer(1L),
+                             USE.NAMES = FALSE)
+  out$n_distinct_sets <- vapply(x, function(s) length(.hg_distinct_sets(s)$sets),
+                                integer(1L), USE.NAMES = FALSE)
+  out
+}
+
+#' @param x A `net_hg_snapshots` list (for `print` and `hg_get`).
+#' @param n Number of snapshots to print. Default `10`.
+#' @param ... Ignored.
+#' @return `print()` returns `x` invisibly, after printing the number of
+#'   snapshots, the window and one row per snapshot for the first `n`.
+#' @rdname hg_snapshots
+#' @export
+print.net_hg_snapshots <- function(x, n = 10L, ...) {
+  n <- .ho_check_count(n, "n")
+  window <- attr(x, "window")
+  cat(sprintf("Snapshots of a temporal hypergraph: %d (window = %s, in %s)\n",
+              length(x), format(window), attr(x, "time_unit") %||% "steps"))
+  shown <- x[seq_len(min(n, length(x)))]
+  attributes(shown) <- c(attributes(shown), attributes(x)[c("origin", "time_unit")])
+  print(.thg_snapshot_table(shown), row.names = FALSE)
+  if (length(x) > n) cat(sprintf("... %d more snapshots\n", length(x) - n))
+  invisible(x)
+}
+
+#' @return `hg_get()` returns a base data.frame with one row per snapshot:
+#'   `snapshot` (its name in the list), `time` (the window start on the
+#'   hypergraph's clock), `datetime` for a calendar hypergraph, `n_nodes`,
+#'   `n_hyperedges` and `n_distinct_sets`.
+#' @rdname hg_snapshots
+#' @export
+hg_get.net_hg_snapshots <- function(x, what = NULL, ...) {
+  .ho_no_dots(..., .for = "hg_get() on a `net_hg_snapshots`")
+  if (!is.null(what)) .thg_bad_input("`what` is not used for a list of snapshots")
+  .thg_snapshot_table(x)
+}
+
 #' @param x A `net_temporal_hypergraph` (for `print`).
 #' @param n Number of membership rows to print. Default `10`.
 #' @param ... Ignored.
@@ -1062,9 +1144,10 @@ hg_snapshots <- function(x, start = NULL, end = NULL, step = NULL,
 #'   `last_time`, `n_memberships`, `mean_edge_size`, `median_edge_size`
 #'   (distinct members per hyperedge), `mean_duration` (`NA` for a contact
 #'   log), `format` and `time_unit`.
-#' @rdname temporal_hypergraph
+#' @rdname hypergraph_temporal
 #' @export
 print.net_temporal_hypergraph <- function(x, n = 10L, ...) {
+  n <- .ho_check_count(n, "n")
   cat(sprintf("Temporal hypergraph: %d nodes, %d hyperedges, %d event times\n",
               length(x$nodes), length(x$edges), length(x$times)))
   cat(if (isTRUE(x$params$membership_times)) {
@@ -1078,14 +1161,26 @@ print.net_temporal_hypergraph <- function(x, n = 10L, ...) {
   })
   cat(sprintf("Time: %s; observed from %s to %s%s\n",
               .thg_clock_label(x$origin, x$time_unit),
-              format(x$observation[["start"]]), format(x$observation[["end"]]),
+              format(.thg_clock_times(x$observation[["start"]], x$origin, x$time_unit)),
+              format(.thg_clock_times(x$observation[["end"]], x$origin, x$time_unit)),
               if (isTRUE(x$params$observation_explicit)) " (declared)" else ""))
-  .ho_print_table(x, n)
+  shown <- utils::head(.thg_edge_table(x), n)
+  # the members take what the other columns leave of the console width
+  others <- setdiff(names(shown), "members")
+  used <- sum(vapply(others, \(k) max(nchar(c(k, format(shown[[k]])))) + 1L, integer(1L)))
+  room <- max(getOption("width", 80L) - used - 2L, 20L)
+  long <- nchar(shown$members) > room
+  shown$members[long] <- paste0(substr(shown$members[long], 1L, room - 3L), "...")
+  shown$members <- format(shown$members, justify = "left")
+  names(shown)[names(shown) == "members"] <- format("members", width = max(nchar(shown$members), 7L))
+  print(shown, row.names = FALSE)
+  rest <- nrow(x$edge_data) - nrow(shown)
+  if (rest > 0L) cat(sprintf("... %d more hyperedge%s\n", rest, if (rest == 1L) "" else "s"))
   invisible(x)
 }
 
 #' @param object A `net_temporal_hypergraph` (for `summary`).
-#' @rdname temporal_hypergraph
+#' @rdname hypergraph_temporal
 #' @export
 summary.net_temporal_hypergraph <- function(object, ...) {
   # an edge's size counts its distinct members: a member recorded twice (a
@@ -1113,7 +1208,7 @@ summary.net_temporal_hypergraph <- function(object, ...) {
 
 #' Tidy tables of a temporal hypergraph
 #'
-#' @param x A [temporal_hypergraph()].
+#' @param x A [hypergraph_temporal()].
 #' @param what `"memberships"` (default) for one row per node-in-hyperedge
 #'   spell (`node`, `edge`, `start`, `end`, `weight`), `"edges"` for one
 #'   row per hyperedge with its clock and attributes (`edge`, `start`, `end`,
@@ -1129,7 +1224,7 @@ summary.net_temporal_hypergraph <- function(object, ...) {
 #'   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3"),
 #'   constituted = c(1, 1, 1, 2, 2, 2), concluded = c(4, 4, 4, 5, 5, 5)
 #' )
-#' thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+#' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
 #' hg_get(thg)
 #' hg_get(thg, what = "edges")
@@ -1166,11 +1261,13 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 #' number of hyperedges. Eight colours and nine shapes cycle, so up to 72
 #' lines differ in their pair of colour and shape.
 #'
-#' @param x A [temporal_hypergraph()].
+#' @param x A [hypergraph_temporal()].
 #' @param at Snapshot time; defaults to the end of observation. Not used by
 #'   the storyline.
-#' @param mode Snapshot mode passed to [hg_snapshot()]. Not used by the
-#'   storyline.
+#' @param mode Snapshot mode passed to [hg_snapshot()]. With neither `at`
+#'   nor `mode` given, the plot shows every hyperedge of the observation,
+#'   the cumulative snapshot at its end. With `at` given, the default is
+#'   `"active"`, the hyperedges active at `at`. Not used by the storyline.
 #' @param type `"hulls"` (default) or `"incidence"` plot the snapshot at
 #'   `at` (see [plot.net_hg()]); `"storyline"` plots the whole history.
 #' @param top For `type = "storyline"`: the number of nodes with the most
@@ -1195,7 +1292,8 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 #'   (default) plots every line alike.
 #' @return A ggplot object.
 #' @section Conditions:
-#' `hypergraphs_bad_input` when the snapshot has no active nodes, when no
+#' `hypergraphs_bad_input` when the snapshot holds no hyperedge (for
+#' `"hulls"`, none of two or more members), when no
 #' hyperedge begins between `start` and `end`, for an invalid `top`, for
 #' `at`, `mode` or an argument of [plot.net_hg()] with `type = "storyline"`,
 #' for `top`, `start` or `end` with another type, and as [plot.net_hg()]
@@ -1216,7 +1314,7 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 #'   constituted = rep(c(1, 2, 4), each = 3),
 #'   concluded = rep(c(4, 3, 6), each = 3)
 #' )
-#' thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+#' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
 #' plot(thg, at = 2.5)
 #' plot(thg, at = 2.5, type = "incidence", edge_labels = TRUE)
@@ -1250,8 +1348,15 @@ plot.net_temporal_hypergraph <- function(x, at = NULL,
     .thg_bad_input(sprintf("%s applies only to `type = \"storyline\"`",
                            paste0("`", storyline_only, "`", collapse = ", ")))
   }
+  if (!any(c("at", "mode") %in% given)) mode <- "cumulative"
   mode <- .thg_check_mode(mode, "plot")
   hg <- hg_snapshot(x, at = at, mode = mode)
-  if (hg$n_nodes == 0L) .thg_bad_input("the selected snapshot has no active nodes")
+  smallest <- if (identical(type, "hulls")) 2L else 1L
+  if (hg$n_nodes == 0L || !any(lengths(hg$hyperedges) >= smallest)) {
+    .thg_bad_input(paste0(
+      "no hyperedge", if (smallest > 1L) " with two or more members", " is ", mode,
+      " at the selected time; ",
+      "choose another `at`, or `mode = \"cumulative\"` for every hyperedge begun by then"))
+  }
   plot(hg, type = type, ...)
 }

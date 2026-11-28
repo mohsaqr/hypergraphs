@@ -125,16 +125,16 @@ test_that("weighted=FALSE binarises incidence before projecting", {
   expect_equal(W_uw["B", "C"], 1)
 })
 
-# Roundtrip with group_hypergraph -----------------------------------------
+# Roundtrip with hypergraph_membership -----------------------------------------
 
-test_that("group_hypergraph -> pairwise_network is consistent", {
+test_that("hypergraph_membership -> pairwise_network is consistent", {
   # 3 sessions: S1=(A,B,C), S2=(A,B), S3=(B,C,D)
   d <- data.frame(
     member  = c("A", "B", "C",  "A", "B",  "B", "C", "D"),
     session = c("S1", "S1", "S1", "S2", "S2", "S3", "S3", "S3"),
     stringsAsFactors = FALSE
   )
-  hg <- group_hypergraph(d, "member", "session")
+  hg <- hypergraph_membership(d, "member", "session")
   W  <- pairwise_network(hg)$weights
   # AB shared by S1 and S2 => 2;  BC by S1 and S3 => 2;  CD by S3 => 1
   expect_equal(W["A", "B"], 2)
@@ -143,9 +143,9 @@ test_that("group_hypergraph -> pairwise_network is consistent", {
   expect_equal(W["A", "D"], 0)  # never together
 })
 
-# Roundtrip: network_hypergraph then expand ---------------------------------
+# Roundtrip: hypergraph_cliques then expand ---------------------------------
 
-test_that("network_hypergraph(p=0) -> pairwise_network preserves the graph", {
+test_that("hypergraph_cliques(p=0) -> pairwise_network preserves the graph", {
   # Pure pairwise (p=0) hypergraph from a network. Expanding back must
   # match the binarised input adjacency.
   set.seed(7)
@@ -155,7 +155,7 @@ test_that("network_hypergraph(p=0) -> pairwise_network preserves the graph", {
   adj <- ((adj + t(adj)) > 0) * 1
   storage.mode(adj) <- "double"
   rownames(adj) <- colnames(adj) <- LETTERS[seq_len(n)]
-  hg  <- network_hypergraph(adj, p = 0, include_pairwise = TRUE)
+  hg  <- hypergraph_cliques(adj, p = 0, include_pairwise = TRUE)
   W   <- pairwise_network(hg)$weights
   expect_equal(W, adj, ignore_attr = TRUE)
 })

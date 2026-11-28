@@ -32,7 +32,7 @@ test_that("a membership table gives the incidence matrix's node degrees", {
                    covers = c("hypergraph()", "hypergraph.data.frame()", "hg_get.net_hg()"),
                    quantity = "membership table, node degree", tolerance = 0, key = "node")
   # summary() returns the same per-node table, invisibly, after printing
-  expect_reference(summary(group_hypergraph(memberships, node = "node", hyperedge = "edge")),
+  expect_reference(summary(hypergraph_membership(memberships, node = "node", hyperedge = "edge")),
                    data.frame(node = rownames(incidence), degree = rowSums(incidence)),
                    reference = "independent: the incidence matrix, base R", covers = "summary.net_hg()",
                    quantity = "summary, node degree", tolerance = 0, key = "node")
@@ -94,7 +94,7 @@ test_that("a clustering of sequences gives the exact sets of distinct states cou
   invisible(Map(\(fit, method) {
     expect_reference(hg_get(hypergraph(fit, top = Inf), what = "sets"), expected,
                      reference = "independent: exact sets of distinct states counted per cluster, base R",
-                     covers = c("hypergraph()", method, "group_hypergraph()", "hg_get.net_hg()"),
+                     covers = c("hypergraph()", method, "hypergraph_membership()", "hg_get.net_hg()"),
                      quantity = sprintf("%s, set counts", method), tolerance = 1e-12, key = c("group", "set"))
   }, fits, names(fits)))
   grouped <- Nestimate::build_network(transform(sequences, cluster = paste("Cluster", assignments)), method = "relative",
@@ -120,7 +120,7 @@ test_that("a membership table gives xgi's node degrees", {
   expect_reference(hg_get(hypergraph(memberships, node = "node", hyperedge = "edge"), what = "nodes"), theirs,
                    reference = "xgi", covers = c("hypergraph()", "hypergraph.data.frame()", "hg_get.net_hg()"),
                    quantity = "membership table, node degree, xgi", tolerance = 0, key = "node", note = ref_python_version("xgi"))
-  expect_reference(summary(group_hypergraph(memberships, node = "node", hyperedge = "edge")), theirs,
+  expect_reference(summary(hypergraph_membership(memberships, node = "node", hyperedge = "edge")), theirs,
                    reference = "xgi", covers = "summary.net_hg()", quantity = "summary, node degree, xgi", tolerance = 0,
                    key = "node")
 })

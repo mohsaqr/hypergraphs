@@ -416,3 +416,92 @@ test_that("hg_landscape() and hg_bottleneck() refuse bad input, classed", {
                class = "hypergraphs_bad_input")
   expect_error(hg_bottleneck(d, d, tol = -1), class = "hypergraphs_bad_input")
 })
+
+# ---- simplicial closure of a hypergraph ----
+
+closure_membership <- data.frame(
+  node = c("a", "b", "c", "a", "b", "c", "c", "d", "e", "f"),
+  hyperedge = c(1, 1, 1, 2, 2, 2, 3, 3, 4, 4)
+)
+
+test_that("simplicial() of a hypergraph is the closure of its hyperedges", {
+  skip_on_cran()
+  hg <- hypergraph(closure_membership, node = "node", hyperedge = "hyperedge")
+  sc <- simplicial(hg)
+  expect_s3_class(sc, "simplicial_complex")
+  expect_identical(sc$type, "hypergraph")
+  # oracle: every non-empty subset of every hyperedge, written out by hand
+  by_hand <- c("a", "b", "c", "d", "e", "f", "a,b", "a,c", "b,c", "c,d",
+               "e,f", "a,b,c")
+  ours <- vapply(sc$simplices, \(s) paste(sort(sc$nodes[s]), collapse = ","),
+                 character(1L))
+  expect_setequal(ours, by_hand)
+  expect_identical(as.integer(sc$f_vector), c(6L, 5L, 1L))
+  # two components ({a, b, c, d} and {e, f}) and no hole
+  expect_identical(as.integer(hg_betti(sc)), c(2L, 0L, 0L))
+  # a face's count is the largest count of a hyperedge holding it
+  count_of <- stats::setNames(sc$count, ours)
+  expect_identical(unname(count_of[c("a,b,c", "a,b", "c,d", "e,f")]),
+                   c(2, 2, 1, 1))
+})
+
+test_that("min_count keeps the sets held by that many hyperedges", {
+  skip_on_cran()
+  hg <- hypergraph(closure_membership, node = "node", hyperedge = "hyperedge")
+  sc <- simplicial(hg, min_count = 2)
+  ours <- vapply(sc$simplices, \(s) paste(sort(sc$nodes[s]), collapse = ","),
+                 character(1L))
+  # every node stays a vertex; only {a, b, c} and its faces are simplices
+  expect_setequal(ours, c("a", "b", "c", "d", "e", "f", "a,b", "a,c", "b,c",
+                          "a,b,c"))
+  expect_error(simplicial(hg, min_count = 3), class = "hypergraphs_bad_input")
+})
+
+test_that("the closure does not depend on the order of the hyperedges", {
+  skip_on_cran()
+  hg <- hypergraph(closure_membership, node = "node", hyperedge = "hyperedge")
+  shuffled <- hypergraph(closure_membership[c(9, 10, 7, 8, 4:6, 1:3), ],
+                         node = "node", hyperedge = "hyperedge")
+  key <- \(sc) sort(vapply(sc$simplices,
+                           \(s) paste(sort(sc$nodes[s]), collapse = ","),
+                           character(1L)))
+  expect_identical(key(simplicial(shuffled)), key(simplicial(hg)))
+})
+
+test_that("the closure lies inside the clique complex of the pairwise network", {
+  skip_on_cran()
+  # {a, b}, {b, c}, {a, c} make a triangle of pairs that no hyperedge holds
+  hg <- hypergraph(data.frame(node = c("a", "b", "b", "c", "a", "c"),
+                              hyperedge = c(1, 1, 2, 2, 3, 3)),
+                   node = "node", hyperedge = "hyperedge")
+  closure <- simplicial(hg)
+  cliques <- simplicial(pairwise_network(hg))
+  key <- \(sc) vapply(sc$simplices,
+                      \(s) paste(sort(sc$nodes[s]), collapse = ","),
+                      character(1L))
+  expect_true(all(key(closure) %in% key(cliques)))
+  expect_false("a,b,c" %in% key(closure))
+  expect_true("a,b,c" %in% key(cliques))
+  # the closure keeps the hole the clique complex fills
+  expect_identical(as.integer(hg_betti(closure))[2L], 1L)
+})
+
+test_that("hg_homology() reads the count filtration of a hypergraph closure", {
+  skip_on_cran()
+  hg <- hypergraph(closure_membership, node = "node", hyperedge = "hyperedge")
+  ph <- hg_homology(simplicial(hg))
+  expect_s3_class(ph, "persistent_homology")
+  persistence <- hg_get(ph)
+  # two components remain at count 1: one essential class and the one born
+  # at count 1 never dies either
+  expect_identical(sum(persistence$death == 0), 2L)
+})
+
+test_that("simplicial(type = \"hypergraph\") refuses other input and arguments", {
+  skip_on_cran()
+  hg <- hypergraph(closure_membership, node = "node", hyperedge = "hyperedge")
+  expect_error(simplicial(hg, threshold = 1), class = "hypergraphs_bad_input")
+  expect_error(simplicial(diag(3), type = "hypergraph"),
+               class = "hypergraphs_bad_input")
+  expect_output(print(simplicial(hg)), "Simplicial closure of a hypergraph")
+})

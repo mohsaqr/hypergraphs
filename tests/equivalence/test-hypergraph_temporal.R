@@ -1,4 +1,4 @@
-# temporal_hypergraph(), hg_snapshot(), hg_snapshots(), hg_growth(), hg_subset(): hyperedges that begin at a
+# hypergraph_temporal(), hg_snapshot(), hg_snapshots(), hg_growth(), hg_subset(): hyperedges that begin at a
 # time, and the hypergraph seen in a window. A positive window from t holds the hyperedges that begin in
 # [t, t + window); the cumulative view at t holds every hyperedge begun before t + window, the window defaulting
 # to the step (both rules as documented in ?hg_snapshots). Reference: the membership table filtered by those rules
@@ -8,7 +8,7 @@ events <- data.frame(
   node = c("a", "b", "c", "a", "d", "b", "c", "e", "a", "e", "c", "d", "f", "b", "f"),
   hyperedge = c("h1", "h1", "h1", "h2", "h2", "h3", "h3", "h3", "h4", "h4", "h5", "h5", "h5", "h6", "h6"),
   time = c(1, 1, 1, 3, 3, 5, 5, 5, 8, 8, 8, 8, 8, 11, 11))
-temporal <- temporal_hypergraph(events, node = "node", hyperedge = "hyperedge", time = "time")
+temporal <- hypergraph_temporal(events, node = "node", hyperedge = "hyperedge", time = "time")
 grid <- seq(0, 10, by = 2)
 
 #' The memberships of the hyperedges that begin in [from, to)
@@ -22,11 +22,11 @@ counts <- function(members) {
 test_that("the stored memberships and start times equal the event table", {
   expect_reference(hg_get(temporal, what = "memberships"),
                    data.frame(node = events$node, edge = events$hyperedge, start = events$time, weight = 1),
-                   reference = "independent: the event table", covers = c("temporal_hypergraph()", "hg_get.net_temporal_hypergraph()"),
+                   reference = "independent: the event table", covers = c("hypergraph_temporal()", "hg_get.net_temporal_hypergraph()"),
                    quantity = "memberships", tolerance = 0, key = c("node", "edge"))
   first <- stats::aggregate(list(start = events$time), list(edge = events$hyperedge), min)
   expect_reference(hg_get(temporal, what = "edges"), first, reference = "independent: the event table",
-                   covers = c("temporal_hypergraph()", "hg_get.net_temporal_hypergraph()"), quantity = "hyperedge start",
+                   covers = c("hypergraph_temporal()", "hg_get.net_temporal_hypergraph()"), quantity = "hyperedge start",
                    tolerance = 0, key = "edge")
 })
 
@@ -72,7 +72,7 @@ test_that("growth counts per window and cumulatively equal the filtered event ta
 })
 
 test_that("a subset by size keeps the hyperedges of that size", {
-  hg <- group_hypergraph(events, node = "node", hyperedge = "hyperedge")
+  hg <- hypergraph_membership(events, node = "node", hyperedge = "hyperedge")
   sizes <- table(events$hyperedge)
   kept <- names(sizes)[sizes == 3L]
   expected <- subset(events, hyperedge %in% kept, select = c(node, hyperedge))

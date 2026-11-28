@@ -1,6 +1,6 @@
 skip_on_cran()
 
-# plot(temporal_hypergraph, type = "storyline"): one line per node from its
+# plot(hypergraph_temporal, type = "storyline"): one line per node from its
 # first to its last hyperedge, hyperedges as columns in order of start.
 
 .story_data <- function() {
@@ -14,7 +14,7 @@ skip_on_cran()
 }
 
 .story_tg <- function(data = .story_data()) {
-  temporal_hypergraph(data, node = "arbitrator", hyperedge = "case",
+  hypergraph_temporal(data, node = "arbitrator", hyperedge = "case",
                       start = "constituted", end = "concluded")
 }
 
@@ -44,7 +44,7 @@ test_that("columns are hyperedges in order of start and lines span first to last
 
 test_that("INVARIANT: the members of every hyperedge sit in adjacent rows", {
   argentina <- subset(icsid_tribunals, respondent == "Argentine Republic")
-  tg <- temporal_hypergraph(argentina, node = "arbitrator", hyperedge = "case",
+  tg <- hypergraph_temporal(argentina, node = "arbitrator", hyperedge = "case",
                             start = "constituted", end = "concluded")
   p <- plot(tg, type = "storyline", top = 12)
   hits <- .story_layer(p, "GeomPoint")[[1L]]$data
@@ -152,7 +152,7 @@ test_that("INVARIANT: no two of the first 72 lines share colour and shape", {
 
 test_that("width_by = \"degree\" widens lines with the node's hyperedges", {
   argentina <- subset(icsid_tribunals, respondent == "Argentine Republic")
-  tg <- temporal_hypergraph(argentina, node = "arbitrator", hyperedge = "case",
+  tg <- hypergraph_temporal(argentina, node = "arbitrator", hyperedge = "case",
                             start = "constituted", end = "concluded")
   p <- plot(tg, type = "storyline", width_by = "degree")
   path_layer <- .story_layer(p, "GeomPath")[[1L]]
@@ -177,9 +177,9 @@ test_that("width_by = \"degree\" widens lines with the node's hyperedges", {
                class = "hypergraphs_bad_input")
 })
 
-test_that("window_hypergraph(collapse = FALSE) keeps every window in order", {
+test_that("hypergraph_window(collapse = FALSE) keeps every window in order", {
   steps <- list(c("plan", "monitor", "discuss", "plan", "adapt", "monitor"))
-  windows <- window_hypergraph(steps, window = 3, collapse = FALSE)
+  windows <- hypergraph_window(steps, window = 3, collapse = FALSE)
   expect_identical(colnames(windows$incidence), c("1-3", "2-4", "3-5", "4-6"))
   expect_identical(windows$edge_data$start, 1:4)
   expect_identical(windows$edge_data$end, 3:6)
@@ -189,19 +189,19 @@ test_that("window_hypergraph(collapse = FALSE) keeps every window in order", {
                    c(1, 1, 1))
   # plan occurs at steps 1 and 4; window 2-4 holds only the second
   expect_identical(unname(windows$incidence["plan", "2-4"]), 1)
-  two <- window_hypergraph(list(a = c("x", "y", "z"), b = c("z", "y", "x")),
+  two <- hypergraph_window(list(a = c("x", "y", "z"), b = c("z", "y", "x")),
                            window = 2, collapse = FALSE)
   expect_identical(colnames(two$incidence), c("a:1-2", "a:2-3", "b:1-2", "b:2-3"))
-  expect_error(window_hypergraph(steps, window = 3, collapse = FALSE,
+  expect_error(hypergraph_window(steps, window = 3, collapse = FALSE,
                                  min_weight = 2),
                class = "hypergraphs_bad_input")
   # the default still collapses identical sets
-  expect_identical(window_hypergraph(steps, window = 3)$params$collapse, NULL)
+  expect_identical(hypergraph_window(steps, window = 3)$params$collapse, NULL)
 })
 
 test_that("a hypergraph of ordered windows plots as a storyline", {
   steps <- list(c("plan", "monitor", "discuss", "plan", "adapt", "monitor"))
-  windows <- window_hypergraph(steps, window = 3, collapse = FALSE)
+  windows <- hypergraph_window(steps, window = 3, collapse = FALSE)
   p <- plot(windows, type = "storyline", top = NULL)
   expect_s3_class(p, "ggplot")
   # columns in stored window order, named by default

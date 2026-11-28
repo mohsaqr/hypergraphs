@@ -6,7 +6,7 @@ testthat::skip_on_cran()
     member = c("a", "b", "c", "b", "c", "d", "d", "e"),
     event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3")
   )
-  hg <- group_hypergraph(dat, "member", "event", sparse = sparse)
+  hg <- hypergraph_membership(dat, "member", "event", sparse = sparse)
   hg$edge_data <- data.frame(edge = c("e1", "e2", "e3"),
                              source = c("s1", "s1", "s2"),
                              stringsAsFactors = FALSE)
@@ -46,7 +46,7 @@ test_that("hg_subset by hyperedge attribute uses the edge metadata", {
   expect_identical(kept$nodes, c("a", "b", "c", "d", "e"))
   both <- hg_subset(.subset_fixture(), where = list(source = c("s1", "s2")))
   expect_identical(both$n_hyperedges, 3L)
-  no_source <- group_hypergraph(
+  no_source <- hypergraph_membership(
     data.frame(member = c("a", "b"), event = "e1"), "member", "event"
   )
   expect_error(hg_subset(no_source, where = c(source = "s1")), class = "hypergraphs_bad_input")
@@ -60,7 +60,7 @@ test_that("a where value that no hyperedge takes is an error, not an empty resul
   expect_error(hg_subset(.subset_fixture(), where = list(source = c("s1", "s9"))),
                class = "hypergraphs_bad_input")
   # the message offers the close values of the attribute
-  tribunals <- group_hypergraph(icsid_tribunals, node = "arbitrator",
+  tribunals <- hypergraph_membership(icsid_tribunals, node = "arbitrator",
                                 hyperedge = "case")
   err <- tryCatch(hg_subset(tribunals, where = list(respondent = "Argentina")),
                   hypergraphs_bad_input = identity)
@@ -99,7 +99,7 @@ test_that("hg_subset rejects unknown names and empty selectors", {
 
 test_that("hg_subset() keeps the window counts aligned with the hyperedges", {
   sessions <- list(c("a", "a", "b", "c", "a", "b"), c("a", "b", "c", "d"))
-  hg <- window_hypergraph(sessions, window = 3)
+  hg <- hypergraph_window(sessions, window = 3)
   kept <- hg_subset(hg, size = 3)
   expect_length(kept$window_counts, kept$n_hyperedges)
   full <- hg_get(hg)
@@ -113,7 +113,7 @@ test_that("hg_subset(component = \"largest\") keeps the largest connected compon
     member = c("a", "b", "c", "b", "c", "d", "x", "y"),
     event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3")
   )
-  hg <- group_hypergraph(dat, node = "member", hyperedge = "event")
+  hg <- hypergraph_membership(dat, node = "member", hyperedge = "event")
   big <- hg_subset(hg, component = "largest")
   expect_setequal(big$nodes, c("a", "b", "c", "d"))
   expect_setequal(big$params$subset$removed, c("x", "y"))

@@ -27,7 +27,7 @@ labels it raises \code{hypergraphs_bad_input}.}
 
 \item{edge_weights}{Positive hyperedge weights (one per hyperedge, or one
 value recycled). \code{NULL} uses the window counts of a
-\code{\link[=window_hypergraph]{window_hypergraph()}}, else unit weights.}
+\code{\link[=hypergraph_window]{hypergraph_window()}}, else unit weights.}
 
 \item{what}{\code{"score"} (default; one row) or \code{"communities"} (one row per
 community; its \code{modularity} column sums to the score).}
@@ -74,7 +74,7 @@ dat <- data.frame(
              "c", "x"),
   edge = c(rep(paste0("e", 1:4), each = 3), "e5", "e5")
 )
-h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 split <- data.frame(node = c("a", "b", "c", "x", "y", "z"),
                     community = c(1, 1, 1, 2, 2, 2))
 hg_modularity(h, split)

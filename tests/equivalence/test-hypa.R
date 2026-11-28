@@ -176,7 +176,7 @@ test_that("hypa() of a hypergraph equals the documented hypergeometric null of i
   sets <- c(lapply(seq_len(40L), \(i) sample(nodes, sample(2:4, 1L), prob = rep(c(3, 1), c(4L, 10L)))),
             rep(list(c("v05", "v06")), 6L))
   memberships <- data.frame(member = unlist(sets), edge = sprintf("e%02d", rep(seq_along(sets), lengths(sets))))
-  found <- hypa(group_hypergraph(memberships, node = "member", hyperedge = "edge"), min_count = 3L)
+  found <- hypa(hypergraph_membership(memberships, node = "member", hyperedge = "edge"), min_count = 3L)
   expected <- hn_reference(memberships, min_count = 3L)
   found <- data.frame(pair = paste(pmin(found$from, found$to), pmax(found$from, found$to)),
                       subset(found, select = c(observed, expected, p_under, p_over)))

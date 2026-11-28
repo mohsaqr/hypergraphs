@@ -6,7 +6,7 @@
 # the weighted walk (damping 1) against HyperNetX.
 
 memberships <- ref_memberships()
-hg <- group_hypergraph(memberships, node = "node", hyperedge = "edge")
+hg <- hypergraph_membership(memberships, node = "node", hyperedge = "edge")
 
 test_that("clique eigenvector, PageRank and Katz centralities equal their closed forms", {
   incidence <- ref_incidence(memberships)
@@ -71,7 +71,7 @@ test_that("clique, Z- and H-eigenvector centralities of a 3-uniform hypergraph e
     "json.dump({'node': nodes, 'clique': [float(clique[n]) for n in nodes], 'Z': [float(z[n]) for n in nodes],",
     "           'H': [float(h[n]) for n in nodes]}, open(sys.argv[2], 'w'))")
   theirs <- as.data.frame(ref_python_run(script, as.list(uniform)))
-  ours <- hg_centrality(group_hypergraph(uniform, node = "node", hyperedge = "edge"), type = c("clique", "Z", "H"),
+  ours <- hg_centrality(hypergraph_membership(uniform, node = "node", hyperedge = "edge"), type = c("clique", "Z", "H"),
                         tol = 1e-12, max_iter = 10000L)
   # Eigenvectors are defined up to scale: both sides are divided by their sum before the comparison.
   to_shares <- \(table) data.frame(node = table$node, clique = table$clique / sum(table$clique),
@@ -98,7 +98,7 @@ test_that("the stationary distribution of the weighted walk equals HyperNetX's g
     "pi = [float(v) for v in np.asarray(lc.get_pi(P)).ravel()]",
     "json.dump({'node': [str(i) for i in idx], 'pagerank': pi}, open(sys.argv[2], 'w'))")
   theirs <- as.data.frame(ref_python_run(script, as.list(weighted)))
-  ours <- hg_pagerank(group_hypergraph(weighted, node = "vertex", hyperedge = "edge", weight = "w"), damping = 1,
+  ours <- hg_pagerank(hypergraph_membership(weighted, node = "vertex", hyperedge = "edge", weight = "w"), damping = 1,
                       tol = 1e-15, max_iter = 100000L)
   # A power iteration stopped at 1e-15 against an eigen-solver: the tolerance of the standing battery.
   expect_reference(ours, theirs, reference = "hypernetx", covers = "hg_pagerank()",

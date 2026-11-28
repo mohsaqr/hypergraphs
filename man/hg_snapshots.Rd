@@ -2,6 +2,8 @@
 % Please edit documentation in R/hypergraph_temporal.R
 \name{hg_snapshots}
 \alias{hg_snapshots}
+\alias{print.net_hg_snapshots}
+\alias{hg_get.net_hg_snapshots}
 \title{Extract a sequence of temporal-hypergraph snapshots}
 \usage{
 hg_snapshots(
@@ -14,9 +16,13 @@ hg_snapshots(
   at = NULL,
   multiedges = TRUE
 )
+
+\method{print}{net_hg_snapshots}(x, n = 10L, ...)
+
+\method{hg_get}{net_hg_snapshots}(x, what = NULL, ...)
 }
 \arguments{
-\item{x}{A \code{\link[=temporal_hypergraph]{temporal_hypergraph()}}.}
+\item{x}{A \code{net_hg_snapshots} list (for \code{print} and \code{hg_get}).}
 
 \item{start, end}{Bounds of the measured period, as numbers on the
 hypergraph's clock or dates for a calendar hypergraph. Default: the
@@ -37,11 +43,23 @@ measures the whole period as one window.}
 \item{multiedges}{Keep distinct edge identities with identical member sets?
 \code{TRUE} matches a multi-hypergraph; \code{FALSE} collapses them to one edge and
 records their counts in \code{edge_multiplicity}.}
+
+\item{n}{Number of snapshots to print. Default \code{10}.}
+
+\item{...}{Ignored.}
 }
 \value{
 A named list of \code{net_hg} objects with class
 \code{net_hg_snapshots}, named by the window starts on the
 hypergraph's clock.
+
+\code{print()} returns \code{x} invisibly, after printing the number of
+snapshots, the window and one row per snapshot for the first \code{n}.
+
+\code{hg_get()} returns a base data.frame with one row per snapshot:
+\code{snapshot} (its name in the list), \code{time} (the window start on the
+hypergraph's clock), \code{datetime} for a calendar hypergraph, \code{n_nodes},
+\code{n_hyperedges} and \code{n_distinct_sets}.
 }
 \description{
 Snapshots on a measurement grid with Dynet's meaning: \code{start} and \code{end}
@@ -56,7 +74,7 @@ seats <- data.frame(
   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
   constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
 )
-thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 yearly <- hg_snapshots(thg, step = 2)
 names(yearly)

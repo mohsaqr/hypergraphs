@@ -140,7 +140,7 @@
 #' Build a weighted hypergraph from a text corpus
 #'
 #' Tokenizes a corpus (base R, deterministic) and builds a weighted
-#' hypergraph (a [group_hypergraph()] object with a text layer), in one of
+#' hypergraph (a [hypergraph_membership()] object with a text layer), in one of
 #' three constructions:
 #'
 #' * `construction = "bag"` (default): the document-word incidence. With
@@ -158,7 +158,7 @@
 #'   moves one token at a time (a document shorter than `window` forms one
 #'   whole-document window); `"tumbling"` uses consecutive chunks, trailing
 #'   partial chunk included. This is the text front end of
-#'   [window_hypergraph()]: on token sequences with no repeated word inside
+#'   [hypergraph_window()]: on token sequences with no repeated word inside
 #'   a window, the two constructions produce the same incidence matrix
 #'   (tested), with the hyperedges here named by their word content. They
 #'   differ only at the edges of the definition -- a document shorter than
@@ -258,7 +258,7 @@
 #'   the null test currently require the dense representation.
 #'
 #' @return An object of class `c("text_hypergraph", "net_hg")` -- a
-#'   [group_hypergraph()] hypergraph accepted by every hypergraphs
+#'   [hypergraph_membership()] hypergraph accepted by every hypergraphs
 #'   hypergraph verb and by [hg_measures()], [hg_centrality()],
 #'   [hg_cluster()], and [hg_classify()] -- with a `text` field recording the
 #'   corpus tables. Use [hg_get.text_hypergraph()] for the tidy
@@ -579,7 +579,7 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
                                     FUN = sum)
     sent_counts$w <- as.numeric(sent_counts$n)
     builder <- if (isTRUE(sparse)) .thg_sparse_bipartite else
-      group_hypergraph
+      hypergraph_membership
     hg <- builder(sent_counts, node = "word", hyperedge = "edge", weight = "w")
     weights <- data.frame(edge = sent_counts$edge, word = sent_counts$word,
                           weight = sent_counts$w)
@@ -611,7 +611,7 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
     win_counts <- stats::aggregate(n ~ edge + word, data = win_long,
                                    FUN = sum)
     win_counts$w <- as.numeric(win_counts$n)
-    hg <- group_hypergraph(win_counts, node = "word",
+    hg <- hypergraph_membership(win_counts, node = "word",
                                       hyperedge = "edge", weight = "w")
     weights <- data.frame(edge = win_counts$edge, word = win_counts$word,
                           weight = win_counts$w)
@@ -628,7 +628,7 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
     }
     stopifnot("internal: non-positive weights produced" = all(counts$w > 0))
     builder <- if (isTRUE(sparse)) .thg_sparse_bipartite else
-      group_hypergraph
+      hypergraph_membership
     hg <- if (identical(nodes, "doc")) {
       builder(counts, node = "doc", hyperedge = "word", weight = "w")
     } else {

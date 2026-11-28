@@ -34,8 +34,8 @@ its simplices. Constructor \code{\link[=simplicial]{simplicial()}}; measures \co
 \code{\link[=hg_wasserstein]{hg_wasserstein()}}.}
 \item{Hypergraphs}{A hyperedge is an arbitrary set of nodes, and its
 subsets need not be hyperedges. The main constructor \code{\link[=hypergraph]{hypergraph()}}
-selects one of \code{\link[=group_hypergraph]{group_hypergraph()}}, \code{\link[=window_hypergraph]{window_hypergraph()}},
-\code{\link[=network_hypergraph]{network_hypergraph()}} and \code{\link[=temporal_hypergraph]{temporal_hypergraph()}} from its input;
+selects one of \code{\link[=hypergraph_membership]{hypergraph_membership()}}, \code{\link[=hypergraph_window]{hypergraph_window()}},
+\code{\link[=hypergraph_cliques]{hypergraph_cliques()}} and \code{\link[=hypergraph_temporal]{hypergraph_temporal()}} from its input;
 \code{\link[=knn_hypergraph]{knn_hypergraph()}}, \code{\link[=dual_hypergraph]{dual_hypergraph()}}, \code{\link[=random_hypergraph]{random_hypergraph()}} and
 \code{\link[=hg_subset]{hg_subset()}} build further hypergraphs. Descriptive measures
 \code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_representations]{hg_representations()}}, \code{\link[=hg_edges]{hg_edges()}},
@@ -82,7 +82,7 @@ named arguments \code{sort_by} and \code{top} order and shorten it.
 
 A text hypergraph is a hypergraph, so every hypergraph function accepts
 it. \code{\link[=simplicial]{simplicial()}} with \code{type = "pathway"} builds a simplicial complex
-from a memory network, and \code{\link[=window_hypergraph]{window_hypergraph()}} builds a hypergraph from
+from a memory network, and \code{\link[=hypergraph_window]{hypergraph_window()}} builds a hypergraph from
 the same sequences. \code{\link[=pairwise_network]{pairwise_network()}} projects a hypergraph to a
 pairwise network. \code{\link[=hg_sequences]{hg_sequences()}} turns a clustered corpus into
 sequences for the memory family.

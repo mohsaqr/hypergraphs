@@ -25,14 +25,14 @@ planted_hypergraph <- function(seed, n_nodes = 24L, n_edges = 70L, k = 3L) {
 }
 
 memberships <- planted_hypergraph(7L)
-hg <- group_hypergraph(memberships, node = "member", hyperedge = "edge")
+hg <- hypergraph_membership(memberships, node = "member", hyperedge = "edge")
 nodes <- hg_get(hg, what = "nodes")$node
 ks <- 2:4
 n_boot <- 30L
 drawn_size <- floor(0.5 * length(nodes))
 
 #' The documented restriction: every hyperedge restricted to the drawn nodes, hyperedges left empty dropped
-restrict <- function(drawn) group_hypergraph(memberships[memberships$member %in% drawn, ], node = "member", hyperedge = "edge")
+restrict <- function(drawn) hypergraph_membership(memberships[memberships$member %in% drawn, ], node = "member", hyperedge = "edge")
 
 #' The partition of the drawn nodes by hg_cluster(), clusters numbered by first appearance in the drawn order
 partition <- function(drawn, k, seed) {

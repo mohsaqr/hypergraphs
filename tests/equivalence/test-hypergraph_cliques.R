@@ -1,4 +1,4 @@
-# network_hypergraph(type = "clique"): a network's cliques as hyperedges, of sizes 2 (its edges, when
+# hypergraph_cliques(type = "clique"): a network's cliques as hyperedges, of sizes 2 (its edges, when
 # include_pairwise = TRUE) up to max_size. Reference: igraph::cliques() on the same network, and every node
 # triple tested in base R.
 
@@ -23,9 +23,9 @@ test_that("hyperedges of sizes 2 to 4 equal igraph's cliques", {
     adjacency <- random_network(seed)
     graph <- igraph::graph_from_adjacency_matrix(adjacency, mode = "undirected")
     cliques <- lapply(igraph::cliques(graph, min = 2, max = 4), \(clique) igraph::V(graph)$name[clique])
-    ours <- hg_get(network_hypergraph(adjacency, type = "clique", include_pairwise = TRUE, max_size = 4L), what = "edges")
+    ours <- hg_get(hypergraph_cliques(adjacency, type = "clique", include_pairwise = TRUE, max_size = 4L), what = "edges")
     expect_reference(transform(ours, present = TRUE), as_sets(cliques), reference = "igraph",
-                     covers = "network_hypergraph()", quantity = sprintf("network %d, cliques of 2 to 4 nodes", seed),
+                     covers = "hypergraph_cliques()", quantity = sprintf("network %d, cliques of 2 to 4 nodes", seed),
                      tolerance = 0, key = "members")
   }))
 })
@@ -35,8 +35,8 @@ test_that("hyperedges of three nodes equal the triangles found by testing every 
   nodes <- rownames(adjacency)
   triples <- utils::combn(nodes, 3L, simplify = FALSE)
   triangles <- Filter(\(triple) all(adjacency[triple, triple][upper.tri(diag(3L))] > 0), triples)
-  ours <- hg_get(network_hypergraph(adjacency, type = "clique", include_pairwise = FALSE, max_size = 3L), what = "edges")
+  ours <- hg_get(hypergraph_cliques(adjacency, type = "clique", include_pairwise = FALSE, max_size = 3L), what = "edges")
   expect_reference(transform(ours, present = TRUE), as_sets(triangles),
-                   reference = "independent: every node triple tested, base R", covers = "network_hypergraph()",
+                   reference = "independent: every node triple tested, base R", covers = "hypergraph_cliques()",
                    quantity = "triangles", tolerance = 0, key = "members")
 })

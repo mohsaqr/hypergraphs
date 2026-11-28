@@ -91,7 +91,7 @@
 #'   table and raises one `hypergraphs_no_converge` warning.
 #' @param edge_weights For `type = "irmm"`: initial positive hyperedge
 #'   weights (one per hyperedge, or one value recycled). `NULL` uses the
-#'   window counts of a [window_hypergraph()], else unit weights.
+#'   window counts of a [hypergraph_window()], else unit weights.
 #' @param parallel Logical. Run the `n_runs` independent runs with
 #'   `parallel::mclapply` (not on Windows, where they run serially).
 #'   Default `FALSE`. Every run is seeded by its own entry of `seeds`, so
@@ -143,7 +143,7 @@
 #'   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
 #'   edge = rep(paste0("e", 1:4), each = 3)
 #' )
-#' h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+#' h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 #' if (requireNamespace("igraph", quietly = TRUE)) {
 #'   fit <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
 #'   hg_get(fit)
@@ -328,7 +328,7 @@ hg_communities.net_hg <- function(x, n_runs = 50L, trials = 100L,
 #'   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
 #'   edge = rep(paste0("e", 1:4), each = 3)
 #' )
-#' h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+#' h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 #' if (requireNamespace("igraph", quietly = TRUE)) {
 #'   multi <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
 #'   binary <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2,
@@ -581,14 +581,15 @@ print.hg_communities <- function(x, n = 10L, ...) {
 #' @return `hg_get()`: a base data.frame. Raises `hypergraphs_bad_input`
 #'   for `converged` or `sort_by` with a table other than `"runs"`, or
 #'   `converged` with an Infomap fit. `print()`: `x`, invisibly.
-#'   `plot()`: the cograph plot of the projection, coloured by the medoid
-#'   communities.
+#'   `plot()`: `x`, invisibly, after plotting the projection in the style
+#'   of [plot.net_hg_pairwise()] with each medoid community drawn as a
+#'   shaded region around its nodes and a key below.
 #' @examples
 #' dat <- data.frame(
 #'   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
 #'   edge = rep(paste0("e", 1:4), each = 3)
 #' )
-#' h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+#' h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 #' if (requireNamespace("igraph", quietly = TRUE)) {
 #'   fit <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
 #'   hg_get(fit, what = "runs")
@@ -651,9 +652,16 @@ hg_get.hg_communities <- function(x, what = c("medoid", "partitions", "runs",
 #' @rdname hg_get.hg_communities
 #' @export
 plot.hg_communities <- function(x, ...) {
-  membership <- x$medoid$community[match(rownames(x$projection), x$medoid$node)]
-  cograph::splot(x$projection, groups = membership,
-                 directed = isTRUE(x$params$directed), ...)
+  nodes <- rownames(x$projection)
+  membership <- x$medoid$community[match(nodes, x$medoid$node)]
+  communities <- split(nodes, membership)
+  names(communities) <- sprintf("Community %s (%d)", names(communities),
+                                lengths(communities))
+  # the pairwise theme, each community a shaded region around its nodes
+  .hg_pairwise_draw(x$projection, directed = isTRUE(x$params$directed),
+                    regions = communities,
+                    key_title = "Communities (number of nodes)", ...)
+  invisible(x)
 }
 
 #' Quality of a projected-hypergraph partition
@@ -689,7 +697,7 @@ plot.hg_communities <- function(x, ...) {
 #'   meeting = c("m1", "m1", "m1", "m2", "m2", "m2", "m3", "m3", "m3",
 #'               "m4", "m4")
 #' )
-#' hg <- group_hypergraph(meetings, node = "member", hyperedge = "meeting")
+#' hg <- hypergraph_membership(meetings, node = "member", hyperedge = "meeting")
 #' groups <- c(a = "A", b = "A", c = "A", x = "B", y = "B", z = "B")
 #' hg_community_quality(hg, groups)
 #' @export

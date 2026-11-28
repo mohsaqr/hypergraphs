@@ -52,10 +52,10 @@ for the sparse spectral computations. Sentence embeddings need the optional
 | Function | Method | Reference |
 |---|---|---|
 | `hypergraph()` | Main constructor: selects one of the constructors below from its input | Battiston et al. (2020) |
-| `group_hypergraph()` | Hyperedges from group memberships or from the most frequent sets | Perc et al. (2013) |
-| `window_hypergraph()` | Hyperedges from sliding windows over sequences | Ding et al. (2020) |
-| `network_hypergraph()` | Hyperedges from the cliques of a network | Burgio et al. (2020) |
-| `temporal_hypergraph()`, `hg_snapshot()`, `hg_snapshots()`, `hg_growth()` | Interval and contact hypergraphs (`node`/`hyperedge` or `from`/`to`, calendar clocks, observation bounds), their active and cumulative snapshots, and growth over time | Coupette, Hartung & Katz (2024) |
+| `hypergraph_membership()` | Hyperedges from group memberships or from the most frequent sets | Perc et al. (2013) |
+| `hypergraph_window()` | Hyperedges from sliding windows over sequences | Ding et al. (2020) |
+| `hypergraph_cliques()` | Hyperedges from the cliques of a network | Burgio et al. (2020) |
+| `hypergraph_temporal()`, `hg_snapshot()`, `hg_snapshots()`, `hg_growth()` | Interval and contact hypergraphs (`node`/`hyperedge` or `from`/`to`, calendar clocks, observation bounds), their active and cumulative snapshots, and growth over time | Coupette, Hartung & Katz (2024) |
 | `knn_hypergraph()` | Hyperedges from the nearest neighbours in an embedding | Feng et al. (2019) |
 | `dual_hypergraph()` | Exchange of the roles of nodes and hyperedges | Berge (1989) |
 | `random_hypergraph()` | Uniform, regular, G(n, p) and stochastic block random hypergraphs | Marchette (2021) |
@@ -116,7 +116,7 @@ mg <- mogen(human_long, action = "code", actor = "session_id",
             time = "timestamp", max_order = 3)
 hg_get(mg, what = "paths", k = 3)          # counts of paths of length 3
 
-hg <- group_hypergraph(human_long, node = "code", hyperedge = "session_id")
+hg <- hypergraph_membership(human_long, node = "code", hyperedge = "session_id")
 hg_get(hg, what = "memberships")           # one row per node in a hyperedge
 ```
 
@@ -138,7 +138,7 @@ hg_centrality(net, sort_by = "pagerank")
 sc <- simplicial(net, type = "pathway")
 hg_betti(sc)
 
-hg <- group_hypergraph(human_long, node = "code", hyperedge = "session_id")
+hg <- hypergraph_membership(human_long, node = "code", hyperedge = "session_id")
 hg_centrality(hg, type = "pagerank")
 
 thg <- text_hypergraph(covid_abstracts, column = "abstract", id = "doc",

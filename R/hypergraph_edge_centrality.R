@@ -8,7 +8,7 @@
 #' then ordinary shortest-path vertex centralities on that graph. At `s = 1`
 #' these are the paper's hyperedge 1-betweenness and 1-closeness.
 #'
-#' @param hg A static `net_hg` or a [temporal_hypergraph()].
+#' @param hg A static `net_hg` or a [hypergraph_temporal()].
 #' @param s One or more positive integer intersection thresholds.
 #' @param measure Any of `"betweenness"` and `"closeness"`.
 #' @param normalized Use NetworkX/HypergraphX normalization: undirected
@@ -28,7 +28,7 @@
 #' hypergraphs. *Philosophical Transactions of the Royal Society A*,
 #' 382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 #' @examples
-#' h <- group_hypergraph(
+#' h <- hypergraph_membership(
 #'   data.frame(member = c("a", "b", "c", "b", "c", "d"),
 #'              event = rep(c("e1", "e2"), each = 3)),
 #'   node = "member", hyperedge = "event"

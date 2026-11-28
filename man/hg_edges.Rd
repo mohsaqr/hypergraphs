@@ -20,7 +20,7 @@ hg_edges(
 }
 \arguments{
 \item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}}, \code{\link[=knn_hypergraph]{knn_hypergraph()}}, any hypergraphs
-\code{net_hg}, or a \code{\link[=temporal_hypergraph]{temporal_hypergraph()}}.}
+\code{net_hg}, or a \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
 \item{what}{\code{"edges"} (default) for one row per hyperedge,
 \code{"distribution"} for the empirical distribution of \code{measure} across

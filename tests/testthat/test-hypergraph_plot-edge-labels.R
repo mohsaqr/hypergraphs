@@ -12,7 +12,7 @@ petal_hg <- function() {
               "gamma","gamma","gamma", "delta","delta","delta",
               "alpha","beta","gamma","delta")
   )
-  group_hypergraph(memberships, node = "actor", hyperedge = "group")
+  hypergraph_membership(memberships, node = "actor", hyperedge = "group")
 }
 
 edge_label_data <- function(p) {

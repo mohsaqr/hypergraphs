@@ -40,10 +40,12 @@
                              pinned = c(centred, rep(FALSE, m)),
                              padding = padding)
   } else {
-    layout <- match.arg(layout, c("spring", "circle"))
+    layout <- match.arg(layout, c("spring", "circle", "fan"))
     projection <- as.matrix(.hg_projection(hg, type = "clique",
                                            weighted = FALSE, what = "matrix"))
-    xy <- if (identical(layout, "spring")) {
+    xy <- if (identical(layout, "fan")) {
+      .thg_layout_fan(inc, centred)
+    } else if (identical(layout, "spring")) {
       .thg_layout_packed((projection != 0) * 1, seed = seed, pinned = centred,
                          padding = padding)
     } else if (any(centred)) {
@@ -235,6 +237,65 @@
   xy
 }
 
+# The fan layout: a layered drawing (Sugiyama, Tagawa & Toda 1981) whose
+# layers are the number of hyperedges that hold a node. The nodes every set
+# shares form the base row, and each layer above holds the nodes of fewer
+# sets, on an arc around the base, so nested sets open upwards like a fan and
+# the hull of a larger set reaches further from the base. Within a layer the
+# nodes are ordered by the first principal coordinate (Gower 1966) of their
+# rows of the incidence matrix, so that nodes held by the same sets sit side
+# by side; ties go by name. Only hyperedges of two or more members count,
+# those being the ones drawn as hulls. `centred` nodes are put in the base.
+.thg_layout_fan <- function(inc, centred = rep(FALSE, nrow(inc))) {
+  n <- nrow(inc)
+  held <- inc[, colSums(inc) >= 2L, drop = FALSE] * 1
+  degree <- rowSums(held)
+  degree[centred] <- Inf
+  layer <- match(degree, .ho_sort(unique(degree), decreasing = TRUE))
+  principal <- if (n > 2L && ncol(held) > 0L) {
+    jaccard <- as.matrix(stats::dist(held, method = "binary"))
+    jaccard[is.na(jaccard)] <- 0
+    stats::cmdscale(jaccard, k = 1L)[, 1L]
+  } else {
+    rep(0, n)
+  }
+  # cmdscale() returns NaN for a zero distance matrix
+  principal[!is.finite(principal)] <- 0
+  by_name <- rank(rownames(inc) %||% seq_len(n), ties.method = "first")
+  base <- layer == 1L
+  xy <- matrix(0, n, 2L)
+  # the base row, side by side
+  in_base <- which(base)[.ho_order(principal[base], by_name[base])]
+  xy[in_base, 1L] <- 0.25 * (seq_along(in_base) - (length(in_base) + 1) / 2)
+  # the other nodes on arcs above it: the layer sets the distance from the
+  # base, the principal coordinate the direction, so that nodes of the same
+  # sets point the same way and each set opens as a petal of the fan
+  above <- which(!base)
+  if (length(above)) {
+    # the coordinate scaled to the fan's span, centred on the vertical
+    pc <- principal[above]
+    width <- diff(range(pc))
+    turn <- if (width > 0) (pc - mean(range(pc))) / width else 0 * pc
+    angle <- pi / 2 - pi * 0.8 * turn
+    # nodes of one layer at least a fifth of pi apart, kept centred
+    angle <- unsplit(lapply(split(seq_along(above), layer[above]), function(i) {
+      o <- i[.ho_order(-angle[i], by_name[above][i])]
+      gap <- pi / 5
+      # walk down from the first angle, keeping each `gap` below the last
+      spaced <- Reduce(function(prev, cur) min(cur, prev - gap), angle[o],
+                       accumulate = TRUE)
+      spaced <- spaced + (mean(angle[o]) - mean(spaced))
+      out <- numeric(length(i))
+      out[match(o, i)] <- spaced
+      out
+    }), layer[above])
+    radius <- 0.45 * (layer[above] - 1)
+    xy[above, 1L] <- 1.3 * radius * cos(angle)
+    xy[above, 2L] <- radius * sin(angle)
+  }
+  xy
+}
+
 # Points evenly spaced on a circle for the flagged entries of `flag`, zero
 # elsewhere: an n x 2 matrix, so rings for disjoint flags add up.
 .thg_ring <- function(flag, radius = 1) {
@@ -391,12 +452,15 @@
   list(colours = unname(palette[as.character(values)]), palette = palette)
 }
 
-# Default node-label size for a hull plot that names `n` nodes: 4.2 mm up
+# Default node-label size for a hull plot that names `n` nodes: 3.2 mm up
 # to a dozen labels, then shrinking with sqrt(12 / n), the side of the area
 # each label can claim on a fixed canvas, to a floor of 2.2 mm (about 6 pt).
 .thg_label_size <- function(n) {
-  min(4.2, max(2.2, 4.2 * sqrt(12 / max(n, 1))))
+  min(3.2, max(2.2, 3.2 * sqrt(12 / max(n, 1))))
 }
+
+# The largest automatic node dot, in mm across.
+.thg_max_dot <- 7
 
 # The column of `edge_data` holding a frequency the package computed: the count of
 # each frequent set, and how often a text hyperedge occurs. `NULL` otherwise, also
@@ -415,7 +479,7 @@
 .thg_clock_columns <- function(x) {
   built <- if (inherits(x, "net_temporal_hypergraph") ||
                !is.null(x$params$temporal_mode) ||
-               (identical(x$params$source, "window_hypergraph") &&
+               (identical(x$params$source, "hypergraph_window") &&
                   isFALSE(x$params$collapse))) c("start", "end")
   unique(c(built, x$params$time, x$params$end))
 }
@@ -469,7 +533,7 @@
 #'
 #' `type = "storyline"` plots a hypergraph whose hyperedges have an order,
 #' such as the windows of one sequence from
-#' `window_hypergraph(collapse = FALSE)`, as a storyline (Tanahashi and Ma
+#' `hypergraph_window(collapse = FALSE)`, as a storyline (Tanahashi and Ma
 #' 2012): each hyperedge is a column, in stored order or by `sort_by`, and
 #' each of the busiest nodes a line that its hyperedges gather, laid out as
 #' for [plot.net_temporal_hypergraph()]. It takes `sort_by`, `edge_labels`
@@ -480,8 +544,13 @@
 #' bar joins the members of a hyperedge. Rows are ordered by decreasing
 #' hyperdegree, which a bar at the right of each row also shows, and columns
 #' by `sort_by`, then by their highest member row, so hyperedges that share
-#' the busiest nodes stand together. A bar above each column shows the
-#' hyperedge's size when sizes differ. Empty cells are grey points up to
+#' the busiest nodes stand together. For counted sets (`group`, `top` or
+#' `min_share`), the bar above each column is the number of the set's
+#' hyperedges (steps, sessions, ...), and the columns are ordered by it
+#' unless `sort_by` is given; when the sets are counted within several
+#' groups, the bar is the set's share of its group, so groups of different
+#' sizes are compared on one scale. For any other hypergraph the bar above
+#' each column shows the hyperedge's size when sizes differ. Empty cells are grey points up to
 #' 20,000 cells. Every hyperedge is a column, repeated sets included. The
 #' figure grows linearly with the number of hyperedges, so it stays legible
 #' where hulls overlap into one shape. It takes `color_by` (discrete values
@@ -494,11 +563,16 @@
 #'   first.
 #' @param layout `"bipartite"` (default; a Fruchterman-Reingold layout of the
 #'   star expansion, nodes and hyperedges placed together), `"spring"` (the
-#'   same on the clique projection), `"circle"`, or a data.frame with `node`,
+#'   same on the clique projection), `"circle"`, `"fan"`, or a data.frame with `node`,
 #'   `x` and `y` columns to reuse node coordinates across panels (hyperedges
 #'   then sit at the centroid of their members). The two force-directed
 #'   layouts place each connected component separately and pack the results;
-#'   a `layout` table is used exactly as given.
+#'   a `layout` table is used exactly as given. `"fan"` is a layered
+#'   drawing (Sugiyama et al. 1981) for nested sets: the nodes held by the
+#'   most sets form a base row, each layer above holds nodes of fewer sets,
+#'   and a node's direction from the base is its first principal coordinate
+#'   (Gower 1966) on the sets that hold it, so each set opens upwards as a
+#'   petal. `center` nodes join the base row.
 #' @param center Node names to place in the middle of the picture, such as
 #'   the outcome states every hyperedge ends in. Under `"bipartite"` and
 #'   `"spring"` they are held on a small ring at the centre while the rest of
@@ -511,20 +585,25 @@
 #'   caller's random number stream is left untouched.
 #' @param color_by Colour of the hulls: `NULL` (the frequency the package computed,
 #'   described above: the count of a frequent set or text hyperedge, the window counts of a
-#'   [window_hypergraph()], else one colour), `"size"`
+#'   [hypergraph_window()], else one colour), `"size"`
 #'   (hyperedge cardinality, one Okabe-Ito colour per size), `"weight"`
-#'   (the hyperedge weights of a [window_hypergraph()], the number of
+#'   (the hyperedge weights of a [hypergraph_window()], the number of
 #'   windows behind each hyperedge), the name of a column in the
 #'   edge metadata (`x$edge_data`), a vector named by hyperedge, or a vector
 #'   with one value per hyperedge. Character or factor values get the
 #'   Okabe-Ito palette; numeric values a sequential scale built from it. A
 #'   hyperedge whose value is missing is drawn grey.
 #' @param linetype_by Outline line type of the hulls, resolved like
-#'   `color_by`; discrete only.
+#'   `color_by`. A discrete variable gets one line type per value. A numeric
+#'   one, such as the `count` of a set, ranks the hyperedges: the largest value
+#'   is solid and the next ones dashed, dotted, dot-dashed, long-dashed and
+#'   two-dashed (more than six values are split by rank into six classes).
+#'   A numeric line type has no legend, the colour scale showing the values.
 #' @param dismantled Draw one panel per hyperedge instead of one figure with
-#'   every hull overlaid (default `FALSE`). All panels share the layout, so
-#'   positions are comparable; each panel greys out the non-members and is
-#'   titled with its hyperedge name. `edge_labels` does not apply.
+#'   every hull overlaid (default `FALSE`), with
+#'   [cograph::plot_simplicial()]: the nodes in a circle and each panel's
+#'   hyperedge a blob around its members, titled by them. Counted sets are
+#'   ordered by their count. `edge_labels` does not apply.
 #' @param ncol Columns in the panel grid when `dismantled = TRUE`
 #'   (default: roughly square).
 #' @param edge_labels Name the hyperedges on the figure. `FALSE` (default)
@@ -540,9 +619,9 @@
 #' @param labels `TRUE` (default) writes the node names, `FALSE` writes
 #'   none, and a character vector named by node replaces the names shown.
 #' @param label_size Text size of the node labels, in mm. `NULL` (default)
-#'   scales it to the number of labelled nodes `n`: `4.2` up to 12 labels,
-#'   then `4.2 * sqrt(12 / n)`, the side of the area each label can claim,
-#'   down to a floor of `2.2` (reached at 44 labels). A number is used as
+#'   scales it to the number of labelled nodes `n`: `3.2` up to 12 labels,
+#'   then `3.2 * sqrt(12 / n)`, the side of the area each label can claim,
+#'   down to a floor of `2.2` (reached at 25 labels). A number is used as
 #'   given. With `type = "incidence"` it sizes the row names instead.
 #' @param node_size Point size of the nodes (default `2.5`).
 #' @param detail How much of the hull's shape the smoothing keeps: the width,
@@ -550,12 +629,14 @@
 #'   default `5` gives rounded, tapering petals; `3` is rounder still, `8`
 #'   stays close to the members, and `Inf` plots the unsmoothed rounded hull.
 #' @param outline Outline colour: `"white"` (default) gives seams that part
-#'   overlapping hyperedges; `"fill"` outlines each hyperedge in its own
+#'   overlapping hyperedges, and a translucent dark grey is the default with
+#'   `linetype_by` so the line types show; `"fill"` outlines each hyperedge in its own
 #'   colour (pair it with a lower `alpha`, e.g. `0.15`); any other colour is
 #'   used as given.
 #' @param alpha Fill transparency (default `0.5`); the outline is always
 #'   plotted at full strength.
-#' @param linewidth Width of the outlines (default `1.1`).
+#' @param linewidth Width of the outlines (default `1.1`, or `0.3` with
+#'   `linetype_by`).
 #' @param padding Room around the member positions as a fraction of the layout
 #'   extent (default `0.045`). It also sets how far apart the layout packs
 #'   disconnected components, so that two components' pebbles never touch and
@@ -571,7 +652,7 @@
 #'   hypergraph needs a non-negative value; names that are not nodes are
 #'   skipped, so one table serves every [hg_subset()]. Without `direction`
 #'   the nodes are points whose area follows the value
-#'   ([ggplot2::scale_size_area()], largest 10 mm), with a size legend, and
+#'   ([ggplot2::scale_size_area()], largest 7 mm), with a size legend, and
 #'   each label sits just above its dot. With `direction` they are circles in
 #'   data units (the figure has a fixed 1:1 aspect): the largest has a radius
 #'   of 4% of the layout extent and none is smaller than 30% of that radius,
@@ -640,7 +721,7 @@
 #'   `legend_title` is given), follows the number in each title box, and
 #'   names the node area ("trials with the event") and the transition
 #'   widths. `NULL` (default) is the unit the hypergraph records
-#'   (`"sequences"` for [group_hypergraph()] of a clustering), else those
+#'   (`"sequences"` for [hypergraph_membership()] of a clustering), else those
 #'   texts stay generic.
 #' @param pieces How the bipartite layout places a hypergraph that falls into
 #'   disconnected pieces: `"packed"` (default; pieces are laid out one by
@@ -655,7 +736,7 @@
 #'   units (the layout spans 0 to 1; default `0.06`).
 #' @param group Draw one group only: the name of a value of the hyperedges'
 #'   `group` attribute (a hypergraph of counted sets with a single group is
-#'   drawn as that group without it), such as `"Cluster 1"` of a [group_hypergraph()] built
+#'   drawn as that group without it), such as `"Cluster 1"` of a [hypergraph_membership()] built
 #'   from a clustering of sequences. Only that group's hyperedges and their
 #'   members are plotted; for clustered sequences each node is sized by the
 #'   sequences of the group containing it (unless `node_sizes` is given),
@@ -703,7 +784,16 @@
 #' `dismantled = TRUE`; with `type = "incidence"`, any argument of the hull
 #' plot other than those listed in Details, and `sort_by` with
 #' `type = "hulls"`.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
+#' @references Gower, J. C. (1966). Some distance properties of latent root
+#'   and vector methods used in multivariate analysis. *Biometrika*, 53(3-4),
+#'   325-338. \doi{10.1093/biomet/53.3-4.325}
+#'
+#'   Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
+#'   understanding of hierarchical system structures. *IEEE Transactions on
+#'   Systems, Man, and Cybernetics*, 11(2), 109-125.
+#'   \doi{10.1109/TSMC.1981.4308636}
+#'
+#'   Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
 #'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
 #'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 #'
@@ -724,7 +814,7 @@
 #'   member = c("a", "b", "c", "b", "c", "d", "d", "e", "f"),
 #'   event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e4")
 #' )
-#' hg <- group_hypergraph(dat, node = "member", hyperedge = "event")
+#' hg <- hypergraph_membership(dat, node = "member", hyperedge = "event")
 #' plot(hg, color_by = "size", edge_labels = TRUE)
 #' plot(hg, detail = Inf, outline = "fill", alpha = 0.15)
 #' plot(hg, center = c("b", "c"))
@@ -734,11 +824,11 @@
 #' # the windows of one sequence, in order, as a storyline
 #' steps <- list(c("plan", "monitor", "discuss", "plan", "adapt", "monitor",
 #'                 "discuss", "consensus"))
-#' windows <- window_hypergraph(steps, window = 3, collapse = FALSE)
+#' windows <- hypergraph_window(steps, window = 3, collapse = FALSE)
 #' plot(windows, type = "storyline", top = NULL)
 #'
 #' # tribunals in claims against Argentina, one column per tribunal by date
-#' tribunals <- group_hypergraph(icsid_tribunals, node = "arbitrator",
+#' tribunals <- hypergraph_membership(icsid_tribunals, node = "arbitrator",
 #'                               hyperedge = "case")
 #' argentina <- hg_subset(tribunals,
 #'                        where = list(respondent = "Argentine Republic"),
@@ -747,7 +837,7 @@
 #'      sort_by = "constituted")
 #'
 #' # disconnected pieces are laid out separately and packed
-#' apart <- group_hypergraph(
+#' apart <- hypergraph_membership(
 #'   data.frame(member = c("a", "b", "c", "b", "c", "d", "x", "y", "z"),
 #'              event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e3")),
 #'   node = "member", hyperedge = "event"
@@ -772,13 +862,13 @@
 #'   state = c("Wrong", "Hint", "Retry", "Wrong", "Question", "Retry"),
 #'   trials = c(120, 120, 120, 80, 80, 80)
 #' )
-#' trial_groups <- group_hypergraph(members, node = "state", hyperedge = "group")
+#' trial_groups <- hypergraph_membership(members, node = "state", hyperedge = "group")
 #' event_trials <- data.frame(state = c("Wrong", "Hint", "Question", "Retry"),
 #'                            trials = c(200, 120, 80, 190))
 #' plot(trial_groups, color_by = "trials", titles = "trials", unit = "trials",
 #'      node_sizes = event_trials)
 #' @export
-plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
+plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle", "fan"),
                                 center = NULL, seed = 1L, color_by = NULL,
                                 linetype_by = NULL,
                                 labels = TRUE, label_size = NULL,
@@ -872,7 +962,8 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
   if (!is.null(group)) {
     selected <- .thg_select_group(x, group)
     x <- selected$hypergraph
-    node_sizes <- node_sizes %||% selected$node_sizes
+    # the automatic sizes are left out of the panels of a dismantled view
+    if (!isTRUE(dismantled)) node_sizes <- node_sizes %||% selected$node_sizes
     # one group's sets are told apart by their members and the subtitle, as
     # in a table of the group's sets; title boxes would crowd the pebbles
     titles <- titles %||% FALSE
@@ -891,6 +982,12 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
       detail <= 0) {
     .thg_bad_input("`detail` must be a positive number (Inf for no smoothing)")
   }
+  # white seams hide a dash pattern: line types are drawn dark by default
+  if (missing(outline) && !is.null(linetype_by)) {
+    outline <- grDevices::adjustcolor("#333333", alpha.f = 0.55)
+  }
+  # a dark patterned outline reads at half the width of a white seam
+  if (missing(linewidth) && !is.null(linetype_by)) linewidth <- 0.3
   if (!identical(outline, "fill")) {
     .thg_check_string(outline, "outline", colour = TRUE)
   }
@@ -1009,7 +1106,26 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
     fill <- factor(fill, levels = .ho_sort(unique(fill[lengths(x$hyperedges) >= 2L])))
   }
   ltype <- .thg_edge_aesthetic(x, linetype_by, "linetype_by")
-  if (!is.null(ltype) && is.numeric(ltype)) ltype <- as.character(ltype)
+  # a numeric line type ranks the hyperedges: the largest value is drawn
+  # solid and each smaller one with the next line type, so the eye reads the
+  # order of the frequencies from the outlines
+  ranked_ltype <- !is.null(ltype) && is.numeric(ltype)
+  if (ranked_ltype) {
+    ranked <- .ho_sort(unique(ltype[!is.na(ltype)]), decreasing = TRUE)
+    # six line types: more values are split by rank into six classes, each
+    # labelled with its range, so no line type stands for two classes
+    class_of <- if (length(ranked) <= length(.thg_linetypes)) {
+      seq_along(ranked)
+    } else {
+      ceiling(seq_along(ranked) * length(.thg_linetypes) / length(ranked))
+    }
+    shown <- function(v) format(v, big.mark = ",", trim = TRUE)
+    class_labels <- vapply(split(ranked, class_of), function(v) {
+      if (length(v) == 1L) shown(v) else sprintf("%s-%s", shown(min(v)), shown(max(v)))
+    }, character(1L))
+    ltype <- factor(class_labels[class_of[match(ltype, ranked)]],
+                    levels = class_labels)
+  }
 
   shown <- if (isTRUE(labels)) {
     x$nodes
@@ -1062,6 +1178,9 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
     (if (is.factor(ltype)) levels(ltype) else .ho_sort(unique(as.character(ltype))))
   ltype_map <- if (is.null(ltype)) NULL else
     stats::setNames(rep_len(.thg_linetypes, length(ltype_levels)), ltype_levels)
+  # a ranked (numeric) line type repeats what the colour scale already shows:
+  # it orders the outlines and gets no legend of its own
+  if (!is.null(ltype_map)) attr(ltype_map, "ranked") <- ranked_ltype
   if (!is.null(fill_map)) {
     attr(fill_map, "title") <- legend_title %||%
       (if (!is.null(unit)) tools::toTitleCase(unit)) %||%
@@ -1089,6 +1208,9 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
     ring
   }))
   hulls$hyperedge <- factor(hulls$hyperedge, levels = drawn_names)
+  if (!is.null(ltype_map)) {
+    hulls$linetype <- factor(hulls$linetype, levels = names(ltype_map))
+  }
   if (!is.null(fill_map$palette)) {
     hulls$value <- factor(as.character(hulls$value),
                           levels = names(fill_map$palette))
@@ -1099,48 +1221,26 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
   node_ink <- "#2B2B2B"
 
   if (isTRUE(dismantled)) {
-    # every panel repeats the full node set; members are inked, the rest grey
-    panel_nodes <- do.call(rbind, lapply(drawn, function(k) {
-      member <- seq_len(x$n_nodes) %in% x$hyperedges[[k]]
-      data.frame(node_data, hyperedge = edge_names[k], member = member,
-                 stringsAsFactors = FALSE)
-    }))
-    panel_nodes$hyperedge <- factor(panel_nodes$hyperedge, levels = drawn_names)
-    # separate layers, not a per-row colour vector: faceting reorders rows,
-    # and a constant vector does not travel with them
-    members_only <- panel_nodes[panel_nodes$member, , drop = FALSE]
-    p <- .thg_hull_layers(ggplot2::ggplot(), hulls, fill_map, ltype_map, alpha,
-                          linewidth, outline) +
-      ggplot2::geom_point(
-        data = panel_nodes[!panel_nodes$member, , drop = FALSE],
-        mapping = ggplot2::aes(x = .data$x, y = .data$y),
-        colour = "#C8C8C8", size = node_size * 0.7
-      ) +
-      ggplot2::geom_point(
-        data = members_only,
-        mapping = ggplot2::aes(x = .data$x, y = .data$y),
-        shape = 21, fill = node_ink, colour = "white", stroke = 0.5,
-        size = node_size
-      ) +
-      ggplot2::geom_text(
-        data = members_only,
-        mapping = ggplot2::aes(x = .data$x, y = .data$y, label = .data$label),
-        size = label_size, vjust = -1.1, colour = node_ink
-      ) +
-      ggplot2::facet_wrap(
-        ggplot2::vars(.data$hyperedge),
-        ncol = as.integer(ncol %||% ceiling(sqrt(length(drawn))))
-      )
-    # strip.clip = "off": a panel title is a hyperedge name, and ggplot2
-    # otherwise cuts it to the panel's width, which silently turns
-    # "32006L0123" into "2006L012" -- an identifier that reads as a different
-    # hyperedge. Letting a long name overflow its strip is visible and the
-    # reader can act on it; a truncated one is not.
-    return(.thg_hull_theme(p) +
-             ggplot2::theme(strip.clip = "off",
-                            strip.text = ggplot2::element_text(
-                              size = edge_label_size * 3, face = "bold"
-                            )))
+    # one panel per hyperedge, plotted by cograph's simplicial view on the
+    # hypergraph's own pairwise network, so every node has its place; counted
+    # sets in order of their count
+    panel_order <- drawn
+    panel_count <- .thg_count_column(x)
+    if (!is.null(panel_count)) {
+      counts <- x$edge_data[[panel_count]][match(edge_names[drawn],
+                                                 x$edge_data$edge)]
+      if (!anyNA(counts)) {
+        panel_order <- drawn[.ho_order(-counts, edge_names[drawn])]
+      }
+    }
+    sets <- lapply(panel_order, \(k) x$nodes[x$hyperedges[[k]]])
+    network <- .hg_projection(x, what = "matrix")
+    # cograph draws the panels itself and returns the arranged grob
+    panels <- cograph::plot_simplicial(
+      network, pathways = sets, ordered = FALSE, dismantled = TRUE,
+      ncol = as.integer(ncol %||% ceiling(sqrt(length(sets))))
+    )
+    return(invisible(panels))
   }
 
   p <- .thg_hull_layers(ggplot2::ggplot(), hulls, fill_map, ltype_map, alpha,
@@ -1149,7 +1249,8 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
   geometry <- if (circles) {
     .thg_node_geometry(node_data, x$nodes, node_value, direction, arrow_style)
   }
-  label_data <- .thg_label_positions(node_data, node_value, geometry)
+  label_data <- .thg_label_positions(node_data, node_value, geometry,
+                                     label_size = label_size)
   p <- p + .thg_node_layers(
     node_data, x$nodes, label_data, value = node_value, geometry = geometry,
     transitions = transitions, style = arrow_style, node_fill = node_fill,
@@ -1218,10 +1319,12 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
       linewidth = 0.3, fill = "white"
     )
   }
-  # legends below the plot, wide margins so title boxes outside the pebbles
-  # are not cut; three legends do not fit on one row
+  # legends below the plot; wide margins only when title boxes sit outside
+  # the pebbles and would otherwise be cut; three legends do not fit on one row
+  side <- if (titled) 130 else 15
   p <- .thg_hull_theme(p) +
-    ggplot2::theme(plot.margin = ggplot2::margin(40, 130, 30, 130),
+    ggplot2::theme(plot.margin = ggplot2::margin(if (titled) 40 else 15, side,
+                                                 if (titled) 30 else 10, side),
                    legend.position = "bottom",
                    legend.key.width = grid::unit(2.5, "cm"))
   if (!is.null(transitions)) p <- p + ggplot2::theme(legend.box = "vertical")
@@ -1251,7 +1354,7 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
   }
   groups <- x$edge_data$group
   if (is.null(groups)) {
-    .thg_bad_input("`group` needs hyperedges with a `group` attribute, such as group_hypergraph() of a clustering")
+    .thg_bad_input("`group` needs hyperedges with a `group` attribute, such as hypergraph_membership() of a clustering")
   }
   if (!group %in% groups) {
     .thg_bad_input(sprintf("`group` \"%s\" is not a group of this hypergraph; groups: %s",
@@ -1275,7 +1378,7 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
     old <- colnames(hypergraph$incidence)
     colnames(hypergraph$incidence) <- added
     hypergraph$edge_data$edge <- added[match(hypergraph$edge_data$edge, old)]
-    # hyperedges in name order, as group_hypergraph() orders a table of the
+    # hyperedges in name order, as hypergraph_membership() orders a table of the
     # group's sets, so the seeded layout is the one that table would get
     by_name <- match(.ho_sort(added), added)
     hypergraph <- .thg_rebuild(hypergraph,
@@ -1345,12 +1448,19 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
       )
     }
   }
-  if (!is.null(ltype_map)) {
+  if (isTRUE(attr(ltype_map, "ranked"))) {
+    p <- p + ggplot2::scale_linetype_manual(values = ltype_map, drop = FALSE,
+                                            guide = "none")
+  } else if (!is.null(ltype_map)) {
     p <- p + ggplot2::scale_linetype_manual(values = ltype_map, drop = FALSE,
                                             name = attr(ltype_map, "title")) +
-      if (!identical(attr(ltype_map, "title"), title)) {
+      # a linetype legend merges only with a discrete fill legend of the same
+      # title; otherwise its keys are outlines without fill
+      if (is.null(fill_map$palette) ||
+          !identical(attr(ltype_map, "title"), title)) {
         ggplot2::guides(linetype = ggplot2::guide_legend(
-          override.aes = list(fill = NA, colour = "black", alpha = 1)
+          override.aes = list(fill = NA, colour = "#333333", alpha = 1),
+          nrow = ceiling(length(ltype_map) / 4), byrow = TRUE
         ))
       }
   }
@@ -1560,14 +1670,18 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
 # across, has a radius of about 1.2 label heights at label size 4.2, plus a
 # small gap), and just above its circle -- or just below when an outside
 # tip points up -- when circles are drawn.
-.thg_label_positions <- function(node_data, value = NULL, geometry = NULL) {
+.thg_label_positions <- function(node_data, value = NULL, geometry = NULL,
+                                 label_size = 3.2) {
   y <- node_data$y
   vjust <- rep(-1.1, nrow(node_data))
   if (!is.null(geometry)) {
     y <- node_data$y + ifelse(geometry$below, -1, 1) * geometry$radius
     vjust <- ifelse(geometry$below, 1.35, -0.35)
   } else if (!is.null(value)) {
-    vjust <- -0.4 - 1.8 * sqrt(value / max(value))
+    # the dot's radius in label heights (a label is about `label_size` mm
+    # high), plus a small gap
+    radius <- (.thg_max_dot / 2) / label_size
+    vjust <- -0.5 - radius * sqrt(value / max(value))
   }
   data.frame(x = node_data$x, y = y, vjust = vjust, label = node_data$label,
              stringsAsFactors = FALSE)
@@ -1683,7 +1797,7 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
         shape = 21, fill = ink, colour = "white", stroke = 0.5
       ),
       ggplot2::scale_size_area(
-        max_size = 10, labels = .thg_comma,
+        max_size = .thg_max_dot, labels = .thg_comma,
         name = if (is.null(area_what)) {
           "Event value"
         } else {
@@ -1726,16 +1840,16 @@ plot.net_hg <- function(x, layout = c("bipartite", "spring", "circle"),
   text <- if (isFALSE(labels)) {
     list()
   } else {
-    halo_width <- 0.003 * max(diff(range(label_data$y)), 1e-9)
+    halo_width <- 0.006 * max(diff(range(label_data$y)), 1e-9)
     label_mapping <- ggplot2::aes(x = .data$x, y = .data$y, label = .data$label,
                                   vjust = .data$vjust)
-    stamps <- lapply(seq(0, 2 * pi, length.out = 9L)[-9L], function(a) {
+    stamps <- lapply(seq(0, 2 * pi, length.out = 17L)[-17L], function(a) {
       shifted <- label_data
       shifted$x <- shifted$x + halo_width * cos(a)
       shifted$y <- shifted$y + halo_width * sin(a)
       ggplot2::geom_text(data = shifted, mapping = label_mapping,
                          colour = "white", fontface = "bold",
-                         size = label_size, alpha = 0.6, inherit.aes = FALSE)
+                         size = label_size, inherit.aes = FALSE)
     })
     c(stamps, list(ggplot2::geom_text(data = label_data, mapping = label_mapping,
                                       colour = ink, fontface = "bold",

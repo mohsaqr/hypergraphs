@@ -91,7 +91,7 @@ part of the summary, named as printed.}
 }
 
 \examples{
-hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c")), window = 2L)
+hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 hg_get(hg)
 hg_get(hg, what = "nodes")
 

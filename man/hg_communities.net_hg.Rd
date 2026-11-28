@@ -68,7 +68,7 @@ table and raises one \code{hypergraphs_no_converge} warning.}
 
 \item{edge_weights}{For \code{type = "irmm"}: initial positive hyperedge
 weights (one per hyperedge, or one value recycled). \code{NULL} uses the
-window counts of a \code{\link[=window_hypergraph]{window_hypergraph()}}, else unit weights.}
+window counts of a \code{\link[=hypergraph_window]{hypergraph_window()}}, else unit weights.}
 
 \item{parallel}{Logical. Run the \code{n_runs} independent runs with
 \code{parallel::mclapply} (not on Windows, where they run serially).
@@ -112,7 +112,7 @@ dat <- data.frame(
   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
   edge = rep(paste0("e", 1:4), each = 3)
 )
-h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 if (requireNamespace("igraph", quietly = TRUE)) {
   fit <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
   hg_get(fit)

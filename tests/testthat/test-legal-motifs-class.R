@@ -1,7 +1,7 @@
 testthat::skip_on_cran()
 
 .motif_hg <- function(edges) {
-  group_hypergraph(
+  hypergraph_membership(
     do.call(rbind, lapply(seq_along(edges), function(i) {
       data.frame(member = edges[[i]], event = paste0("e", i))
     })), "member", "event"

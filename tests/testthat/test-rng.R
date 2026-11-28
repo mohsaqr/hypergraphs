@@ -27,7 +27,7 @@ test_that("seeded verbs restore the caller's random stream", {
   expect_true(leaves_rng(hg_cluster(thg, k = 2, seed = 1,
                                     algorithm = "symnmf")))
   expect_true(leaves_rng(hg_cluster(sparse_thg, k = 2, seed = 1)))
-  expect_true(leaves_rng(network_hypergraph(adjacency, p = 0.5, seed = 1)))
+  expect_true(leaves_rng(hypergraph_cliques(adjacency, p = 0.5, seed = 1)))
   expect_true(leaves_rng(hg_bootstrap(seqs, n_boot = 5, max_order = 2,
                                       seed = 1)))
   expect_true(leaves_rng(hg_compare(model, n_perm = 5, seed = 1)))

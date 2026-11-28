@@ -1,7 +1,7 @@
 testthat::skip_on_cran()
 
 .compare_fixture <- function() {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(
       member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
       edge = rep(paste0("e", 1:4), each = 3)

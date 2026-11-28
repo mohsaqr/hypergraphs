@@ -110,8 +110,8 @@ test_that("REGRESSION R07: a sparse dual satisfies the full net_hg contract", {
   # a group hypergraph built sparse, as in the audit
   d <- data.frame(node = c("a", "b", "c", "a", "c"),
                   edge = c("X", "X", "X", "Y", "Y"))
-  hs <- group_hypergraph(d, node = "node", hyperedge = "edge", sparse = TRUE)
-  hd <- group_hypergraph(d, node = "node", hyperedge = "edge")
+  hs <- hypergraph_membership(d, node = "node", hyperedge = "edge", sparse = TRUE)
+  hd <- hypergraph_membership(d, node = "node", hyperedge = "edge")
   expect_identical(hg_get(dual_hypergraph(hs)), hg_get(dual_hypergraph(hd)))
 })
 

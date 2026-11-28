@@ -372,7 +372,7 @@ test_that("hg_agreement reads a community fit through its medoid partition", {
     member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z", "c", "x"),
     edge = c(rep(paste0("e", 1:4), each = 3), "e5", "e5")
   )
-  h <- group_hypergraph(dat, "member", "edge")
+  h <- hypergraph_membership(dat, "member", "edge")
   fit <- hg_communities(h, n_runs = 3, trials = 2, seeds = 1:3)
   medoid <- hg_get(fit, what = "medoid")
   clusters <- hg_cluster(h, k = 2, seed = 1)

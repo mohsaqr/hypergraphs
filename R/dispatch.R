@@ -41,7 +41,7 @@
 #' One verb, two estimators, chosen by the class of `x`:
 #' \describe{
 #'   \item{a hypergraph (`net_hg`, e.g. from [text_hypergraph()],
-#'     [window_hypergraph()])}{eigenvector-style hypergraph centralities --
+#'     [hypergraph_window()])}{eigenvector-style hypergraph centralities --
 #'     clique-motif, Z- and H-eigenvector, EDVW PageRank, subhypergraph and
 #'     Katz; see [hg_centrality.net_hg()].}
 #'   \item{a memory network (`net_hon`, from [hon()])}{PageRank,

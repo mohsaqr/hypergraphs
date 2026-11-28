@@ -8,13 +8,13 @@ testthat::skip_on_cran()
     member = c("a", "b", "c", "b", "c", "d", "d", "e", "f"),
     event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e4")
   )
-  group_hypergraph(dat, "member", "event")
+  hypergraph_membership(dat, "member", "event")
 }
 
 # Four nodes on the corners of a unit square, so every heading is known:
 # a (0, 0), b (1, 0), c (0, 1), d (1, 1).
 .square <- function() {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(member = c("a", "b", "c", "b", "c", "d"),
                event = c("h1", "h1", "h1", "h2", "h2", "h2")),
     "member", "event")
@@ -126,12 +126,12 @@ test_that("circle area follows the value, with a floor for rare nodes", {
   by_unit <- plot(hg, node_sizes = counts, direction = moves, unit = "trials")
   expect_identical(gsub("\n", " ", by_unit$labels$caption, fixed = TRUE),
                    "Circle area: trials with the event. Triangle: points to the event that most often follows it.")
-  # a halo of eight white stamps and the bold label on top
+  # a halo of sixteen white stamps and the bold label on top
   texts <- Filter(function(l) inherits(l$geom, "GeomText"), p$layers)
-  expect_length(texts, 9L)
+  expect_length(texts, 17L)
   expect_identical(unname(vapply(texts, function(l) l$aes_params$colour,
-                                 character(1L))), c(rep("white", 8L), "#2B2B2B"))
-  expect_true(all(texts[[9L]]$data$vjust == -0.35))
+                                 character(1L))), c(rep("white", 16L), "#2B2B2B"))
+  expect_true(all(texts[[17L]]$data$vjust == -0.35))
 })
 
 test_that("a triangle points at the most frequent other successor", {

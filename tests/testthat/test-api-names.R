@@ -12,7 +12,10 @@ nestimate_hypergraph_names <- c(
 test_that("no export reuses a Nestimate hypergraph verb name", {
   exports <- getNamespaceExports("hypergraphs")
   expect_length(intersect(exports, nestimate_hypergraph_names), 0L)
-  expect_length(grep("^hypergraph_", exports, value = TRUE), 0L)
+  # the constructors share the prefix hypergraph_ with Nestimate's verbs; only
+  # the exact names are kept apart
+  expect_true(all(c("hypergraph_membership", "hypergraph_temporal",
+                    "hypergraph_window", "hypergraph_cliques") %in% exports))
 })
 
 test_that("no S3 method is registered on Nestimate's hypergraph classes", {
@@ -22,7 +25,7 @@ test_that("no S3 method is registered on Nestimate's hypergraph classes", {
 })
 
 test_that("hypergraph constructors return net_hg", {
-  hg <- group_hypergraph(data.frame(p = c("a", "b", "c", "a"),
+  hg <- hypergraph_membership(data.frame(p = c("a", "b", "c", "a"),
                                     g = c("x", "x", "y", "y")),
                          node = "p", hyperedge = "g")
   expect_s3_class(hg, "net_hg")

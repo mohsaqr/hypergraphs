@@ -12,14 +12,14 @@
 #' Hypergraph eigenvector centralities
 #'
 #' Computes one or more eigenvector-style centralities on a
-#' [net_hg][network_hypergraph]: *clique-motif* (CEC),
+#' [net_hg][hypergraph_cliques]: *clique-motif* (CEC),
 #' *Z-eigenvector* (ZEC), and *H-eigenvector* (HEC). Each variant
 #' captures influence differently - CEC flattens group structure via
 #' clique expansion, while ZEC and HEC propagate through the
 #' higher-order groups directly.
 #'
-#' @param hg A `net_hg` (from [network_hypergraph()],
-#'   [group_hypergraph()], or [window_hypergraph()]).
+#' @param hg A `net_hg` (from [hypergraph_cliques()],
+#'   [hypergraph_membership()], or [hypergraph_window()]).
 #' @param type Character vector, any subset of
 #'   `c("clique", "Z", "H", "pagerank", "subhypergraph")`. The default computes the three
 #'   eigenvector variants; request `"pagerank"` explicitly.
@@ -41,7 +41,7 @@
 #'   hyperedge, e.g. `1` for unit weights), or a positive numeric vector,
 #'   one per hyperedge. Hyperedge weights of the EDVW random walk behind
 #'   `type = "pagerank"`; `NULL` defaults to the window counts for
-#'   hypergraphs built by [window_hypergraph()], else the Hayashi et al.
+#'   hypergraphs built by [hypergraph_window()], else the Hayashi et al.
 #'   dispersion heuristic (unit weights on a binary incidence). Only used
 #'   by `type = "pagerank"`.
 #'
@@ -107,7 +107,7 @@
 #' to its weight \eqn{w(e)}, then a node \eqn{u \in e} with probability
 #' proportional to its edge-dependent vertex weight \eqn{\gamma_e(u)}
 #' (the incidence cell, i.e. occurrence totals for
-#' [window_hypergraph()]); with probability \eqn{1 - damping} teleport
+#' [hypergraph_window()]); with probability \eqn{1 - damping} teleport
 #' uniformly. Their collapse theorem: with edge-*independent* vertex
 #' weights (a binary incidence) the walk is equivalent to PageRank on the
 #' weighted clique expansion with edge weights
@@ -131,7 +131,7 @@
 #' component with the largest eigenvalue stays finite; a node in no
 #' pairwise contact scores exactly 0.
 #'
-#' @seealso [network_hypergraph()], [pairwise_network()],
+#' @seealso [hypergraph_cliques()], [pairwise_network()],
 #'   [hg_measures()].
 #'
 #' @references

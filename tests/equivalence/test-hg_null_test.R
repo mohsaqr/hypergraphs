@@ -20,7 +20,7 @@ test_that("the observed statistics equal their definitions", {
     statistic = c("pairwise_participation", "avg_jaccard", "repeated_edges", "repeated_pairs"),
     observed = c(pairs / choose(nrow(incidence), 2), mean((overlap / union)[upper.tri(overlap)]),
                  length(sets) - length(unique(sets)), sum(choose(sizes, 2)) - pairs))
-  found <- hg_null_test(group_hypergraph(memberships, node = "member", hyperedge = "edge"), n = 19L, seed = 1L)
+  found <- hg_null_test(hypergraph_membership(memberships, node = "member", hyperedge = "edge"), n = 19L, seed = 1L)
   # Ratios and sums of small integers.
   expect_reference(found, expected, reference = "independent: the definitions on the incidence matrix, base R",
                    covers = "hg_null_test()", quantity = "observed statistics", tolerance = 1e-12, key = "statistic")

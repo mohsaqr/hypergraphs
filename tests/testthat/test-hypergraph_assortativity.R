@@ -10,7 +10,7 @@
     group = rep(names(edges), lengths(edges)),
     stringsAsFactors = FALSE
   )
-  group_hypergraph(long, node = "member", hyperedge = "group", sparse = sparse)
+  hypergraph_membership(long, node = "member", hyperedge = "group", sparse = sparse)
 }
 
 
@@ -111,7 +111,7 @@ test_that("A07: near-regular large degrees keep a defined coefficient", {
     node = c(rep(c("a", "b", "c"), n), "a", "b"),
     hyperedge = c(rep(sprintf("e%05d", seq_len(n)), each = 3), "z", "z")
   )
-  hg <- group_hypergraph(d, node = "node", hyperedge = "hyperedge")
+  hg <- hypergraph_membership(d, node = "node", hyperedge = "hyperedge")
   got <- hg_assortativity(hg, type = "uniform", scale = "degree")
   expect_false(is.na(got$assortativity))
   # degrees (10001, 10001, 10000) shift exactly to the 0/1 scores (1, 1, 0).

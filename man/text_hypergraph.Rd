@@ -115,7 +115,7 @@ construction only.}
 }
 \value{
 An object of class \code{c("text_hypergraph", "net_hg")} -- a
-\code{\link[=group_hypergraph]{group_hypergraph()}} hypergraph accepted by every hypergraphs
+\code{\link[=hypergraph_membership]{hypergraph_membership()}} hypergraph accepted by every hypergraphs
 hypergraph verb and by \code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_centrality]{hg_centrality()}},
 \code{\link[=hg_cluster]{hg_cluster()}}, and \code{\link[=hg_classify]{hg_classify()}} -- with a \code{text} field recording the
 corpus tables. Use \code{\link[=hg_get.text_hypergraph]{hg_get.text_hypergraph()}} for the tidy
@@ -124,7 +124,7 @@ tables.
 }
 \description{
 Tokenizes a corpus (base R, deterministic) and builds a weighted
-hypergraph (a \code{\link[=group_hypergraph]{group_hypergraph()}} object with a text layer), in one of
+hypergraph (a \code{\link[=hypergraph_membership]{hypergraph_membership()}} object with a text layer), in one of
 three constructions:
 }
 \details{
@@ -144,7 +144,7 @@ Windows never cross document boundaries. \code{window_mode = "sliding"}
 moves one token at a time (a document shorter than \code{window} forms one
 whole-document window); \code{"tumbling"} uses consecutive chunks, trailing
 partial chunk included. This is the text front end of
-\code{\link[=window_hypergraph]{window_hypergraph()}}: on token sequences with no repeated word inside
+\code{\link[=hypergraph_window]{hypergraph_window()}}: on token sequences with no repeated word inside
 a window, the two constructions produce the same incidence matrix
 (tested), with the hyperedges here named by their word content. They
 differ only at the edges of the definition -- a document shorter than

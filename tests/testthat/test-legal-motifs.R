@@ -1,5 +1,5 @@
 .legal_motif_hg <- function(edges) {
-  group_hypergraph(
+  hypergraph_membership(
     do.call(rbind, lapply(seq_along(edges), function(i) {
       data.frame(member = edges[[i]], event = paste0("e", i))
     })), "member", "event"
@@ -42,7 +42,7 @@ test_that("motif census applies to temporal snapshots", {
     member = c(1, 2, 3, 1, 2, 4),
     event = rep(c("e1", "e2"), each = 3), time = rep(1:2, each = 3)
   )
-  thg <- temporal_hypergraph(dat, node = "member", hyperedge = "event", time = "time")
+  thg <- hypergraph_temporal(dat, node = "member", hyperedge = "event", time = "time")
   out <- hg_motifs(thg, what = "counts", snapshot_mode = "cumulative")
   expect_equal(out$count[out$time == "1"], c(0L, 0L, 0L))
   expect_equal(out$count[out$time == "2"], c(1L, 0L, 0L))
@@ -62,7 +62,7 @@ test_that("the motif null sample count is validated by class, overflow included"
 })
 
 test_that("a motif test prints and summarises, and a malformed seed is refused", {
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = c(1, 2, 3, 1, 2, 4, 1, 3, 4),
                event = rep(c("e1", "e2", "e3"), each = 3)),
     "member", "event"

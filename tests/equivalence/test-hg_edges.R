@@ -3,7 +3,7 @@
 # graph and the incidence matrix in base R, on the small seven-edge hypergraph and on the ICSID tribunals.
 
 memberships <- ref_memberships()
-hg <- group_hypergraph(memberships, node = "node", hyperedge = "edge")
+hg <- hypergraph_membership(memberships, node = "node", hyperedge = "edge")
 
 #' The four hyperedge measures from an incidence matrix
 edge_measures <- function(incidence) {
@@ -19,9 +19,9 @@ test_that("hyperedge size, weight, incident hyperedges and outside neighbours eq
                    reference = "independent: the incidence matrix, base R", covers = "hg_edges()",
                    quantity = "hyperedge measures", tolerance = 0, key = "edge")
   tribunals <- unique(subset(icsid_tribunals, select = c(arbitrator, case)))
-  expect_reference(hg_edges(group_hypergraph(tribunals, node = "arbitrator", hyperedge = "case"), what = "edges"),
+  expect_reference(hg_edges(hypergraph_membership(tribunals, node = "arbitrator", hyperedge = "case"), what = "edges"),
                    edge_measures(ref_incidence(tribunals, node = "arbitrator", edge = "case")),
-                   reference = "independent: the incidence matrix, base R", covers = c("hg_edges()", "group_hypergraph()"),
+                   reference = "independent: the incidence matrix, base R", covers = c("hg_edges()", "hypergraph_membership()"),
                    quantity = "ICSID tribunals, hyperedge measures", tolerance = 0, key = "edge")
 })
 
@@ -43,7 +43,7 @@ test_that("the distribution and summary of hyperedge sizes equal their definitio
   sizes <- colSums(ref_incidence(tribunals, node = "arbitrator", edge = "case"))
   counts <- table(sizes)
   values <- as.numeric(names(counts))
-  ours <- group_hypergraph(tribunals, node = "arbitrator", hyperedge = "case")
+  ours <- hypergraph_membership(tribunals, node = "arbitrator", hyperedge = "case")
   expect_reference(hg_edges(ours, what = "distribution", measure = "size"),
                    data.frame(value = values, n = as.vector(counts), proportion = as.vector(counts) / length(sizes),
                               ccdf = vapply(values, \(v) mean(sizes >= v), numeric(1))),

@@ -22,7 +22,7 @@
               "TsparseMatrix")
 }
 
-# Sparse bipartite constructor mirroring group_hypergraph():
+# Sparse bipartite constructor mirroring hypergraph_membership():
 # sorted vertex/edge names, summed weights, same top-level fields
 # (including the `hyperedges` member lists every reader relies on).
 .thg_sparse_bipartite <- function(long, node, hyperedge, weight) {

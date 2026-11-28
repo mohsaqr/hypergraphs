@@ -4,7 +4,7 @@ skip_on_cran()
 # snapshot keeps the data's names for nodes and hyperedges.
 
 .seats <- function() {
-  temporal_hypergraph(
+  hypergraph_temporal(
     data.frame(
       case = rep(c("A", "B", "C"), each = 3),
       arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
@@ -27,7 +27,7 @@ test_that("a snapshot carries the data's node and hyperedge names", {
 })
 
 test_that("an edge-list temporal hypergraph keeps the default names", {
-  contacts <- temporal_hypergraph(
+  contacts <- hypergraph_temporal(
     data.frame(from = c("x", "y"), to = c("y", "z"), time = c(1, 2)),
     from = "from", to = "to", time = "time"
   )
@@ -53,7 +53,7 @@ test_that("plot() of a temporal hypergraph is the hypergraph plot of its snapsho
 test_that("the legends use the data's words", {
   # the snapshot that read "Edges" / "Edges with the node" before the fix
   cases <- subset(icsid_tribunals, respondent == "Argentine Republic")
-  tribunals <- temporal_hypergraph(cases, node = "arbitrator",
+  tribunals <- hypergraph_temporal(cases, node = "arbitrator",
                                    hyperedge = "case", start = "constituted",
                                    end = "concluded")
   p <- plot(tribunals, at = as.Date("2006-01-01"))
@@ -77,4 +77,23 @@ test_that("a snapshot's numeric clock column sorts the incidence columns in time
 test_that("an empty snapshot is refused", {
   thg <- .seats()
   expect_error(plot(thg, at = 100), class = "hypergraphs_bad_input")
+})
+
+test_that("plot() with no time plots every hyperedge of the observation", {
+  # events in one hyperedge at different times: at the last event time only
+  # one member is active, so the old default had nothing to draw
+  joins <- data.frame(node = c("a", "b", "c", "a", "c"),
+                      group = c("g1", "g1", "g1", "g2", "g2"),
+                      time = c(0, 1, 2, 3, 4))
+  th <- hypergraph_temporal(joins, node = "node", hyperedge = "group", time = "time")
+  whole <- plot(th)
+  expect_s3_class(whole, "ggplot")
+  expect_identical(
+    vapply(whole$layers, \(l) class(l$geom)[1L], character(1)),
+    vapply(plot(hg_snapshot(th, mode = "cumulative"))$layers,
+           \(l) class(l$geom)[1L], character(1))
+  )
+  # an instant with only one-member hyperedges is refused, by class
+  expect_error(plot(th, at = 4), class = "hypergraphs_bad_input")
+  expect_error(plot(th, mode = "active"), class = "hypergraphs_bad_input")
 })

@@ -3,11 +3,11 @@
 # PRIVATE copies of Nestimate internals that hypergraphs' own verbs need
 # (`:::` is not allowed and Nestimate does not export them):
 # .coerce_sequence_input / .as_netobject / .extract_edges_from_matrix
-# (sequence input of hg_bootstrap(), hg_compare(), temporal_hypergraph())
+# (sequence input of hg_bootstrap(), hg_compare(), hypergraph_temporal())
 # and .validate_mcml_matrix / .wrap_netobject (pairwise_network()).
 # Each is a verbatim copy of Nestimate's same-named internal; identity is
 # asserted in local_testing_and_equivalence/test-identity-nestimate-memory.R.
-# .coerce_grouped_sequences() is hypergraphs' own (group_hypergraph()).
+# .coerce_grouped_sequences() is hypergraphs' own (hypergraph_membership()).
 
 #' Coerce tna or netobject to labeled sequence data.frame
 #'
@@ -15,7 +15,7 @@
 #' sequence data and decodes positional IDs only for tna input. A netobject
 #' stores literal states, including numeric states. This
 #' allows \code{hg_bootstrap()}, \code{hg_compare()} and
-#' \code{temporal_hypergraph()} to accept model objects directly.
+#' \code{hypergraph_temporal()} to accept model objects directly.
 #'
 #' @param data Input: data.frame, list, tna, or netobject.
 #' @return A data.frame or list suitable for \code{.hon_parse_input()}.
@@ -415,7 +415,7 @@
 #
 # hon(), mogen(), hypa(), markov_order(), memory(),
 # hg_markov_stability(), hg_bootstrap(), hg_compare(), simplicial(type =
-# "window") and window_hypergraph() all read sequences through
+# "window") and hypergraph_window() all read sequences through
 # .ho_sequence_input(). It accepts
 #   * a long event table, with `action` (the state column) and optionally
 #     `actor`, `session`, `time`, `time_threshold` and `timezone`;

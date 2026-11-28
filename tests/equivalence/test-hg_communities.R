@@ -75,7 +75,7 @@ test_that("coverage, performance, modularity and conductance equal NetworkX on b
     "json.dump(out, open(sys.argv[2], 'w'))")
   version <- ref_python_version("networkx")
   invisible(Map(\(config, index) {
-    hg <- group_hypergraph(config$memberships, node = "member", hyperedge = "edge")
+    hg <- hypergraph_membership(config$memberships, node = "member", hyperedge = "edge")
     nodes <- hg_get(hg, what = "nodes")$node
     labels <- config$labels[nodes]
     theirs <- ref_python_run(script, c(as.list(config$memberships), list(node = names(labels), label = unname(labels))))
@@ -105,7 +105,7 @@ test_that("Infomap's partition and codelength on a planted hypergraph equal Pyth
     "          open(sys.argv[2], 'w'))")
   memberships <- planted()
   theirs <- ref_python_run(script, as.list(memberships))
-  found <- hg_communities(group_hypergraph(memberships, node = "member", hyperedge = "edge"), n_runs = 3, trials = 3,
+  found <- hg_communities(hypergraph_membership(memberships, node = "member", hyperedge = "edge"), n_runs = 3, trials = 3,
                           seeds = 1:3)
   version <- ref_python_version("infomap")
   medoid <- hg_get(found, what = "medoid")
@@ -160,10 +160,10 @@ test_that("the codelength of every run's partition equals Python infomap's on th
     "    out.append(im.codelength)",
     "json.dump({'codelength': out}, open(sys.argv[2], 'w'))")
   memberships <- planted()
-  hg <- group_hypergraph(memberships, node = "member", hyperedge = "edge")
+  hg <- hypergraph_membership(memberships, node = "member", hyperedge = "edge")
   # each hyperedge cites from its first member (a column constant within a hyperedge is a hyperedge attribute)
   first_member <- memberships$member[!duplicated(memberships$edge)]
-  cited <- group_hypergraph(within(memberships, source <- first_member[match(edge, unique(edge))]),
+  cited <- hypergraph_membership(within(memberships, source <- first_member[match(edge, unique(edge))]),
                             node = "member", hyperedge = "edge")
   version <- ref_python_version("infomap")
   settings <- list(
@@ -199,7 +199,7 @@ test_that("the agreement of two partitions equals scikit-learn's AMI, ARI and NM
     "          open(sys.argv[2], 'w'))")
   version <- ref_python_version("scikit-learn")
   invisible(Map(\(config, index) {
-    hg <- group_hypergraph(config$memberships, node = "member", hyperedge = "edge")
+    hg <- hypergraph_membership(config$memberships, node = "member", hyperedge = "edge")
     counted <- hg_communities(hg, n_runs = 3, trials = 3, seeds = 1:3)
     collapsed <- hg_communities(hg, n_runs = 3, trials = 3, seeds = 1:3, duplicate_edges = "collapse")
     comparison <- hg_compare_communities(mh = counted, bh = collapsed, hg = hg)

@@ -7,7 +7,7 @@
 \method{hg_get}{net_temporal_hypergraph}(x, what = c("memberships", "edges", "nodes"), ..., top = NULL)
 }
 \arguments{
-\item{x}{A \code{\link[=temporal_hypergraph]{temporal_hypergraph()}}.}
+\item{x}{A \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
 \item{what}{\code{"memberships"} (default) for one row per node-in-hyperedge
 spell (\code{node}, \code{edge}, \code{start}, \code{end}, \code{weight}), \code{"edges"} for one
@@ -32,7 +32,7 @@ seats <- data.frame(
   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3"),
   constituted = c(1, 1, 1, 2, 2, 2), concluded = c(4, 4, 4, 5, 5, 5)
 )
-thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 hg_get(thg)
 hg_get(thg, what = "edges")

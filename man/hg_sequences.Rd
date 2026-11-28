@@ -58,7 +58,7 @@ joins the two, orders the documents within each actor and returns one row
 per document as \code{actor} / \code{time} / \code{action} -- the long event table
 every memory-network verb reads through its \code{action} / \code{actor} / \code{time}
 arguments (\code{\link[=hon]{hon()}}, \code{\link[=mogen]{mogen()}}, \code{\link[=hypa]{hypa()}}, \code{\link[=markov_order]{markov_order()}},
-\code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=hg_compare]{hg_compare()}}, \code{\link[=window_hypergraph]{window_hypergraph()}}):
+\code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=hg_compare]{hg_compare()}}, \code{\link[=hypergraph_window]{hypergraph_window()}}):
 }
 \details{
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{seqs <- hg_sequences(hg, topics, actor = "student", order_by = "turn")
@@ -70,7 +70,7 @@ the same every time. Name all three: column names give no role, and a call
 without \code{actor = "actor"} joins every actor's documents into one sequence.
 
 This closes the one missing edge in the cross-family design:
-\code{hg_get(x, what = "pathways")} bridges the memory family to the others and \code{\link[=window_hypergraph]{window_hypergraph()}} bridges
+\code{hg_get(x, what = "pathways")} bridges the memory family to the others and \code{\link[=hypergraph_window]{hypergraph_window()}} bridges
 sequences to hypergraphs, but until now the text family dead-ended at
 clustering and the caller had to assemble the sequence table themselves.
 }
@@ -127,5 +127,5 @@ Information Processing Systems}, 19, 1601-1608.
 \seealso{
 \code{\link[=hg_cluster]{hg_cluster()}} for the partition, \code{\link[=hon]{hon()}} and
 \code{\link[=hg_bootstrap]{hg_bootstrap()}} for what to do with the sequences,
-\code{\link[=window_hypergraph]{window_hypergraph()}} to read them back into a hypergraph.
+\code{\link[=hypergraph_window]{hypergraph_window()}} to read them back into a hypergraph.
 }

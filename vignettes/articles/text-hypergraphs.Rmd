@@ -255,7 +255,7 @@ does not establish the substantive validity of the document clusters.
 ## Input from quanteda or tidytext
 
 A long-format document–term table can be passed directly to
-`group_hypergraph()`. Specify the document identifier, term identifier, and
+`hypergraph_membership()`. Specify the document identifier, term identifier, and
 count column explicitly. This permits the use of preprocessing pipelines
 from quanteda or tidytext while retaining a clear definition of incidence
 weights. The following code illustrates the required column structure.
@@ -263,13 +263,13 @@ weights. The following code illustrates the required column structure.
 ```{r bridge, eval = FALSE}
 # quanteda: tidytext::tidy() turns a dfm into a long table with columns
 # document, term and count
-group_hypergraph(
+hypergraph_membership(
   tidytext::tidy(my_dfm),
   node = "term", hyperedge = "document", weight = "count"
 )
 
 # tidytext: word counts in long format (document, word, n)
-group_hypergraph(
+hypergraph_membership(
   my_word_counts,
   node = "word", hyperedge = "document", weight = "n"
 )

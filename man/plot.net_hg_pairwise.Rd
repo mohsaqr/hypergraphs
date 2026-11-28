@@ -4,23 +4,39 @@
 \alias{plot.net_hg_pairwise}
 \title{Plot the pairwise network of a hypergraph}
 \usage{
-\method{plot}{net_hg_pairwise}(x, ...)
+\method{plot}{net_hg_pairwise}(x, overlay = FALSE, top = 4L, ...)
 }
 \arguments{
 \item{x}{A \code{net_hg_pairwise} from \code{\link[=pairwise_network]{pairwise_network()}}.}
 
-\item{...}{Arguments passed to \code{\link[cograph:splot]{cograph::splot()}} (e.g. \code{layout}, \code{seed},
-\code{minimum}, \code{node_fill}); they override the defaults set here.}
+\item{overlay}{Logical. Draw the most frequent sets of the hypergraph
+over the network. Default \code{FALSE}.}
+
+\item{top}{With \code{overlay = TRUE}, the number of sets drawn, most frequent
+first. Default \code{4}.}
+
+\item{...}{Arguments passed to \code{\link[cograph:splot]{cograph::splot()}} (e.g. \code{layout},
+\code{node_fill}, \code{edge_color}); they override the theme.}
 }
 \value{
 \code{x}, invisibly. cograph plots with base graphics.
 }
 \description{
-Plots the network returned by \code{\link[=pairwise_network]{pairwise_network()}} with \code{\link[cograph:splot]{cograph::splot()}}:
-a circle layout, which keeps every label apart however strongly the
-events are tied, edges whose width grows with the square root of their
-weight, and nodes whose area grows with their strength, the sum of the
-weights of their edges.
+Plots the network returned by \code{\link[=pairwise_network]{pairwise_network()}} with
+\code{\link[cograph:splot]{cograph::splot()}} in the hypergraphs theme for pairwise networks: the
+nodes on an oval, opaque pale blue (Okabe-Ito sky blue mixed with
+white) with a faint border and their names inside
+with a white halo, and grey edges whose width grows with the square root
+of their weight. The nodes are ordered around the oval by their angle in
+a two-dimensional classical scaling (Gower 1966) of the distances
+\eqn{1 / \sqrt{w / \max w}}, so nodes that share many hyperedges sit
+close together and few thick edges cross the oval.
+}
+\details{
+With \code{overlay = TRUE} the most frequent sets of nodes of the hypergraph
+are drawn over the network as shaded regions
+(\code{\link[cograph:overlay_communities]{cograph::overlay_communities()}}), with a key giving the number of
+hyperedges that hold exactly each set.
 }
 \examples{
 meetings <- data.frame(
@@ -29,4 +45,9 @@ meetings <- data.frame(
 meeting_network <- pairwise_network(hypergraph(meetings, node = "person",
                                          hyperedge = "meeting"))
 plot(meeting_network)
+}
+\references{
+Gower, J. C. (1966). Some distance properties of latent root and vector
+methods used in multivariate analysis. \emph{Biometrika}, 53(3-4),
+325-338. \doi{10.1093/biomet/53.3-4.325}
 }

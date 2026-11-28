@@ -45,7 +45,7 @@ test_that("the co-clustering embedding equals scikit-learn's SpectralCoclusterin
     memberships <- cc_memberships(seed)
     incidence <- ref_incidence(memberships, node = "member", edge = "edge")
     theirs <- ref_python_run(cc_script, list(incidence = unname(incidence), k = 4L))
-    found <- hg_cocluster(group_hypergraph(memberships, node = "member", hyperedge = "edge"), k = 4L, seed = 1L,
+    found <- hg_cocluster(hypergraph_membership(memberships, node = "member", hyperedge = "edge"), k = 4L, seed = 1L,
                           what = "embedding")
     row <- paste(found$role, found$node)
     reference_rows <- c(paste("node", rownames(incidence)), paste("hyperedge", colnames(incidence)))

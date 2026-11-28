@@ -364,7 +364,7 @@ test_that("the physical view is a community hypergraph with flow circles", {
                    stats::setNames(as.numeric(module_flow),
                                    sprintf("Community %s", names(module_flow))))
   texts <- Filter(function(l) inherits(l$geom, "GeomText"), p$layers)
-  expect_length(texts, 9L)
+  expect_length(texts, 17L)
 
   # every shared node lies inside the pebble of each of its communities; a
   # single-community node's pebble is its community's Okabe-Ito colour

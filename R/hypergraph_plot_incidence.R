@@ -44,6 +44,22 @@
   by_edge <- split(members$row, factor(members$edge, levels = edge_names))
   first_row <- vapply(by_edge, \(r) if (length(r)) min(r) else Inf, numeric(1))
   key <- .thg_edge_aesthetic(x, sort_by, "sort_by")
+  # counted sets: the count of each set, the bars above the columns and, with
+  # no `sort_by`, their order (largest first), as in UpSet
+  count_column <- .thg_count_column(x)
+  counts <- if (!is.null(count_column)) {
+    as.numeric(x$edge_data[[count_column]][match(edge_names, x$edge_data$edge)])
+  }
+  # sets counted within several groups are compared as shares of their group,
+  # since the groups differ in size
+  as_share <- !is.null(counts) && "group" %in% names(x$edge_data) &&
+    NROW(x$group_sizes) > 1L
+  if (as_share) {
+    edge_group <- x$edge_data$group[match(edge_names, x$edge_data$edge)]
+    counts <- 100 * counts /
+      x$group_sizes$with_states[match(edge_group, x$group_sizes$group)]
+  }
+  if (is.null(key) && !is.null(counts) && !anyNA(counts)) key <- counts
   col_order <- if (is.null(key)) {
     .ho_order(first_row, edge_names)
   } else if (is.numeric(key) && !(is.character(sort_by) &&
@@ -166,13 +182,26 @@
     ggplot2::annotate("text", x = bar_left, y = 0, label = "Hyperdegree",
                       hjust = 0, vjust = 0, size = 3, colour = ink)
 
-  # hyperedge-size bars above the columns, when sizes differ
+  # bars above the columns: the count of each counted set, otherwise the
+  # hyperedge sizes when they differ
   edge_size <- lengths(x$hyperedges)[match(edge_levels, edge_names)]
+  top_values <- NULL
+  if (!is.null(counts) && !anyNA(counts)) {
+    top_values <- counts[match(edge_levels, edge_names)]
+    unit <- x$params$unit %||% "count"
+    top_label <- paste0(toupper(substr(unit, 1L, 1L)), substring(unit, 2L))
+    if (as_share) top_label <- sprintf("%% of the group's %s", unit)
+  } else if (length(unique(edge_size)) > 1L) {
+    top_values <- edge_size
+    top_label <- "Size"
+  }
   top_space <- 0
-  if (length(unique(edge_size)) > 1L) {
+  if (!is.null(top_values)) {
     top_space <- max(2, 0.12 * n_row)
-    sized <- data.frame(col = seq_len(n_col), size = edge_size,
-                        top = 0.4 - top_space * edge_size / max(edge_size))
+    sized <- data.frame(col = seq_len(n_col), value = top_values,
+                        top = 0.4 - top_space * top_values / max(top_values))
+    sized$text <- if (isTRUE(as_share)) sprintf("%.0f%%", sized$value) else
+      format(sized$value, big.mark = ",", trim = TRUE)
     p <- p +
       ggplot2::geom_rect(
         data = sized,
@@ -183,11 +212,11 @@
       ggplot2::geom_text(
         data = sized,
         mapping = ggplot2::aes(x = .data$col, y = .data$top - 0.15,
-                               label = .data$size),
+                               label = .data$text),
         vjust = 0, size = 2.6, colour = ink
       ) +
       ggplot2::annotate("text", x = bar_left, y = 0.4 - top_space,
-                        label = "Size", hjust = 0, size = 3, colour = ink)
+                        label = top_label, hjust = 0, size = 3, colour = ink)
   }
 
   row_text <- .thg_incidence_text(labels, node_levels, "labels", "node")
@@ -198,7 +227,7 @@
   p +
     ggplot2::scale_y_reverse(
       breaks = seq_len(n_row), labels = row_text,
-      expand = ggplot2::expansion(add = c(0.7, 0.7 + top_space + 1))
+      expand = ggplot2::expansion(add = c(0.7, 0.9))
     ) +
     ggplot2::scale_x_continuous(
       breaks = seq_len(n_col), labels = col_text,

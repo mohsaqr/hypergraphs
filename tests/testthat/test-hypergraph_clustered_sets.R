@@ -1,4 +1,4 @@
-# ---- group_hypergraph() on Nestimate clusterings ----------------------------
+# ---- hypergraph_membership() on Nestimate clusterings ----------------------------
 # The objects are built by structure (as Nestimate returns them), so these
 # tests need no Nestimate. Loading Nestimate re-registers S3 methods of
 # hypergraphs classes for the rest of the session, so the test on real
@@ -51,7 +51,7 @@ test_that("each clustering class is coerced to sequences per group", {
 test_that("a netobject_group keeps its (renamed) group names", {
   grouped <- .coerce_grouped_sequences(.cs_group(c("Short", "Long")))
   expect_identical(names(grouped), c("Short", "Long"))
-  hg <- group_hypergraph(.cs_group(c("Short", "Long")))
+  hg <- hypergraph_membership(.cs_group(c("Short", "Long")))
   expect_setequal(unique(hg_get(hg, what = "sets")$group), c("Short", "Long"))
 })
 
@@ -67,37 +67,37 @@ test_that("explicitly integer-coded states are decoded to labels", {
 test_that("top sets and counts match a hand count", {
   # Cluster 1: {a,b} {a,b} {a,b,c} {a,b}  -> a+b: 3, a+b+c: 1
   # Cluster 2: {a,b,c} {a,b,c} {b,c}      -> a+b+c: 2, b+c: 1
-  sets <- hg_get(group_hypergraph(.cs_mmm()), what = "sets")
+  sets <- hg_get(hypergraph_membership(.cs_mmm()), what = "sets")
   expect_identical(sets$group, c("Cluster 1", "Cluster 1", "Cluster 2", "Cluster 2"))
   expect_identical(sets$set, c("a + b", "a + b + c", "a + b + c", "b + c"))
   expect_identical(sets$count, c(3L, 1L, 2L, 1L))
   expect_identical(sets$size, c(2L, 3L, 3L, 2L))
   expect_equal(sets$share, c(3 / 4, 1 / 4, 2 / 3, 1 / 3))
-  states <- hg_get(group_hypergraph(.cs_mmm()), what = "state_counts")
+  states <- hg_get(hypergraph_membership(.cs_mmm()), what = "state_counts")
   expect_identical(states$count[states$group == "Cluster 1"], c(4L, 4L, 1L))
   expect_identical(states$node[states$group == "Cluster 1"], c("a", "b", "c"))
 })
 
 test_that("top keeps the most frequent sets; ties go by set name", {
-  sets <- hg_get(group_hypergraph(.cs_mmm(), top = 1), what = "sets")
+  sets <- hg_get(hypergraph_membership(.cs_mmm(), top = 1), what = "sets")
   expect_identical(sets$set, c("a + b", "a + b + c"))
   tie <- structure(list(data = data.frame(V1 = c("c", "a", "b"), V2 = c("d", "b", "c")),
                         assignments = c(1L, 1L, 1L), k = 1L), class = "net_mmm")
-  expect_identical(hg_get(group_hypergraph(tie, top = 2), what = "sets")$set,
+  expect_identical(hg_get(hypergraph_membership(tie, top = 2), what = "sets")$set,
                    c("a + b", "b + c"))
 })
 
 test_that("states keeps a subset of states before counting", {
-  sets <- hg_get(group_hypergraph(.cs_mmm(), states = c("a", "c")), what = "sets")
+  sets <- hg_get(hypergraph_membership(.cs_mmm(), states = c("a", "c")), what = "sets")
   # Cluster 1: {a} x3, {a,c}; Cluster 2: {a,c} {a,c} {c}
   expect_identical(sets$set, c("a", "a + c", "a + c", "c"))
   expect_identical(sets$count, c(3L, 1L, 2L, 1L))
 })
 
 test_that("the three classes give the same hypergraph", {
-  a <- group_hypergraph(.cs_mmm())
-  b <- group_hypergraph(.cs_clustering())
-  c <- group_hypergraph(.cs_group())
+  a <- hypergraph_membership(.cs_mmm())
+  b <- hypergraph_membership(.cs_clustering())
+  c <- hypergraph_membership(.cs_group())
   expect_identical(a$incidence, b$incidence)
   expect_identical(a$incidence, c$incidence)
   expect_identical(a$edge_data, c$edge_data)
@@ -109,7 +109,7 @@ test_that("invariant: counts never exceed group sizes, shares sum to at most 1",
   d <- as.data.frame(matrix(sample(letters[1:4], 200, TRUE), 40, 5))
   x <- structure(list(data = d, assignments = sample(1:3, 40, TRUE), k = 3L),
                  class = "net_mmm")
-  sets <- hg_get(group_hypergraph(x, top = 50), what = "sets")
+  sets <- hg_get(hypergraph_membership(x, top = 50), what = "sets")
   totals <- tapply(sets$count, sets$group, sum)
   expect_identical(as.integer(totals), as.integer(tabulate(x$assignments, 3L)))
   expect_true(all(abs(tapply(sets$share, sets$group, sum) - 1) < 1e-12))
@@ -118,11 +118,11 @@ test_that("invariant: counts never exceed group sizes, shares sum to at most 1",
   y <- x
   y$data <- d[perm, ]
   y$assignments <- x$assignments[perm]
-  expect_identical(hg_get(group_hypergraph(y, top = 50), what = "sets"), sets)
+  expect_identical(hg_get(hypergraph_membership(y, top = 50), what = "sets"), sets)
 })
 
 test_that("plot(group =) draws one group's sets, sized and titled", {
-  hg <- group_hypergraph(.cs_mmm())
+  hg <- hypergraph_membership(.cs_mmm())
   p <- plot(hg, group = "Cluster 1")
   expect_s3_class(p, "ggplot")
   expect_identical(p$labels$title, "Cluster 1 (4 sequences)")
@@ -139,30 +139,30 @@ test_that("plot(group =) draws one group's sets, sized and titled", {
   expect_s3_class(plot(hg), "ggplot")
   expect_error(plot(hg, group = "Cluster 9"), class = "hypergraphs_bad_input")
   expect_error(plot(hg, group = c("Cluster 1", "Cluster 2")), class = "hypergraphs_bad_input")
-  plain <- group_hypergraph(data.frame(a = c("x", "y"), g = c("1", "1")), "a", "g")
+  plain <- hypergraph_membership(data.frame(a = c("x", "y"), g = c("1", "1")), "a", "g")
   expect_error(plot(plain, group = "1"), class = "hypergraphs_bad_input")
 })
 
 test_that("malformed input raises hypergraphs_bad_input", {
   bad <- .cs_mmm()
   bad$assignments <- bad$assignments[-1L]
-  expect_error(group_hypergraph(bad), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(bad), class = "hypergraphs_bad_input")
   bad <- .cs_mmm()
   bad$assignments[1L] <- 5L
-  expect_error(group_hypergraph(bad), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(bad), class = "hypergraphs_bad_input")
   bad <- .cs_mmm()
   bad$data <- NULL
-  expect_error(group_hypergraph(bad), class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(.cs_group(c("A", "A"))), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(bad), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(.cs_group(c("A", "A"))), class = "hypergraphs_bad_input")
   unnamed <- .cs_group()
   names(unnamed) <- NULL
-  expect_error(group_hypergraph(unnamed), class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(.cs_mmm(), top = 0), class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(.cs_mmm(), states = 1), class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(.cs_mmm(), states = "zzz"), class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(.cs_data(), "V1", "V2", states = "a"),
+  expect_error(hypergraph_membership(unnamed), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(.cs_mmm(), top = 0), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(.cs_mmm(), states = 1), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(.cs_mmm(), states = "zzz"), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(.cs_data(), "V1", "V2", states = "a"),
                class = "hypergraphs_bad_input")
-  plain <- group_hypergraph(data.frame(a = c("x", "y"), g = c("1", "1")), "a", "g")
+  plain <- hypergraph_membership(data.frame(a = c("x", "y"), g = c("1", "1")), "a", "g")
   expect_error(hg_get(plain, what = "sets"), class = "hypergraphs_bad_input")
   expect_error(hg_get(plain, what = "state_counts"), class = "hypergraphs_bad_input")
 })
@@ -177,21 +177,26 @@ test_that("data.frame input is unchanged (frozen before the clustering branch)",
   frozen <- lapply(frozen, \(x) {
     names(x$params)[names(x$params) == "member"] <- "node"
     names(x$params)[names(x$params) == "group"] <- "hyperedge"
+    # group_hypergraph() was renamed hypergraph_membership() (0.7.21), and
+    # params$source names the function: names only
+    if (identical(x$params$source, "group_hypergraph")) {
+      x$params$source <- "hypergraph_membership"
+    }
     x
   })
   df <-data.frame(person = c("Alice", "Bob", "Carol", "Alice", "Bob", "Dave", "Carol", "Dave", "Eve"),
                    session = c("S1", "S1", "S1", "S2", "S2", "S3", "S3", "S3", "S3"),
                    w = c(1, 2, 3, 1, 1, 2, 2, 1, 5), day = c(1, 1, 1, 2, 2, 3, 3, 3, 3))
   now <- list(
-    a = group_hypergraph(df, node = "person", hyperedge = "session"),
-    b = group_hypergraph(df, node = "person", hyperedge = "session", weight = "w"),
-    c = group_hypergraph(df, node = "person", hyperedge = "session", sparse = TRUE),
-    d = group_hypergraph(data.frame(from = c("a", "b"), to = c("b", "c")), from = "from", to = "to"),
-    e = group_hypergraph(data.frame(ref = c("a; b", "b;c", ""), blk = c("x", "y", "z")),
+    a = hypergraph_membership(df, node = "person", hyperedge = "session"),
+    b = hypergraph_membership(df, node = "person", hyperedge = "session", weight = "w"),
+    c = hypergraph_membership(df, node = "person", hyperedge = "session", sparse = TRUE),
+    d = hypergraph_membership(data.frame(from = c("a", "b"), to = c("b", "c")), from = "from", to = "to"),
+    e = hypergraph_membership(data.frame(ref = c("a; b", "b;c", ""), blk = c("x", "y", "z")),
                          node = "ref", hyperedge = "blk", separator = ";"),
-    f = group_hypergraph(df, "person", "session",
+    f = hypergraph_membership(df, "person", "session",
                          nodes = c("Alice", "Bob", "Carol", "Dave", "Eve", "Zed")),
-    g = group_hypergraph(data.frame(from = c("a", "b"), to = c("b", "c")),
+    g = hypergraph_membership(data.frame(from = c("a", "b"), to = c("b", "c")),
                          from = "from", to = "to")
   )
   for (n in names(frozen)) expect_identical(now[[n]], frozen[[n]], label = n)

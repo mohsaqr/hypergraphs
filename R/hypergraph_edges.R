@@ -14,7 +14,7 @@
 #' tribunal over time (Figure 5c) come from one call.
 #'
 #' @param hg A [text_hypergraph()], [knn_hypergraph()], any hypergraphs
-#'   `net_hg`, or a [temporal_hypergraph()].
+#'   `net_hg`, or a [hypergraph_temporal()].
 #' @param what `"edges"` (default) for one row per hyperedge,
 #'   `"distribution"` for the empirical distribution of `measure` across
 #'   hyperedges, or `"summary"` for its mean, standard deviation and

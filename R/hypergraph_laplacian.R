@@ -24,15 +24,15 @@
 #' Zhou-Huang-Scholkopf form on the binary incidence pattern
 #' (`type = "zhou"`) or the random-walk form with edge-dependent vertex
 #' weights (`type = "random_walk"`), in which the weighted incidence cells
-#' (e.g. the summed weights produced by [group_hypergraph()]) determine
+#' (e.g. the summed weights produced by [hypergraph_membership()]) determine
 #' where a random walker lands inside a hyperedge, and the resulting
 #' non-reversible walk is symmetrized through its stationary distribution
 #' (Chung 2005). Both Laplacians are symmetric positive semi-definite with
 #' eigenvalues in `[0, 2]`; for a binary incidence with unit hyperedge
 #' weights they coincide.
 #'
-#' @param hg A `net_hg` from [network_hypergraph()] or
-#'   [group_hypergraph()], dense or sparse (`sparse = TRUE`). Must be
+#' @param hg A `net_hg` from [hypergraph_cliques()] or
+#'   [hypergraph_membership()], dense or sparse (`sparse = TRUE`). Must be
 #'   connected and have at least one hyperedge. Empty hyperedges (which
 #'   [random_hypergraph()] can produce) contribute nothing.
 #' @param type Character. `"zhou"` (default) for the Zhou et al. (2007)
@@ -41,7 +41,7 @@
 #'   Laplacian on the weighted incidence.
 #' @param edge_weights A single positive number (recycled) or a numeric vector of positive hyperedge weights
 #'   (length `hg$n_hyperedges`), or `NULL` for the default. Hypergraphs
-#'   built by [window_hypergraph()] default to their window counts (for
+#'   built by [hypergraph_window()] default to their window counts (for
 #'   both types). Otherwise the default is type-specific: unit weights for
 #'   `"zhou"`; for `"random_walk"` the Hayashi et al. heuristic - the
 #'   population standard deviation of each hyperedge's (non-zero) vertex
@@ -78,7 +78,7 @@
 #'               "m4", "m4"),
 #'   hours = c(2, 1, 1, 3, 2, 1, 2, 2, 4, 1, 1)
 #' )
-#' hg <- group_hypergraph(events, node = "person", hyperedge = "meeting",
+#' hg <- hypergraph_membership(events, node = "person", hyperedge = "meeting",
 #'                        weight = "hours")
 #' L <- hg_laplacian(hg, type = "random_walk")
 #' round(L, 3)
@@ -107,7 +107,7 @@ hg_laplacian <- function(hg,
 #' normalized similarity `T = I - L`, then assigns each vertex to the
 #' largest entry in its row of `U`, exactly as Algorithm 2 specifies.
 #' With `type = "random_walk"` and a weighted
-#' incidence (e.g. from [group_hypergraph()] with `weight =`), the
+#' incidence (e.g. from [hypergraph_membership()] with `weight =`), the
 #' edge-dependent vertex weights genuinely change the partition - with
 #' edge-independent weights the walk collapses to a graph random walk
 #' (Chitra & Raphael 2019).
@@ -469,7 +469,7 @@ hg_laplacian <- function(hg,
 
   if (type == "zhou") {
     # Binary incidence pattern; default hyperedge weights are the window
-    # counts when present (window_hypergraph), else unit
+    # counts when present (hypergraph_window), else unit
     w <- as.numeric(edge_weights %||% hg$window_counts %||% rep(1, m))
     keep <- .hl_nonempty(gamma)
     pattern <- (gamma[, keep, drop = FALSE] > 0) * 1.0
@@ -559,7 +559,7 @@ hg_laplacian <- function(hg,
 #' (Chitra & Raphael 2019; Hayashi et al. 2020). Shared by .hl_build's
 #' random_walk branch and hg_centrality(type = "pagerank").
 #' Default hyperedge weights: window counts when present
-#' (window_hypergraph), else the Hayashi dispersion heuristic. Empty
+#' (hypergraph_window), else the Hayashi dispersion heuristic. Empty
 #' hyperedges are left out of the walk (a walker can never pick them) while
 #' `w` keeps one weight per hyperedge. Rows of nodes that sit in no
 #' hyperedge (d_v = 0) come back NaN; callers that tolerate such nodes

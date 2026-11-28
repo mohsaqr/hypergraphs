@@ -23,7 +23,7 @@
 #'   and `nrow(embeddings) - 1`; a fraction is refused, not truncated.
 #' @param weight `"cosine"` (default) or `"binary"`.
 #'
-#' @return A `net_hg` (from [group_hypergraph()]) with one
+#' @return A `net_hg` (from [hypergraph_membership()]) with one
 #'   hyperedge per item, each of size `k + 1`, plus a `knn` field recording
 #'   `k` and the weighting. Accepted by [hg_measures()], [hg_centrality()],
 #'   [hg_cluster()], and [hg_classify()].
@@ -109,7 +109,7 @@ knn_hypergraph <- function(embeddings, k, weight = c("cosine", "binary")) {
     edge = ids[center_idx],
     w = w
   )
-  hg <- group_hypergraph(long, node = "item", hyperedge = "edge",
+  hg <- hypergraph_membership(long, node = "item", hyperedge = "edge",
                                     weight = "w")
   hg$knn <- list(k = as.integer(k), weight = weight)
   hg

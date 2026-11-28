@@ -4,7 +4,7 @@
 # multiplicities, and the off-diagonal of H H' in base R.
 
 memberships <- ref_memberships()
-hg <- group_hypergraph(memberships, node = "node", hyperedge = "edge")
+hg <- hypergraph_membership(memberships, node = "node", hyperedge = "edge")
 network <- pairwise_network(hg, type = "clique")
 
 test_that("the clique expansion's edge weights equal the off-diagonal of H H'", {
@@ -41,7 +41,7 @@ test_that("the clique expansion of the ICSID tribunals equals igraph's projectio
   projection <- igraph::bipartite_projection(bipartite, multiplicity = TRUE, which = "false")
   pairs <- igraph::as_data_frame(projection, what = "edges")
   expected <- cbind(ref_ordered_pairs(pairs$from, pairs$to), weight = pairs$weight)
-  ours <- pairwise_network(group_hypergraph(tribunals, node = "arbitrator", hyperedge = "case"), type = "clique")
+  ours <- pairwise_network(hypergraph_membership(tribunals, node = "arbitrator", hyperedge = "case"), type = "clique")
   observed <- hg_get(ours, what = "edges")
   # the package writes a pair in the order of its node list; the reference with the smaller name first
   observed <- cbind(ref_ordered_pairs(observed$from, observed$to), weight = observed$weight)

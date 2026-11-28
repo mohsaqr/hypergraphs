@@ -45,7 +45,7 @@ configs <- list(mixed_a = assortativity_memberships(31L, 30L, 60L, 2:5), mixed_b
 
 test_that("every type and scale equals the weighted correlation of Chodrow's definition", {
   invisible(Map(\(memberships, name) {
-    hg <- group_hypergraph(memberships, node = "member", hyperedge = "edge")
+    hg <- hypergraph_membership(memberships, node = "member", hyperedge = "edge")
     expected <- rbind(by_definition(memberships, "degree"), by_definition(memberships, "rank"))
     ours <- rbind(hg_assortativity(hg, type = c("uniform", "top_2", "top_bottom"), scale = "degree"),
                   hg_assortativity(hg, type = c("uniform", "top_2", "top_bottom"), scale = "rank"))
@@ -63,7 +63,7 @@ test_that("on a graph (every hyperedge of size 2) uniform and top-2 assortativit
   ends <- igraph::as_edgelist(graph)
   memberships <- data.frame(member = paste0("v", c(t(ends))), edge = sprintf("e%03d", rep(seq_len(nrow(ends)), each = 2L)))
   newman <- igraph::assortativity_degree(graph, directed = FALSE)
-  expect_reference(hg_assortativity(group_hypergraph(memberships, node = "member", hyperedge = "edge"),
+  expect_reference(hg_assortativity(hypergraph_membership(memberships, node = "member", hyperedge = "edge"),
                                     type = c("uniform", "top_2"), scale = "degree"),
                    data.frame(type = c("uniform", "top_2"), assortativity = newman), reference = "igraph",
                    covers = "hg_assortativity()", quantity = "graph, degree assortativity", tolerance = 1e-12, key = "type")
@@ -83,7 +83,7 @@ test_that("top-2 assortativity equals XGI on every hypergraph, uniform assortati
   version <- ref_python_version("xgi")
   invisible(Map(\(memberships, name) {
     theirs <- as.data.frame(ref_python_run(script, as.list(memberships)))
-    ours <- hg_assortativity(group_hypergraph(memberships, node = "member", hyperedge = "edge"), type = c("top_2", "uniform"),
+    ours <- hg_assortativity(hypergraph_membership(memberships, node = "member", hyperedge = "edge"), type = c("top_2", "uniform"),
                              scale = "degree")
     expect_reference(subset(ours, type == "top_2"), subset(theirs, type == "top_2"), reference = "xgi",
                      covers = "hg_assortativity()", quantity = paste(name, "top-2"), tolerance = 1e-12, key = "type", note = version)
@@ -91,14 +91,14 @@ test_that("top-2 assortativity equals XGI on every hypergraph, uniform assortati
   uniform <- configs[c("three_uniform", "four_uniform")]
   invisible(Map(\(memberships, name) {
     theirs <- as.data.frame(ref_python_run(script, as.list(memberships)))
-    ours <- hg_assortativity(group_hypergraph(memberships, node = "member", hyperedge = "edge"), type = "uniform", scale = "degree")
+    ours <- hg_assortativity(hypergraph_membership(memberships, node = "member", hyperedge = "edge"), type = "uniform", scale = "degree")
     expect_reference(ours, subset(theirs, type == "uniform"), reference = "xgi", covers = "hg_assortativity()",
                      quantity = paste(name, "uniform"), tolerance = 1e-12, key = "type", note = version)
   }, uniform, names(uniform)))
   mixed <- configs[c("mixed_a", "mixed_b")]
   invisible(Map(\(memberships, name) {
     theirs <- as.data.frame(ref_python_run(script, as.list(memberships)))
-    ours <- hg_assortativity(group_hypergraph(memberships, node = "member", hyperedge = "edge"), type = "uniform", scale = "degree")
+    ours <- hg_assortativity(hypergraph_membership(memberships, node = "member", hyperedge = "edge"), type = "uniform", scale = "degree")
     expect_known_difference(ours, subset(theirs, type == "uniform"), reference = "xgi", covers = "hg_assortativity()",
                             quantity = paste(name, "uniform"), tolerance = 1e-12, key = "type", note = version,
                             reason = "On hyperedges of mixed sizes hypergraphs weights each ordered pair 1 / (m (m - 1)), so that every hyperedge counts once (Chodrow 2020); XGI's exact uniform kind weights every pair alike. The two coincide on a uniform hypergraph (compared above).")
@@ -124,7 +124,7 @@ test_that("degree correlations between hyperedge sizes equal hypergraphx", {
                  assortativity_memberships(43L, 20L, 40L, c(2L, 4L)))
   invisible(Map(\(memberships, index) {
     theirs <- as.data.frame(ref_python_run(script, as.list(memberships)))
-    ours <- hg_degree_correlation(group_hypergraph(memberships, node = "member", hyperedge = "edge"))
+    ours <- hg_degree_correlation(hypergraph_membership(memberships, node = "member", hyperedge = "edge"))
     # hypergraphx returns a square table over the sizes 2 to the largest; the comparison is on the pairs of sizes
     # hypergraphs reports (sizes present in the hypergraph)
     expect_reference(ours, subset(theirs, paste(size_1, size_2) %in% paste(ours$size_1, ours$size_2)), reference = "hypergraphx",

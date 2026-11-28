@@ -1,4 +1,4 @@
-# ---- network_hypergraph() tests --------------------------------------------
+# ---- hypergraph_cliques() tests --------------------------------------------
 
 # Helpers ------------------------------------------------------------------
 
@@ -33,8 +33,8 @@
 
 # Structure ----------------------------------------------------------------
 
-test_that("network_hypergraph returns a net_hg with required fields", {
-  hg <- network_hypergraph(.hg_triangle_adj(), p = 1, max_size = 3L)
+test_that("hypergraph_cliques returns a net_hg with required fields", {
+  hg <- hypergraph_cliques(.hg_triangle_adj(), p = 1, max_size = 3L)
   expect_s3_class(hg, "net_hg")
   expect_named(hg, c("hyperedges", "incidence", "nodes", "n_nodes",
                      "n_hyperedges", "size_distribution", "params"))
@@ -47,7 +47,7 @@ test_that("network_hypergraph returns a net_hg with required fields", {
 # Triangle, p = 1, include_pairwise = TRUE ---------------------------------
 
 test_that("single triangle p=1 yields 1 three-edge + 3 two-edges", {
-  hg <- network_hypergraph(.hg_triangle_adj(), p = 1, include_pairwise = TRUE)
+  hg <- hypergraph_cliques(.hg_triangle_adj(), p = 1, include_pairwise = TRUE)
   expect_equal(hg$n_hyperedges, 4L)
   sizes <- vapply(hg$hyperedges, length, integer(1))
   expect_equal(sort(sizes), c(2L, 2L, 2L, 3L))
@@ -58,7 +58,7 @@ test_that("single triangle p=1 yields 1 three-edge + 3 two-edges", {
 # Triangle, p = 0 ---------------------------------------------------------
 
 test_that("p=0 drops all higher-order, keeps pairwise", {
-  hg <- network_hypergraph(.hg_triangle_adj(), p = 0, include_pairwise = TRUE)
+  hg <- hypergraph_cliques(.hg_triangle_adj(), p = 0, include_pairwise = TRUE)
   expect_equal(hg$n_hyperedges, 3L)
   expect_true(all(vapply(hg$hyperedges, length, integer(1)) == 2L))
 })
@@ -66,7 +66,7 @@ test_that("p=0 drops all higher-order, keeps pairwise", {
 # Triangle, p = 1, include_pairwise = FALSE -------------------------------
 
 test_that("include_pairwise=FALSE keeps only k>=3 hyperedges", {
-  hg <- network_hypergraph(.hg_triangle_adj(), p = 1, include_pairwise = FALSE)
+  hg <- hypergraph_cliques(.hg_triangle_adj(), p = 1, include_pairwise = FALSE)
   expect_equal(hg$n_hyperedges, 1L)
   expect_equal(length(hg$hyperedges[[1]]), 3L)
   expect_equal(sort(hg$hyperedges[[1]]), 1:3)
@@ -75,13 +75,13 @@ test_that("include_pairwise=FALSE keeps only k>=3 hyperedges", {
 # No triangles ------------------------------------------------------------
 
 test_that("triangle-free network yields only 2-hyperedges", {
-  hg <- network_hypergraph(.hg_chain_adj(), p = 1, max_size = 3L)
+  hg <- hypergraph_cliques(.hg_chain_adj(), p = 1, max_size = 3L)
   expect_true(all(vapply(hg$hyperedges, length, integer(1)) == 2L))
   expect_equal(hg$n_hyperedges, 2L)
 })
 
 test_that("triangle-free + include_pairwise=FALSE yields empty hypergraph", {
-  hg <- network_hypergraph(.hg_chain_adj(), p = 1,
+  hg <- hypergraph_cliques(.hg_chain_adj(), p = 1,
                          include_pairwise = FALSE, max_size = 3L)
   expect_equal(hg$n_hyperedges, 0L)
   expect_equal(ncol(hg$incidence), 0L)
@@ -93,8 +93,8 @@ test_that("triangle-free + include_pairwise=FALSE yields empty hypergraph", {
 
 test_that("seed gives reproducible sampling at intermediate p", {
   adj <- .hg_two_triangles_adj()
-  hg1 <- network_hypergraph(adj, p = 0.5, seed = 42L)
-  hg2 <- network_hypergraph(adj, p = 0.5, seed = 42L)
+  hg1 <- hypergraph_cliques(adj, p = 0.5, seed = 42L)
+  hg2 <- hypergraph_cliques(adj, p = 0.5, seed = 42L)
   expect_identical(hg1$hyperedges, hg2$hyperedges)
 })
 
@@ -104,8 +104,8 @@ test_that("different seeds give (probably) different samples", {
   # only a 1/4 chance of matching by accident.
   set.seed(NULL)
   outcomes <- replicate(20, {
-    hg1 <- network_hypergraph(adj, p = 0.5, seed = sample.int(1e6, 1))
-    hg2 <- network_hypergraph(adj, p = 0.5, seed = sample.int(1e6, 1))
+    hg1 <- hypergraph_cliques(adj, p = 0.5, seed = sample.int(1e6, 1))
+    hg2 <- hypergraph_cliques(adj, p = 0.5, seed = sample.int(1e6, 1))
     identical(hg1$hyperedges, hg2$hyperedges)
   })
   # Out of 20 random pairs, at least one should differ.
@@ -115,7 +115,7 @@ test_that("different seeds give (probably) different samples", {
 # Incidence matrix structure ----------------------------------------------
 
 test_that("incidence rows index nodes, columns index hyperedges", {
-  hg <- network_hypergraph(.hg_two_triangles_adj(), p = 1)
+  hg <- hypergraph_cliques(.hg_two_triangles_adj(), p = 1)
   expect_equal(rownames(hg$incidence), hg$nodes)
   expect_equal(ncol(hg$incidence), hg$n_hyperedges)
   # node A (idx 1) belongs only to A-B, A-C edges and the A-B-C triangle
@@ -128,7 +128,7 @@ test_that("incidence rows index nodes, columns index hyperedges", {
 # Size distribution -------------------------------------------------------
 
 test_that("size distribution matches hyperedge sizes", {
-  hg <- network_hypergraph(.hg_two_triangles_adj(), p = 1, max_size = 3L)
+  hg <- hypergraph_cliques(.hg_two_triangles_adj(), p = 1, max_size = 3L)
   expect_equal(hg$size_distribution[["size_2"]], 6L)
   expect_equal(hg$size_distribution[["size_3"]], 2L)
 })
@@ -139,7 +139,7 @@ test_that("max_size = 4 includes 4-cliques", {
   # K4: complete graph on 4 nodes => one 4-clique, four 3-cliques, six 2-edges
   adj <- matrix(1L, 4L, 4L); diag(adj) <- 0L
   rownames(adj) <- colnames(adj) <- c("A", "B", "C", "D")
-  hg <- network_hypergraph(adj, p = 1, max_size = 4L, include_pairwise = TRUE)
+  hg <- hypergraph_cliques(adj, p = 1, max_size = 4L, include_pairwise = TRUE)
   sizes <- vapply(hg$hyperedges, length, integer(1))
   expect_equal(sum(sizes == 2L), 6L)
   expect_equal(sum(sizes == 3L), 4L)
@@ -151,7 +151,7 @@ test_that("max_size = 4 includes 4-cliques", {
 test_that("accepts a netobject", {
   adj <- .hg_two_triangles_adj()
   net <- .wrap_netobject(adj * 1.0, method = "manual", directed = FALSE)
-  hg <- network_hypergraph(net, p = 1)
+  hg <- hypergraph_cliques(net, p = 1)
   expect_s3_class(hg, "net_hg")
   expect_equal(hg$n_nodes, 6L)
 })
@@ -159,7 +159,7 @@ test_that("accepts a netobject", {
 test_that("accepts a simplicial_complex", {
   adj <- .hg_two_triangles_adj()
   sc <- simplicial(adj, type = "clique", max_dim = 2L)
-  hg <- network_hypergraph(sc, p = 1)
+  hg <- hypergraph_cliques(sc, p = 1)
   expect_s3_class(hg, "net_hg")
   expect_equal(hg$n_nodes, 6L)
   expect_true(any(vapply(hg$hyperedges, length, integer(1)) == 3L))
@@ -168,23 +168,23 @@ test_that("accepts a simplicial_complex", {
 # Input validation --------------------------------------------------------
 
 test_that("rejects out-of-range p", {
-  expect_error(network_hypergraph(.hg_triangle_adj(), p = -0.1))
-  expect_error(network_hypergraph(.hg_triangle_adj(), p =  1.1))
+  expect_error(hypergraph_cliques(.hg_triangle_adj(), p = -0.1))
+  expect_error(hypergraph_cliques(.hg_triangle_adj(), p =  1.1))
 })
 
 test_that("rejects max_size < 2", {
-  expect_error(network_hypergraph(.hg_triangle_adj(), max_size = 1L))
+  expect_error(hypergraph_cliques(.hg_triangle_adj(), max_size = 1L))
 })
 
 test_that("rejects bad input type", {
-  expect_error(network_hypergraph("not a network"),
+  expect_error(hypergraph_cliques("not a network"),
                "netobject, cograph_network")
 })
 
 # Print/summary methods don't error --------------------------------------
 
 test_that("print and summary methods run without error", {
-  hg <- network_hypergraph(.hg_two_triangles_adj(), p = 1)
+  hg <- hypergraph_cliques(.hg_two_triangles_adj(), p = 1)
   expect_invisible(print(hg))
   s <- summary(hg)
   expect_s3_class(s, "data.frame")
@@ -192,7 +192,7 @@ test_that("print and summary methods run without error", {
 })
 
 test_that("print/summary handle empty hypergraph", {
-  hg <- network_hypergraph(.hg_chain_adj(), p = 1,
+  hg <- hypergraph_cliques(.hg_chain_adj(), p = 1,
                          include_pairwise = FALSE)
   expect_invisible(print(hg))
   s <- summary(hg)
@@ -204,14 +204,14 @@ test_that("hg_get(what = 'nodes') reports one row per node", {
     member = c("a", "b", "c", "b", "c", "d"),
     session = c("s1", "s1", "s1", "s2", "s2", "s2")
   )
-  hg <- group_hypergraph(df, node = "member", hyperedge = "session")
+  hg <- hypergraph_membership(df, node = "member", hyperedge = "session")
   nodes <- hg_get(hg, what = "nodes")
   expect_identical(names(nodes), c("node", "degree"))
   expect_identical(nodes$node, c("a", "b", "c", "d"))
   expect_identical(nodes$degree, c(1L, 2L, 2L, 1L))
   by_degree <- hg_get(hg, what = "nodes", sort_by = "degree", top = 2)
   expect_identical(by_degree$node, c("b", "c"))
-  sparse <- group_hypergraph(df, node = "member", hyperedge = "session",
+  sparse <- hypergraph_membership(df, node = "member", hyperedge = "session",
                              sparse = TRUE)
   sparse_nodes <- hg_get(sparse, what = "nodes")
   expect_identical(sparse_nodes, nodes)
@@ -227,7 +227,7 @@ test_that("hg_get(what = 'memberships') lists every incidence cell", {
   dfw <- data.frame(person = c("A", "B", "A", "A", "B"),
                     grp = c("g1", "g1", "g1", "g2", "g2"),
                     n = c(2, 5, 3, 1, 4), stringsAsFactors = FALSE)
-  hw <- group_hypergraph(dfw, node = "person", hyperedge = "grp", weight = "n")
+  hw <- hypergraph_membership(dfw, node = "person", hyperedge = "grp", weight = "n")
   cells <- hg_get(hw, what = "memberships")
   expect_identical(names(cells), c("node", "hyperedge", "weight"))
   expect_identical(cells$node, c("A", "B", "A", "B"))
@@ -236,12 +236,12 @@ test_that("hg_get(what = 'memberships') lists every incidence cell", {
   heaviest <- hg_get(hw, what = "memberships", sort_by = "weight", top = 1)
   expect_identical(heaviest$hyperedge, "g1")
   # INVARIANT: the table is the incidence matrix in long form, dense or sparse
-  sparse <- group_hypergraph(dfw, node = "person", hyperedge = "grp",
+  sparse <- hypergraph_membership(dfw, node = "person", hyperedge = "grp",
                              weight = "n", sparse = TRUE)
   sparse_cells <- hg_get(sparse, what = "memberships")
   expect_equal(sparse_cells, cells)
   expect_equal(sum(cells$weight), sum(hw$incidence))
-  binary <- group_hypergraph(dfw, node = "person", hyperedge = "grp")
+  binary <- hypergraph_membership(dfw, node = "person", hyperedge = "grp")
   binary_cells <- hg_get(binary, what = "memberships")
   expect_equal(binary_cells$weight, rep(1, 4))
 })
@@ -262,8 +262,8 @@ test_that("separator reproduces a hand-rolled explode exactly", {
   long$members <- unlist(parts, use.names = FALSE)
   rownames(long) <- NULL
 
-  by_hand <- group_hypergraph(long, node = "members", hyperedge = "group")
-  one_call <- group_hypergraph(wide, node = "members", hyperedge = "group",
+  by_hand <- hypergraph_membership(long, node = "members", hyperedge = "group")
+  one_call <- hypergraph_membership(wide, node = "members", hyperedge = "group",
                                separator = ";")
   expect_identical(unname(as.matrix(one_call$incidence)),
                    unname(as.matrix(by_hand$incidence)))
@@ -271,7 +271,7 @@ test_that("separator reproduces a hand-rolled explode exactly", {
 })
 
 test_that("separator drops empty members and trims whitespace", {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(group = "g1", members = " a ;; b ;  "),
     node = "members", hyperedge = "group", separator = ";")
   expect_identical(sort(hg$nodes), c("a", "b"))
@@ -279,31 +279,31 @@ test_that("separator drops empty members and trims whitespace", {
 
 test_that("separator rejects bad input by class", {
   wide <- data.frame(group = "g1", members = "a;b")
-  expect_error(group_hypergraph(wide, node = "members", hyperedge = "group",
+  expect_error(hypergraph_membership(wide, node = "members", hyperedge = "group",
                                 separator = c(";", ",")),
                class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(wide, node = "nope", hyperedge = "group",
+  expect_error(hypergraph_membership(wide, node = "nope", hyperedge = "group",
                                 separator = ";"),
                class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(data.frame(group = "g1", members = ";;"),
+  expect_error(hypergraph_membership(data.frame(group = "g1", members = ";;"),
                                 node = "members", hyperedge = "group",
                                 separator = ";"),
                class = "hypergraphs_bad_input")
 })
 
-test_that("network_hypergraph() refuses a Vietoris-Rips type by class", {
+test_that("hypergraph_cliques() refuses a Vietoris-Rips type by class", {
   m <- matrix(c(0, 1, 1, 1, 0, 1, 1, 1, 0), 3, 3,
               dimnames = list(letters[1:3], letters[1:3]))
-  expect_error(network_hypergraph(m, type = "vr"), class = "hypergraphs_bad_input")
-  expect_error(network_hypergraph(m, type = "rips"),
+  expect_error(hypergraph_cliques(m, type = "vr"), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_cliques(m, type = "rips"),
                class = "hypergraphs_bad_input")
 })
 
 test_that("summary() reads a sparse incidence like a dense one (R09)", {
   d <- data.frame(node = c("a", "b", "b", "c"), edge = c("x", "x", "y", "y"))
   nodes <- c("a", "b", "c", "z")
-  dense <- group_hypergraph(d, node = "node", hyperedge = "edge", nodes = nodes)
-  sparse <- group_hypergraph(d, node = "node", hyperedge = "edge", nodes = nodes,
+  dense <- hypergraph_membership(d, node = "node", hyperedge = "edge", nodes = nodes)
+  sparse <- hypergraph_membership(d, node = "node", hyperedge = "edge", nodes = nodes,
                              sparse = TRUE)
   expect_output(dense_degrees <- summary(dense))
   expect_output(sparse_degrees <- summary(sparse))
@@ -317,54 +317,54 @@ test_that("summary() reads a sparse incidence like a dense one (R09)", {
 test_that("matrix labels are identities: reordered, never overwritten (R19)", {
   m <- matrix(c(0, 1, 1, 0), 2, dimnames = list(c("a", "b"), c("b", "a")))
   # under the original labels the 1s are a-a and b-b: no edge between a and b
-  expect_identical(network_hypergraph(m)$n_hyperedges, 0L)
+  expect_identical(hypergraph_cliques(m)$n_hyperedges, 0L)
   aligned <- m[, c("a", "b")]
-  expect_identical(network_hypergraph(m), network_hypergraph(aligned))
+  expect_identical(hypergraph_cliques(m), hypergraph_cliques(aligned))
   tri <- .hg_triangle_adj()
   perm <- tri[, rev(colnames(tri))]
-  expect_identical(network_hypergraph(perm), network_hypergraph(tri))
+  expect_identical(hypergraph_cliques(perm), hypergraph_cliques(tri))
   disjoint <- matrix(0, 2, 2, dimnames = list(c("a", "b"), c("c", "d")))
-  expect_error(network_hypergraph(disjoint), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_cliques(disjoint), class = "hypergraphs_bad_input")
   duplicated_names <- matrix(0, 2, 2, dimnames = list(c("a", "a"), c("a", "a")))
-  expect_error(network_hypergraph(duplicated_names), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_cliques(duplicated_names), class = "hypergraphs_bad_input")
   partial <- matrix(0, 2, 2, dimnames = list(c("a", NA), c("a", NA)))
-  expect_error(network_hypergraph(partial), class = "hypergraphs_bad_input")
-  expect_error(network_hypergraph(matrix(0, 2, 3)), class = "hypergraphs_bad_input")
-  expect_error(network_hypergraph(matrix(c(0, Inf, Inf, 0), 2)),
+  expect_error(hypergraph_cliques(partial), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_cliques(matrix(0, 2, 3)), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_cliques(matrix(c(0, Inf, Inf, 0), 2)),
                class = "hypergraphs_bad_input")
 })
 
-test_that("network_hypergraph() refuses out-of-range arguments with a class", {
+test_that("hypergraph_cliques() refuses out-of-range arguments with a class", {
   m <- .hg_triangle_adj()
-  expect_error(network_hypergraph(m, p = 2), class = "hypergraphs_bad_input")
-  expect_error(network_hypergraph(m, p = NA), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_cliques(m, p = 2), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_cliques(m, p = NA), class = "hypergraphs_bad_input")
   # a fraction is refused, never truncated to 2
-  expect_error(network_hypergraph(m, max_size = 2.5),
+  expect_error(hypergraph_cliques(m, max_size = 2.5),
                class = "hypergraphs_bad_input")
-  expect_error(network_hypergraph(m, include_pairwise = NA),
+  expect_error(hypergraph_cliques(m, include_pairwise = NA),
                class = "hypergraphs_bad_input")
-  expect_error(network_hypergraph(m, threshold = "a"),
+  expect_error(hypergraph_cliques(m, threshold = "a"),
                class = "hypergraphs_bad_input")
-  expect_error(network_hypergraph(list(1)), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_cliques(list(1)), class = "hypergraphs_bad_input")
 })
 
 test_that("a simplicial complex input gives the network's hyperedges", {
   m <- .hg_triangle_adj()
-  expect_identical(network_hypergraph(simplicial(m))$hyperedges,
-                   network_hypergraph(m)$hyperedges)
+  expect_identical(hypergraph_cliques(simplicial(m))$hyperedges,
+                   hypergraph_cliques(m)$hyperedges)
 })
 
 test_that("print() of an empty or dual hypergraph names its source cleanly", {
-  empty <- network_hypergraph(matrix(0, 2, 2, dimnames = list(c("a", "b"), c("a", "b"))))
+  empty <- hypergraph_cliques(matrix(0, 2, 2, dimnames = list(c("a", "b"), c("a", "b"))))
   out <- capture.output(print(empty))
   expect_identical(out[[1L]], "Hypergraph: 2 nodes, 0 hyperedges")
-  hg <- group_hypergraph(data.frame(n = c("a", "b", "b"), e = c("x", "x", "y")),
+  hg <- hypergraph_membership(data.frame(n = c("a", "b", "b"), e = c("x", "x", "y")),
                          node = "n", hyperedge = "e")
   expect_true(any(grepl("^Source: dual", capture.output(print(dual_hypergraph(hg))))))
 })
 
 test_that("hg_get() on a net_hg refuses an unknown sort_by on every table", {
-  hg <- group_hypergraph(data.frame(n = c("a", "b", "b"), e = c("x", "x", "y")),
+  hg <- hypergraph_membership(data.frame(n = c("a", "b", "b"), e = c("x", "x", "y")),
                          node = "n", hyperedge = "e")
   expect_error(hg_get(hg, what = "nodes", sort_by = "size"),
                class = "hypergraphs_bad_input")
@@ -372,4 +372,14 @@ test_that("hg_get() on a net_hg refuses an unknown sort_by on every table", {
                class = "hypergraphs_bad_input")
   expect_identical(hg_get(hg, what = "nodes", sort_by = "degree")$node,
                    c("b", "a"))
+})
+
+test_that("summary() of a hypergraph counts the distinct sets", {
+  skip_on_cran()
+  membership <- data.frame(
+    node = c("a", "b", "c", "a", "b", "c", "c", "d"),
+    hyperedge = c(1, 1, 1, 2, 2, 2, 3, 3))
+  hg <- hypergraph(membership, node = "node", hyperedge = "hyperedge")
+  expect_output(summary(hg), "Hyperedges:    3")
+  expect_output(summary(hg), "Distinct sets: 2")
 })

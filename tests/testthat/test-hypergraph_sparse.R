@@ -88,7 +88,7 @@ test_that("sparse clustering recovers the same planted partition", {
                 "m4", "m4", "m4", "m5", "m5"),
     w = 1
   )
-  dense_hg <- group_hypergraph(events, node = "person",
+  dense_hg <- hypergraph_membership(events, node = "person",
                                           hyperedge = "meeting", weight = "w")
   sparse_hg <- hypergraphs:::.thg_sparse_bipartite(
     events, node = "person", hyperedge = "meeting", weight = "w"
@@ -238,9 +238,9 @@ test_that("REGRESSION R11: the documented values on the audit fixture", {
 test_that("REGRESSION R25: sparse hg_cluster refuses invalid k and nstart", {
   path <- data.frame(node = c("a", "b", "b", "c"),
                      edge = c("e1", "e1", "e2", "e2"))
-  sparse <- group_hypergraph(path, node = "node", hyperedge = "edge",
+  sparse <- hypergraph_membership(path, node = "node", hyperedge = "edge",
                              sparse = TRUE)
-  dense <- group_hypergraph(path, node = "node", hyperedge = "edge")
+  dense <- hypergraph_membership(path, node = "node", hyperedge = "edge")
   bad_k <- list(1, 1.5, 3, Inf, NA_real_, -2, 3e9, c(2, 2))
   for (k in bad_k) {
     expect_error(hg_cluster(sparse, k = k), class = "hypergraphs_bad_input",
@@ -363,8 +363,8 @@ test_that("sparse transduction validates and recycles edge_weights like the dens
              "e", "f", "g", "f", "g", "h", "e", "g", "h"),
     edge = c(rep("x1", 3), rep("x2", 2), rep("x3", 3), rep("y1", 3),
              rep("y2", 3), rep("y3", 3), rep("y4", 3)))
-  dense <- group_hypergraph(d, node = "node", hyperedge = "edge")
-  sparse <- group_hypergraph(d, node = "node", hyperedge = "edge",
+  dense <- hypergraph_membership(d, node = "node", hyperedge = "edge")
+  sparse <- hypergraph_membership(d, node = "node", hyperedge = "edge",
                              sparse = TRUE)
   labels <- c(a = "A", h = "B")
   for (type in c("zhou", "random_walk")) {

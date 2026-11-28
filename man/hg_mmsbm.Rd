@@ -37,8 +37,8 @@ hg_mmsbm(
 \method{plot}{net_hg_mmsbm}(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
 }
 \arguments{
-\item{hg}{A hypergraphs \code{net_hg} (\code{\link[=text_hypergraph]{text_hypergraph()}}, \code{\link[=group_hypergraph]{group_hypergraph()}},
-\code{\link[=window_hypergraph]{window_hypergraph()}}, ...).}
+\item{hg}{A hypergraphs \code{net_hg} (\code{\link[=text_hypergraph]{text_hypergraph()}}, \code{\link[=hypergraph_membership]{hypergraph_membership()}},
+\code{\link[=hypergraph_window]{hypergraph_window()}}, ...).}
 
 \item{k}{Number of communities, a whole number between 1 and the number of
 nodes.}
@@ -81,7 +81,7 @@ hyperedge size kept; it is also the \eqn{D} in \eqn{C}. With \code{NULL},
 
 \item{edge_weights}{\code{NULL} or positive hyperedge weights \eqn{A_e}, one
 per hyperedge or one recycled. \code{NULL} uses the window counts of a
-\code{\link[=window_hypergraph]{window_hypergraph()}} and 1 otherwise. The incidence is read as binary:
+\code{\link[=hypergraph_window]{hypergraph_window()}} and 1 otherwise. The incidence is read as binary:
 the stored cell weights (word counts, tf-idf) do not enter the model.}
 
 \item{seed}{\code{NULL} (default: the current random stream) or a whole number

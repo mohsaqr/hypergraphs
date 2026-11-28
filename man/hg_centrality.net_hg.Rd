@@ -56,7 +56,7 @@ Default \code{0.85}. Only used by \code{type = "pagerank"}.}
 hyperedge, e.g. \code{1} for unit weights), or a positive numeric vector,
 one per hyperedge. Hyperedge weights of the EDVW random walk behind
 \code{type = "pagerank"}; \code{NULL} defaults to the window counts for
-hypergraphs built by \code{\link[=window_hypergraph]{window_hypergraph()}}, else the Hayashi et al.
+hypergraphs built by \code{\link[=hypergraph_window]{hypergraph_window()}}, else the Hayashi et al.
 dispersion heuristic (unit weights on a binary incidence). Only used
 by \code{type = "pagerank"}.}
 
@@ -75,7 +75,7 @@ with one column per requested centrality.
 }
 \description{
 The hypergraph method of \code{\link[=hg_centrality]{hg_centrality()}}. Computes one or more eigenvector-style centralities on a
-\link[=network_hypergraph]{net_hg}: \emph{clique-motif} (CEC),
+\link[=hypergraph_cliques]{net_hg}: \emph{clique-motif} (CEC),
 \emph{Z-eigenvector} (ZEC), and \emph{H-eigenvector} (HEC). Each variant
 captures influence differently - CEC flattens group structure via
 clique expansion, while ZEC and HEC propagate through the
@@ -116,7 +116,7 @@ the damped EDVW random walk of Chitra & Raphael (2019): from node
 to its weight \eqn{w(e)}, then a node \eqn{u \in e} with probability
 proportional to its edge-dependent vertex weight \eqn{\gamma_e(u)}
 (the incidence cell, i.e. occurrence totals for
-\code{\link[=window_hypergraph]{window_hypergraph()}}); with probability \eqn{1 - damping} teleport
+\code{\link[=hypergraph_window]{hypergraph_window()}}); with probability \eqn{1 - damping} teleport
 uniformly. Their collapse theorem: with edge-\emph{independent} vertex
 weights (a binary incidence) the walk is equivalent to PageRank on the
 weighted clique expansion with edge weights
@@ -200,6 +200,6 @@ interactions: Structure and dynamics. \emph{Physics Reports}, 874,
 1-92. \doi{10.1016/j.physrep.2020.05.004}
 }
 \seealso{
-\code{\link[=network_hypergraph]{network_hypergraph()}}, \code{\link[=pairwise_network]{pairwise_network()}},
+\code{\link[=hypergraph_cliques]{hypergraph_cliques()}}, \code{\link[=pairwise_network]{pairwise_network()}},
 \code{\link[=hg_measures]{hg_measures()}}.
 }

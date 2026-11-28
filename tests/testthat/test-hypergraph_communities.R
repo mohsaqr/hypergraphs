@@ -6,7 +6,7 @@ test_that("hg_get() filters, orders and truncates the runs of a community fit", 
     member = c("a", "b", "c", "a", "b", "d", "x", "y", "z", "x", "y", "c"),
     edge = rep(paste0("e", 1:4), each = 3)
   )
-  h <- group_hypergraph(dat, "member", "edge")
+  h <- hypergraph_membership(dat, "member", "edge")
   expect_warning(
     fit <- hg_communities(h, type = "irmm", n_runs = 4, seeds = 1:4, max_iter = 1),
     class = "hypergraphs_no_converge")
@@ -36,7 +36,7 @@ test_that("hg_get() filters, orders and truncates the runs of a community fit", 
 # ---- Audit regressions (2026-10-06) ---------------------------------------
 
 .cm_hg <- function(node, edge) {
-  group_hypergraph(data.frame(node = node, hyperedge = edge),
+  hypergraph_membership(data.frame(node = node, hyperedge = edge),
                    node = "node", hyperedge = "hyperedge")
 }
 
@@ -156,7 +156,7 @@ test_that("A17: the agreement heatmap keeps negative, zero and missing apart", {
 test_that("parallel community runs reproduce the serial fit exactly", {
   skip_if_not_installed("igraph")
   skip_on_os("windows")
-  h <- group_hypergraph(utils::head(icsid_tribunals, 300),
+  h <- hypergraph_membership(utils::head(icsid_tribunals, 300),
                         node = "arbitrator", hyperedge = "case")
   serial <- hg_communities(h, n_runs = 6, trials = 5)
   forked <- hg_communities(h, n_runs = 6, trials = 5, parallel = TRUE,
@@ -170,7 +170,7 @@ test_that("parallel community runs reproduce the serial fit exactly", {
 
 test_that("parallel and n_cores are validated for both community types", {
   skip_if_not_installed("igraph")
-  h <- group_hypergraph(utils::head(icsid_tribunals, 60),
+  h <- hypergraph_membership(utils::head(icsid_tribunals, 60),
                         node = "arbitrator", hyperedge = "case")
   expect_error(hg_communities(h, n_runs = 2, parallel = NA),
                class = "hypergraphs_bad_input")
@@ -181,7 +181,7 @@ test_that("parallel and n_cores are validated for both community types", {
 })
 
 test_that("IRMM's sparse passes give the dense clique reduction exactly", {
-  h <- group_hypergraph(utils::head(icsid_tribunals, 300),
+  h <- hypergraph_membership(utils::head(icsid_tribunals, 300),
                         node = "arbitrator", hyperedge = "case")
   dense <- .hg_mod_parts(h)
   sparse <- dense
@@ -199,7 +199,7 @@ test_that("the size plot marks fits whose communities all share one size", {
                "c", "x"),
     edge = c(rep(paste0("e", 1:4), each = 3), "e5", "e5")
   )
-  h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+  h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
   multi <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
   binary <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2,
                            duplicate_edges = "collapse")
@@ -242,4 +242,19 @@ test_that("Infomap codelength is the two-level map equation of the partition, no
   expect_equal(hg_get(hg_communities(relabelled, n_runs = 1, trials = 5),
                       what = "runs")$codelength,
                2.3207303568337903, tolerance = 1e-12)
+})
+
+test_that("plot() of hypergraph communities draws the regions and restores par", {
+  skip_on_cran()
+  meetings <- data.frame(
+    member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z", "c", "x"),
+    meeting = c(rep(paste0("m", 1:4), each = 3), "m5", "m5"))
+  comm <- hg_communities(hypergraph(meetings, node = "member",
+                                    hyperedge = "meeting"), n_runs = 2)
+  file <- tempfile(fileext = ".png")
+  grDevices::png(file)
+  on.exit({grDevices::dev.off(); unlink(file)}, add = TRUE)
+  old_mfrow <- graphics::par("mfrow")
+  expect_identical(plot(comm), comm)
+  expect_identical(graphics::par("mfrow"), old_mfrow)
 })

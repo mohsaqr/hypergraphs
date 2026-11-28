@@ -34,7 +34,7 @@ test_that("observed Y, T and O counts equal hypergraphx's motif census", {
   version <- ref_python_version("hypergraphx")
   invisible(Map(\(config, index) {
     theirs <- as.data.frame(ref_python_run(script, as.list(config)))
-    found <- hg_motifs(group_hypergraph(transform(config, member = paste0("n", member), edge = sprintf("e%03d", edge)),
+    found <- hg_motifs(hypergraph_membership(transform(config, member = paste0("n", member), edge = sprintf("e%03d", edge)),
                                         node = "member", hyperedge = "edge"), n = 20L, seed = 1L)
     # a census of three-edge motifs on four nodes counts only Y, T and O: hypergraphx's count of any other
     # motif of order 4 made of 3-node hyperedges is compared with zero

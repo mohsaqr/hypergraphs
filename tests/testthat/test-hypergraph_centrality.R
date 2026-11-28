@@ -8,7 +8,7 @@
     session = c("S1", "S1", "S1", "S2", "S2", "S2"),
     stringsAsFactors = FALSE
   )
-  group_hypergraph(d, "member", "session")
+  hypergraph_membership(d, "member", "session")
 }
 
 # .hg_centrality_fit() returns a tidy table (one row per node, one column
@@ -29,7 +29,7 @@ test_that("default returns the clique centrality only", {
 test_that("Z and H on mixed hyperedge sizes raise a classed error", {
   d <- data.frame(node = c("a", "b", "b", "c", "d"),
                   edge = c("e1", "e1", "e2", "e2", "e2"))
-  mixed <- group_hypergraph(d, node = "node", hyperedge = "edge")
+  mixed <- hypergraph_membership(d, node = "node", hyperedge = "edge")
   expect_error(.hg_centrality_fit(mixed, type = "Z"),
                class = "hypergraphs_nonuniform_hypergraph")
   expect_error(hg_centrality(mixed, type = "H"),
@@ -90,7 +90,7 @@ test_that("ZEC power-iteration update matches manual formula on one triangle", {
   d <- data.frame(member  = c("A", "B", "C"),
                   session = c("S1", "S1", "S1"),
                   stringsAsFactors = FALSE)
-  hg <- group_hypergraph(d, "member", "session")
+  hg <- hypergraph_membership(d, "member", "session")
   zec <- .hg_centrality_fit(hg, type = "Z")
   cent <- .hc_vec(zec, "Z")
   expected <- rep(1 / sqrt(3), 3)
@@ -156,7 +156,7 @@ test_that("single size-1 hyperedge contributes nothing (k < 2)", {
   d <- data.frame(member  = c("A"),
                   session = c("S1"),
                   stringsAsFactors = FALSE)
-  hg <- group_hypergraph(d, "member", "session")
+  hg <- hypergraph_membership(d, "member", "session")
   expect_no_error(.hg_centrality_fit(hg, type = c("Z", "H")))
 })
 
@@ -179,13 +179,13 @@ test_that("power iteration is deterministic given same input", {
   expect_identical(c1, c2)
 })
 
-# Integration with group_hypergraph + bundled data ------------------------
+# Integration with hypergraph_membership + bundled data ------------------------
 
 test_that("runs on bundled human_long dataset without error", {
   data("human_long", package = "hypergraphs")
   # Use a small subset to keep the test fast
   sub <- head(human_long, 500)
-  hg  <- group_hypergraph(sub, "code", "session_id")
+  hg  <- hypergraph_membership(sub, "code", "session_id")
   cent <- .hg_centrality_fit(hg, type = "clique")
   expect_length(cent$clique, hg$n_nodes)
   expect_true(all(is.finite(cent$clique)))
@@ -194,7 +194,7 @@ test_that("runs on bundled human_long dataset without error", {
 # ---- pagerank (EDVW random walk, Chitra & Raphael 2019) -------------------
 
 test_that("pagerank: symmetric two-node hypergraph is exactly uniform", {
-  hg <- window_hypergraph(list(c("a", "b")), window = 2L)
+  hg <- hypergraph_window(list(c("a", "b")), window = 2L)
   pr <- .hg_centrality_fit(hg, type = "pagerank")
   expect_named(pr, c("node", "pagerank"))
   expect_equal(.hc_vec(pr, "pagerank"), c(a = 0.5, b = 0.5),
@@ -206,7 +206,7 @@ test_that("pagerank on EDVW walks is a positive distribution", {
   # local_testing_and_equivalence/test-equiv-reference-random-2.R.
   set.seed(7)
   results <- lapply(1:10, function(i) {
-    hg <- window_hypergraph(
+    hg <- hypergraph_window(
       list(sample(letters[1:5], 60, replace = TRUE)), window = 3L)
     pr <- .hg_centrality_fit(hg, type = "pagerank", damping = 0.85, tol = 1e-12)
     expect_equal(sum(pr$pagerank), 1, tolerance = 1e-12)
@@ -219,7 +219,7 @@ test_that("pagerank on EDVW walks is a positive distribution", {
 test_that("pagerank uses window counts by default and reacts to weights", {
   set.seed(11)
   traj <- c(rep(c("a", "b"), 6), "c", rep(c("a", "c"), 3))
-  hg <- window_hypergraph(list(traj), window = 2L)
+  hg <- hypergraph_window(list(traj), window = 2L)
   pr_default <- .hg_centrality_fit(hg, type = "pagerank")
   pr_counts <- .hg_centrality_fit(
     hg, type = "pagerank",
@@ -234,16 +234,16 @@ test_that("pagerank is invariant under state relabeling", {
   set.seed(41)
   traj <- sample(letters[1:4], 30, replace = TRUE)
   relabel <- c(a = "w", b = "x", c = "y", d = "z")
-  hg1 <- window_hypergraph(list(traj), window = 3L)
+  hg1 <- hypergraph_window(list(traj), window = 3L)
   pr1 <- .hg_centrality_fit(hg1, type = "pagerank")
-  hg2 <- window_hypergraph(list(unname(relabel[traj])), window = 3L)
+  hg2 <- hypergraph_window(list(unname(relabel[traj])), window = 3L)
   pr2 <- .hg_centrality_fit(hg2, type = "pagerank")
   expect_equal(unname(pr1$pagerank), unname(pr2$pagerank),
                tolerance = 1e-12)
 })
 
 test_that("pagerank handles nodes filtered out of every hyperedge", {
-  hg <- window_hypergraph(list(c("a", "b", "a", "b", "a", "b", "z", "q")),
+  hg <- hypergraph_window(list(c("a", "b", "a", "b", "a", "b", "z", "q")),
                           window = 2L, min_weight = 2L)
   pr <- .hg_centrality_fit(hg, type = "pagerank")
   expect_equal(sum(pr$pagerank), 1, tolerance = 1e-12)
@@ -254,10 +254,10 @@ test_that("pagerank handles nodes filtered out of every hyperedge", {
 
 test_that("pagerank degenerate and error paths", {
   adj <- matrix(0, 3, 3, dimnames = list(letters[1:3], letters[1:3]))
-  hg0 <- network_hypergraph(adj, p = 1, include_pairwise = FALSE)
+  hg0 <- hypergraph_cliques(adj, p = 1, include_pairwise = FALSE)
   pr0 <- .hg_centrality_fit(hg0, type = "pagerank")
   expect_equal(unname(pr0$pagerank), rep(1 / 3, 3))
-  hg <- window_hypergraph(list(c("a", "b", "c")), window = 2L)
+  hg <- hypergraph_window(list(c("a", "b", "c")), window = 2L)
   expect_error(.hg_centrality_fit(hg, type = "pagerank", damping = 0),
                "damping")
   expect_error(.hg_centrality_fit(hg, type = "pagerank", damping = 1),
@@ -272,7 +272,7 @@ test_that("pagerank degenerate and error paths", {
 })
 
 test_that("scalar edge_weights recycles across the Laplacian family too", {
-  hg <- window_hypergraph(list(c("a", "b", "a", "b", "c", "a")), window = 2L)
+  hg <- hypergraph_window(list(c("a", "b", "a", "b", "c", "a")), window = 2L)
   m <- hg$n_hyperedges
   pr_scalar <- .hg_centrality_fit(hg, type = "pagerank", edge_weights = 1)
   pr_vector <- .hg_centrality_fit(hg, type = "pagerank",
@@ -303,12 +303,12 @@ test_that("scalar edge_weights recycles across the Laplacian family too", {
 }
 
 test_that("A01: clique centrality is the Perron vector on bipartite expansions", {
-  path <- group_hypergraph(
+  path <- hypergraph_membership(
     data.frame(node = c("a", "b", "b", "c"), hyperedge = c("X", "X", "Y", "Y")),
     node = "node", hyperedge = "hyperedge"
   )
   # a non-regular bipartite star pair: hubs h1, h2 joined through leaf l0
-  stars <- group_hypergraph(
+  stars <- hypergraph_membership(
     data.frame(node = c("h1", "l1", "h1", "l2", "h1", "l3", "h1", "l0",
                         "h2", "l0", "h2", "l4"),
                hyperedge = sprintf("e%d", rep(1:6, each = 2))),
@@ -333,7 +333,7 @@ test_that("A01: equal disconnected components keep the uniform-start limit", {
   # two disjoint triangles share the leading eigenvalue: power iteration from
   # a uniform start gives every node 1 / sqrt(6); a smaller third component
   # (one edge) scores zero
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(node = c("a", "b", "c", "d", "e", "f", "g", "h"),
                hyperedge = c("X", "X", "X", "Y", "Y", "Y", "Z", "Z")),
     node = "node", hyperedge = "hyperedge"
@@ -366,7 +366,7 @@ test_that("iteration controls are validated with a classed error", {
 test_that("A06: subhypergraph centrality is log diag expm, row by row", {
   # 1000 parallel {a, b} hyperedges and a singleton {c}: the old global
   # shift returned c = -Inf
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(node = c(rep(c("a", "b"), 1000), "c"),
                hyperedge = c(rep(sprintf("e%d", 1:1000), each = 2), "s")),
     node = "node", hyperedge = "hyperedge"
@@ -386,7 +386,7 @@ test_that("A06: subhypergraph matches log(diag(expm)) on small graphs", {
   # local_testing_and_equivalence/test-equiv-reference-random-2.R.
   lapply(list(
     .hc_two_overlapping(),
-    group_hypergraph(
+    hypergraph_membership(
       data.frame(node = c("a", "b", "c", "d", "e", "f", "g"),
                  hyperedge = c("X", "X", "X", "Y", "Y", "Z", "W")),
       node = "node", hyperedge = "hyperedge")
@@ -402,7 +402,7 @@ test_that("A06: subhypergraph matches log(diag(expm)) on small graphs", {
 })
 
 test_that("singleton-only hyperedges give the zero-adjacency result", {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(node = c("a", "b"), hyperedge = c("X", "Y")),
     node = "node", hyperedge = "hyperedge"
   )
@@ -420,7 +420,7 @@ test_that("Z and H solve the eigen-equation on large uniform hyperedges", {
   # An unnormalised shift used to swamp the tensor update (ratio 1, no warning).
   d <- data.frame(node = c(rbind("hub", matrix(paste0("p", rep(0:2, each = 19), "_", 1:19), 19))),
                   edge = rep(c("S0", "S1", "S2"), each = 20))
-  hg <- group_hypergraph(d, node = "node", hyperedge = "edge")
+  hg <- hypergraph_membership(d, node = "node", hyperedge = "edge")
   expect_no_warning(cent <- .hg_centrality_fit(hg, type = c("Z", "H")))
   z <- stats::setNames(cent$Z, cent$node)
   h <- stats::setNames(cent$H, cent$node)
@@ -449,7 +449,7 @@ test_that("Z and H score exactly 0 on a node in no pairwise hyperedge", {
   # the iteration used to leave it at the stopping tolerance (~6e-9)
   d <- data.frame(node = c("h", "a1", "a2", "h", "b1", "b2", "z"),
                   edge = c("p1", "p1", "p1", "p2", "p2", "p2", "s"))
-  hg <- group_hypergraph(d, node = "node", hyperedge = "edge")
+  hg <- hypergraph_membership(d, node = "node", hyperedge = "edge")
   cent <- hg_centrality(hg, type = c("Z", "H"))
   z <- stats::setNames(cent$Z, cent$node)
   h <- stats::setNames(cent$H, cent$node)

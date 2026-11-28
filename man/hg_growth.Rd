@@ -83,6 +83,12 @@ the static aggregate that a point-aggregation model would report.
 node from its own entry time when the constructor received a node table
 with a \code{start} column, otherwise from the first hyperedge that contains
 it.
+
+When each membership has its own time, as in an event log, a hyperedge
+holds at each time the members that have joined it by then, as in
+\code{\link[=hg_snapshot]{hg_snapshot()}}. The cumulative count of hyperedges never falls, but the
+cumulative count of distinct sets falls when a hyperedge in progress
+grows into a set that another hyperedge already holds.
 }
 \examples{
 seats <- data.frame(
@@ -90,7 +96,7 @@ seats <- data.frame(
   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
   constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
 )
-thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 growth <- hg_growth(thg)
 growth

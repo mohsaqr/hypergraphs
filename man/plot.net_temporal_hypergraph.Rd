@@ -16,13 +16,15 @@
 )
 }
 \arguments{
-\item{x}{A \code{\link[=temporal_hypergraph]{temporal_hypergraph()}}.}
+\item{x}{A \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
 \item{at}{Snapshot time; defaults to the end of observation. Not used by
 the storyline.}
 
-\item{mode}{Snapshot mode passed to \code{\link[=hg_snapshot]{hg_snapshot()}}. Not used by the
-storyline.}
+\item{mode}{Snapshot mode passed to \code{\link[=hg_snapshot]{hg_snapshot()}}. With neither \code{at}
+nor \code{mode} given, the plot shows every hyperedge of the observation,
+the cumulative snapshot at its end. With \code{at} given, the default is
+\code{"active"}, the hyperedges active at \code{at}. Not used by the storyline.}
 
 \item{type}{\code{"hulls"} (default) or \code{"incidence"} plot the snapshot at
 \code{at} (see \code{\link[=plot.net_hg]{plot.net_hg()}}); \code{"storyline"} plots the whole history.}
@@ -77,7 +79,8 @@ lines differ in their pair of colour and shape.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} when the snapshot has no active nodes, when no
+\code{hypergraphs_bad_input} when the snapshot holds no hyperedge (for
+\code{"hulls"}, none of two or more members), when no
 hyperedge begins between \code{start} and \code{end}, for an invalid \code{top}, for
 \code{at}, \code{mode} or an argument of \code{\link[=plot.net_hg]{plot.net_hg()}} with \code{type = "storyline"},
 for \code{top}, \code{start} or \code{end} with another type, and as \code{\link[=plot.net_hg]{plot.net_hg()}}
@@ -91,7 +94,7 @@ seats <- data.frame(
   constituted = rep(c(1, 2, 4), each = 3),
   concluded = rep(c(4, 3, 6), each = 3)
 )
-thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 plot(thg, at = 2.5)
 plot(thg, at = 2.5, type = "incidence", edge_labels = TRUE)

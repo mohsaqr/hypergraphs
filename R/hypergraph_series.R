@@ -21,8 +21,14 @@
 #' with a `start` column, otherwise from the first hyperedge that contains
 #' it.
 #'
+#' When each membership has its own time, as in an event log, a hyperedge
+#' holds at each time the members that have joined it by then, as in
+#' [hg_snapshot()]. The cumulative count of hyperedges never falls, but the
+#' cumulative count of distinct sets falls when a hyperedge in progress
+#' grows into a set that another hyperedge already holds.
+#'
 #' @inheritParams hg_snapshots
-#' @param x A [temporal_hypergraph()].
+#' @param x A [hypergraph_temporal()].
 #' @param components Also report the connectivity of the measured hypergraph
 #'   at each time: the number of connected components, the share of its nodes
 #'   in the largest, and its diameter (longest shortest path between two
@@ -48,7 +54,7 @@
 #'   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
 #'   constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
 #' )
-#' thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+#' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
 #' growth <- hg_growth(thg)
 #' growth
@@ -321,7 +327,7 @@ plot.hypergraphs_series <- function(x, columns = NULL, facets = TRUE, ...) {
 #' @param ... Unused; for S3 consistency.
 #' @return A ggplot object.
 #' @examples
-#' hg <- group_hypergraph(data.frame(node = c("a", "b", "c", "a", "c", "d"),
+#' hg <- hypergraph_membership(data.frame(node = c("a", "b", "c", "a", "c", "d"),
 #'                                   hyperedge = c(1, 1, 1, 2, 2, 2)),
 #'                        node = "node", hyperedge = "hyperedge")
 #' plot(hg_edges(hg, what = "distribution"))

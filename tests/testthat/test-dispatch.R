@@ -14,7 +14,7 @@ testthat::skip_on_cran()
 }
 
 .dp_hg <- function() {
-  group_hypergraph(data.frame(
+  hypergraph_membership(data.frame(
     member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z",
                "a", "x"),
     edge = c(rep(paste0("e", 1:4), each = 3), "e5", "e5")

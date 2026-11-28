@@ -15,7 +15,7 @@ hg_subset(
 )
 }
 \arguments{
-\item{hg}{A \code{net_hg} (from \code{\link[=group_hypergraph]{group_hypergraph()}},
+\item{hg}{A \code{net_hg} (from \code{\link[=hypergraph_membership]{hypergraph_membership()}},
 \code{\link[=hg_snapshot]{hg_snapshot()}}, \code{\link[=text_hypergraph]{text_hypergraph()}}, ...).}
 
 \item{edges}{Hyperedge names to keep: a character vector, or a data.frame
@@ -27,7 +27,7 @@ this set are kept, and the node set of the result is exactly \code{nodes}.}
 
 \item{where}{Hyperedge attribute values to keep: a named vector or list,
 one element per attribute column of the edge metadata (the columns
-\code{\link[=temporal_hypergraph]{temporal_hypergraph()}} keeps because they are constant within a
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}} keeps because they are constant within a
 hyperedge), each holding the value or values to keep.}
 
 \item{size}{Hyperedge sizes to keep, as a vector of member counts (distinct
@@ -49,7 +49,7 @@ Default \code{TRUE}. Ignored when \code{nodes} is given.}
 A \code{net_hg} whose incidence matrix is the selected
 sub-matrix of the input, sparse if the input is sparse. Edge metadata
 (\code{edge_data}), duplicate multiplicities (\code{edge_multiplicity}) and the
-window counts of a \code{\link[=window_hypergraph]{window_hypergraph()}} are subset alongside. The
+window counts of a \code{\link[=hypergraph_window]{hypergraph_window()}} are subset alongside. The
 labels of removed nodes are set aside with a
 \code{hypergraphs_dropped_documents} warning by \code{\link[=hg_classify]{hg_classify()}},
 \code{\link[=hg_keywords]{hg_keywords()}} and the other verbs that take labels, so the table that
@@ -71,7 +71,7 @@ dat <- data.frame(
   event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3"),
   kind = c("x", "x", "x", "x", "x", "x", "y", "y")
 )
-hg <- group_hypergraph(dat, node = "member", hyperedge = "event")
+hg <- hypergraph_membership(dat, node = "member", hyperedge = "event")
 hg_subset(hg, edges = c("e1", "e2"))
 hg_subset(hg, nodes = c("b", "c", "d", "e"))
 hg_subset(hg, where = c(kind = "y"))

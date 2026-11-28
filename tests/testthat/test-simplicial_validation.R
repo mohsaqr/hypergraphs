@@ -174,7 +174,7 @@ test_that("the hypergeometric null gives the exact tail of Musciotto et al.", {
   expect_output(print(sc), "hypergeometric null")
   # a pair's p-value is the hypergeometric tail of the two actions' numbers
   # of two-action windows, counted here independently of the package code
-  wh <- window_hypergraph(seqs, window = 3L)
+  wh <- hypergraph_window(seqs, window = 3L)
   pairs <- lengths(wh$hyperedges) == 2L
   pair_sets <- lapply(wh$hyperedges[pairs], \(s) wh$nodes[s])
   pair_counts <- wh$window_counts[pairs]

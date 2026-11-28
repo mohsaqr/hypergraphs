@@ -6,7 +6,7 @@
 \usage{
 \method{plot}{net_hg}(
   x,
-  layout = c("bipartite", "spring", "circle"),
+  layout = c("bipartite", "spring", "circle", "fan"),
   center = NULL,
   seed = 1L,
   color_by = NULL,
@@ -51,11 +51,16 @@ first.}
 
 \item{layout}{\code{"bipartite"} (default; a Fruchterman-Reingold layout of the
 star expansion, nodes and hyperedges placed together), \code{"spring"} (the
-same on the clique projection), \code{"circle"}, or a data.frame with \code{node},
+same on the clique projection), \code{"circle"}, \code{"fan"}, or a data.frame with \code{node},
 \code{x} and \code{y} columns to reuse node coordinates across panels (hyperedges
 then sit at the centroid of their members). The two force-directed
 layouts place each connected component separately and pack the results;
-a \code{layout} table is used exactly as given.}
+a \code{layout} table is used exactly as given. \code{"fan"} is a layered
+drawing (Sugiyama et al. 1981) for nested sets: the nodes held by the
+most sets form a base row, each layer above holds nodes of fewer sets,
+and a node's direction from the base is its first principal coordinate
+(Gower 1966) on the sets that hold it, so each set opens upwards as a
+petal. \code{center} nodes join the base row.}
 
 \item{center}{Node names to place in the middle of the picture, such as
 the outcome states every hyperedge ends in. Under \code{"bipartite"} and
@@ -71,9 +76,9 @@ caller's random number stream is left untouched.}
 
 \item{color_by}{Colour of the hulls: \code{NULL} (the frequency the package computed,
 described above: the count of a frequent set or text hyperedge, the window counts of a
-\code{\link[=window_hypergraph]{window_hypergraph()}}, else one colour), \code{"size"}
+\code{\link[=hypergraph_window]{hypergraph_window()}}, else one colour), \code{"size"}
 (hyperedge cardinality, one Okabe-Ito colour per size), \code{"weight"}
-(the hyperedge weights of a \code{\link[=window_hypergraph]{window_hypergraph()}}, the number of
+(the hyperedge weights of a \code{\link[=hypergraph_window]{hypergraph_window()}}, the number of
 windows behind each hyperedge), the name of a column in the
 edge metadata (\code{x$edge_data}), a vector named by hyperedge, or a vector
 with one value per hyperedge. Character or factor values get the
@@ -81,15 +86,19 @@ Okabe-Ito palette; numeric values a sequential scale built from it. A
 hyperedge whose value is missing is drawn grey.}
 
 \item{linetype_by}{Outline line type of the hulls, resolved like
-\code{color_by}; discrete only.}
+\code{color_by}. A discrete variable gets one line type per value. A numeric
+one, such as the \code{count} of a set, ranks the hyperedges: the largest value
+is solid and the next ones dashed, dotted, dot-dashed, long-dashed and
+two-dashed (more than six values are split by rank into six classes).
+A numeric line type has no legend, the colour scale showing the values.}
 
 \item{labels}{\code{TRUE} (default) writes the node names, \code{FALSE} writes
 none, and a character vector named by node replaces the names shown.}
 
 \item{label_size}{Text size of the node labels, in mm. \code{NULL} (default)
-scales it to the number of labelled nodes \code{n}: \code{4.2} up to 12 labels,
-then \code{4.2 * sqrt(12 / n)}, the side of the area each label can claim,
-down to a floor of \code{2.2} (reached at 44 labels). A number is used as
+scales it to the number of labelled nodes \code{n}: \code{3.2} up to 12 labels,
+then \code{3.2 * sqrt(12 / n)}, the side of the area each label can claim,
+down to a floor of \code{2.2} (reached at 25 labels). A number is used as
 given. With \code{type = "incidence"} it sizes the row names instead.}
 
 \item{edge_labels}{Name the hyperedges on the figure. \code{FALSE} (default)
@@ -105,9 +114,10 @@ its panel -- a clipped hyperedge name reads as a different hyperedge --
 so lower this, or \code{ncol}, if long names collide.}
 
 \item{dismantled}{Draw one panel per hyperedge instead of one figure with
-every hull overlaid (default \code{FALSE}). All panels share the layout, so
-positions are comparable; each panel greys out the non-members and is
-titled with its hyperedge name. \code{edge_labels} does not apply.}
+every hull overlaid (default \code{FALSE}), with
+\code{\link[cograph:plot_simplicial]{cograph::plot_simplicial()}}: the nodes in a circle and each panel's
+hyperedge a blob around its members, titled by them. Counted sets are
+ordered by their count. \code{edge_labels} does not apply.}
 
 \item{ncol}{Columns in the panel grid when \code{dismantled = TRUE}
 (default: roughly square).}
@@ -120,14 +130,16 @@ default \code{5} gives rounded, tapering petals; \code{3} is rounder still, \cod
 stays close to the members, and \code{Inf} plots the unsmoothed rounded hull.}
 
 \item{outline}{Outline colour: \code{"white"} (default) gives seams that part
-overlapping hyperedges; \code{"fill"} outlines each hyperedge in its own
+overlapping hyperedges, and a translucent dark grey is the default with
+\code{linetype_by} so the line types show; \code{"fill"} outlines each hyperedge in its own
 colour (pair it with a lower \code{alpha}, e.g. \code{0.15}); any other colour is
 used as given.}
 
 \item{alpha}{Fill transparency (default \code{0.5}); the outline is always
 plotted at full strength.}
 
-\item{linewidth}{Width of the outlines (default \code{1.1}).}
+\item{linewidth}{Width of the outlines (default \code{1.1}, or \code{0.3} with
+\code{linetype_by}).}
 
 \item{padding}{Room around the member positions as a fraction of the layout
 extent (default \code{0.045}). It also sets how far apart the layout packs
@@ -146,7 +158,7 @@ node names and the one numeric column the values, so a table such as
 hypergraph needs a non-negative value; names that are not nodes are
 skipped, so one table serves every \code{\link[=hg_subset]{hg_subset()}}. Without \code{direction}
 the nodes are points whose area follows the value
-(\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}, largest 10 mm), with a size legend, and
+(\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}, largest 7 mm), with a size legend, and
 each label sits just above its dot. With \code{direction} they are circles in
 data units (the figure has a fixed 1:1 aspect): the largest has a radius
 of 4\% of the layout extent and none is smaller than 30\% of that radius,
@@ -213,7 +225,7 @@ note get none; names that are not hyperedges are skipped. Requires
 \code{legend_title} is given), follows the number in each title box, and
 names the node area ("trials with the event") and the transition
 widths. \code{NULL} (default) is the unit the hypergraph records
-(\code{"sequences"} for \code{\link[=group_hypergraph]{group_hypergraph()}} of a clustering), else those
+(\code{"sequences"} for \code{\link[=hypergraph_membership]{hypergraph_membership()}} of a clustering), else those
 texts stay generic.}
 
 \item{pieces}{How the bipartite layout places a hypergraph that falls into
@@ -231,7 +243,7 @@ units (the layout spans 0 to 1; default \code{0.06}).}
 
 \item{group}{Draw one group only: the name of a value of the hyperedges'
 \code{group} attribute (a hypergraph of counted sets with a single group is
-drawn as that group without it), such as \code{"Cluster 1"} of a \code{\link[=group_hypergraph]{group_hypergraph()}} built
+drawn as that group without it), such as \code{"Cluster 1"} of a \code{\link[=hypergraph_membership]{hypergraph_membership()}} built
 from a clustering of sequences. Only that group's hyperedges and their
 members are plotted; for clustered sequences each node is sized by the
 sequences of the group containing it (unless \code{node_sizes} is given),
@@ -329,7 +341,7 @@ size and the frame spent on structure.
 
 \code{type = "storyline"} plots a hypergraph whose hyperedges have an order,
 such as the windows of one sequence from
-\code{window_hypergraph(collapse = FALSE)}, as a storyline (Tanahashi and Ma
+\code{hypergraph_window(collapse = FALSE)}, as a storyline (Tanahashi and Ma
 2012): each hyperedge is a column, in stored order or by \code{sort_by}, and
 each of the busiest nodes a line that its hyperedges gather, laid out as
 for \code{\link[=plot.net_temporal_hypergraph]{plot.net_temporal_hypergraph()}}. It takes \code{sort_by}, \code{edge_labels}
@@ -340,8 +352,13 @@ et al. 2014). Each node is a row and each hyperedge a column; a vertical
 bar joins the members of a hyperedge. Rows are ordered by decreasing
 hyperdegree, which a bar at the right of each row also shows, and columns
 by \code{sort_by}, then by their highest member row, so hyperedges that share
-the busiest nodes stand together. A bar above each column shows the
-hyperedge's size when sizes differ. Empty cells are grey points up to
+the busiest nodes stand together. For counted sets (\code{group}, \code{top} or
+\code{min_share}), the bar above each column is the number of the set's
+hyperedges (steps, sessions, ...), and the columns are ordered by it
+unless \code{sort_by} is given; when the sets are counted within several
+groups, the bar is the set's share of its group, so groups of different
+sizes are compared on one scale. For any other hypergraph the bar above
+each column shows the hyperedge's size when sizes differ. Empty cells are grey points up to
 20,000 cells. Every hyperedge is a column, repeated sets included. The
 figure grows linearly with the number of hyperedges, so it stays legible
 where hulls overlap into one shape. It takes \code{color_by} (discrete values
@@ -371,7 +388,7 @@ dat <- data.frame(
   member = c("a", "b", "c", "b", "c", "d", "d", "e", "f"),
   event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e4")
 )
-hg <- group_hypergraph(dat, node = "member", hyperedge = "event")
+hg <- hypergraph_membership(dat, node = "member", hyperedge = "event")
 plot(hg, color_by = "size", edge_labels = TRUE)
 plot(hg, detail = Inf, outline = "fill", alpha = 0.15)
 plot(hg, center = c("b", "c"))
@@ -381,11 +398,11 @@ plot(hg, type = "incidence", edge_labels = TRUE)
 # the windows of one sequence, in order, as a storyline
 steps <- list(c("plan", "monitor", "discuss", "plan", "adapt", "monitor",
                 "discuss", "consensus"))
-windows <- window_hypergraph(steps, window = 3, collapse = FALSE)
+windows <- hypergraph_window(steps, window = 3, collapse = FALSE)
 plot(windows, type = "storyline", top = NULL)
 
 # tribunals in claims against Argentina, one column per tribunal by date
-tribunals <- group_hypergraph(icsid_tribunals, node = "arbitrator",
+tribunals <- hypergraph_membership(icsid_tribunals, node = "arbitrator",
                               hyperedge = "case")
 argentina <- hg_subset(tribunals,
                        where = list(respondent = "Argentine Republic"),
@@ -394,7 +411,7 @@ plot(argentina, type = "incidence", color_by = "economic_sector",
      sort_by = "constituted")
 
 # disconnected pieces are laid out separately and packed
-apart <- group_hypergraph(
+apart <- hypergraph_membership(
   data.frame(member = c("a", "b", "c", "b", "c", "d", "x", "y", "z"),
              event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e3")),
   node = "member", hyperedge = "event"
@@ -419,13 +436,22 @@ members <- data.frame(
   state = c("Wrong", "Hint", "Retry", "Wrong", "Question", "Retry"),
   trials = c(120, 120, 120, 80, 80, 80)
 )
-trial_groups <- group_hypergraph(members, node = "state", hyperedge = "group")
+trial_groups <- hypergraph_membership(members, node = "state", hyperedge = "group")
 event_trials <- data.frame(state = c("Wrong", "Hint", "Question", "Retry"),
                            trials = c(200, 120, 80, 190))
 plot(trial_groups, color_by = "trials", titles = "trials", unit = "trials",
      node_sizes = event_trials)
 }
 \references{
+Gower, J. C. (1966). Some distance properties of latent root
+and vector methods used in multivariate analysis. \emph{Biometrika}, 53(3-4),
+325-338. \doi{10.1093/biomet/53.3-4.325}
+
+Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
+understanding of hierarchical system structures. \emph{IEEE Transactions on
+Systems, Man, and Cybernetics}, 11(2), 109-125.
+\doi{10.1109/TSMC.1981.4308636}
+
 Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
 hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
 382(2270), 20230141. \doi{10.1098/rsta.2023.0141}

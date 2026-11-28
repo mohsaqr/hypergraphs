@@ -34,12 +34,14 @@
   out
 }
 
-#' Hypergraph from membership data or an edge list
+#' Build a hypergraph from membership data
 #'
-#' Constructs a [net_hg][network_hypergraph] the way a network is
-#' defined from data. **Membership data** name a `node` and a `hyperedge`:
-#' every node sharing one value of `hyperedge` (a session, a team, a
-#' citation block) belongs to one hyperedge. An **edge
+#' @description
+#' `hypergraph(type = "membership")`, or for short `hypergraph_membership()`,
+#' builds a hypergraph from membership data, one row per member of a
+#' hyperedge. Every node sharing one value of `hyperedge` belongs to one
+#' hyperedge, so the authors of a paper, the members of a team or the
+#' decisions of a citation block are bound as a unit. An **edge
 #' list** names `from` and `to`, and every row is a hyperedge of size two.
 #' An optional `weight` column produces a weighted incidence matrix.
 #'
@@ -108,7 +110,7 @@
 #'   counted (default `1`); `2` keeps only the sets of two or more. The share
 #'   of a set is still taken over all sets of its group.
 #'
-#' @return A `net_hg`, as from [network_hypergraph()]. [hg_get()] returns
+#' @return A `net_hg`, as from [hypergraph_cliques()]. [hg_get()] returns
 #'   one row per hyperedge; `what = "edge_data"` returns the hyperedge
 #'   attributes when `data` carries them (see Details), and for counted sets
 #'   `what = "sets"` and `what = "state_counts"` return the counts.
@@ -120,13 +122,13 @@
 #' edges AB, AC, BC. This avoids information loss when group interactions are
 #' the primary unit of analysis (Perc et al. 2013).
 #'
-#' Unlike [network_hypergraph()] (which derives hyperedges from a network's
-#' clique structure), `group_hypergraph()` takes group memberships
+#' Unlike [hypergraph_cliques()] (which derives hyperedges from a network's
+#' clique structure), `hypergraph_membership()` takes group memberships
 #' directly. The two functions are complementary:
 #' \itemize{
-#'   \item `group_hypergraph()` - when group membership is observed
+#'   \item `hypergraph_membership()` - when group membership is observed
 #'     (sessions, transactions, co-authorships).
-#'   \item `network_hypergraph()` - when only pairwise interactions are
+#'   \item `hypergraph_cliques()` - when only pairwise interactions are
 #'     observed and triadic structure must be inferred from triangles.
 #' }
 #'
@@ -202,8 +204,8 @@
 #' use it. Columns that vary within a hyperedge describe memberships, not
 #' hyperedges, and are left out.
 #'
-#' @seealso [network_hypergraph()] for the clique-based constructor,
-#'   [temporal_hypergraph()] for the same inputs with a clock.
+#' @seealso [hypergraph_cliques()] for the clique-based constructor,
+#'   [hypergraph_temporal()] for the same inputs with a clock.
 #'
 #' @examples
 #' df <- data.frame(
@@ -212,12 +214,12 @@
 #'   session = c("S1", "S1", "S1", "S2", "S2",
 #'               "S3", "S3", "S3", "S3")
 #' )
-#' hg <- group_hypergraph(df, node = "person", hyperedge = "session")
+#' hg <- hypergraph_membership(df, node = "person", hyperedge = "session")
 #' print(hg)
 #' summary(hg)
 #'
 #' contacts <- data.frame(from = c("a", "b"), to = c("b", "c"))
-#' group_hypergraph(contacts, from = "from", to = "to")
+#' hypergraph_membership(contacts, from = "from", to = "to")
 #'
 #' # a clustering of sequences, shaped as a mixture Markov fit (net_mmm)
 #' fit <- structure(list(
@@ -226,7 +228,7 @@
 #'                     V3 = c("a", NA, "a", "b", "b")),
 #'   assignments = c(1L, 1L, 2L, 1L, 2L), k = 2L
 #' ), class = "net_mmm")
-#' sets <- group_hypergraph(fit, top = 3)
+#' sets <- hypergraph_membership(fit, top = 3)
 #' hg_get(sets, what = "sets")
 #' plot(sets, group = "Cluster 1")
 #'
@@ -263,7 +265,7 @@
 #'   attempting the allocation; pass `sparse = TRUE` for data at that scale.
 #'
 #' @export
-group_hypergraph <- function(data, node = NULL, hyperedge = NULL,
+hypergraph_membership <- function(data, node = NULL, hyperedge = NULL,
                              weight = NULL,
                              nodes = NULL, sparse = FALSE, separator = NULL,
                              from = NULL, to = NULL,
@@ -494,7 +496,7 @@ group_hypergraph <- function(data, node = NULL, hyperedge = NULL,
   n_groups <- length(group_levels)
 
   # Every other column that is constant within a hyperedge describes that
-  # hyperedge (as in temporal_hypergraph()) and is kept as an attribute;
+  # hyperedge (as in hypergraph_temporal()) and is kept as an attribute;
   # a column that varies within a hyperedge describes memberships and is left
   # out. Without such columns the object keeps its original layout.
   attributes <- Filter(function(column) {
@@ -531,7 +533,7 @@ group_hypergraph <- function(data, node = NULL, hyperedge = NULL,
     n_hyperedges      = n_groups,
     size_distribution = size_dist,
     params = list(
-      source         = "group_hypergraph",
+      source         = "hypergraph_membership",
       node           = labels$node %||% member,
       hyperedge      = labels$hyperedge %||% hyperedge,
       weight         = if (is.null(labels)) weight else labels$weight,
@@ -695,7 +697,7 @@ group_hypergraph <- function(data, node = NULL, hyperedge = NULL,
   names_of <- make.unique(members$edge[first], sep = " #")
   members$edge <- names_of[match(members$key, members$key[first])]
   members$key <- NULL
-  out <- group_hypergraph(members, node = "state", hyperedge = "edge")
+  out <- hypergraph_membership(members, node = "state", hyperedge = "edge")
   out$group_sizes <- do.call(rbind, lapply(per_group, `[[`, "sizes"))
   out$state_counts <- do.call(rbind, lapply(per_group, `[[`, "nodes"))
   rownames(out$state_counts) <- NULL

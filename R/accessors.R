@@ -191,7 +191,7 @@
 #'   table. An object of a class without a method raises
 #'   `hypergraphs_bad_input`, naming the class.
 #' @examples
-#' hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c")), window = 2L)
+#' hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 #' hg_get(hg)
 #' hg_get(hg, what = "nodes")
 #'

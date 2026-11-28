@@ -129,7 +129,7 @@
 #'   `"majority"` or `"strict"`.
 #' @param edge_weights Positive hyperedge weights (one per hyperedge, or one
 #'   value recycled). `NULL` uses the window counts of a
-#'   [window_hypergraph()], else unit weights.
+#'   [hypergraph_window()], else unit weights.
 #' @param what `"score"` (default; one row) or `"communities"` (one row per
 #'   community; its `modularity` column sums to the score).
 #' @return A base data.frame. For `what = "score"`: one row with `type`,
@@ -158,7 +158,7 @@
 #'              "c", "x"),
 #'   edge = c(rep(paste0("e", 1:4), each = 3), "e5", "e5")
 #' )
-#' h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+#' h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 #' split <- data.frame(node = c("a", "b", "c", "x", "y", "z"),
 #'                     community = c(1, 1, 1, 2, 2, 2))
 #' hg_modularity(h, split)

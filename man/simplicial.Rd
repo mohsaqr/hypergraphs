@@ -5,7 +5,8 @@
 \alias{plot.hypergraphs_simplicial}
 \alias{hg_get.hypergraphs_simplicial}
 \alias{print.hypergraphs_simplicial}
-\title{Simplicial complex from sequences, a network or a memory network}
+\title{Simplicial complex from a hypergraph, sequences, a network or a memory
+network}
 \usage{
 simplicial(
   x,
@@ -47,7 +48,8 @@ simplicial(
 \method{print}{hypergraphs_simplicial}(x, n = 10L, ...)
 }
 \arguments{
-\item{x}{Sequences for \code{type = "window"}, in any form described in
+\item{x}{A hypergraph from \code{\link[=hypergraph]{hypergraph()}} for \code{type = "hypergraph"};
+sequences for \code{type = "window"}, in any form described in
 \link{sequence-input}; a square weighted matrix, a network object carrying
 one (\code{netobject}, \code{tna}) or sequences for \code{type = "clique"}; a memory
 network
@@ -78,7 +80,8 @@ or \code{"under"}.}
 uses the largest distance.}
 
 \item{verify}{Logical. Check a clique complex on construction (see
-Details). Default \code{TRUE}; set \code{FALSE} to skip the check on very large
+Details); for a hypergraph closure only the Euler-Poincare identity is
+checked. Default \code{TRUE}; set \code{FALSE} to skip the check on very large
 complexes.}
 
 \item{direction}{For \code{type = "clique"} on a directed network: \code{"either"}
@@ -89,8 +92,9 @@ complexes.}
 a window. Default \code{3}.}
 
 \item{min_count}{For \code{type = "window"}: the number of windows in which a
-set of actions must occur to become a simplex. Default \code{1}. Not used
-with \code{validate = TRUE}.}
+set of actions must occur to become a simplex. Not used with
+\code{validate = TRUE}. For \code{type = "hypergraph"}: the number of hyperedges
+that must hold a set of nodes for it to become a simplex. Default \code{1}.}
 
 \item{validate}{For \code{type = "window"}: \code{TRUE} keeps only the sets of
 actions that pass the statistical validation described in Details.
@@ -153,7 +157,8 @@ dimension. \code{plot()} returns the figure. For the \code{plot()} method, \code
 the complex.
 }
 \description{
-Builds a simplicial complex: the sets of actions that occur together in
+Builds a simplicial complex: the hyperedges of a hypergraph
+(\code{type = "hypergraph"}), the sets of actions that occur together in
 windows of consecutive actions (\code{type = "window"}), every clique of a
 thresholded weighted network (\code{type = "clique"}), every higher-order
 pathway of a memory network (\code{type = "pathway"}), or the Vietoris-Rips
@@ -167,6 +172,19 @@ sequence (Ding et al. 2020). The distinct actions of each window form a
 set; a set observed in at least \code{min_count} windows becomes a simplex,
 together with all its subsets. A window of \code{window} actions yields
 simplices of dimension at most \code{window - 1}.
+
+\code{type = "hypergraph"}, the default for a hypergraph, is the simplicial
+closure of its hyperedges (Battiston et al. 2020): each distinct set of
+nodes held by a hyperedge becomes a simplex together with all its
+subsets, so the complex contains a set of nodes only when some hyperedge
+holds it. A clique complex of the pairwise network of the same
+hypergraph also fills in sets whose pairs all occur but which no
+hyperedge holds. The count of a set is the number of hyperedges holding
+exactly that set (for a \code{\link[=hypergraph_window]{hypergraph_window()}}, its number of windows),
+and a set is kept when its count reaches \code{min_count}. As for a window
+complex, the count of a simplex is the largest count of a kept set that
+contains it, and \code{\link[=hg_homology]{hg_homology()}} reads the count filtration of these
+values.
 
 With \code{validate = TRUE} a window complex needs no count threshold. A set
 of actions becomes a simplex when it occurs in more windows than a null

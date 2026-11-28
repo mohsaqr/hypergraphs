@@ -90,7 +90,7 @@ test_that("direct null statistics equal the delegated measures path", {
   nz <- which(m > 0, arr.ind = TRUE)
   long <- data.frame(vertex = rownames(m)[nz[, "row"]],
                      edge = colnames(m)[nz[, "col"]], w = 1)
-  ref_hg <- group_hypergraph(long, node = "vertex",
+  ref_hg <- hypergraph_membership(long, node = "vertex",
                                         hyperedge = "edge", weight = "w")
   s_tab <- hg_measures(ref_hg, what = "summary")
   expect_equal(unname(fast["pairwise_participation"]),
@@ -198,8 +198,8 @@ test_that("the configuration null sees block structure, with less power", {
 # ---- regression tests from the 2026-10-06 audit -------------------------
 
 .null_hg <- function(members) {
-  # members: named list of hyperedges -> dense net_hg via group_hypergraph()
-  group_hypergraph(
+  # members: named list of hyperedges -> dense net_hg via hypergraph_membership()
+  hypergraph_membership(
     data.frame(node = unlist(members, use.names = FALSE),
                edge = rep(names(members), lengths(members))),
     node = "node", hyperedge = "edge"
@@ -308,7 +308,7 @@ test_that("REGRESSION A10: degenerate hypergraphs never reach quantile()", {
 })
 
 test_that("a removed statistic is refused with the same class on sparse input", {
-  sparse <- group_hypergraph(data.frame(member = c("a", "b", "b", "c"),
+  sparse <- hypergraph_membership(data.frame(member = c("a", "b", "b", "c"),
                                         edge = c("X", "X", "Y", "Y")),
                              "member", "edge", sparse = TRUE)
   expect_error(hg_null_test(sparse, statistic = "density"),
@@ -321,7 +321,7 @@ test_that("a removed statistic is refused with the same class on sparse input", 
 test_that("a malformed seed is refused by class and a repeated statistic is tested once", {
   dat <- data.frame(member = c("a", "b", "c", "a", "b", "d", "c", "d", "e"),
                     edge = rep(c("e1", "e2", "e3"), each = 3))
-  h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+  h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
   expect_error(hg_null_test(h, n = 19, seed = "a"),
                class = "hypergraphs_bad_input")
   expect_error(hg_null_test(h, n = 19, seed = 1.5),

@@ -85,7 +85,7 @@
 #' pairs of equal-size hyperedges while preserving every node degree and edge
 #' cardinality before duplicate-edge collapse.
 #'
-#' @param hg A 3-uniform `net_hg` or a [temporal_hypergraph()].
+#' @param hg A 3-uniform `net_hg` or a [hypergraph_temporal()].
 #' @param n Number of configuration-model draws. The paper uses 1000. For
 #'   `print()`: the number of rows of the test table shown (default `10`).
 #' @param seed `NULL` (default: the current random stream) or one whole
@@ -115,7 +115,7 @@
 #' dat <- data.frame(
 #'   member = c(1, 2, 3, 1, 2, 4), edge = rep(c("e1", "e2"), each = 3)
 #' )
-#' h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+#' h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 #' hg_motifs(h, what = "counts")
 #' @export
 hg_motifs <- function(hg, n = 1000L, seed = NULL,

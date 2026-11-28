@@ -14,7 +14,7 @@
 #'
 #' The same data feed all three structure families: the ordered codes are
 #' sequences for the memory family, a session is a natural hyperedge over
-#' the codes that co-occur in it ([group_hypergraph()]), and a fitted
+#' the codes that co-occur in it ([hypergraph_membership()]), and a fitted
 #' memory network becomes a pathway complex for the simplicial family
 #' ([simplicial()] with `type = "pathway"`).
 #'
@@ -59,7 +59,7 @@ NULL
 #' Hartung and Katz (2024): one row per seat, so a case has three rows.
 #' Arbitrators sharing a case are the co-occurrence data of a temporal
 #' hypergraph whose hyperedges are tribunals active from constitution to
-#' conclusion; see [temporal_hypergraph()].
+#' conclusion; see [hypergraph_temporal()].
 #'
 #' @format A data frame with 2,226 rows and 10 columns:
 #' \describe{
@@ -84,7 +84,7 @@ NULL
 #'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 #' @examples
 #' head(icsid_tribunals)
-#' tribunals <- temporal_hypergraph(icsid_tribunals, node = "arbitrator",
+#' tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
 #'                                  hyperedge = "case", start = "constituted",
 #'                                  end = "concluded")
 #' summary(tribunals)
@@ -144,7 +144,7 @@ NULL
 #'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 #' @examples
 #' head(gfcc_citations)
-#' blocks <- temporal_hypergraph(gfcc_citations, node = "cited",
+#' blocks <- hypergraph_temporal(gfcc_citations, node = "cited",
 #'                               hyperedge = "block", time = "date_citing",
 #'                               nodes = gfcc_decisions, sparse = TRUE)
 #' summary(blocks)

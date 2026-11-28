@@ -30,7 +30,7 @@ test_that("the spectrum of the Zhou Laplacian equals eigen() of its formula", {
     degree_root <- diag(1 / sqrt(rowSums(incidence)))
     laplacian <- diag(nrow(incidence)) - degree_root %*% incidence %*% diag(1 / colSums(incidence)) %*% t(incidence) %*% degree_root
     values <- sort(eigen(laplacian, symmetric = TRUE, only.values = TRUE)$values)
-    hg <- group_hypergraph(config$memberships, node = "member", hyperedge = "edge")
+    hg <- hypergraph_membership(config$memberships, node = "member", hyperedge = "edge")
     # Eigenvalues of a symmetric matrix of order 30 by LAPACK on both sides: rounding near eps times the norm.
     expect_reference(hg_cluster(hg, k = config$k, seed = 1L, what = "eigenvalues"),
                      data.frame(index = seq_along(values), value = values),
@@ -54,7 +54,7 @@ test_that("the clusters equal HyperNetX's spectral clustering on planted hypergr
   version <- ref_python_version("hypernetx")
   invisible(Map(\(config, index) {
     theirs <- ref_python_run(script, c(as.list(config$memberships), list(k = config$k)))
-    ours <- hg_cluster(group_hypergraph(config$memberships, node = "member", hyperedge = "edge"), k = config$k, seed = 1L)
+    ours <- hg_cluster(hypergraph_membership(config$memberships, node = "member", hyperedge = "edge"), k = config$k, seed = 1L)
     expect_reference(canonical(ours$node, ours$cluster), canonical(theirs$node, theirs$cluster), reference = "hypernetx",
                      covers = "hg_cluster()", quantity = sprintf("planted hypergraph %d, cluster of each node", index),
                      tolerance = 0, key = "node",
@@ -87,7 +87,7 @@ test_that("soft memberships equal scikit-fuzzy's c-means memberships in XGI's sp
     "           'gap': float(vals[k] - vals[k - 1])}, open(sys.argv[2], 'w'))")
   version <- paste(ref_python_version("scikit-fuzzy"), "with", ref_python_version("xgi"))
   invisible(Map(\(config, index) {
-    hg <- group_hypergraph(config$memberships, node = "member", hyperedge = "edge")
+    hg <- hypergraph_membership(config$memberships, node = "member", hyperedge = "edge")
     clusters <- hg_cluster(hg, k = config$k, seed = 1L)
     theirs <- ref_python_run(script, c(as.list(config$memberships), list(k = config$k, node = clusters$node, cluster = clusters$cluster)))
     # Both sides solve a dense symmetric eigenproblem (LAPACK through R and through numpy); memberships are smooth
@@ -101,7 +101,7 @@ test_that("soft memberships equal scikit-fuzzy's c-means memberships in XGI's sp
 
 test_that("the stationary distribution of the embedding and the seeds equal their definitions", {
   invisible(Map(\(config, index) {
-    hg <- group_hypergraph(config$memberships, node = "member", hyperedge = "edge")
+    hg <- hypergraph_membership(config$memberships, node = "member", hyperedge = "edge")
     embedding <- hg_cluster(hg, k = config$k, seed = 1L, what = "embedding")
     incidence <- ref_incidence(config$memberships, node = "member", edge = "edge") > 0
     # Zhou's walk with unit hyperedge weights: pi(v) = d(v) / sum d

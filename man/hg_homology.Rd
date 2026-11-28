@@ -10,8 +10,10 @@ hg_homology(x, n_steps = 20L, max_dim = 3L, type = "clique", max_scale = NULL)
 \item{x}{A square matrix, a network object carrying one (\code{netobject},
 \code{tna}), points for \code{type = "vr"} (see \code{\link[=simplicial]{simplicial()}}), a
 \code{simplicial_complex} built with \code{type = "vr"} (its stored
-filtration is used as is), or a window complex from
-\code{simplicial(type = "window")}. For a window complex the filtration is
+filtration is used as is), a window complex from
+\code{simplicial(type = "window")}, or the closure of a hypergraph from
+\code{simplicial(type = "hypergraph")}, whose count filtration counts
+hyperedges in place of windows. For a window complex the filtration is
 the count filtration (Petri et al. 2013): the complex at count \code{t} holds
 the sets of actions observed in at least \code{t} windows and their faces, so
 a class is born at the count where it appears and dies at a lower count;

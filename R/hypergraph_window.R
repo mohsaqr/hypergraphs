@@ -12,7 +12,7 @@
 # Input parsing
 # ---------------------------------------------------------------------------
 
-#' Parse window_hypergraph input into a list of character trajectories
+#' Parse hypergraph_window input into a list of character trajectories
 #'
 #' Long format (action given): one trajectory per actor, ordered by time
 #' (row order within actor when time is NULL). Otherwise wide data.frame /
@@ -89,29 +89,124 @@
 #' @param window,step Integers.
 #' @return NULL when the trajectory is shorter than `window`, else a
 #'   data.frame with one row per window position: `win` (window id within
-#'   this trajectory) and `state`.
+#'   this trajectory), `state`, and the window's first and last position
+#'   (`start`, `end`).
 #' @noRd
 .wh_windows_one <- function(traj, window, step) {
   n <- length(traj)
   if (n < window) return(NULL)
   starts <- seq.int(1L, n - window + 1L, by = step)
   idx <- outer(starts, 0L:(window - 1L), "+")  # n_windows x window positions
+  win <- as.vector(row(idx))
   data.frame(
-    win   = as.vector(row(idx)),
+    win   = win,
     state = as.character(traj[idx]),
+    start = starts[win],
+    end   = starts[win] + window - 1L,
     stringsAsFactors = FALSE
   )
+}
+
+#' Windows of rows of one-hot code data
+#'
+#' Each row of `data` is one event, and the codes active in it are the
+#' columns of `codes` holding a positive value (a 1, a count or a rank) or
+#' `TRUE`. The rows are put into sequences by the long-format route of the
+#' package (`actor`, `session`, `time`, `time_threshold`), with each row's
+#' key as its action, and each sequence is cut into windows of `window`
+#' rows: consecutive blocks (`"non-overlapping"`, the last block of a
+#' sequence holding what remains) or one window per position
+#' (`"overlapping"`, step 1, full windows only).
+#'
+#' @return A list: `per`, one data.frame per sequence with windows
+#'   (`win`, `state`, `start`, `end`, one row per active code of each event
+#'   of the window, `NA` for a window without one), `NULL` for a sequence
+#'   with no window; and `n_sequences`.
+#' @noRd
+.wh_onehot_windows <- function(data, codes, window, mode, actor, time,
+                               session, time_threshold, timezone) {
+  if (!is.data.frame(data)) {
+    .thg_bad_input(paste0("`codes` reads a data.frame with one row per ",
+                          "event and one column per code"))
+  }
+  roles <- c(actor, time, session)
+  if (!is.character(codes) || length(codes) < 2L || anyNA(codes) ||
+      anyDuplicated(codes) || !all(codes %in% names(data))) {
+    .thg_bad_input(paste0("`codes` must name at least two distinct ",
+                          "columns of `data`"))
+  }
+  if (any(codes %in% roles)) {
+    .thg_bad_input(sprintf("`codes` names a column used as %s",
+                           paste0("`", intersect(codes, roles), "`",
+                                  collapse = ", ")))
+  }
+  values <- data[codes]
+  readable <- vapply(values, \(v) is.numeric(v) || is.logical(v),
+                     logical(1L))
+  if (!all(readable)) {
+    .thg_bad_input(sprintf(paste0(
+      "code columns must be numeric or logical (0/1, counts or ranks); ",
+      "%s is not"), paste0("`", codes[!readable], "`", collapse = ", ")))
+  }
+  values <- as.matrix(values) * 1
+  if (any(values < 0, na.rm = TRUE)) {
+    .thg_bad_input("code columns must not hold negative values")
+  }
+  # a missing cell counts as inactive, as in a one-hot table
+  active <- !is.na(values) & values > 0
+  key <- sprintf("e%d", seq_len(nrow(data)))
+  events <- data.frame(.hg_event = key, stringsAsFactors = FALSE)
+  events[roles] <- data[roles]
+  sequences <- .ho_sequence_input(events, action = ".hg_event",
+                                  actor = actor, time = time,
+                                  session = session,
+                                  time_threshold = time_threshold,
+                                  timezone = timezone)
+  trajectories <- .wh_parse_input(sequences, action = NULL, actor = NULL,
+                                  time = NULL)
+  hits <- which(active, arr.ind = TRUE)
+  hits <- hits[order(hits[, "row"], hits[, "col"]), , drop = FALSE]
+  row_codes <- split(codes[hits[, "col"]],
+                     factor(hits[, "row"], levels = seq_len(nrow(data))))
+  per <- lapply(trajectories, \(traj) {
+    rows <- match(traj, key)
+    n <- length(rows)
+    if (mode == "overlapping") {
+      if (n < window) return(NULL)
+      starts <- seq_len(n - window + 1L)
+      ends <- starts + window - 1L
+    } else {
+      starts <- seq.int(1L, n, by = window)
+      ends <- pmin(starts + window - 1L, n)
+    }
+    spans <- Map(seq.int, starts, ends)
+    win <- rep(seq_along(spans), lengths(spans))
+    position <- unlist(spans, use.names = FALSE)
+    states <- row_codes[rows[position]]
+    # an event without an active code holds a window place as NA
+    states[lengths(states) == 0L] <- list(NA_character_)
+    data.frame(
+      win   = rep(win, lengths(states)),
+      state = unlist(states, use.names = FALSE),
+      start = rep(starts[win], lengths(states)),
+      end   = rep(ends[win], lengths(states)),
+      stringsAsFactors = FALSE
+    )
+  })
+  list(per = per, n_sequences = length(trajectories))
 }
 
 # ---------------------------------------------------------------------------
 # Constructor
 # ---------------------------------------------------------------------------
 
-#' Windowed Sequence Hyperedges
+#' Build a hypergraph of windows of events
 #'
-#' Builds a hypergraph from categorical sequence data: a fixed-size window
-#' moves over each sequence and the distinct states observed inside one
-#' window form one hyperedge (Ding et al. 2020). Windows whose distinct
+#' @description
+#' `hypergraph(type = "window")`, or for short `hypergraph_window()`, builds
+#' a hypergraph from sequences, an event log or coded events. A fixed-size
+#' window moves over each sequence and the distinct states observed inside
+#' one window form one hyperedge (Ding et al. 2020). Windows whose distinct
 #' state sets coincide collapse into a single hyperedge whose weight is the
 #' number of such windows (`window_counts`); the incidence cells hold the
 #' total within-window occurrences of each state, so the incidence matrix
@@ -128,8 +223,21 @@
 #' skipped. The printed hypergraph reports how many windows were formed
 #' from how many sequences.
 #'
+#' Coded events, such as chat messages coded for several processes at once,
+#' are given as one row per event with one column per code (`codes`). A
+#' code is active in a row when its column holds a positive value (a 1, a
+#' count or a rank) or `TRUE`; zero and `NA` are inactive. The rows are put
+#' into sequences as a long event table is, by `actor`, `session`, `time`
+#' and `time_threshold`, and a window is then `window` consecutive rows
+#' whose active codes form the hyperedge (the moving stanza windows of
+#' Siebert-Evenstone et al. 2017). `mode = "non-overlapping"` (default)
+#' cuts each sequence into consecutive blocks of `window` rows, the last
+#' block holding the rows that remain. `mode = "overlapping"` forms one
+#' window per row (step 1) and only full windows, so a sequence shorter than
+#' `window` contributes none.
+#'
 #' Whole-sequence hyperedges (each complete sequence as one hyperedge) are
-#' the special case already covered by [group_hypergraph()] on long-format
+#' the special case already covered by [hypergraph_membership()] on long-format
 #' data with `member = action` and `group = actor`; use this verb when the
 #' hyperedges should be local in time.
 #'
@@ -138,9 +246,12 @@
 #'   row, trailing `NA`s stripped), or a list of character vectors. A
 #'   list's names, when it has them, identify its sequences and must be
 #'   unique and non-empty (`hypergraphs_bad_input` otherwise).
-#' @param window Integer >= 2. Window size in sequence positions.
+#' @param window Integer >= 2. Window size in sequence positions, or in rows
+#'   when `codes` is given.
 #' @param step Integer >= 1. Offset between consecutive window starts:
-#'   `1` slides, `window` tumbles.
+#'   `1` slides, `window` tumbles. For sequences of states only; with
+#'   `codes`, `mode` sets the windows and `step` raises
+#'   `hypergraphs_bad_input`.
 #' @param action,actor,time,session,time_threshold,timezone Long-format
 #'   arguments, as in [sequence-input].
 #' @param min_size Integer >= 1. Drop hyperedges with fewer distinct states
@@ -154,6 +265,12 @@
 #'   and `end` position, every window count is 1, and `min_weight` does not
 #'   apply. The ordered windows of one sequence are the input of
 #'   `plot(type = "storyline")`.
+#' @param codes `NULL` (default) or the names of at least two code columns
+#'   of a data.frame with one row per event: numeric or logical, never
+#'   negative. Not used with `action`.
+#' @param mode With `codes`: `"non-overlapping"` (default) or
+#'   `"overlapping"`, as described above. Given without `codes`, it raises
+#'   `hypergraphs_bad_input`.
 #' @param min_weight Integer >= 1. Drop hyperedges observed in fewer than
 #'   `min_weight` windows, keeping only recurrent state combinations (the
 #'   role `min_freq` plays in rule extraction). The default `1` keeps
@@ -167,8 +284,8 @@
 #' `hypergraphs_empty_result` (also a `hypergraphs_bad_input`) when no window
 #' or no hyperedge remains.
 #'
-#' @return A `net_hg`, as from [network_hypergraph()] and
-#'   [group_hypergraph()], whose incidence holds the number of occurrences
+#' @return A `net_hg`, as from [hypergraph_cliques()] and
+#'   [hypergraph_membership()], whose incidence holds the number of occurrences
 #'   of each state within the windows of a hyperedge. [hg_get()] returns one
 #'   row per hyperedge, with `weight`, the number of windows that share its
 #'   member set.
@@ -183,8 +300,13 @@
 #' edge-dependent vertex weights. \emph{Proceedings of the 36th
 #' International Conference on Machine Learning}, PMLR 97, 1172-1181.
 #'
+#' Siebert-Evenstone, A. L., Arastoopour Irgens, G., Collier, W., Swiecki,
+#' Z., Ruis, A. R., & Williamson Shaffer, D. (2017). In search of conversational grain size:
+#' Modelling semantic structure using moving stanza windows. \emph{Journal
+#' of Learning Analytics}, 4(3), 123-139. \doi{10.18608/jla.2017.43.7}
+#'
 #' @examples
-#' hg <- window_hypergraph(human_long, action = "code",
+#' hg <- hypergraph_window(human_long, action = "code",
 #'                         actor = "session_id", time = "timestamp",
 #'                         window = 3L)
 #' hg
@@ -195,19 +317,51 @@
 #'   t1 = c("plan", "code"), t2 = c("code", "test"),
 #'   t3 = c("test", "code"), t4 = c("plan", "debug")
 #' )
-#' window_hypergraph(wide, window = 2L, step = 2L)
+#' hypergraph_window(wide, window = 2L, step = 2L)
 #'
-#' @seealso [network_hypergraph()], [group_hypergraph()],
+#' # Coded chat messages: one row per message, one column per code
+#' chat <- data.frame(
+#'   group = c("g1", "g1", "g1", "g1", "g2", "g2"),
+#'   sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") + c(0, 60, 90, 200, 0, 30),
+#'   plan = c(1, 0, 1, 0, 1, 0), monitor = c(1, 1, 0, 0, 0, 1),
+#'   emotion = c(0, 0, 1, 1, 0, 1)
+#' )
+#' hypergraph_window(chat, codes = c("plan", "monitor", "emotion"),
+#'                   actor = "group", time = "sent", window = 2)
+#'
+#' @seealso [hypergraph_cliques()], [hypergraph_membership()],
 #'   [hg_measures()], [hg_cluster()], [pairwise_network()]
 #'
 #' @export
-window_hypergraph <- function(data, window = 3L, step = 1L,
+hypergraph_window <- function(data, window = 3L, step = 1L,
                               action = NULL, actor = NULL, time = NULL,
                               session = NULL, time_threshold = 900,
                               timezone = "UTC", min_size = 1L,
-                              min_weight = 1L, collapse = TRUE) {
+                              min_weight = 1L, collapse = TRUE,
+                              codes = NULL,
+                              mode = c("non-overlapping", "overlapping")) {
+  # missing() is read before `step` and `mode` are reassigned
+  if (is.null(codes) && !missing(mode)) {
+    .thg_bad_input(paste0("`mode` applies to rows of code columns given ",
+                          "with `codes`; for sequences of states use `step`"))
+  }
+  if (!is.null(codes) && !missing(step)) {
+    .thg_bad_input(paste0("`step` applies to sequences of states; with ",
+                          "`codes`, `mode` sets how windows of rows are cut"))
+  }
+  if (!is.null(codes) && !is.null(action)) {
+    .thg_bad_input(paste0("give `codes` (one row per event, one column per ",
+                          "code) or `action` (one state per row), not both"))
+  }
   window <- .ho_check_count(window, "window", min = 2)
   step <- .ho_check_count(step, "step")
+  mode <- if (is.null(codes)) {
+    NULL
+  } else if (missing(mode)) {
+    "non-overlapping"
+  } else {
+    .hon_check_choice(mode, c("non-overlapping", "overlapping"), "mode")
+  }
   min_size <- .ho_check_count(min_size, "min_size")
   min_weight <- .ho_check_count(min_weight, "min_weight")
   if (!is.logical(collapse) || length(collapse) != 1L || is.na(collapse)) {
@@ -217,28 +371,42 @@ window_hypergraph <- function(data, window = 3L, step = 1L,
     .thg_bad_input("`min_weight` does not apply with `collapse = FALSE`: every window is its own hyperedge")
   }
 
-  # the long route is the package-wide one (Nestimate's prepare()); what
-  # comes back is a wide frame, a list or a matrix, parsed here
-  data <- .ho_sequence_input(data, action = action, actor = actor,
-                             time = time, session = session,
-                             time_threshold = time_threshold,
-                             timezone = timezone, models = "decode")
-  # a network is a list: its fields would otherwise be read as sequences
-  if (inherits(data, c("netobject", "netobject_group"))) {
-    data <- .ho_model_sequences(data)
+  if (is.null(codes)) {
+    # the long route is the package-wide one (Nestimate's prepare()); what
+    # comes back is a wide frame, a list or a matrix, parsed here
+    data <- .ho_sequence_input(data, action = action, actor = actor,
+                               time = time, session = session,
+                               time_threshold = time_threshold,
+                               timezone = timezone, models = "decode")
+    # a network is a list: its fields would otherwise be read as sequences
+    if (inherits(data, c("netobject", "netobject_group"))) {
+      data <- .ho_model_sequences(data)
+    }
+    trajectories <- .wh_parse_input(data, action = NULL, actor = NULL,
+                                    time = NULL)
+    n_sequences <- length(trajectories)
+    # a window's state set is keyed by its states joined with "\x01" and
+    # split back on it, so a state holding that character would be split
+    # into states that do not exist
+    if (any(grepl("\x01", unlist(trajectories, use.names = FALSE),
+                  fixed = TRUE))) {
+      .thg_bad_input("state labels must not contain the control character \\x01")
+    }
+    per <- lapply(trajectories, .wh_windows_one, window = window,
+                  step = step)
+  } else {
+    if (any(grepl("\x01", codes, fixed = TRUE))) {
+      .thg_bad_input("code names must not contain the control character \\x01")
+    }
+    windows <- .wh_onehot_windows(data, codes = codes, window = window,
+                                  mode = mode, actor = actor, time = time,
+                                  session = session,
+                                  time_threshold = time_threshold,
+                                  timezone = timezone)
+    per <- windows$per
+    n_sequences <- windows$n_sequences
+    step <- NA_integer_
   }
-  trajectories <- .wh_parse_input(data, action = NULL, actor = NULL,
-                                  time = NULL)
-  n_sequences <- length(trajectories)
-  # a window's state set is keyed by its states joined with "\x01" and split
-  # back on it, so a state holding that character would be split into states
-  # that do not exist
-  if (any(grepl("\x01", unlist(trajectories, use.names = FALSE),
-                fixed = TRUE))) {
-    .thg_bad_input("state labels must not contain the control character \\x01")
-  }
-
-  per <- lapply(trajectories, .wh_windows_one, window = window, step = step)
   short <- vapply(per, is.null, logical(1L))
   n_short <- sum(short)
   per <- per[!short]
@@ -250,7 +418,7 @@ window_hypergraph <- function(data, window = 3L, step = 1L,
 
   if (!collapse) {
     return(.wh_ordered_windows(per, window, step, min_size, n_sequences,
-                               n_short))
+                               n_short, mode = mode))
   }
 
   # Stack per-trajectory window tables with globally unique window ids
@@ -324,9 +492,10 @@ window_hypergraph <- function(data, window = 3L, step = 1L,
       window_counts     = window_counts,
       size_distribution = size_dist,
       params = list(
-        source            = "window_hypergraph",
+        source            = "hypergraph_window",
         window            = window,
         step              = step,
+        mode              = mode,
         min_size          = min_size,
         min_weight        = min_weight,
         n_sequences       = n_sequences,
@@ -341,20 +510,18 @@ window_hypergraph <- function(data, window = 3L, step = 1L,
 }
 
 # Every window as a hyperedge of its own, in sequence and position order
-# (window_hypergraph(collapse = FALSE)). The incidence cells hold the
+# (hypergraph_window(collapse = FALSE)). The incidence cells hold the
 # occurrences of each state in the window; edge_data records the sequence
 # and the first and last position of each window.
 .wh_ordered_windows <- function(per, window, step, min_size, n_sequences,
-                                n_short) {
+                                n_short, mode = NULL) {
   one_sequence <- length(per) == 1L
   tables <- Map(function(d, sequence) {
-    starts <- seq.int(1L, by = step, length.out = max(d$win))
-    d$start <- starts[d$win]
     d$sequence <- sequence
     d$edge <- if (one_sequence) {
-      sprintf("%d-%d", d$start, d$start + window - 1L)
+      sprintf("%d-%d", d$start, d$end)
     } else {
-      sprintf("%s:%d-%d", sequence, d$start, d$start + window - 1L)
+      sprintf("%s:%d-%d", sequence, d$start, d$end)
     }
     d
   }, per, names(per))
@@ -383,10 +550,9 @@ window_hypergraph <- function(data, window = 3L, step = 1L,
   hyperedges <- lapply(seq_len(ncol(incidence)),
                        function(j) which(incidence[, j] > 0))
   hyperedges <- lapply(hyperedges, unname)
-  first <- long[!duplicated(long$edge), c("edge", "sequence", "start"),
-                drop = FALSE]
+  first <- long[!duplicated(long$edge),
+                c("edge", "sequence", "start", "end"), drop = FALSE]
   edge_data <- first[match(colnames(incidence), first$edge), , drop = FALSE]
-  edge_data$end <- edge_data$start + window - 1L
   rownames(edge_data) <- NULL
   tab <- table(lengths(hyperedges))
   size_dist <- stats::setNames(as.integer(tab), paste0("size_", names(tab)))
@@ -401,9 +567,10 @@ window_hypergraph <- function(data, window = 3L, step = 1L,
       size_distribution = size_dist,
       edge_data         = edge_data,
       params = list(
-        source            = "window_hypergraph",
+        source            = "hypergraph_window",
         window            = window,
         step              = step,
+        mode              = mode,
         min_size          = min_size,
         min_weight        = 1L,
         collapse          = FALSE,

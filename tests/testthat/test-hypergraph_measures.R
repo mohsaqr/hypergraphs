@@ -9,7 +9,7 @@
     session = c("S1", "S1", "S1", "S2", "S2", "S2"),
     stringsAsFactors = FALSE
   )
-  group_hypergraph(d, "member", "session")
+  hypergraph_membership(d, "member", "session")
 }
 
 # Class + structure --------------------------------------------------------
@@ -98,7 +98,7 @@ test_that("density: mixed sizes = sum(|e|) / (n * m)", {
     grp    = c("g1", "g1", "g1", "g2", "g2"),
     stringsAsFactors = FALSE
   )
-  hg <- group_hypergraph(d, "member", "grp")
+  hg <- hypergraph_membership(d, "member", "grp")
   m <- .hg_measures_fit(hg)
   # n=3, m=2, sum(|e|) = 3 + 2 = 5
   expect_equal(m$density, 5 / (3 * 2))
@@ -123,7 +123,7 @@ test_that("intersection_profile tabulates upper-tri overlap sizes", {
     grp    = c("g1", "g1", "g1", "g2", "g2", "g3", "g3", "g3", "g3"),
     stringsAsFactors = FALSE
   )
-  hg <- group_hypergraph(d, "member", "grp")
+  hg <- hypergraph_membership(d, "member", "grp")
   m  <- .hg_measures_fit(hg)
   # g1 ∩ g2 = {A,B} (2);  g1 ∩ g3 = {C} (1);  g2 ∩ g3 = {} (0)
   expect_equal(m$intersection_profile[["overlap_0"]], 1L)
@@ -156,7 +156,7 @@ test_that("single 4-hyperedge: jaccard / overlap matrices are empty", {
     grp    = c("g1", "g1", "g1", "g1"),
     stringsAsFactors = FALSE
   )
-  hg <- group_hypergraph(d, "member", "grp")
+  hg <- hypergraph_membership(d, "member", "grp")
   m  <- .hg_measures_fit(hg)
   expect_equal(dim(m$jaccard), c(1L, 1L))
   expect_equal(m$jaccard[1, 1], 0)  # diag is zero
@@ -221,7 +221,7 @@ test_that("the hyperedge-pair matrices are built only when asked for", {
 })
 
 test_that("REGRESSION A19: the measures accessor keeps hyperedge names", {
-  px <- group_hypergraph(
+  px <- hypergraph_membership(
     data.frame(node = c("a", "b", "b", "c", "c"),
                edge = c("X", "X", "Y", "Y", "Y")),
     node = "node", hyperedge = "edge"

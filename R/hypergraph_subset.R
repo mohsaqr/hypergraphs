@@ -94,7 +94,7 @@
 #' citation-block hypergraph is the hypergraph of one citing decision
 #' (Coupette et al. 2024, Figure 3).
 #'
-#' @param hg A `net_hg` (from [group_hypergraph()],
+#' @param hg A `net_hg` (from [hypergraph_membership()],
 #'   [hg_snapshot()], [text_hypergraph()], ...).
 #' @param edges Hyperedge names to keep: a character vector, or a data.frame
 #'   with an `edge` column such as the table [hg_edge_centrality()] or
@@ -103,7 +103,7 @@
 #'   this set are kept, and the node set of the result is exactly `nodes`.
 #' @param where Hyperedge attribute values to keep: a named vector or list,
 #'   one element per attribute column of the edge metadata (the columns
-#'   [temporal_hypergraph()] keeps because they are constant within a
+#'   [hypergraph_temporal()] keeps because they are constant within a
 #'   hyperedge), each holding the value or values to keep.
 #' @param size Hyperedge sizes to keep, as a vector of member counts (distinct
 #'   members): `size = 3` keeps the hyperedges with exactly three members, the
@@ -120,7 +120,7 @@
 #' @return A `net_hg` whose incidence matrix is the selected
 #'   sub-matrix of the input, sparse if the input is sparse. Edge metadata
 #'   (`edge_data`), duplicate multiplicities (`edge_multiplicity`) and the
-#'   window counts of a [window_hypergraph()] are subset alongside. The
+#'   window counts of a [hypergraph_window()] are subset alongside. The
 #'   labels of removed nodes are set aside with a
 #'   `hypergraphs_dropped_documents` warning by [hg_classify()],
 #'   [hg_keywords()] and the other verbs that take labels, so the table that
@@ -138,7 +138,7 @@
 #'   event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3"),
 #'   kind = c("x", "x", "x", "x", "x", "x", "y", "y")
 #' )
-#' hg <- group_hypergraph(dat, node = "member", hyperedge = "event")
+#' hg <- hypergraph_membership(dat, node = "member", hyperedge = "event")
 #' hg_subset(hg, edges = c("e1", "e2"))
 #' hg_subset(hg, nodes = c("b", "c", "d", "e"))
 #' hg_subset(hg, where = c(kind = "y"))

@@ -2,7 +2,7 @@ testthat::skip_on_cran()
 
 # A {p1, a1, a2}, B {p2, a1, a3}, C {p1, a1, a2} (a repeat of A).
 .rep_tribunals <- function(sparse = FALSE) {
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(
       member = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a1", "a2"),
       case = rep(c("A", "B", "C"), each = 3)
@@ -13,7 +13,7 @@ testthat::skip_on_cran()
 
 # e1 {b, c} cited by a, e2 {b} cited by a, e3 {c} cited by b.
 .rep_citations <- function(sparse = FALSE) {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(member = c("b", "c", "b", "c"),
                block = c("e1", "e1", "e2", "e3")),
     "member", "block", sparse = sparse

@@ -258,7 +258,7 @@ observed combination. Related threshold-based topic networks are used by
 Abuhay et al. (2017) and Cassi et al. (2017).
 
 ```{r topic-sets}
-topic_sets <- group_hypergraph(topic_model, threshold = 0.2, min_size = 2,
+topic_sets <- hypergraph_membership(topic_model, threshold = 0.2, min_size = 2,
                                top = Inf)
 combinations <- hg_get(topic_sets, what = "sets")
 head(combinations)
@@ -266,7 +266,7 @@ head(combinations)
 
 ```{r topic-sets-values, include = FALSE}
 multi_share <- function(threshold) {
-  sets <- hg_get(group_hypergraph(topic_model, threshold = threshold,
+  sets <- hg_get(hypergraph_membership(topic_model, threshold = threshold,
                                   min_size = 2, top = Inf), what = "sets")
   sum(sets$count) / abstracts_hg$n_nodes
 }
@@ -287,7 +287,7 @@ the number of abstracts with that set, and node size summarises
 participation in the displayed combinations.
 
 ```{r topic-sets-plot, fig.width = 9, fig.height = 7}
-frequent_triples <- group_hypergraph(topic_model, threshold = 0.2,
+frequent_triples <- hypergraph_membership(topic_model, threshold = 0.2,
                                      min_size = 3, top = 8)
 plot(frequent_triples, group = "All documents")
 ```
@@ -297,7 +297,7 @@ The following example reports the two most frequent combinations within
 each publication year.
 
 ```{r topic-sets-year}
-sets_by_year <- group_hypergraph(topic_model, threshold = 0.2, min_size = 2,
+sets_by_year <- hypergraph_membership(topic_model, threshold = 0.2, min_size = 2,
                                  group = "year", top = 2)
 hg_get(sets_by_year, what = "sets")
 ```

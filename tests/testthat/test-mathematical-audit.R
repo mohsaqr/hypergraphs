@@ -57,7 +57,7 @@ test_that("duplicate association edges are identified by sets, not name separato
   dat <- data.frame(node = c("a", "b\rc", "a\rb", "c", "a", "b\rc"),
                     edge = rep(c("e1", "e2", "e3"), each = 2))
   for (sparse in c(FALSE, TRUE)) {
-    h <- group_hypergraph(dat, node = "node", hyperedge = "edge", sparse = sparse)
+    h <- hypergraph_membership(dat, node = "node", hyperedge = "edge", sparse = sparse)
     got <- pairwise_network(h, type = "association", duplicate_edges = "collapse")
     expect_equal(got$weights["a", "b\rc"], 1)
     expect_equal(got$weights["a\rb", "c"], 1)
@@ -69,7 +69,7 @@ test_that("temporal distinct-set counts are invariant to node renaming", {
   for (time in list(rep(1, 4), c(1, 2, 1, 2))) {
     dat <- data.frame(node = c("a", "b\rc", "a\rb", "c"),
                       edge = rep(c("e1", "e2"), each = 2), time = time)
-    h <- temporal_hypergraph(dat, node = "node", hyperedge = "edge", time = "time")
+    h <- hypergraph_temporal(dat, node = "node", hyperedge = "edge", time = "time")
     got <- hg_growth(h, at = 2, mode = "cumulative")
     expect_equal(got$n_edges_distinct, 2)
     expect_equal(got$n_nodes, 4)
@@ -81,7 +81,7 @@ test_that("temporal distinct-set counts are invariant to node renaming", {
 test_that("frequent-set counting accepts arbitrary distinct node names", {
   dat <- data.frame(node = c("a", "b\x01c", "a\x01b", "c", "a", "b\x01c"),
                     edge = rep(c("e1", "e2", "e3"), each = 2))
-  got <- hg_get(group_hypergraph(dat, node = "node", hyperedge = "edge", top = Inf),
+  got <- hg_get(hypergraph_membership(dat, node = "node", hyperedge = "edge", top = Inf),
                  what = "sets")
   expect_equal(nrow(got), 2L)
   expect_equal(sort(got$count), c(1L, 2L))
@@ -92,7 +92,7 @@ test_that("tensor centralities solve large sunflower equations without underflow
   k <- 300L
   members <- lapply(0:2, function(j) c("hub", paste0("p", j, "_", seq_len(k - 1L))))
   dat <- data.frame(node = unlist(members), edge = rep(paste0("e", 1:3), each = k))
-  h <- group_hypergraph(dat, node = "node", hyperedge = "edge")
+  h <- hypergraph_membership(dat, node = "node", hyperedge = "edge")
   expect_no_warning(got <- hg_centrality(h, type = c("Z", "H"), tol = 1e-10))
   hub <- match("hub", got$node)
   petal <- match("p0_1", got$node)

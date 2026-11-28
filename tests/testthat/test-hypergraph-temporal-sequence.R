@@ -1,4 +1,4 @@
-# temporal_hypergraph() on sequence tables: a session is a hyperedge, a
+# hypergraph_temporal() on sequence tables: a session is a hyperedge, a
 # state's membership is a contact at its position, and a hyperedge spans
 # the hull of its memberships. Constant-time data must be untouched.
 
@@ -9,7 +9,7 @@ wide <- data.frame(
 )
 
 test_that("a wide sequence table is read as one hyperedge per session", {
-  th <- temporal_hypergraph(wide)
+  th <- hypergraph_temporal(wide)
   expect_s3_class(th, "net_temporal_hypergraph")
   expect_true(th$params$membership_times)
   expect_identical(th$format, "interval")
@@ -26,8 +26,8 @@ test_that("a wide sequence table is read as one hyperedge per session", {
 })
 
 test_that("a list of vectors and a long log with per-row times give the same memberships", {
-  th <- temporal_hypergraph(wide)
-  as_list <- temporal_hypergraph(list(
+  th <- hypergraph_temporal(wide)
+  as_list <- hypergraph_temporal(list(
     sequence_1 = c("a", "b", "a", "c"), sequence_2 = c("b", "b"),
     sequence_3 = c("c", "c", "d")
   ))
@@ -38,13 +38,13 @@ test_that("a list of vectors and a long log with per-row times give the same mem
     step = c(1:4, 1:2, 1:3),
     stringsAsFactors = FALSE
   )
-  as_long <- temporal_hypergraph(long, node = "code", hyperedge = "session", time = "step")
+  as_long <- hypergraph_temporal(long, node = "code", hyperedge = "session", time = "step")
   expect_identical(hg_get(as_long), hg_get(th))
   expect_true(as_long$params$membership_times)
 })
 
 test_that("snapshots keep the memberships present in the window", {
-  th <- temporal_hypergraph(wide)
+  th <- hypergraph_temporal(wide)
   seen_by_two <- hg_get(hg_snapshot(th, at = 2, mode = "cumulative"))
   expect_identical(seen_by_two$members, c("a, b", "b", "c"))
   steps_two_three <- hg_get(hg_snapshot(th, at = 2, window = 2))
@@ -58,7 +58,7 @@ test_that("a window snapshot of every session equals the sequence windows", {
   set.seed(7)
   sequences <- replicate(20, sample(letters[1:5], sample(3:9, 1), replace = TRUE),
                          simplify = FALSE)
-  th <- temporal_hypergraph(sequences)
+  th <- hypergraph_temporal(sequences)
   window <- 3
   snaps <- hg_snapshots(th, start = 1, end = 9, step = 1, window = window)
   # every full window of every sequence, as the set of its states
@@ -79,7 +79,7 @@ test_that("a window snapshot of every session equals the sequence windows", {
 })
 
 test_that("hg_growth counts memberships present, not whole sessions", {
-  th <- temporal_hypergraph(wide)
+  th <- hypergraph_temporal(wide)
   active <- hg_growth(th)
   expect_identical(active$n_memberships, c(3L, 3L, 2L, 1L))
   expect_identical(active$n_nodes, c(3L, 2L, 2L, 1L))
@@ -90,13 +90,29 @@ test_that("hg_growth counts memberships present, not whole sessions", {
   expect_identical(cumulative$n_nodes, c(3L, 3L, 4L, 4L))
 })
 
+test_that("a growing hyperedge can lower the cumulative distinct count", {
+  # g2 holds {a} at time 1 and grows into {a, b}, the set of g1, at time 2
+  joins <- data.frame(node = c("a", "b", "a", "b"), group = c("g1", "g1", "g2", "g2"),
+                      time = c(0, 0, 1, 2))
+  th <- hypergraph_temporal(joins, node = "node", hyperedge = "group", time = "time")
+  growth <- hg_growth(th, step = 1, window = 1)
+  expect_identical(growth$n_edges_cumulative, c(1L, 2L, 2L))
+  expect_identical(growth$n_edges_distinct_cumulative, c(1L, 2L, 1L))
+  # the series reads the same hypergraph as the cumulative snapshot
+  snapshot_distinct <- vapply(growth$time, function(t) {
+    snap <- hg_snapshot(th, at = t, window = 1, mode = "cumulative")
+    length(.hg_distinct_sets(snap)$sets)
+  }, integer(1L))
+  expect_identical(growth$n_edges_distinct_cumulative, snapshot_distinct)
+})
+
 test_that("constant-time data are untouched and snapshots do not move", {
   seats <- data.frame(
     case = rep(c("A", "B"), each = 3),
     arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3"),
     start = rep(c(1, 2), each = 3), end = rep(c(3, 2), each = 3)
   )
-  th <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+  th <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                             start = "start", end = "end")
   expect_false(th$params$membership_times)
   expect_identical(th$format, "interval")
@@ -107,13 +123,33 @@ test_that("constant-time data are untouched and snapshots do not move", {
 
 test_that("a relational table without ends is not mistaken for a sequence table", {
   no_ends <- data.frame(person = c("a", "b"), when = c(1, 2))
-  expect_error(temporal_hypergraph(no_ends), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_temporal(no_ends), class = "hypergraphs_bad_input")
   categorical_with_clock <- data.frame(x = c("a", "b"), time = c("1", "2"))
-  expect_error(temporal_hypergraph(categorical_with_clock), class = "hypergraphs_bad_input")
-  expect_error(temporal_hypergraph(list(character(0))), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_temporal(categorical_with_clock), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_temporal(list(character(0))), class = "hypergraphs_bad_input")
 })
 
 test_that("print names the membership times", {
-  th <- temporal_hypergraph(wide)
+  th <- hypergraph_temporal(wide)
   expect_snapshot(print(th))
+})
+
+test_that("print lists one row per hyperedge, members in joining order, on the calendar", {
+  joins <- data.frame(node = c("b", "a", "a", "c"), group = c("g1", "g1", "g2", "g2"),
+                      time = as.POSIXct(c("2025-01-01 09:00:30", "2025-01-01 09:00:00",
+                                          "2025-01-01 10:00:00", "2025-01-01 10:05:00"),
+                                        tz = "UTC"))
+  th <- hypergraph_temporal(joins, node = "node", hyperedge = "group", time = "time")
+  table <- .thg_edge_table(th)
+  expect_identical(table$edge, c("g1", "g2"))
+  expect_identical(table$members, c("a, b", "a, c"))
+  expect_s3_class(table$start, "POSIXct")
+  expect_identical(format(table$start, tz = "UTC"), c("2025-01-01 09:00:00", "2025-01-01 10:00:00"))
+  expect_identical(format(table$end, tz = "UTC"), c("2025-01-01 09:00:30", "2025-01-01 10:05:00"))
+  printed <- capture.output(print(th, n = 1))
+  expect_match(printed[3L], "09:00:00")
+  expect_match(printed[length(printed)], "^\\.\\.\\. 1 more hyperedge$")
+  # a numeric clock keeps its numbers
+  expect_identical(.thg_edge_table(hypergraph_temporal(wide))$start, c(1, 1, 1))
+  expect_error(print(th, n = 0), class = "hypergraphs_bad_input")
 })

@@ -11,7 +11,7 @@ testthat::skip_on_cran()
 }
 
 .interval_thg <- function() {
-  temporal_hypergraph(.tribunals(), node = "arbitrator", hyperedge = "case",
+  hypergraph_temporal(.tribunals(), node = "arbitrator", hyperedge = "case",
                       start = "constituted", end = "concluded")
 }
 
@@ -22,7 +22,7 @@ testthat::skip_on_cran()
     event = rep(c("e1", "e2", "e3", "e4"), each = 2),
     time = rep(c(1, 2, 3, 3), each = 2)
   )
-  temporal_hypergraph(dat, node = "member", hyperedge = "event", time = "time",
+  hypergraph_temporal(dat, node = "member", hyperedge = "event", time = "time",
                       nodes = nodes)
 }
 
@@ -66,15 +66,15 @@ test_that("a node universe with entry times drives node counts and snapshots", {
   dat <- data.frame(member = c("a", "b", "b", "c", "c", "d", "a", "b"),
                     event = rep(c("e1", "e2", "e3", "e4"), each = 2),
                     time = rep(c(1, 2, 3, 3), each = 2))
-  renamed <- temporal_hypergraph(dat, node = "member", hyperedge = "event",
+  renamed <- hypergraph_temporal(dat, node = "member", hyperedge = "event",
                                  time = "time", nodes = named)
   expect_identical(renamed$node_data, thg$node_data)
   # a column called `time` gives no entry time: names give no role
-  no_entry <- temporal_hypergraph(dat, node = "member", hyperedge = "event",
+  no_entry <- hypergraph_temporal(dat, node = "member", hyperedge = "event",
                                   time = "time",
                                   nodes = data.frame(key = named$key, time = named$start))
   expect_true(all(is.na(no_entry$node_data$start)))
-  expect_error(temporal_hypergraph(dat, node = "member", hyperedge = "event",
+  expect_error(hypergraph_temporal(dat, node = "member", hyperedge = "event",
                                    time = "time", nodes = list(1)),
                class = "hypergraphs_bad_input")
   # a bare universe keeps every node in every snapshot
@@ -102,7 +102,7 @@ test_that("component statistics follow the shared-hyperedge connectivity", {
   expect_identical(comp$diameter, 2L)
 
   # two tribunals with no member in common are two components
-  apart <- temporal_hypergraph(
+  apart <- hypergraph_temporal(
     data.frame(case = rep(c("A", "B"), each = 3),
                arbitrator = c("p1", "a1", "a2", "p2", "a3", "a4"),
                start = 1, end = 2),
@@ -168,7 +168,7 @@ test_that("a distribution over calendar times names its curves by date", {
     cited = c("d1", "d2", "d1", "d2", "d3", "d4"),
     date = as.Date(c("2000-01-01", "2000-01-01", "2001-06-01", "2003-03-01",
                      "2003-03-01", "2003-03-01")))
-  blocks <- temporal_hypergraph(citations, node = "cited", hyperedge = "block",
+  blocks <- hypergraph_temporal(citations, node = "cited", hyperedge = "block",
                                 time = "date")
   sizes <- hg_edges(blocks, what = "distribution", measure = "size",
                     at = as.Date(c("2001-12-31", "2003-12-31")),
@@ -177,7 +177,7 @@ test_that("a distribution over calendar times names its curves by date", {
   expect_identical(levels(p$data$series), c("2001-12-31", "2003-12-31"))
   expect_identical(p$scales$get_scales("colour")$name, "date")
   # a numeric clock keeps its own values and the column name
-  numeric_blocks <- temporal_hypergraph(transform(citations, date = as.numeric(date)),
+  numeric_blocks <- hypergraph_temporal(transform(citations, date = as.numeric(date)),
                                         node = "cited", hyperedge = "block",
                                         time = "date")
   numeric_sizes <- hg_edges(numeric_blocks, what = "distribution", measure = "size",
@@ -186,7 +186,7 @@ test_that("a distribution over calendar times names its curves by date", {
 })
 
 test_that("growth and snapshot share one window boundary (R15)", {
-  thg <- temporal_hypergraph(data.frame(from = c("a", "b"), to = c("b", "c"),
+  thg <- hypergraph_temporal(data.frame(from = c("a", "b"), to = c("b", "c"),
                                         time = c(1, 2)),
                              from = "from", to = "to", time = "time")
   lapply(c(0, 1, 2), function(w) {
@@ -201,7 +201,7 @@ test_that("growth and snapshot share one window boundary (R15)", {
   expect_identical(whole$n_nodes, hg_snapshot(thg, window = "all",
                                               mode = "cumulative")$n_nodes)
   # explicit node entry times follow the same rule in both
-  entry <- temporal_hypergraph(data.frame(from = c("a", "b"), to = c("b", "c"),
+  entry <- hypergraph_temporal(data.frame(from = c("a", "b"), to = c("b", "c"),
                                           time = c(1, 2)),
                                from = "from", to = "to", time = "time",
                                nodes = data.frame(node = c("a", "b", "c", "z"),

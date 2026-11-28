@@ -7,8 +7,8 @@
 hg_laplacian(hg, type = c("zhou", "random_walk"), edge_weights = NULL)
 }
 \arguments{
-\item{hg}{A \code{net_hg} from \code{\link[=network_hypergraph]{network_hypergraph()}} or
-\code{\link[=group_hypergraph]{group_hypergraph()}}, dense or sparse (\code{sparse = TRUE}). Must be
+\item{hg}{A \code{net_hg} from \code{\link[=hypergraph_cliques]{hypergraph_cliques()}} or
+\code{\link[=hypergraph_membership]{hypergraph_membership()}}, dense or sparse (\code{sparse = TRUE}). Must be
 connected and have at least one hyperedge. Empty hyperedges (which
 \code{\link[=random_hypergraph]{random_hypergraph()}} can produce) contribute nothing.}
 
@@ -19,7 +19,7 @@ Laplacian on the weighted incidence.}
 
 \item{edge_weights}{A single positive number (recycled) or a numeric vector of positive hyperedge weights
 (length \code{hg$n_hyperedges}), or \code{NULL} for the default. Hypergraphs
-built by \code{\link[=window_hypergraph]{window_hypergraph()}} default to their window counts (for
+built by \code{\link[=hypergraph_window]{hypergraph_window()}} default to their window counts (for
 both types). Otherwise the default is type-specific: unit weights for
 \code{"zhou"}; for \code{"random_walk"} the Hayashi et al. heuristic - the
 population standard deviation of each hyperedge's (non-zero) vertex
@@ -43,7 +43,7 @@ Computes the normalized Laplacian of a hypergraph, either the classic
 Zhou-Huang-Scholkopf form on the binary incidence pattern
 (\code{type = "zhou"}) or the random-walk form with edge-dependent vertex
 weights (\code{type = "random_walk"}), in which the weighted incidence cells
-(e.g. the summed weights produced by \code{\link[=group_hypergraph]{group_hypergraph()}}) determine
+(e.g. the summed weights produced by \code{\link[=hypergraph_membership]{hypergraph_membership()}}) determine
 where a random walker lands inside a hyperedge, and the resulting
 non-reversible walk is symmetrized through its stationary distribution
 (Chung 2005). Both Laplacians are symmetric positive semi-definite with
@@ -57,7 +57,7 @@ events <- data.frame(
               "m4", "m4"),
   hours = c(2, 1, 1, 3, 2, 1, 2, 2, 4, 1, 1)
 )
-hg <- group_hypergraph(events, node = "person", hyperedge = "meeting",
+hg <- hypergraph_membership(events, node = "person", hyperedge = "meeting",
                        weight = "hours")
 L <- hg_laplacian(hg, type = "random_walk")
 round(L, 3)

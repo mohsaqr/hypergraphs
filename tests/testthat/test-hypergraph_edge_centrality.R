@@ -7,7 +7,7 @@
                            "a", "c", "e"),
                   edge = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3",
                            "e4", "e4", "e4"))
-  group_hypergraph(d, node = "node", hyperedge = "edge", sparse = sparse)
+  hypergraph_membership(d, node = "node", hyperedge = "edge", sparse = sparse)
 }
 
 .ec_value <- function(out, s, measure) {

@@ -11,7 +11,7 @@ test_that("AMI and NMI match the paper's scikit-learn convention", {
 
 test_that("Infomap ensemble returns AMI medoid and all representations", {
   skip_if_not_installed("igraph")
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = c("a", "b", "c", "x", "y", "z"),
                event = rep(c("left", "right"), each = 3)),
     "member", "event"
@@ -33,7 +33,7 @@ test_that("Infomap ensemble returns AMI medoid and all representations", {
 
 test_that("paper partition quality is exact on disconnected cliques", {
   skip_if_not_installed("igraph")
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = c("a", "b", "c", "x", "y", "z"),
                event = rep(c("left", "right"), each = 3)),
     "member", "event"
@@ -48,7 +48,7 @@ test_that("paper partition quality is exact on disconnected cliques", {
 })
 
 test_that("community conductance is exact on a path cut", {
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = c("a", "b", "b", "c", "c", "d"),
                event = rep(c("ab", "bc", "cd"), each = 2)),
     "member", "event"
@@ -60,7 +60,7 @@ test_that("community conductance is exact on a path cut", {
 })
 
 test_that("one-community conductance is undefined", {
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = c("a", "b", "b", "c"),
                event = rep(c("ab", "bc"), each = 2)),
     "member", "event"

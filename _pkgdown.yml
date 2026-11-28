@@ -53,12 +53,12 @@ reference:
 - subtitle: Constructors
   contents:
   - hypergraph
-  - network_hypergraph
-  - window_hypergraph
-  - group_hypergraph
+  - hypergraph_cliques
+  - hypergraph_window
+  - hypergraph_membership
   - knn_hypergraph
   - dual_hypergraph
-  - temporal_hypergraph
+  - hypergraph_temporal
   - hg_snapshot
   - hg_snapshots
   - hg_subset
@@ -85,6 +85,7 @@ reference:
 - subtitle: Projections
   contents:
   - pairwise_network
+  - print.net_hg_pairwise
   - plot.net_hg_pairwise
   - hg_line_graph
 - subtitle: Communities
@@ -134,6 +135,7 @@ reference:
   - covid_abstracts
   - covid_sample
   - tutoring_events
+  - tutor_events
   - covid_embeddings
   - icsid_tribunals
   - gfcc_decisions
@@ -147,6 +149,8 @@ articles:
   navbar: ~
   contents:
   - hypergraphs
+  - hypergraph-constructions
+  - hypergraph-membership
 - title: Text hypergraphs
   navbar: ~
   contents:

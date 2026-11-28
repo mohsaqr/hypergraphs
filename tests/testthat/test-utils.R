@@ -79,7 +79,7 @@ test_that("node order and the results built on it do not depend on the locale", 
   d <- data.frame(node = c("b", "B", "a", "A"), hyperedge = c(1, 1, 2, 2))
   e <- rbind(Q = c(1, 0), a = c(0, 1), B = c(0, 1), c = c(1, 1))
   results <- function() {
-    g <- group_hypergraph(d, node = "node", hyperedge = "hyperedge")
+    g <- hypergraph_membership(d, node = "node", hyperedge = "hyperedge")
     list(nodes = g$nodes,
          modularity = hg_modularity(g, partition = c(1, 1, 2, 2)),
          knn = hg_get(knn_hypergraph(e, k = 1, weight = "binary"),
@@ -96,16 +96,16 @@ test_that("node order and the results built on it do not depend on the locale", 
 })
 
 test_that("an object that is not sequences is refused, not read as sequences", {
-  hg <- group_hypergraph(data.frame(n = c("a", "b", "c"), e = c("x", "x", "y")),
+  hg <- hypergraph_membership(data.frame(n = c("a", "b", "c"), e = c("x", "x", "y")),
                          node = "n", hyperedge = "e")
   # a hypergraph is a list: its fields used to be read as sequences, so
-  # hon() built a network over states such as "group_hypergraph" and "1:2"
+  # hon() built a network over states such as "hypergraph_membership" and "1:2"
   expect_error(.ho_sequence_input(hg), class = "hypergraphs_bad_input")
   expect_error(hon(hg), class = "hypergraphs_bad_input")
   expect_error(mogen(hg), class = "hypergraphs_bad_input")
   expect_error(markov_order(hg), class = "hypergraphs_bad_input")
   expect_error(hg_bootstrap(hg), class = "hypergraphs_bad_input")
-  expect_error(window_hypergraph(hg), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(hg), class = "hypergraphs_bad_input")
   expect_error(memory(hg), class = "hypergraphs_bad_input")
   # plain lists and the model objects that carry sequences still pass
   seqs <- list(c("a", "b", "a"), c("b", "a", "b"))

@@ -5,7 +5,7 @@
 .hgm_from_list <- function(edges) {
   long <- data.frame(member = unlist(edges),
                      edge = rep(names(edges), lengths(edges)))
-  group_hypergraph(long, "member", "edge")
+  hypergraph_membership(long, "member", "edge")
 }
 
 .hgm_planted <- function(seed, n_blocks = 3L, block_size = 8L, n_within = 10L,
@@ -240,7 +240,7 @@ test_that("hand-computed scores on two triples bridged by a pair (all three type
                "c", "x"),
     edge = c(rep(paste0("e", 1:4), each = 3), "e5", "e5")
   )
-  h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+  h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
   split <- c(a = "A", b = "A", c = "A", x = "B", y = "B", z = "B")
   expected <- c(linear = (4 - 3.5) / 5, strict = (4 - 1.5) / 5,
                 majority = (4 - 4.5) / 5)
@@ -260,7 +260,7 @@ test_that("hand-computed scores on two triples bridged by a pair (all three type
 test_that("invalid edge_weights raise hypergraphs_bad_input in modularity and IRMM", {
   dat <- data.frame(member = c("a", "b", "c", "c", "d"),
                     edge = c("e1", "e1", "e1", "e2", "e2"))
-  h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+  h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
   part <- c(a = 1, b = 1, c = 1, d = 2)
   expect_error(hg_modularity(h, part, edge_weights = c(1, -1)),
                class = "hypergraphs_bad_input")

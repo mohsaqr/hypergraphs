@@ -8,7 +8,7 @@ hg_representations(hg, graph = c("clique", "citation"), edge_source = NULL)
 }
 \arguments{
 \item{hg}{A static \code{net_hg}, typically a snapshot of a
-\code{\link[=temporal_hypergraph]{temporal_hypergraph()}}.}
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
 \item{graph}{\code{"clique"} (default) or \code{"citation"}, the graph projection
 compared; see \code{\link[=pairwise_network]{pairwise_network()}}. \code{"citation"} needs hyperedge sources.}
@@ -42,7 +42,7 @@ tribunals <- data.frame(
   member = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a1", "a2"),
   case = rep(c("A", "B", "C"), each = 3)
 )
-hg <- group_hypergraph(tribunals, node = "member", hyperedge = "case")
+hg <- hypergraph_membership(tribunals, node = "member", hyperedge = "case")
 hg_representations(hg)
 }
 \references{

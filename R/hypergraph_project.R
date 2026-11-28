@@ -153,8 +153,33 @@ pairwise_network <- function(hg, type = c("clique", "association", "citation"),
     n_hyperedges = hg$n_hyperedges,
     hypergraph_size_distribution = hg$size_distribution
   )
+  # the distinct sets of two or more nodes, most frequent first, so plot()
+  # can draw the sets the pairs came from over the network
+  distinct <- .hg_distinct_sets(hg)
+  shared <- lengths(distinct$sets) >= 2L
+  net$hyperedge_sets <- lapply(distinct$sets[shared], \(s) hg$nodes[s])
+  net$hyperedge_counts <- distinct$count[shared]
   class(net) <- unique(c("net_hg_pairwise", class(net)))
   net
+}
+
+# The distinct sets of nodes held by the hyperedges of a hypergraph, as
+# sorted integer node indices, with the number of hyperedges holding exactly
+# each set (its window counts summed for a hypergraph_window()). Most
+# frequent first; ties by the set's node indices.
+.hg_distinct_sets <- function(hg) {
+  if (length(hg$hyperedges) == 0L) return(list(sets = list(), count = numeric(0)))
+  sets <- lapply(hg$hyperedges, \(e) .ho_sort(as.integer(e)))
+  keys <- vapply(sets, paste, character(1L), collapse = ",")
+  weights <- if (length(hg$window_counts) == length(sets)) {
+    as.numeric(hg$window_counts)
+  } else {
+    rep(1, length(sets))
+  }
+  counts <- tapply(weights, factor(keys, levels = unique(keys)), sum)
+  order_by <- .ho_order(-as.numeric(counts), names(counts))
+  list(sets = sets[match(names(counts), keys)][order_by],
+       count = as.numeric(counts)[order_by])
 }
 
 #' @rdname hg_get
@@ -193,18 +218,68 @@ hg_get.net_hg_pairwise <- function(x, what = c("edges", "nodes"), ...,
   .ho_top(out, top)
 }
 
-#' Plot the pairwise network of a hypergraph
+#' Print the pairwise network of a hypergraph
 #'
-#' Plots the network returned by [pairwise_network()] with [cograph::splot()]:
-#' a circle layout, which keeps every label apart however strongly the
-#' events are tied, edges whose width grows with the square root of their
-#' weight, and nodes whose area grows with their strength, the sum of the
-#' weights of their edges.
+#' Prints the number of nodes and edges, the range of the weights and the
+#' strongest edges of a network returned by [pairwise_network()].
 #'
 #' @param x A `net_hg_pairwise` from [pairwise_network()].
-#' @param ... Arguments passed to [cograph::splot()] (e.g. `layout`, `seed`,
-#'   `minimum`, `node_fill`); they override the defaults set here.
+#' @param n The number of strongest edges shown. Default `10`.
+#' @param ... Unused.
+#' @return `x`, invisibly.
+#' @examples
+#' meetings <- data.frame(
+#'   person = c("Alice", "Bob", "Carol", "Alice", "Bob", "Dave", "Eve"),
+#'   meeting = c("m1", "m1", "m1", "m2", "m2", "m3", "m3"))
+#' meeting_network <- pairwise_network(hypergraph(meetings, node = "person",
+#'                                          hyperedge = "meeting"))
+#' meeting_network
+#' @export
+print.net_hg_pairwise <- function(x, n = 10L, ...) {
+  edges <- hg_get(x, sort_by = "weight")
+  cat(sprintf("Pairwise network of a hypergraph: %d nodes, %d edges (%s)\n",
+              nrow(x$weights), nrow(edges),
+              if (isTRUE(x$directed)) "directed" else "undirected"))
+  if (nrow(edges)) {
+    cat(sprintf("Weights: %s to %s\n", .thg_comma(min(edges$weight)),
+                .thg_comma(max(edges$weight))))
+    shown <- utils::head(edges, n)
+    cat(sprintf("Strongest edges (%d of %d):\n", nrow(shown), nrow(edges)))
+    print(shown, row.names = FALSE)
+  }
+  cat("hg_get() lists every edge; hg_get(what = \"nodes\") the nodes.\n")
+  invisible(x)
+}
+
+#' Plot the pairwise network of a hypergraph
+#'
+#' Plots the network returned by [pairwise_network()] with
+#' [cograph::splot()] in the hypergraphs theme for pairwise networks: the
+#' nodes on an oval, opaque pale blue (Okabe-Ito sky blue mixed with
+#' white) with a faint border and their names inside
+#' with a white halo, and grey edges whose width grows with the square root
+#' of their weight. The nodes are ordered around the oval by their angle in
+#' a two-dimensional classical scaling (Gower 1966) of the distances
+#' \eqn{1 / \sqrt{w / \max w}}, so nodes that share many hyperedges sit
+#' close together and few thick edges cross the oval.
+#'
+#' With `overlay = TRUE` the most frequent sets of nodes of the hypergraph
+#' are drawn over the network as shaded regions
+#' ([cograph::overlay_communities()]), with a key giving the number of
+#' hyperedges that hold exactly each set.
+#'
+#' @param x A `net_hg_pairwise` from [pairwise_network()].
+#' @param overlay Logical. Draw the most frequent sets of the hypergraph
+#'   over the network. Default `FALSE`.
+#' @param top With `overlay = TRUE`, the number of sets drawn, most frequent
+#'   first. Default `4`.
+#' @param ... Arguments passed to [cograph::splot()] (e.g. `layout`,
+#'   `node_fill`, `edge_color`); they override the theme.
 #' @return `x`, invisibly. cograph plots with base graphics.
+#' @references
+#' Gower, J. C. (1966). Some distance properties of latent root and vector
+#' methods used in multivariate analysis. \emph{Biometrika}, 53(3-4),
+#' 325-338. \doi{10.1093/biomet/53.3-4.325}
 #' @examples
 #' meetings <- data.frame(
 #'   person = c("Alice", "Bob", "Carol", "Alice", "Bob", "Dave", "Eve"),
@@ -213,18 +288,113 @@ hg_get.net_hg_pairwise <- function(x, what = c("edges", "nodes"), ...,
 #'                                          hyperedge = "meeting"))
 #' plot(meeting_network)
 #' @export
-plot.net_hg_pairwise <- function(x, ...) {
-  strength <- rowSums(abs(x$weights))
-  top <- max(strength)
-  size <- 2 + 3 * sqrt(if (top > 0) strength / top else strength)
-  defaults <- list(layout = "circle", seed = 1, tna_styling = TRUE,
-                   directed = isTRUE(x$directed), edge_label_style = "none",
-                   node_size = size, node_fill = "#56B4E9",
-                   edge_scale_mode = "sqrt", label_size = 0.8)
-  given <- list(...)
-  args <- c(list(x), utils::modifyList(defaults, given))
-  do.call(cograph::splot, args)
+plot.net_hg_pairwise <- function(x, overlay = FALSE, top = 4L, ...) {
+  .sc_flag(overlay, "overlay")
+  top <- .ho_check_count(top, "top")
+  sets <- if (overlay) utils::head(x$hyperedge_sets, top) else list()
+  if (length(sets) == 0L) {
+    .hg_pairwise_draw(x$weights, directed = isTRUE(x$directed), ...)
+    return(invisible(x))
+  }
+  counts <- utils::head(x$hyperedge_counts, top)
+  names(sets) <- sprintf("%s: %s", .thg_comma(counts),
+                         vapply(sets, paste, character(1L), collapse = ", "))
+  .hg_pairwise_draw(x$weights, directed = isTRUE(x$directed), regions = sets,
+                    key_title = "Most frequent sets (hyperedges holding exactly the set)",
+                    ...)
   invisible(x)
+}
+
+# The hypergraphs theme for pairwise networks, as splot() arguments: an
+# oval, pale blue nodes with a faint border, names drawn separately with a
+# halo (labels = FALSE here), grey edges scaled by the square root of the
+# weight. The colours are also registered with cograph as the theme
+# "hypergraphs" (.onLoad), which splot() reads through `theme =`.
+.hg_pairwise_theme <- function(directed = FALSE) {
+  list(theme = "hypergraphs", layout = "oval", directed = directed,
+       labels = FALSE, edge_label_style = "none",
+       node_fill = "#B3DDF5", node_border_color = "#9CCBEA",
+       node_border_width = 0.6, node_size = 7.5,
+       edge_color = "#5A5A5A", edge_alpha = 0.55, edge_scale_mode = "sqrt",
+       edge_width_range = c(0.4, 6), layout_margin = 0.2)
+}
+
+# The cograph theme carrying the colours of .hg_pairwise_theme().
+.hg_cograph_theme <- function() {
+  theme <- cograph::CographTheme$new(
+    name = "hypergraphs", background = "white",
+    node_fill = "#B3DDF5", node_border = "#9CCBEA",
+    node_border_width = 0.6, edge_color = "#5A5A5A",
+    edge_positive_color = "#5A5A5A", edge_negative_color = "#D55E00",
+    edge_width = 1, label_color = "#1A1A1A", label_size = 10,
+    title_color = "#1A1A1A", title_size = 14, legend_background = "white")
+  # splot() reads the border as node_border_color
+  theme$set("node_border_color", theme$get("node_border"))
+  theme
+}
+
+# Draw a weight matrix in the pairwise theme: nodes reordered around the
+# oval, optional shaded regions (named list of node-name vectors) with a key
+# in a strip below, and haloed labels on top of everything.
+.hg_pairwise_draw <- function(weights, directed = FALSE, regions = NULL,
+                              key_title = NULL, label_cex = 0.8, ...) {
+  weights <- as.matrix(weights)
+  ring <- .hg_ring_order(weights)
+  weights <- weights[ring, ring, drop = FALSE]
+  args <- c(list(weights), utils::modifyList(
+    .hg_pairwise_theme(directed = directed), list(...)))
+  if (is.null(regions)) {
+    drawn <- do.call(cograph::splot, args)
+  } else {
+    colours <- rep_len(.thg_okabe_ito, length(regions))
+    old_par <- graphics::par(no.readonly = TRUE)
+    on.exit(graphics::par(old_par), add = TRUE, after = FALSE)
+    graphics::layout(matrix(1:2, ncol = 1L),
+                     heights = c(6, 0.6 + 0.3 * length(regions)))
+    drawn <- do.call(cograph::overlay_communities,
+                     c(args, list(communities = regions, blob_colors = colours,
+                                  blob_alpha = 0.1, blob_linewidth = 1.2,
+                                  blob_line_alpha = 0.9)))
+  }
+  if (isFALSE(args$labels)) {
+    .hg_halo_text(drawn$nodes$plot_x, drawn$nodes$plot_y, drawn$nodes$label,
+                  cex = label_cex)
+  }
+  if (!is.null(regions)) {
+    graphics::par(mar = c(0, 0, 0, 0))
+    graphics::plot.new()
+    graphics::legend("top", legend = names(regions), bty = "n", cex = 0.8,
+                     fill = grDevices::adjustcolor(colours, alpha.f = 0.3),
+                     border = colours, title = key_title)
+  }
+  invisible(drawn)
+}
+
+# The order of the nodes around the oval: their angle in a two-dimensional
+# classical scaling of 1 / sqrt(w / max w) (Gower 1966), ties by name. A
+# network with fewer than three nodes, or no edges, keeps its order.
+.hg_ring_order <- function(weights) {
+  n <- nrow(weights)
+  w <- abs(weights)
+  w <- pmax(w, t(w))
+  if (n < 3L || max(w) <= 0) return(seq_len(n))
+  distance <- 1 / sqrt(pmax(w, min(w[w > 0])) / max(w))
+  diag(distance) <- 0
+  coords <- stats::cmdscale(distance, k = 2L)
+  angle <- atan2(coords[, 2L], coords[, 1L])
+  .ho_order(round(angle, 10), rownames(weights) %||% seq_len(n))
+}
+
+# Text with a halo: the labels drawn in the halo colour at 16 offsets
+# around each position, then once on top.
+.hg_halo_text <- function(x, y, labels, cex = 0.8, col = "#1A1A1A",
+                          halo = "white", width = 0.12) {
+  radius <- width * graphics::strheight("M", cex = cex)
+  angles <- seq(0, 2 * pi, length.out = 17L)[-17L]
+  graphics::text(rep(x, each = 16L) + radius * cos(angles),
+                 rep(y, each = 16L) + radius * sin(angles),
+                 rep(labels, each = 16L), cex = cex, col = halo)
+  graphics::text(x, y, labels, cex = cex, col = col)
 }
 
 # The projection itself, shared by pairwise_network() and the internal callers (communities, temporal layers, representations,

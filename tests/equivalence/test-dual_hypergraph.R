@@ -3,7 +3,7 @@
 # base R and HyperG::dual_hypergraph().
 
 memberships <- ref_memberships()
-hg <- group_hypergraph(memberships, node = "node", hyperedge = "edge")
+hg <- hypergraph_membership(memberships, node = "node", hyperedge = "edge")
 
 test_that("the dual's memberships equal the transposed incidence matrix", {
   incidence <- ref_incidence(memberships)

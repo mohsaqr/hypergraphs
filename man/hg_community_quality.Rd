@@ -43,7 +43,7 @@ meetings <- data.frame(
   meeting = c("m1", "m1", "m1", "m2", "m2", "m2", "m3", "m3", "m3",
               "m4", "m4")
 )
-hg <- group_hypergraph(meetings, node = "member", hyperedge = "meeting")
+hg <- hypergraph_membership(meetings, node = "member", hyperedge = "meeting")
 groups <- c(a = "A", b = "A", c = "A", x = "B", y = "B", z = "B")
 hg_community_quality(hg, groups)
 }

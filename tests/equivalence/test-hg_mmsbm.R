@@ -37,7 +37,7 @@ mmsbm_loglik <- function(u, w, edges) {
 seeds <- 1:12
 fits <- lapply(seeds, \(seed) {
   planted <- planted_blocks(seed)
-  hg <- group_hypergraph(planted$memberships, node = "node", hyperedge = "edge")
+  hg <- hypergraph_membership(planted$memberships, node = "node", hyperedge = "edge")
   list(seed = seed, planted = planted, hg = hg, fit = hg_mmsbm(hg, k = 2L, seed = seed))
 })
 

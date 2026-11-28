@@ -145,7 +145,7 @@ test_that("hg_sequences() feeds hon() through build_network()", {
                         time = "time", n_boot = 10L, max_order = 2L,
                         seed = 1L)
   expect_s3_class(boot, "hypergraphs_bootstrap")
-  wh <- window_hypergraph(seqs, window = 2L, action = "action",
+  wh <- hypergraph_window(seqs, window = 2L, action = "action",
                           actor = "actor", time = "time")
   expect_s3_class(wh, "net_hg")
 })
@@ -186,7 +186,7 @@ test_that("hg_sequences() raises classed conditions on bad input", {
   )
   expect_error(
     hg_sequences(
-      group_hypergraph(data.frame(member = c("a", "b"), group = c("g", "g"))),
+      hypergraph_membership(data.frame(member = c("a", "b"), group = c("g", "g"))),
       topics, actor = "student", order_by = "turn"
     ),
     class = "hypergraphs_bad_input"

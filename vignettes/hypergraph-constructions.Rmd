@@ -1,0 +1,276 @@
+---
+title: "Constructing hypergraphs"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Constructing hypergraphs}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
+                      fig.height = 6, out.width = "100%", dpi = 150)
+```
+
+A hyperedge binds a set of nodes that belong together, and what counts as
+belonging together is decided when the hypergraph is constructed. A group
+recorded in the data, such as a problem step, binds the states that occurred
+in it. A window of consecutive events binds the states that occurred close
+together in a sequence. A time on each group places the hyperedges on a
+clock, so the hypergraph can be read at any moment or over any period. The
+cliques of a pairwise network bind the nodes whose every pair is connected.
+Each construction answers a different question about the same data, and the
+hyperedges of one construction can differ from those of another in number,
+size and meaning (Battiston et al. 2020).
+
+This document builds the four constructions from one event log and compares
+what each one records.
+
+## Data
+
+The examples use `tutor_events`, a simulated event log of 200 children
+working through mathematics skills with an AI tutor. Each row is one event.
+A child attempts an answer, the platform marks it right or wrong, and the
+tutor responds with praise, a hint, a question, an order, a disproof or
+reassurance. The events of one problem step share a `step` identifier, the
+steps of one sitting share a `session` identifier, `order` numbers the
+events of a child, and `time` records when each event occurred.
+
+```{r data, message = FALSE}
+library(hypergraphs)
+head(tutor_events)
+```
+
+## Groups recorded in the data
+
+Membership data name the group each node belongs to. Each problem step is a
+group, and its hyperedge holds the distinct states of the step.
+
+```{r steps}
+steps <- hypergraph(tutor_events, type = "membership", node = "event",
+                    hyperedge = "step")
+steps
+```
+
+The summary counts the hyperedges and the distinct sets of states among
+them. The 7,350 steps hold 37 distinct sets, so many steps repeat the same
+set. The degree of a state is the number of steps that hold it.
+
+```{r steps-summary}
+summary(steps)
+```
+
+A larger group gives larger hyperedges. Event data with a `session` make
+each session one hyperedge, which holds every state of every step of that
+session.
+
+```{r sessions}
+sessions <- hypergraph(tutor_events, action = "event", actor = "child",
+                       session = "session")
+sessions
+```
+
+A session holds 5.6 states on average and up to all eleven, so the session
+hypergraph separates the states less than the step hypergraph does. The size of the group sets the scale of co-occurrence that
+the hypergraph records.
+
+## Windows of consecutive events
+
+A window hypergraph reads the events of each session as a sequence and binds
+the distinct states of every window of `window` consecutive events. The
+window moves one event at a time. Identical sets are collapsed into one
+hyperedge whose weight is the number of windows that held it. The unit of
+co-occurrence is then a span of the sequence, set by the analyst, and it
+can cross the boundary between two steps of a session (Siebert-Evenstone et
+al. 2017; Ding et al. 2020).
+
+```{r window}
+windows <- hypergraph(tutor_events, type = "window", action = "event",
+                      actor = "child", session = "session", time = "order",
+                      window = 3)
+windows
+```
+
+The 36,535 windows of three events hold 60 distinct sets. A window of
+three events holds at most three states, so the hyperedges are smaller than
+those of the steps. The weight records how often each set occurred, and
+`min_weight` keeps the sets that occurred at least that many times.
+
+```{r window-frequent}
+frequent_windows <- hypergraph(tutor_events, type = "window",
+                               action = "event", actor = "child",
+                               session = "session", time = "order",
+                               window = 3, min_weight = 1000)
+frequent_windows
+```
+
+The figure plots the five sets held by at least 1,000 windows. Every one
+holds `Attempt`. The most frequent is the step solved at the first attempt,
+held by 20,026 windows. The other four hold a wrong answer, three of them
+with the tutor's hint, order or question. The four states that belong to no
+frequent set are plotted apart.
+
+```{r window-plot, fig.width = 8, fig.height = 7}
+plot(frequent_windows)
+```
+
+## Hyperedges with a time span
+
+A temporal hypergraph gives each hyperedge a time span. Each hyperedge has
+an interval, a start and an end, and it is active during that interval. The
+hypergraph at a moment holds the hyperedges active at that moment, and the
+hypergraph over a period holds the hyperedges active at any time within it.
+
+The interval can be recorded in the data, with one column for the start and
+one for the end, as for a meeting that begins and ends at known times. The
+event log records one time per event and no end. Each event then gives the
+time at which its state joined the step, and the interval of a step runs
+from its first event to its last. A step whose events share one timestamp
+has an interval of length zero.
+
+```{r temporal}
+timed_steps <- hypergraph(tutor_events, type = "temporal", node = "event",
+                          hyperedge = "step", time = "time")
+timed_steps
+```
+
+The header gives the clock. Times are counted in days from the first event
+of the log, at 15:12:53 on 15 September 2025, and the observation runs to
+the last event, on 16 October. The table lists one row per step, with the
+start and end of its interval and its states in the order they occurred.
+Step `1-01-01` was solved at the first attempt, and its attempt, right
+answer and praise share one timestamp, so it starts and ends at 14:09:40.
+Step `1-01-02` starts with a wrong answer at 14:09:49 and ends with a right
+answer and praise at 14:10:01, twelve seconds later.
+
+The hyperedge table holds the same intervals on the clock, in days from the
+first event, together with the attributes that are constant within a step.
+
+```{r temporal-edges}
+step_intervals <- hg_get(timed_steps, what = "edges")
+head(step_intervals)
+```
+
+The value 14.95609 is 30 September at 14:09:40. The column `session` names
+the sitting that holds the step. A temporal hypergraph built with
+`hyperedge = "session"` would make each sitting one hyperedge, active from
+its first event to its last.
+
+The growth of the hypergraph counts the hyperedges active in each period.
+With a step and a window of one day, each row counts the steps of one day,
+the distinct sets among them and the running totals.
+
+```{r growth}
+daily_steps <- hg_growth(timed_steps, step = 1, window = 1)
+head(daily_steps)
+```
+
+```{r growth-plot, fig.width = 9, fig.height = 6}
+plot(daily_steps)
+```
+
+The steps fall on the twenty days from 15 September to 4 October, between
+115 and 636 steps a day, and 17 more steps fall on 16 October, the last day
+of observation.
+
+A storyline plots the hyperedges of a short period in time order (Tanahashi
+and Ma 2012). Each column is one step, and each line follows one state
+through the steps that hold it. The figure plots the steps of the first
+child in the first hour of work.
+
+```{r first-child}
+first_child <- subset(tutor_events, child == 1)
+child_steps <- hypergraph(first_child, type = "temporal", node = "event",
+                          hyperedge = "step", time = "time")
+```
+
+```{r storyline, fig.width = 10, fig.height = 6}
+plot(child_steps, type = "storyline", start = "2025-09-30 14:00",
+     end = "2025-09-30 15:00")
+```
+
+The lines of `Attempt`, `Right` and `Praise` run through most steps. The
+lines of `Wrong` and `Question` join the steps that went wrong, and `Quit`
+appears in four steps.
+
+## Cliques of a pairwise network
+
+A network can also be turned into a hypergraph. Each clique of the network,
+a set of nodes whose every pair is connected, becomes a hyperedge (Burgio et
+al. 2020). The pairwise network of the steps connects two states when a
+step holds both. With `threshold` the network keeps the pairs that share at
+least that many steps, and `include_pairwise = FALSE` keeps the cliques of
+three nodes or more.
+
+```{r cliques}
+state_network <- pairwise_network(steps)
+state_cliques <- hypergraph(state_network, type = "cliques",
+                            threshold = 1500, max_size = 6,
+                            include_pairwise = FALSE)
+state_cliques
+```
+
+Five of the six cliques are nested. The set `Attempt`, `Praise`, `Right`, `Wrong`
+is a clique because each of its six pairs shares at least 1,500 steps. Each
+of its four subsets of three states is a clique as well, and each becomes a
+hyperedge of its own. A clique holds a set of states whose pairs co-occur,
+and the steps record which sets occurred together. The two can differ,
+because three states can share steps pairwise without ever occurring in one
+step.
+
+```{r cliques-plot, fig.width = 8, fig.height = 7}
+plot(state_cliques)
+```
+
+## Comparing the constructions
+
+The summaries of the four hypergraphs count their hyperedges and give their
+mean size. The steps have the most hyperedges, since every step is kept.
+The windows have the smallest hyperedges, since a window holds at most
+three states. The sessions have the largest.
+
+```{r compare-steps}
+hg_measures(steps, what = "summary")
+```
+
+```{r compare-sessions}
+hg_measures(sessions, what = "summary")
+```
+
+```{r compare-windows}
+hg_measures(windows, what = "summary")
+```
+
+```{r compare-cliques}
+hg_measures(state_cliques, what = "summary")
+```
+
+The step hypergraph records the sets of states the platform defined as one
+unit of work. The session hypergraph records a coarser unit, and the window
+hypergraph records closeness in the sequence regardless of the step. The
+temporal hypergraph adds when each step occurred, and the clique hypergraph
+records which sets of states are pairwise connected in the network of the
+steps.
+
+## References
+
+Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M., Patania,
+A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
+interactions: Structure and dynamics. *Physics Reports*, 874, 1–92.
+
+Burgio, G., Matamalas, J. T., Gómez, S., & Arenas, A. (2020). Evolution of
+cooperation in the presence of higher-order interactions: From networks to
+hypergraphs. *Entropy*, 22(7), 744.
+
+Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
+Hypergraph attention networks for inductive text classification.
+*Proceedings of EMNLP 2020*, 4927–4936.
+
+Siebert-Evenstone, A. L., Arastoopour Irgens, G., Collier, W., Swiecki, Z.,
+Ruis, A. R., & Williamson Shaffer, D. (2017). In search of conversational
+grain size: Modelling semantic structure using moving stanza windows.
+*Journal of Learning Analytics*, 4(3), 123–139.
+
+Tanahashi, Y., & Ma, K.-L. (2012). Design considerations for optimizing
+storyline visualizations. *IEEE Transactions on Visualization and Computer
+Graphics*, 18(12), 2679–2688.

@@ -99,7 +99,7 @@ built from the sparse Laplacian and factorised dense (8 n^2 bytes:
 350 MB for 6,630 documents); beyond 15,000 nodes this raises
 \code{hypergraphs_sparse_too_large}.
 With \code{type = "random_walk"} and a weighted
-incidence (e.g. from \code{\link[=group_hypergraph]{group_hypergraph()}} with \verb{weight =}), the
+incidence (e.g. from \code{\link[=hypergraph_membership]{hypergraph_membership()}} with \verb{weight =}), the
 edge-dependent vertex weights genuinely change the partition - with
 edge-independent weights the walk collapses to a graph random walk
 (Chitra & Raphael 2019).

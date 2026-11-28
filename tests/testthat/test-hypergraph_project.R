@@ -16,7 +16,7 @@ fixture <- function(weight = 1) {
              "e4", "e4", "e4", "e4"),
     w = weight
   )
-  group_hypergraph(long, node = "vertex", hyperedge = "edge",
+  hypergraph_membership(long, node = "vertex", hyperedge = "edge",
                               weight = "w")
 }
 
@@ -69,7 +69,7 @@ test_that("INVARIANT: projections are invariant to input row order", {
              "e4", "e4", "e3"),
     w = 1
   )
-  shuffled <- group_hypergraph(long, node = "vertex",
+  shuffled <- hypergraph_membership(long, node = "vertex",
                                           hyperedge = "edge", weight = "w")
   association <- hg_get(pairwise_network(hg, type = "association"))
   association_shuffled <- hg_get(pairwise_network(shuffled, type = "association"))
@@ -142,7 +142,7 @@ test_that("INVARIANT: sparse and dense incidences agree", {
 test_that("singleton hyperedges contribute nothing instead of dividing by zero", {
   long <- data.frame(vertex = c("a", "b", "c", "z"),
                      edge = c("e1", "e1", "e1", "solo"), w = 1)
-  hg <- group_hypergraph(long, node = "vertex", hyperedge = "edge",
+  hg <- hypergraph_membership(long, node = "vertex", hyperedge = "edge",
                                     weight = "w")
   got <- hg_get(pairwise_network(hg, type = "association"))
   expect_true(all(is.finite(got$weight)))
@@ -220,7 +220,7 @@ test_that("plot() of a pairwise_network() result plots through cograph and retur
 })
 
 test_that("A15: a hyperedge given two different sources is refused", {
-  path <- group_hypergraph(
+  path <- hypergraph_membership(
     data.frame(node = c("a", "b", "b", "c"), hyperedge = c("X", "X", "Y", "Y")),
     node = "node", hyperedge = "hyperedge"
   )
@@ -270,7 +270,7 @@ test_that("the line graph of a hypergraph without hyperedges is empty", {
 })
 
 test_that("projection flags and the line-graph threshold are classed", {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(node = c("a", "b", "c", "b", "c", "d"),
                edge = c("e1", "e1", "e1", "e2", "e2", "e2")),
     node = "node", hyperedge = "edge")
@@ -290,10 +290,10 @@ test_that("projection flags and the line-graph threshold are classed", {
 
 test_that("a missing or misnamed source is a classed error naming real routes", {
   # the message used to point at a `source =` argument of
-  # temporal_hypergraph(), which does not exist
+  # hypergraph_temporal(), which does not exist
   d <- data.frame(cited = c("a", "b", "b", "c"), block = c("x", "x", "y", "y"),
                   citing = c("s1", "s1", "s2", "s2"))
-  hg <- group_hypergraph(d, node = "cited", hyperedge = "block")
+  hg <- hypergraph_membership(d, node = "cited", hyperedge = "block")
   expect_error(pairwise_network(hg, type = "citation"),
                class = "hypergraphs_bad_input")
   err <- tryCatch(pairwise_network(hg, type = "citation"),
@@ -309,4 +309,75 @@ test_that("a missing or misnamed source is a classed error naming real routes", 
     hg_get(pairwise_network(hg, type = "citation", edge_source = "citing")),
     data.frame(from = c("a", "b", "b", "c"), to = c("s1", "s1", "s2", "s2"),
                weight = c(1, 1, 1, 1)))
+})
+
+test_that("the pairwise network prints its size, weights and strongest edges, and points at hg_get()", {
+  meetings <- data.frame(person = c("Alice", "Bob", "Carol", "Alice", "Bob", "Dave", "Eve"),
+                         meeting = c("m1", "m1", "m1", "m2", "m2", "m3", "m3"))
+  net <- pairwise_network(hypergraph(meetings, node = "person", hyperedge = "meeting"))
+  out <- capture.output(print(net, n = 2))
+  expect_identical(out[1L], "Pairwise network of a hypergraph: 5 nodes, 4 edges (undirected)")
+  expect_identical(out[2L], "Weights: 1 to 2")
+  expect_match(out[5L], "Alice.*Bob.*2")
+  expect_false(any(grepl("extract_|as.data.frame", out)))
+  expect_match(utils::tail(out, 1L), "hg_get()", fixed = TRUE)
+  expect_invisible(print(net))
+})
+
+test_that("pairwise_network() keeps the distinct sets, most frequent first", {
+  skip_on_cran()
+  membership <- data.frame(
+    node = c("a", "b", "c", "a", "b", "c", "c", "d", "e"),
+    hyperedge = c(1, 1, 1, 2, 2, 2, 3, 3, 4))
+  net <- pairwise_network(hypergraph(membership, node = "node",
+                                     hyperedge = "hyperedge"))
+  # {e} has no pair and is left out; {a, b, c} is held twice
+  expect_identical(net$hyperedge_sets, list(c("a", "b", "c"), c("c", "d")))
+  expect_identical(net$hyperedge_counts, c(2, 1))
+})
+
+test_that("plot() of a pairwise network draws with and without the sets", {
+  skip_on_cran()
+  membership <- data.frame(
+    node = c("a", "b", "c", "a", "b", "c", "c", "d"),
+    hyperedge = c(1, 1, 1, 2, 2, 2, 3, 3))
+  net <- pairwise_network(hypergraph(membership, node = "node",
+                                     hyperedge = "hyperedge"))
+  file <- tempfile(fileext = ".png")
+  grDevices::png(file)
+  on.exit({grDevices::dev.off(); unlink(file)}, add = TRUE)
+  old_mfrow <- graphics::par("mfrow")
+  expect_identical(plot(net), net)
+  expect_identical(plot(net, overlay = FALSE), net)
+  # the strip for the key is undone on exit
+  expect_identical(graphics::par("mfrow"), old_mfrow)
+  expect_error(plot(net, overlay = "yes"), class = "hypergraphs_bad_input")
+  expect_error(plot(net, top = 0), class = "hypergraphs_bad_input")
+})
+
+test_that("the pairwise theme is registered with cograph", {
+  skip_on_cran()
+  theme <- cograph::get_theme("hypergraphs")
+  expect_false(is.null(theme))
+  expect_identical(theme$get("node_border_color"), theme$get("node_border"))
+})
+
+test_that("the ring order puts strongly tied nodes next to each other", {
+  skip_on_cran()
+  # two tight pairs, a-b and c-d, weakly tied across
+  # rows in the order a, c, b, d so that the input order separates the pairs
+  w <- matrix(c(0, 1, 9, 1,
+                1, 0, 1, 9,
+                9, 1, 0, 1,
+                1, 9, 1, 0), 4, 4,
+              dimnames = list(c("a", "c", "b", "d"), c("a", "c", "b", "d")))
+  # on a ring of four, two positions are neighbours unless they are opposite
+  neighbours <- \(ring, u, v) abs(match(u, ring) - match(v, ring)) != 2L
+  ring <- rownames(w)[.hg_ring_order(w)]
+  expect_true(neighbours(ring, "a", "b"))
+  expect_true(neighbours(ring, "c", "d"))
+  shuffled <- w[c(4, 2, 3, 1), c(4, 2, 3, 1)]
+  ring_shuffled <- rownames(shuffled)[.hg_ring_order(shuffled)]
+  expect_true(neighbours(ring_shuffled, "a", "b"))
+  expect_true(neighbours(ring_shuffled, "c", "d"))
 })

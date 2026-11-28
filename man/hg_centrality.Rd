@@ -23,7 +23,7 @@ column per requested centrality. Any other input raises
 One verb, two estimators, chosen by the class of \code{x}:
 \describe{
 \item{a hypergraph (\code{net_hg}, e.g. from \code{\link[=text_hypergraph]{text_hypergraph()}},
-\code{\link[=window_hypergraph]{window_hypergraph()}})}{eigenvector-style hypergraph centralities --
+\code{\link[=hypergraph_window]{hypergraph_window()}})}{eigenvector-style hypergraph centralities --
 clique-motif, Z- and H-eigenvector, EDVW PageRank, subhypergraph and
 Katz; see \code{\link[=hg_centrality.net_hg]{hg_centrality.net_hg()}}.}
 \item{a memory network (\code{net_hon}, from \code{\link[=hon]{hon()}})}{PageRank,

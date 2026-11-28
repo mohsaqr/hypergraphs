@@ -36,7 +36,7 @@ distinct value, or component according to \code{what}.
 }
 \description{
 Node, hyperedge and whole-hypergraph measures of a
-\link[=network_hypergraph]{net_hg}, read from its incidence matrix. \code{what}
+\link[=hypergraph_cliques]{net_hg}, read from its incidence matrix. \code{what}
 selects the table.
 }
 \details{
@@ -70,6 +70,6 @@ Do, M. T., Yoon, S., Hooi, B., & Shin, K. (2020). Structural patterns
 and generative models of real-world hypergraphs. arXiv:2006.07060.
 }
 \seealso{
-\code{\link[=network_hypergraph]{network_hypergraph()}}, \code{\link[=group_hypergraph]{group_hypergraph()}},
+\code{\link[=hypergraph_cliques]{hypergraph_cliques()}}, \code{\link[=hypergraph_membership]{hypergraph_membership()}},
 \code{\link[=pairwise_network]{pairwise_network()}}.
 }

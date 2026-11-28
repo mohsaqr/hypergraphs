@@ -80,7 +80,7 @@ test_that("numeric mixture and grouped model states remain literal", {
                       function(i) as.character(unlist(raw[i, ], use.names = FALSE)))
   expect_identical(grouped, list(`Cluster 1` = expected[1:2],
                                   `Cluster 2` = expected[3:4]))
-  expect_setequal(group_hypergraph(fit)$nodes, c("1", "3", "5"))
+  expect_setequal(hypergraph_membership(fit)$nodes, c("1", "3", "5"))
 
   # Real fit: stored numeric data obey the same representation contract.
   actual <- suppressWarnings(Nestimate::build_mmm(raw[rep(1:4, 4L), ],

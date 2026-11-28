@@ -1,9 +1,9 @@
-# ---- window_hypergraph() tests -------------------------------------------
+# ---- hypergraph_window() tests -------------------------------------------
 
 test_that("hand-computed case is exact (sets, occurrence incidence, counts)", {
   # windows of c(a b a c), w = 2, step = 1: (a,b) (b,a) (a,c)
   # -> {a,b} from 2 windows, {a,c} from 1
-  hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c")), window = 2L)
+  hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
   expect_s3_class(hg, "net_hg")
   expect_identical(hg$nodes, c("a", "b", "c"))
   expect_identical(hg$hyperedges, list(c(1L, 2L), c(1L, 3L)))
@@ -17,7 +17,7 @@ test_that("hand-computed case is exact (sets, occurrence incidence, counts)", {
 
 test_that("within-window repeats count occurrences, not presence", {
   # window (a,a) -> set {a} with incidence cell 2
-  hg <- window_hypergraph(list(c("a", "a")), window = 2L)
+  hg <- hypergraph_window(list(c("a", "a")), window = 2L)
   expect_identical(hg$hyperedges, list(1L))
   expect_identical(as.vector(hg$incidence), 2)
   expect_identical(hg$window_counts, 1L)
@@ -30,7 +30,7 @@ test_that("window-count and occurrence conservation hold across random data", {
     w <- sample(2:4, 1)
     s <- sample(1:3, 1)
     traj <- sample(letters[1:5], n, replace = TRUE)
-    hg <- window_hypergraph(list(traj), window = w, step = s)
+    hg <- hypergraph_window(list(traj), window = w, step = s)
     n_windows <- length(seq.int(1L, n - w + 1L, by = s))
     # No NAs: every full window is non-empty and no hyperedge is dropped
     expect_identical(sum(hg$window_counts), n_windows)
@@ -46,7 +46,7 @@ test_that("window-count and occurrence conservation hold across random data", {
 test_that("w = 2 sliding reduces to adjacent pairwise co-occurrence counts", {
   # a b b a c a b: adjacent pairs ab bb ba ac ca ab, unordered {a,b} x 3
   # (ab, ba, ab), {a,c} x 2 (ac, ca), {b} x 1 (bb, one node counted twice)
-  hg <- window_hypergraph(list(c("a", "b", "b", "a", "c", "a", "b")),
+  hg <- hypergraph_window(list(c("a", "b", "b", "a", "c", "a", "b")),
                           window = 2L)
   expect_identical(hg$hyperedges, list(c(1L, 2L), c(1L, 3L), 2L))
   expect_identical(hg$window_counts, c(3L, 2L, 1L))
@@ -58,19 +58,19 @@ test_that("w = 2 sliding gives one window per adjacent pair", {
   # sequence is local (test-equiv-reference-random-2.R)
   set.seed(99)
   traj <- sample(c("a", "b", "c", "d"), 40, replace = TRUE)
-  hg <- window_hypergraph(list(traj), window = 2L)
+  hg <- hypergraph_window(list(traj), window = 2L)
   expect_identical(sum(hg$window_counts), length(traj) - 1L)
 })
 
 test_that("step = window gives tumbling windows", {
-  hg <- window_hypergraph(list(c("a", "b", "c", "d", "e", "f")),
+  hg <- hypergraph_window(list(c("a", "b", "c", "d", "e", "f")),
                           window = 2L, step = 2L)
   # windows (a,b) (c,d) (e,f): three disjoint size-2 hyperedges, weight 1
   expect_identical(hg$n_hyperedges, 3L)
   expect_identical(hg$window_counts, c(1L, 1L, 1L))
   expect_identical(sort(unlist(hg$hyperedges)), 1:6)
   # trailing partial window is never formed
-  hg2 <- window_hypergraph(list(c("a", "b", "c", "d", "e")),
+  hg2 <- hypergraph_window(list(c("a", "b", "c", "d", "e")),
                            window = 2L, step = 2L)
   expect_identical(hg2$params$n_windows, 2L)
 })
@@ -85,8 +85,8 @@ test_that("long and wide input give the same hypergraph", {
     t   = rep(1:8, times = 6L),
     stringsAsFactors = FALSE
   )
-  hg_w <- window_hypergraph(wide, window = 3L)
-  hg_l <- window_hypergraph(long, action = "act", actor = "id", time = "t",
+  hg_w <- hypergraph_window(wide, window = 3L)
+  hg_l <- hypergraph_window(long, action = "act", actor = "id", time = "t",
                             window = 3L)
   expect_identical(hg_w$hyperedges,    hg_l$hyperedges)
   expect_identical(hg_w$incidence,     hg_l$incidence)
@@ -98,7 +98,7 @@ test_that("long format with time = NULL preserves row order within actor", {
   long <- data.frame(act = c("a", "b", "c", "x", "y", "z"),
                      id  = c("s1", "s1", "s1", "s2", "s2", "s2"),
                      stringsAsFactors = FALSE)
-  hg <- window_hypergraph(long, action = "act", actor = "id", window = 3L)
+  hg <- hypergraph_window(long, action = "act", actor = "id", window = 3L)
   expect_identical(
     sort(vapply(hg$hyperedges,
                 function(idx) paste(hg$nodes[idx], collapse = ""),
@@ -111,8 +111,8 @@ test_that("state relabeling permutes but preserves structure", {
   set.seed(41)
   traj <- sample(letters[1:4], 25, replace = TRUE)
   relabel <- c(a = "w", b = "x", c = "y", d = "z")
-  hg1 <- window_hypergraph(list(traj), window = 3L)
-  hg2 <- window_hypergraph(list(unname(relabel[traj])), window = 3L)
+  hg1 <- hypergraph_window(list(traj), window = 3L)
+  hg2 <- hypergraph_window(list(unname(relabel[traj])), window = 3L)
   expect_identical(sort(lengths(hg1$hyperedges)), sort(lengths(hg2$hyperedges)))
   expect_identical(sort(hg1$window_counts), sort(hg2$window_counts))
   expect_identical(unname(relabel[hg1$nodes]), hg2$nodes)
@@ -122,7 +122,7 @@ test_that("state relabeling permutes but preserves structure", {
 })
 
 test_that("NA states are excluded; all-NA windows are counted, not silent", {
-  hg <- window_hypergraph(list(c("a", NA, NA, "b")), window = 2L)
+  hg <- hypergraph_window(list(c("a", NA, NA, "b")), window = 2L)
   # windows (a,NA) (NA,NA) (NA,b) -> {a}, empty, {b}
   expect_identical(hg$params$n_windows, 3L)
   expect_identical(hg$params$n_empty_windows, 1L)
@@ -134,7 +134,7 @@ test_that("wide input strips trailing NAs but keeps internal ones", {
   wide <- data.frame(t1 = c("a", "x"), t2 = c(NA, "y"),
                      t3 = c("b", NA), t4 = c("c", NA),
                      stringsAsFactors = FALSE)
-  hg <- window_hypergraph(wide, window = 2L)
+  hg <- hypergraph_window(wide, window = 2L)
   # row 1: a NA b c -> windows {a} {b} {b,c}; row 2: x y -> {x,y}
   expect_identical(hg$params$n_windows, 4L)
   expect_identical(hg$params$n_short_sequences, 0L)
@@ -142,14 +142,14 @@ test_that("wide input strips trailing NAs but keeps internal ones", {
 })
 
 test_that("sequences shorter than the window are counted, not silent", {
-  hg <- window_hypergraph(list(c("a", "b", "c"), c("z")), window = 2L)
+  hg <- hypergraph_window(list(c("a", "b", "c"), c("z")), window = 2L)
   expect_identical(hg$params$n_sequences, 2L)
   expect_identical(hg$params$n_short_sequences, 1L)
   expect_false("z" %in% hg$nodes)
 })
 
 test_that("min_size drops small hyperedges and records the count", {
-  hg <- window_hypergraph(list(c("a", "a", "b", "c")), window = 2L,
+  hg <- hypergraph_window(list(c("a", "a", "b", "c")), window = 2L,
                           min_size = 2L)
   # windows (a,a) (a,b) (b,c): {a} dropped
   expect_identical(hg$params$n_dropped, 1L)
@@ -160,23 +160,23 @@ test_that("min_size drops small hyperedges and records the count", {
 
 test_that("error paths: invalid arguments and empty results", {
   seqs <- list(c("a", "b", "c"))
-  expect_error(window_hypergraph(seqs, window = 1L), "window")
-  expect_error(window_hypergraph(seqs, window = 2.5), "window")
-  expect_error(window_hypergraph(seqs, step = 0L), "step")
-  expect_error(window_hypergraph(seqs, min_size = 0L), "min_size")
-  expect_error(window_hypergraph(seqs, actor = "id"), "actor")
-  expect_error(window_hypergraph(data.frame(a = "x"), action = "missing"),
+  expect_error(hypergraph_window(seqs, window = 1L), "window")
+  expect_error(hypergraph_window(seqs, window = 2.5), "window")
+  expect_error(hypergraph_window(seqs, step = 0L), "step")
+  expect_error(hypergraph_window(seqs, min_size = 0L), "min_size")
+  expect_error(hypergraph_window(seqs, actor = "id"), "actor")
+  expect_error(hypergraph_window(data.frame(a = "x"), action = "missing"),
                "action")
-  expect_error(window_hypergraph(list("a"), window = 2L), "shorter")
-  expect_error(window_hypergraph(list(c(NA_character_, NA_character_)),
+  expect_error(hypergraph_window(list("a"), window = 2L), "shorter")
+  expect_error(hypergraph_window(list(c(NA_character_, NA_character_)),
                                  window = 2L), "NA")
-  expect_error(window_hypergraph(list(c("a", "a", "a")), window = 2L,
+  expect_error(hypergraph_window(list(c("a", "a", "a")), window = 2L,
                                  min_size = 2L), "min_size")
-  expect_error(window_hypergraph(1:5), "data")
+  expect_error(hypergraph_window(1:5), "data")
 })
 
 test_that("as.data.frame accessor is tidy for all constructors", {
-  hg <- window_hypergraph(list(c("a", "b", "a", "c")), window = 2L)
+  hg <- hypergraph_window(list(c("a", "b", "a", "c")), window = 2L)
   df <- hg_get(hg)
   expect_identical(names(df), c("hyperedge", "size", "members", "weight"))
   expect_identical(nrow(df), hg$n_hyperedges)
@@ -185,19 +185,19 @@ test_that("as.data.frame accessor is tidy for all constructors", {
   # clique constructor: unweighted hyperedges -> NA weights
   adj <- matrix(1, 3, 3, dimnames = list(letters[1:3], letters[1:3]))
   diag(adj) <- 0
-  hg_c <- network_hypergraph(adj, p = 1, max_size = 3L)
+  hg_c <- hypergraph_cliques(adj, p = 1, max_size = 3L)
   df_c <- hg_get(hg_c)
   expect_identical(nrow(df_c), hg_c$n_hyperedges)
   expect_true(all(is.na(df_c$weight)))
 })
 
 test_that("print and summary run and report the windowed source", {
-  hg <- window_hypergraph(list(c("a", "b", "a", "c")), window = 2L)
+  hg <- hypergraph_window(list(c("a", "b", "a", "c")), window = 2L)
   expect_invisible(print(hg))
   expect_output(print(hg), "windowed sequences, window = 2, step = 1")
   expect_output(summary(hg), "Hypergraph summary")
   # bipartite print line no longer vanishes either
-  bp <- group_hypergraph(
+  bp <- hypergraph_membership(
     data.frame(p = c("a", "b", "a"), g = c("g1", "g1", "g2")),
     node = "p", hyperedge = "g")
   expect_output(print(bp), "group membership")
@@ -206,7 +206,7 @@ test_that("print and summary run and report the windowed source", {
 test_that("Laplacian family defaults to window counts as hyperedge weights", {
   set.seed(11)
   traj <- c(rep(c("a", "b"), 6), "c", rep(c("a", "c"), 3))
-  hg <- window_hypergraph(list(traj), window = 2L)
+  hg <- hypergraph_window(list(traj), window = 2L)
   expect_true(length(unique(hg$window_counts)) > 1L)  # non-trivial weights
   for (ty in c("zhou", "random_walk")) {
     # for loop kept: two assertions over a 2-level argument, no data to grow
@@ -229,7 +229,7 @@ test_that("Laplacian family defaults to window counts as hyperedge weights", {
 test_that("downstream verbs consume windowed hypergraphs", {
   set.seed(23)
   seqs <- lapply(1:8, function(i) sample(letters[1:5], 10, replace = TRUE))
-  hg <- window_hypergraph(seqs, window = 3L)
+  hg <- hypergraph_window(seqs, window = 3L)
   m <- .hg_measures_fit(hg)
   expect_s3_class(m, "net_hg_measures")
   ce <- .hg_centrality_fit(hg, type = "clique")
@@ -242,7 +242,7 @@ test_that("downstream verbs consume windowed hypergraphs", {
 
 test_that("works on the bundled human_long dataset (long format)", {
   data("human_long", package = "hypergraphs")
-  hg <- window_hypergraph(human_long, action = "code", actor = "session_id",
+  hg <- hypergraph_window(human_long, action = "code", actor = "session_id",
                           time = "timestamp", window = 3L)
   expect_s3_class(hg, "net_hg")
   # one sequence per session, split where a gap exceeds 900 seconds, as
@@ -258,7 +258,7 @@ test_that("works on the bundled human_long dataset (long format)", {
 })
 
 test_that("as.data.frame sort_by orders deterministically, largest first", {
-  hg <- window_hypergraph(list(c("a", "b", "a", "b", "a", "c")), window = 2L)
+  hg <- hypergraph_window(list(c("a", "b", "a", "b", "a", "c")), window = 2L)
   df <- hg_get(hg, sort_by = "weight")
   expect_true(all(diff(df$weight) <= 0))
   expect_identical(df$members[1], "a, b")
@@ -267,67 +267,192 @@ test_that("as.data.frame sort_by orders deterministically, largest first", {
 })
 
 test_that("only a hypergraph of windows has a hyperedge weight column", {
-  groups <- group_hypergraph(
+  groups <- hypergraph_membership(
     data.frame(member = c("a", "b", "c", "b", "c", "d"),
                case = rep(c("h1", "h2"), each = 3)),
     node = "member", hyperedge = "case")
   expect_named(hg_get(groups), c("hyperedge", "size", "members"))
   expect_identical(hg_get(groups, sort_by = "size")$hyperedge, c("h1", "h2"))
   expect_error(hg_get(groups, sort_by = "weight"), class = "hypergraphs_bad_input")
-  windows <- window_hypergraph(list(c("a", "b", "a", "c")), window = 2L)
+  windows <- hypergraph_window(list(c("a", "b", "a", "c")), window = 2L)
   expect_named(hg_get(windows), c("hyperedge", "size", "members", "weight"))
 })
 
 test_that("min_weight keeps only recurrent hyperedges", {
   # sets: {a,b} x3, {a,c} x1
-  hg <- window_hypergraph(list(c("a", "b", "a", "b", "a", "c")), window = 2L,
+  hg <- hypergraph_window(list(c("a", "b", "a", "b", "a", "c")), window = 2L,
                           min_weight = 2L)
   expect_identical(hg$n_hyperedges, 1L)
   hyperedges <- hg_get(hg)
   expect_identical(hyperedges$members, "a, b")
   expect_identical(hg$params$n_dropped, 1L)
-  expect_error(window_hypergraph(list(c("a", "b")), min_weight = 0L),
+  expect_error(hypergraph_window(list(c("a", "b")), min_weight = 0L),
                "min_weight")
-  expect_error(window_hypergraph(list(c("a", "b", "c")), window = 2L,
+  expect_error(hypergraph_window(list(c("a", "b", "c")), window = 2L,
                                  min_weight = 5L), "min_weight")
 })
 
 test_that("sequence names identify sequences and never merge them (R06)", {
-  expect_error(window_hypergraph(list(s = c("a", "b"), s = c("c", "d")),
+  expect_error(hypergraph_window(list(s = c("a", "b"), s = c("c", "d")),
                                  window = 2, collapse = FALSE),
                class = "hypergraphs_bad_input")
-  expect_error(window_hypergraph(list(s = c("a", "b"), c("c", "d")), window = 2),
+  expect_error(hypergraph_window(list(s = c("a", "b"), c("c", "d")), window = 2),
                class = "hypergraphs_bad_input")
-  unnamed <- window_hypergraph(list(c("a", "b"), c("c", "d")), window = 2,
+  unnamed <- hypergraph_window(list(c("a", "b"), c("c", "d")), window = 2,
                                collapse = FALSE)
   expect_identical(unnamed$n_hyperedges, 2L)
   expect_identical(hg_get(unnamed)$size, c(2L, 2L))
   # the temporal reading of a list of sequences shares the contract
-  expect_error(temporal_hypergraph(list(s = c("a", "b"), s = c("c", "d"))),
+  expect_error(hypergraph_temporal(list(s = c("a", "b"), s = c("c", "d"))),
                class = "hypergraphs_bad_input")
 })
 
 test_that("a state label holding the key separator is refused, not split", {
   # before the guard, the window {"a\x01b", "c"} became the hyperedge {c}
-  expect_error(window_hypergraph(list(c("a\x01b", "c")), window = 2),
+  expect_error(hypergraph_window(list(c("a\x01b", "c")), window = 2),
                class = "hypergraphs_bad_input")
 })
 
 test_that("empty results and bad arguments raise classed conditions", {
-  expect_error(window_hypergraph(list("a"), window = 2L),
+  expect_error(hypergraph_window(list("a"), window = 2L),
                class = "hypergraphs_empty_result")
-  expect_error(window_hypergraph(list(c("a", "a", "a")), window = 2L,
+  expect_error(hypergraph_window(list(c("a", "a", "a")), window = 2L,
                                  min_size = 2L),
                class = "hypergraphs_empty_result")
-  expect_error(window_hypergraph(list(c(NA_character_, NA_character_)), window = 2L),
+  expect_error(hypergraph_window(list(c(NA_character_, NA_character_)), window = 2L),
                class = "hypergraphs_empty_result")
-  expect_error(window_hypergraph(list(c("a", "a")), window = 2L,
+  expect_error(hypergraph_window(list(c("a", "a")), window = 2L,
                                  collapse = FALSE, min_size = 2L),
                class = "hypergraphs_empty_result")
-  expect_error(window_hypergraph(list(c("a", "b")), window = 2.5),
+  expect_error(hypergraph_window(list(c("a", "b")), window = 2.5),
                class = "hypergraphs_bad_input")
-  expect_error(window_hypergraph(list(c("a", "b")), step = 0),
+  expect_error(hypergraph_window(list(c("a", "b")), step = 0),
                class = "hypergraphs_bad_input")
-  expect_error(window_hypergraph(matrix(1:6, 2), window = 2),
+  expect_error(hypergraph_window(matrix(1:6, 2), window = 2),
                class = "hypergraphs_bad_input")
+})
+
+# ---- windows of rows of code columns (codes =) ----
+
+.wh_chat <- function() {
+  data.frame(
+    group = c("g1", "g1", "g1", "g1", "g2", "g2"),
+    sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") + c(0, 60, 90, 200, 0, 30),
+    plan = c(1, 0, 1, 0, 1, 0), monitor = c(1, 1, 0, 0, 0, 1),
+    emotion = c(0, 0, 1, 1, 0, 1)
+  )
+}
+.wh_codes <- c("plan", "monitor", "emotion")
+
+test_that("non-overlapping windows of rows bind every active code of their rows", {
+  hg <- hypergraph_window(.wh_chat(), codes = .wh_codes, actor = "group",
+                          time = "sent", window = 2, collapse = FALSE)
+  windows <- hg_get(hg)
+  expect_identical(windows$members,
+                   c("monitor, plan", "emotion, plan", "emotion, monitor, plan"))
+  expect_identical(hg_get(hg, what = "edge_data")$start, c(1L, 3L, 1L))
+  # a member's weight is the number of rows of the window that carry it
+  first <- subset(hg_get(hg, what = "memberships"), hyperedge == "sequence_1:1-2")
+  expect_identical(first$weight[first$node == "monitor"], 2)
+  expect_identical(first$weight[first$node == "plan"], 1)
+})
+
+test_that("the last block of a sequence keeps the rows that remain", {
+  hg <- hypergraph_window(.wh_chat(), codes = .wh_codes, actor = "group",
+                          time = "sent", window = 3, collapse = FALSE)
+  edges <- hg_get(hg, what = "edge_data")
+  expect_identical(edges$start, c(1L, 4L, 1L))
+  expect_identical(edges$end, c(3L, 4L, 2L))
+  expect_identical(hg_get(hg)$members[2], "emotion")
+})
+
+test_that("overlapping windows step by one row and keep full windows only", {
+  hg <- hypergraph_window(.wh_chat(), codes = .wh_codes, actor = "group",
+                          time = "sent", window = 3, mode = "overlapping",
+                          collapse = FALSE)
+  expect_identical(hg_get(hg, what = "edge_data")$start, c(1L, 2L))
+  expect_identical(hg$params$n_short_sequences, 1L)
+  expect_identical(hg$params$n_windows, 2L)
+})
+
+test_that("ranks and counts are read as active codes", {
+  ranked <- transform(.wh_chat(), plan = plan * 3, monitor = monitor * 2)
+  expect_identical(
+    hypergraph_window(ranked, codes = .wh_codes, actor = "group", time = "sent", window = 2),
+    hypergraph_window(.wh_chat(), codes = .wh_codes, actor = "group", time = "sent", window = 2))
+  logical_codes <- transform(.wh_chat(), plan = plan > 0, monitor = monitor > 0,
+                             emotion = emotion > 0)
+  expect_identical(
+    hg_get(hypergraph_window(logical_codes, codes = .wh_codes, actor = "group",
+                             time = "sent", window = 2)),
+    hg_get(hypergraph_window(.wh_chat(), codes = .wh_codes, actor = "group",
+                             time = "sent", window = 2)))
+})
+
+test_that("rows are ordered by time and a gap above time_threshold starts a new sequence", {
+  chat <- .wh_chat()
+  shuffled <- chat[c(4, 2, 6, 1, 5, 3), ]
+  expect_identical(
+    hypergraph_window(shuffled, codes = .wh_codes, actor = "group", time = "sent", window = 2),
+    hypergraph_window(chat, codes = .wh_codes, actor = "group", time = "sent", window = 2))
+  split_at_gap <- hypergraph_window(chat, codes = .wh_codes, actor = "group",
+                                    time = "sent", window = 2,
+                                    time_threshold = 100, collapse = FALSE)
+  # g1's fourth row comes 110 s after the third: its own sequence
+  expect_identical(split_at_gap$params$n_sequences, 3L)
+  expect_true("emotion" %in% hg_get(split_at_gap)$members)
+})
+
+test_that("with one code per row, overlapping windows equal windows over the sequence of states", {
+  set.seed(3)
+  states <- sample(c("a", "b", "c", "d"), 40, replace = TRUE)
+  events <- data.frame(actor = rep(c("x", "y"), each = 20),
+                       step = rep(seq_len(20), 2), action = states)
+  onehot <- cbind(events, vapply(c("a", "b", "c", "d"), \(k) as.numeric(states == k),
+                                 numeric(40)))
+  by_rows <- hypergraph_window(onehot, codes = c("a", "b", "c", "d"), actor = "actor",
+                               time = "step", window = 3, mode = "overlapping")
+  by_states <- hypergraph_window(events, action = "action", actor = "actor",
+                                 time = "step", window = 3)
+  expect_identical(hg_get(by_rows), hg_get(by_states))
+  expect_identical(hg_get(by_rows, what = "memberships"),
+                   hg_get(by_states, what = "memberships"))
+})
+
+test_that("hypergraph() routes code windows to hypergraph_window()", {
+  expect_identical(
+    hypergraph(.wh_chat(), codes = .wh_codes, actor = "group", time = "sent", window = 2),
+    hypergraph_window(.wh_chat(), codes = .wh_codes, actor = "group", time = "sent", window = 2))
+})
+
+test_that("code windows refuse arguments and columns they cannot read", {
+  chat <- .wh_chat()
+  expect_error(hypergraph_window(chat, codes = .wh_codes, actor = "group", step = 2),
+               class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(list(c("a", "b", "c")), mode = "overlapping"),
+               class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(chat, codes = .wh_codes, action = "plan"),
+               class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(chat, codes = "plan", actor = "group"),
+               class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(chat, codes = c("plan", "nope"), actor = "group"),
+               class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(chat, codes = c("plan", "group"), actor = "group"),
+               class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(transform(chat, plan = as.character(plan)),
+                                 codes = .wh_codes, actor = "group"),
+               class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(transform(chat, plan = -plan),
+                                 codes = .wh_codes, actor = "group"),
+               class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(chat, codes = .wh_codes, actor = "group",
+                                 mode = "sideways"),
+               class = "hypergraphs_bad_input")
+})
+
+test_that("a code window prints its window and mode", {
+  hg <- hypergraph_window(.wh_chat(), codes = .wh_codes, actor = "group",
+                          time = "sent", window = 2)
+  expect_match(capture.output(print(hg))[2],
+               "windows of rows, window = 2, non-overlapping \\(3 windows from 2 sequences\\)")
 })

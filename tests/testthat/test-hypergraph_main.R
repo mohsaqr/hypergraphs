@@ -1,50 +1,50 @@
 # hypergraph() hands every input to its constructor unchanged.
 
-test_that("a data frame of groups goes to group_hypergraph()", {
+test_that("a data frame of groups goes to hypergraph_membership()", {
   meetings <- data.frame(person = c("a", "b", "c", "a", "b", "d"),
                          meeting = c("m1", "m1", "m1", "m2", "m2", "m2"))
   expect_identical(hypergraph(meetings, node = "person", hyperedge = "meeting"),
-                   group_hypergraph(meetings, node = "person",
+                   hypergraph_membership(meetings, node = "person",
                                     hyperedge = "meeting"))
   expect_identical(hypergraph(tutoring_events, node = "event", hyperedge = "step",
                               group = "outcome", top = 4),
-                   group_hypergraph(tutoring_events, node = "event",
+                   hypergraph_membership(tutoring_events, node = "event",
                                     hyperedge = "step", group = "outcome", top = 4))
 })
 
-test_that("sequences go to window_hypergraph()", {
+test_that("sequences go to hypergraph_window()", {
   sessions <- list(c("a", "b", "c", "a"), c("b", "c", "d"))
   expect_identical(hypergraph(sessions, window = 2),
-                   window_hypergraph(sessions, window = 2))
+                   hypergraph_window(sessions, window = 2))
   long <- data.frame(user = c(1, 1, 1, 2, 2), act = c("a", "b", "c", "b", "c"),
                      at = c(1, 2, 3, 1, 2))
   expect_identical(hypergraph(long, action = "act", actor = "user",
                               time = "at", window = 2),
-                   window_hypergraph(long, action = "act", actor = "user",
+                   hypergraph_window(long, action = "act", actor = "user",
                                      time = "at", window = 2))
 })
 
-test_that("data with a clock go to temporal_hypergraph()", {
+test_that("data with a clock go to hypergraph_temporal()", {
   contacts <- data.frame(actor = c("a", "b", "a", "c"),
                          group = c("g1", "g1", "g2", "g2"),
                          time = c(1, 1, 2, 2))
   expect_identical(hypergraph(contacts, node = "actor", hyperedge = "group",
                               time = "time"),
-                   temporal_hypergraph(contacts, node = "actor",
+                   hypergraph_temporal(contacts, node = "actor",
                                        hyperedge = "group", time = "time"))
 })
 
-test_that("a network goes to network_hypergraph()", {
+test_that("a network goes to hypergraph_cliques()", {
   weights <- matrix(c(0, 1, 1, 1, 0, 1, 1, 1, 0), 3, 3,
                     dimnames = list(c("x", "y", "z"), c("x", "y", "z")))
-  expect_identical(hypergraph(weights), network_hypergraph(weights))
+  expect_identical(hypergraph(weights), hypergraph_cliques(weights))
   sparse <- Matrix::Matrix(weights, sparse = TRUE)
-  expect_identical(hypergraph(sparse), network_hypergraph(weights))
+  expect_identical(hypergraph(sparse), hypergraph_cliques(weights))
   expect_identical(hypergraph(weights, include_pairwise = FALSE),
-                   network_hypergraph(weights, include_pairwise = FALSE))
+                   hypergraph_cliques(weights, include_pairwise = FALSE))
 })
 
-test_that("a topic model goes to group_hypergraph()", {
+test_that("a topic model goes to hypergraph_membership()", {
   hg <- text_hypergraph(c(a = "soup salt onion soup broth",
                           b = "salt soup broth onion",
                           c = "stars sky moon night",
@@ -52,7 +52,7 @@ test_that("a topic model goes to group_hypergraph()", {
                           e = "soup stars salt sky night broth"))
   fit <- hg_topics(hg, k = 2, nstart = 2)
   expect_identical(hypergraph(fit, threshold = 0.2),
-                   group_hypergraph(fit, threshold = 0.2))
+                   hypergraph_membership(fit, threshold = 0.2))
 })
 
 test_that("an unreadable input is refused by class", {
@@ -69,7 +69,7 @@ test_that("event data without a window give one hyperedge per session", {
                        session = "visit")
   expect_identical(nested$n_hyperedges, 3L)
   keyed <- transform(visits, visit = paste(user, visit, sep = "."))
-  expect_identical(nested, group_hypergraph(keyed, node = "page",
+  expect_identical(nested, hypergraph_membership(keyed, node = "page",
                                             hyperedge = "visit"))
   # a session alone, and an actor alone
   expect_identical(hypergraph(visits, action = "page", session = "visit")$n_hyperedges,
@@ -91,13 +91,13 @@ test_that("event data without a window give one hyperedge per session", {
                class = "hypergraphs_bad_input")
 })
 
-test_that("event data with a window go to window_hypergraph()", {
+test_that("event data with a window go to hypergraph_window()", {
   visits <- data.frame(user = c("u1", "u1", "u1", "u2", "u2", "u2"),
                        at = c(1, 2, 3, 1, 2, 3),
                        page = c("home", "cart", "pay", "home", "help", "cart"))
   expect_identical(hypergraph(visits, action = "page", actor = "user",
                               time = "at", window = 2),
-                   window_hypergraph(visits, action = "page", actor = "user",
+                   hypergraph_window(visits, action = "page", actor = "user",
                                      time = "at", window = 2))
 })
 
@@ -130,7 +130,7 @@ test_that("actor/session tuples are told apart by value, not by pasted label (R0
                class = "hypergraphs_bad_input")
 })
 
-test_that("a tna model goes to network_hypergraph(), or with window to window_hypergraph()", {
+test_that("a tna model goes to hypergraph_cliques(), or with window to hypergraph_window()", {
   seqs <- data.frame(V1 = c("a", "b", "a"), V2 = c("b", "c", "c"),
                      V3 = c("c", "a", "b"))
   # A tna model as the tna package stores it (integer-coded sequences with
@@ -145,20 +145,71 @@ test_that("a tna model goes to network_hypergraph(), or with window to window_hy
   weights <- weights / pmax(rowSums(weights), 1)
   model <- structure(list(weights = weights, data = codes, labels = labels),
                      class = "tna")
-  expect_identical(hypergraph(model), network_hypergraph(model))
+  expect_identical(hypergraph(model), hypergraph_cliques(model))
   expect_identical(hypergraph(model, window = 2),
-                   window_hypergraph(model, window = 2))
+                   hypergraph_window(model, window = 2))
   # the network route reads the model's weights as an adjacency
-  expect_identical(network_hypergraph(model)$incidence,
-                   network_hypergraph(model$weights)$incidence)
+  expect_identical(hypergraph_cliques(model)$incidence,
+                   hypergraph_cliques(model$weights)$incidence)
 })
 
 test_that("a sparse network gives the dense network's hypergraph", {
   w <- matrix(c(0, 1, 1, 1, 0, 1, 1, 1, 0), 3, 3,
               dimnames = list(c("x", "y", "z"), c("x", "y", "z")))
   sparse <- Matrix::Matrix(w, sparse = TRUE)
-  expect_identical(hypergraph(sparse), network_hypergraph(w))
-  expect_identical(network_hypergraph(sparse), network_hypergraph(w))
+  expect_identical(hypergraph(sparse), hypergraph_cliques(w))
+  expect_identical(hypergraph_cliques(sparse), hypergraph_cliques(w))
   expect_error(hypergraph(matrix(c("a", "b", "c", "d"), 2)),
                class = "hypergraphs_bad_input")
+})
+
+# ---- type = : the route declared ----
+
+test_that("each type gives the result of its function", {
+  members <- data.frame(paper = c("p1", "p1", "p2", "p2", "p2"),
+                        author = c("a", "b", "a", "c", "d"))
+  expect_identical(hypergraph(members, type = "membership", node = "author", hyperedge = "paper"),
+                   hypergraph_membership(members, node = "author", hyperedge = "paper"))
+  visits <- data.frame(user = c("u1", "u1", "u1", "u2", "u2"), visit = c(1, 1, 2, 1, 1),
+                       page = c("home", "cart", "help", "home", "cart"))
+  sequences <- list(c("a", "b", "c", "a"), c("b", "c", "d"))
+  expect_identical(hypergraph(sequences, type = "window", window = 2),
+                   hypergraph_window(sequences, window = 2))
+  weights <- matrix(c(0, 1, 1, 1, 0, 1, 1, 1, 0), 3, 3,
+                    dimnames = list(c("x", "y", "z"), c("x", "y", "z")))
+  expect_identical(hypergraph(weights, type = "cliques"), hypergraph_cliques(weights))
+  timed <- data.frame(node = c("a", "b", "a", "c"), hyperedge = c("e1", "e1", "e2", "e2"),
+                      time = c(1, 1, 2, 2))
+  expect_identical(hypergraph(timed, type = "temporal", node = "node", hyperedge = "hyperedge", time = "time"),
+                   hypergraph_temporal(timed, node = "node", hyperedge = "hyperedge", time = "time"))
+})
+
+test_that("a declared type overrides what the arguments would select", {
+  coded <- data.frame(group = c("g", "g", "g"), plan = c(1, 0, 1), monitor = c(0, 1, 1))
+  expect_identical(hypergraph(coded, type = "window", codes = c("plan", "monitor"), actor = "group", window = 2),
+                   hypergraph(coded, codes = c("plan", "monitor"), actor = "group", window = 2))
+})
+
+test_that("event data are membership data: the distinct states of each session, by hand", {
+  visits <- data.frame(user = c("u1", "u1", "u1", "u1", "u2", "u2"), visit = c(1, 1, 2, 2, 1, 1),
+                       page = c("home", "cart", "home", "home", "cart", "help"))
+  edges <- hg_get(hypergraph(visits, action = "page", actor = "user", session = "visit"))
+  expect_identical(edges$hyperedge, c("u1.1", "u1.2", "u2.1"))
+  # sessions named once across actors are their own labels
+  named <- transform(visits, visit = paste0(user, "-", visit))
+  expect_identical(hg_get(hypergraph(named, action = "page", actor = "user",
+                                     session = "visit"))$hyperedge,
+                   c("u1-1", "u1-2", "u2-1"))
+  expect_identical(edges$members, c("cart, home", "home", "cart, help"))
+  by_actor <- hg_get(hypergraph(visits, action = "page", actor = "user"))
+  expect_identical(by_actor$members, c("cart, home", "cart, help"))
+})
+
+test_that("a type the input cannot be built as, or an unknown type, is refused", {
+  weights <- matrix(c(0, 1, 1, 0), 2, 2, dimnames = list(c("x", "y"), c("x", "y")))
+  expect_error(hypergraph(weights, type = "membership"), class = "hypergraphs_bad_input")
+  expect_error(hypergraph(list(c("a", "b")), type = "cliques"), class = "hypergraphs_bad_input")
+  expect_error(hypergraph(data.frame(a = 1), type = "cliques"), class = "hypergraphs_bad_input")
+  expect_error(hypergraph(data.frame(a = 1), type = "sideways"), class = "hypergraphs_bad_input")
+  expect_error(hypergraph(data.frame(a = 1), type = "session"), class = "hypergraphs_bad_input")
 })

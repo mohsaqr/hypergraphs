@@ -6,7 +6,7 @@ testthat::skip_on_cran()
     arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
     constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
   )
-  temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+  hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                       start = "constituted", end = "concluded")
 }
 
@@ -55,7 +55,7 @@ test_that("several thresholds give one block each, and distributions carry time"
 })
 
 test_that("empty snapshots give typed zero-row edge tables (R21)", {
-  thg <- temporal_hypergraph(data.frame(from = "a", to = "b", time = 1),
+  thg <- hypergraph_temporal(data.frame(from = "a", to = "b", time = 1),
                              from = "from", to = "to", time = "time",
                              observation_start = 0, observation_end = 2)
   nonempty <- hg_edges(thg, at = 1)

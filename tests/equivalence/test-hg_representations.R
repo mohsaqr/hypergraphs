@@ -7,25 +7,25 @@
 table_2 <- "published: Coupette, Hartung and Katz (2024), Legal hypergraphs, Phil. Trans. R. Soc. A 382: 20230141, Table 2"
 
 test_that("the ICSID tribunals reproduce Table 2b", {
-  tribunals <- temporal_hypergraph(icsid_tribunals, node = "arbitrator", hyperedge = "case", start = "constituted",
+  tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator", hyperedge = "case", start = "constituted",
                                    end = "concluded", observation_end = as.Date("2023-06-15"))
   ours <- hg_representations(hg_snapshot(tribunals, mode = "cumulative"))
   paper <- data.frame(representation = c("bg", "mg", "bh", "mh"), n_edges = c(1869, 2226, 722, 742), median_degree = c(4, 4, 2, 2))
-  expect_reference(ours, paper, reference = table_2, covers = c("hg_representations()", "temporal_hypergraph()", "hg_snapshot()"),
+  expect_reference(ours, paper, reference = table_2, covers = c("hg_representations()", "hypergraph_temporal()", "hg_snapshot()"),
                    quantity = "ICSID, edges and median degree", tolerance = 0, key = "representation")
   # printed to one decimal in the paper: half a unit of the last decimal
   expect_reference(ours, data.frame(representation = c("bg", "mg", "bh", "mh"), mean_degree = c(8.5, 10.1, 4.9, 5.0)),
-                   reference = table_2, covers = c("hg_representations()", "temporal_hypergraph()", "hg_snapshot()"),
+                   reference = table_2, covers = c("hg_representations()", "hypergraph_temporal()", "hg_snapshot()"),
                    quantity = "ICSID, mean degree (one decimal)", tolerance = 0.05, key = "representation")
   expect_reference(unlist(subset(summary(tribunals), select = n_hyperedges)), c(n_hyperedges = 742), reference = table_2,
                    covers = "summary.net_temporal_hypergraph()", quantity = "ICSID, hyperedges (cases)", tolerance = 0)
 })
 
 test_that("the GFCC citation blocks reproduce Table 2a, the multigraph and binary hypergraph short by the repeated citations", {
-  blocks <- temporal_hypergraph(gfcc_citations, node = "cited", hyperedge = "block", time = "date_citing", nodes = gfcc_decisions,
+  blocks <- hypergraph_temporal(gfcc_citations, node = "cited", hyperedge = "block", time = "date_citing", nodes = gfcc_decisions,
                                 sparse = TRUE)
   ours <- hg_representations(hg_snapshot(blocks, mode = "cumulative"), graph = "citation", edge_source = "citing")
-  covers <- c("hg_representations()", "temporal_hypergraph()", "hg_snapshot()")
+  covers <- c("hg_representations()", "hypergraph_temporal()", "hg_snapshot()")
   expect_reference(subset(ours, representation %in% c("bg", "mh")), data.frame(representation = c("bg", "mh"), n_edges = c(39428, 46257)),
                    reference = table_2, covers = covers, quantity = "GFCC, edges", tolerance = 0, key = "representation")
   # The multigraph keeps parallel edges by definition: the paper's 77,284 counts the five citations that cite the

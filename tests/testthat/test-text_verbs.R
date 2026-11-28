@@ -233,7 +233,7 @@ test_that("type = 'centrality' equals .hg_centrality_fit on the cluster", {
                     centrality = "clique")
   layer <- hg_get(hg, what = "weights")
   sky <- subset(layer, doc %in% c("space_1", "space_2"))
-  sky_hg <- group_hypergraph(sky, node = "word", hyperedge = "doc",
+  sky_hg <- hypergraph_membership(sky, node = "word", hyperedge = "doc",
                              weight = "weight")
   direct <- .hg_centrality_fit(sky_hg, type = "clique")
   got <- subset(kw, cluster == "sky")
@@ -427,7 +427,7 @@ test_that("a sentence hypergraph scopes centrality to the cluster's sentences", 
   sky_edges <- sents$edge[sents$doc %in% c("space_1", "space_2")]
   sh_table <- hg_get(sh)
   sky <- subset(sh_table, edge %in% sky_edges)
-  sky_hg <- group_hypergraph(sky, node = "word", hyperedge = "edge",
+  sky_hg <- hypergraph_membership(sky, node = "word", hyperedge = "edge",
                              weight = "weight")
   direct <- .hg_centrality_fit(sky_hg, type = "clique")
   got <- subset(kw, cluster == "sky")
@@ -562,7 +562,7 @@ test_that("hg_cluster(what = 'eigenvalues') honours n", {
     actor = sample(letters[1:12], 200, TRUE),
     group = paste0("g", sample(30, 200, TRUE))
   )
-  hg <- group_hypergraph(memberships, node = "actor", hyperedge = "group")
+  hg <- hypergraph_membership(memberships, node = "actor", hyperedge = "group")
   full <- hg_cluster(hg, k = 3, seed = 1, what = "eigenvalues")
   capped <- hg_cluster(hg, k = 3, seed = 1, what = "eigenvalues", n = 5)
   expect_identical(nrow(capped), 5L)
@@ -580,7 +580,7 @@ test_that("hg_cluster rejects a bad n", {
     actor = sample(letters[1:8], 100, TRUE),
     group = paste0("g", sample(20, 100, TRUE))
   )
-  hg <- group_hypergraph(memberships, node = "actor", hyperedge = "group")
+  hg <- hypergraph_membership(memberships, node = "actor", hyperedge = "group")
   expect_error(hg_cluster(hg, k = 2, what = "eigenvalues", n = 0), "`n`")
   expect_error(hg_cluster(hg, k = 2, what = "eigenvalues", n = c(2, 3)), "`n`")
 })
@@ -593,7 +593,7 @@ test_that("hg_cluster(what = 'eigenvalues') honours n", {
     actor = sample(letters[1:12], 200, TRUE),
     group = paste0("g", sample(30, 200, TRUE))
   )
-  hg <- group_hypergraph(memberships, node = "actor", hyperedge = "group")
+  hg <- hypergraph_membership(memberships, node = "actor", hyperedge = "group")
   full <- hg_cluster(hg, k = 3, seed = 1, what = "eigenvalues")
   capped <- hg_cluster(hg, k = 3, seed = 1, what = "eigenvalues", n = 5)
   expect_identical(nrow(capped), 5L)
@@ -611,13 +611,13 @@ test_that("hg_cluster rejects a bad n", {
     actor = sample(letters[1:8], 100, TRUE),
     group = paste0("g", sample(20, 100, TRUE))
   )
-  hg <- group_hypergraph(memberships, node = "actor", hyperedge = "group")
+  hg <- hypergraph_membership(memberships, node = "actor", hyperedge = "group")
   expect_error(hg_cluster(hg, k = 2, what = "eigenvalues", n = 0), "`n`")
   expect_error(hg_cluster(hg, k = 2, what = "eigenvalues", n = c(2, 3)), "`n`")
 })
 
 test_that("hg_centrality exposes the engine's PageRank path unchanged (G1)", {
-  hg <- group_hypergraph(data.frame(p = c("a", "b", "c", "a", "d", "c"),
+  hg <- hypergraph_membership(data.frame(p = c("a", "b", "c", "a", "d", "c"),
                                     g = c("x", "x", "y", "y", "y", "z")),
                          node = "p", hyperedge = "g")
   expect_identical(
@@ -630,7 +630,7 @@ test_that("hg_centrality exposes the engine's PageRank path unchanged (G1)", {
 })
 
 test_that("hg_classify passes edge_weights to the engine unchanged (G1)", {
-  hg <- group_hypergraph(data.frame(p = c("a", "b", "c", "a", "d", "c"),
+  hg <- hypergraph_membership(data.frame(p = c("a", "b", "c", "a", "d", "c"),
                                     g = c("x", "x", "y", "y", "y", "z")),
                          node = "p", hyperedge = "g")
   seeds <- c(a = "L1", d = "L2")

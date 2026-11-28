@@ -25,7 +25,7 @@ test_that("projection transitivity equals diag(A^3) / (k (k - 1)) and igraph's l
   neighbours <- rowSums(adjacency)
   expected <- data.frame(node = rownames(adjacency),
                          projection = diag(adjacency %*% adjacency %*% adjacency) / (neighbours * (neighbours - 1)))
-  ours <- hg_transitivity(group_hypergraph(memberships, node = "node", hyperedge = "edge"), type = "projection", what = "nodes")
+  ours <- hg_transitivity(hypergraph_membership(memberships, node = "node", hyperedge = "edge"), type = "projection", what = "nodes")
   # A ratio of two small integers.
   expect_reference(ours, expected, reference = "independent: diag(A^3) / (k (k - 1)) on the clique expansion, base R",
                    covers = "hg_transitivity()", quantity = "projection", tolerance = 1e-12, key = "node")
@@ -59,7 +59,7 @@ test_that("every type of local clustering equals XGI on six random hypergraphs",
   long <- \(table, index) do.call(rbind, lapply(types, \(type) data.frame(hypergraph = index, node = table$node, type = type, value = table[[type]])))
   cells <- do.call(rbind, Map(\(config, index) {
     theirs <- as.data.frame(ref_python_run(script, as.list(config)))
-    ours <- hg_transitivity(group_hypergraph(config, node = "member", hyperedge = "edge"), type = types, what = "nodes")
+    ours <- hg_transitivity(hypergraph_membership(config, node = "member", hyperedge = "edge"), type = types, what = "nodes")
     merge(long(ours, index), long(theirs, index), by = c("hypergraph", "node", "type"), suffixes = c("_ours", "_xgi"), all = TRUE)
   }, transitivity_configs(), seq_along(transitivity_configs())))
   defined <- subset(cells, !is.na(value_ours))

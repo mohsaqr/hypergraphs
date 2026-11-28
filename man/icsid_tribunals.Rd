@@ -36,11 +36,11 @@ tribunal members and the dates are known, as released by Coupette,
 Hartung and Katz (2024): one row per seat, so a case has three rows.
 Arbitrators sharing a case are the co-occurrence data of a temporal
 hypergraph whose hyperedges are tribunals active from constitution to
-conclusion; see \code{\link[=temporal_hypergraph]{temporal_hypergraph()}}.
+conclusion; see \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.
 }
 \examples{
 head(icsid_tribunals)
-tribunals <- temporal_hypergraph(icsid_tribunals, node = "arbitrator",
+tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
                                  hyperedge = "case", start = "constituted",
                                  end = "concluded")
 summary(tribunals)

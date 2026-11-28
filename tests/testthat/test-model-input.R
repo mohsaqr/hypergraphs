@@ -11,10 +11,10 @@ test_that("window constructors read a sequence model as its sequences", {
   d <- data.frame(T1 = c("A", "B"), T2 = c("B", "C"), T3 = c("C", "A"))
   n <- Nestimate::build_network(d, method = "frequency")
   # windows of 2: {A,B} {B,C} from row one, {B,C} {C,A} from row two
-  edges <- hg_get(window_hypergraph(n, window = 2L))
+  edges <- hg_get(hypergraph_window(n, window = 2L))
   expect_identical(edges$members, c("A, B", "A, C", "B, C"))
   expect_identical(edges$weight, c(1, 1, 2))
-  expect_identical(edges, hg_get(window_hypergraph(d, window = 2L)))
+  expect_identical(edges, hg_get(hypergraph_window(d, window = 2L)))
   sc <- simplicial(n, type = "window", window = 2L)
   expect_identical(sort(unique(unlist(strsplit(hg_get(sc)$members, ", ")))),
                    c("A", "B", "C"))
@@ -26,23 +26,23 @@ test_that("window constructors refuse one-hot networks and groups", {
   hot <- Nestimate::build_network(.mi_onehot(), method = "frequency",
                                   format = "onehot", actor = "actor",
                                   window_size = 2L)
-  expect_error(window_hypergraph(hot, window = 2L), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(hot, window = 2L), class = "hypergraphs_bad_input")
   expect_error(simplicial(hot, type = "window", window = 2L),
                class = "hypergraphs_bad_input")
   d <- data.frame(T1 = c("A", "B"), T2 = c("B", "C"), T3 = c("C", "A"),
                   g = c("x", "y"))
   grp <- Nestimate::build_network(d, method = "frequency", group = "g",
                                   state_cols = c("T1", "T2", "T3"))
-  expect_error(window_hypergraph(grp, window = 2L), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_window(grp, window = 2L), class = "hypergraphs_bad_input")
 })
 
-test_that("group_hypergraph() refuses a group of one-hot networks", {
+test_that("hypergraph_membership() refuses a group of one-hot networks", {
   q <- .mi_onehot()
   q$cohort <- rep(c("g1", "g2"), each = 12L)
   grp <- Nestimate::build_network(q, method = "frequency", format = "onehot",
                                   actor = "actor", group = "cohort",
                                   window_size = 2L)
-  expect_error(group_hypergraph(grp, top = 3L), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(grp, top = 3L), class = "hypergraphs_bad_input")
 })
 
 test_that("a bare cograph_network and an association network are not sequences", {

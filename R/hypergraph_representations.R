@@ -15,7 +15,7 @@
 #' of representation changes what a node looks like.
 #'
 #' @param hg A static `net_hg`, typically a snapshot of a
-#'   [temporal_hypergraph()].
+#'   [hypergraph_temporal()].
 #' @param graph `"clique"` (default) or `"citation"`, the graph projection
 #'   compared; see [pairwise_network()]. `"citation"` needs hyperedge sources.
 #' @param edge_source Hyperedge sources for `graph = "citation"`, as in
@@ -36,7 +36,7 @@
 #'   member = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a1", "a2"),
 #'   case = rep(c("A", "B", "C"), each = 3)
 #' )
-#' hg <- group_hypergraph(tribunals, node = "member", hyperedge = "case")
+#' hg <- hypergraph_membership(tribunals, node = "member", hyperedge = "case")
 #' hg_representations(hg)
 #' @export
 hg_representations <- function(hg, graph = c("clique", "citation"),

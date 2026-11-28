@@ -5,7 +5,7 @@
 .thg_check_hg <- function(hg) {
   if (!inherits(hg, "net_hg")) {
     stop(errorCondition(
-      "`hg` must be a net_hg (text_hypergraph, knn_hypergraph, group_hypergraph, ...)",
+      "`hg` must be a net_hg (text_hypergraph, knn_hypergraph, hypergraph_membership, ...)",
       class = "hypergraphs_bad_input", call = NULL
     ))
   }
@@ -15,7 +15,7 @@
 #' Structural measures for a hypergraph
 #'
 #' Node, hyperedge and whole-hypergraph measures of a
-#' [net_hg][network_hypergraph], read from its incidence matrix. `what`
+#' [net_hg][hypergraph_cliques], read from its incidence matrix. `what`
 #' selects the table.
 #'
 #' @param hg A [text_hypergraph()] (or any hypergraphs `net_hg`).
@@ -48,7 +48,7 @@
 #'
 #' @return A base `data.frame`, one row per node, edge, edge pair, measure,
 #'   distinct value, or component according to `what`.
-#' @seealso [network_hypergraph()], [group_hypergraph()],
+#' @seealso [hypergraph_cliques()], [hypergraph_membership()],
 #'   [pairwise_network()].
 #'
 #' @references
@@ -131,7 +131,7 @@ hg_measures <- function(hg, what = c("nodes", "edges", "overlap", "summary",
 #' Hypergraph eigenvector centralities
 #'
 #' The hypergraph method of [hg_centrality()]. Computes one or more eigenvector-style centralities on a
-#' [net_hg][network_hypergraph]: *clique-motif* (CEC),
+#' [net_hg][hypergraph_cliques]: *clique-motif* (CEC),
 #' *Z-eigenvector* (ZEC), and *H-eigenvector* (HEC). Each variant
 #' captures influence differently - CEC flattens group structure via
 #' clique expansion, while ZEC and HEC propagate through the
@@ -169,7 +169,7 @@ hg_measures <- function(hg, what = c("nodes", "edges", "overlap", "summary",
 #'   hyperedge, e.g. `1` for unit weights), or a positive numeric vector,
 #'   one per hyperedge. Hyperedge weights of the EDVW random walk behind
 #'   `type = "pagerank"`; `NULL` defaults to the window counts for
-#'   hypergraphs built by [window_hypergraph()], else the Hayashi et al.
+#'   hypergraphs built by [hypergraph_window()], else the Hayashi et al.
 #'   dispersion heuristic (unit weights on a binary incidence). Only used
 #'   by `type = "pagerank"`.
 #' @param alpha Attenuation factor of `type = "katz"`: a single number in
@@ -209,7 +209,7 @@ hg_measures <- function(hg, what = c("nodes", "edges", "overlap", "summary",
 #' to its weight \eqn{w(e)}, then a node \eqn{u \in e} with probability
 #' proportional to its edge-dependent vertex weight \eqn{\gamma_e(u)}
 #' (the incidence cell, i.e. occurrence totals for
-#' [window_hypergraph()]); with probability \eqn{1 - damping} teleport
+#' [hypergraph_window()]); with probability \eqn{1 - damping} teleport
 #' uniformly. Their collapse theorem: with edge-*independent* vertex
 #' weights (a binary incidence) the walk is equivalent to PageRank on the
 #' weighted clique expansion with edge weights
@@ -250,7 +250,7 @@ hg_measures <- function(hg, what = c("nodes", "edges", "overlap", "summary",
 #'   `"katz"` on a hypergraph stored as a sparse matrix. Warns with
 #'   `hypergraphs_no_converge` when an eigenvector iteration stops at
 #'   `max_iter`; the last iterate is returned.
-#' @seealso [network_hypergraph()], [pairwise_network()],
+#' @seealso [hypergraph_cliques()], [pairwise_network()],
 #'   [hg_measures()].
 #'
 #' @references
@@ -367,7 +367,7 @@ hg_centrality.net_hg <- function(x, type = "clique",
 #' 350 MB for 6,630 documents); beyond 15,000 nodes this raises
 #' `hypergraphs_sparse_too_large`.
 #' With `type = "random_walk"` and a weighted
-#' incidence (e.g. from [group_hypergraph()] with `weight =`), the
+#' incidence (e.g. from [hypergraph_membership()] with `weight =`), the
 #' edge-dependent vertex weights genuinely change the partition - with
 #' edge-independent weights the walk collapses to a graph random walk
 #' (Chitra & Raphael 2019).
@@ -1029,7 +1029,7 @@ plot.hypergraphs_keywords <- function(x, value = c("score", "share"),
     if (nrow(sub) == 0L) {
       return(row)
     }
-    word_hg <- group_hypergraph(sub, node = "word", hyperedge = "edge",
+    word_hg <- hypergraph_membership(sub, node = "word", hyperedge = "edge",
                                 weight = "weight")
     values <- .hg_centrality_fit(word_hg, type = centrality)
     row[values$node] <- values[[centrality]]
@@ -1118,7 +1118,7 @@ plot.hypergraphs_keywords <- function(x, value = c("score", "share"),
 #' `"equivalence"` is `A_ij^2 / (D_i D_j)` (van Eck & Waltman 2009).
 #'
 #' The pairwise network of topics is the projection of the topic
-#' combinations that [group_hypergraph()] builds from the same topic model,
+#' combinations that [hypergraph_membership()] builds from the same topic model,
 #' in which every document binds all the topics it contains at once.
 #'
 #' @param hg The document hypergraph the topics were computed on.

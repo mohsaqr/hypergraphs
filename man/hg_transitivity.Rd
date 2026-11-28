@@ -13,8 +13,8 @@ hg_transitivity(
 )
 }
 \arguments{
-\item{hg}{A hypergraphs \code{net_hg} (\code{\link[=network_hypergraph]{network_hypergraph()}},
-\code{\link[=group_hypergraph]{group_hypergraph()}}, \code{\link[=text_hypergraph]{text_hypergraph()}}, ...), dense or sparse.}
+\item{hg}{A hypergraphs \code{net_hg} (\code{\link[=hypergraph_cliques]{hypergraph_cliques()}},
+\code{\link[=hypergraph_membership]{hypergraph_membership()}}, \code{\link[=text_hypergraph]{text_hypergraph()}}, ...), dense or sparse.}
 
 \item{type}{One or more of \code{"projection"} (default), \code{"extra_overlap"},
 \code{"two_node_union"}, \code{"two_node_min"}, \code{"two_node_max"}.}
@@ -38,7 +38,7 @@ columns \code{type}, \code{mean_local} and \code{n_undefined}.
 }
 \description{
 Computes one or more published local clustering coefficients for every
-node of a \link[=network_hypergraph]{net_hg}. Each variant is named after its
+node of a \link[=hypergraph_cliques]{net_hg}. Each variant is named after its
 definition:
 }
 \details{
@@ -97,7 +97,7 @@ groups <- data.frame(
   member = c("a", "b", "c", "a", "d", "b", "d", "c", "d", "e"),
   group  = c("g1", "g1", "g1", "g2", "g2", "g3", "g3", "g4", "g4", "g4")
 )
-hg <- group_hypergraph(groups, node = "member", hyperedge = "group")
+hg <- hypergraph_membership(groups, node = "member", hyperedge = "group")
 hg_transitivity(hg, type = c("projection", "extra_overlap"))
 hg_transitivity(hg, type = "two_node_union", what = "summary")
 }

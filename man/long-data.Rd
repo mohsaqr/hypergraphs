@@ -45,7 +45,7 @@ two-cohort input for the higher-order verbs -- e.g.
 \details{
 The same data feed all three structure families: the ordered codes are
 sequences for the memory family, a session is a natural hyperedge over
-the codes that co-occur in it (\code{\link[=group_hypergraph]{group_hypergraph()}}), and a fitted
+the codes that co-occur in it (\code{\link[=hypergraph_membership]{hypergraph_membership()}}), and a fitted
 memory network becomes a pathway complex for the simplicial family
 (\code{\link[=simplicial]{simplicial()}} with \code{type = "pathway"}).
 }

@@ -18,7 +18,7 @@
 \item{what}{\code{"edges"} (default) for one row per hyperedge, \code{"nodes"}
 for one row per node, or \code{"memberships"} for one row per node-in-
 hyperedge cell of the incidence matrix. A hypergraph of clustered
-sequences (\code{\link[=group_hypergraph]{group_hypergraph()}} on a clustering of sequences) also has
+sequences (\code{\link[=hypergraph_membership]{hypergraph_membership()}} on a clustering of sequences) also has
 \code{"sets"} and \code{"state_counts"}. \code{"edge_data"} returns the per-hyperedge
 attribute table a constructor attached.}
 
@@ -36,7 +36,7 @@ applied after any filter and after \code{sort_by}, so \code{sort_by} and
 A data.frame. For \code{what = "edges"}, one row per hyperedge with
 columns \code{hyperedge} (character id), \code{size} (integer), \code{members}
 (the member nodes, comma separated), and, for a hypergraph of windows
-(\code{\link[=window_hypergraph]{window_hypergraph()}}), \code{weight} (the number of windows with that
+(\code{\link[=hypergraph_window]{hypergraph_window()}}), \code{weight} (the number of windows with that
 member set). \code{sort_by} is \code{"size"}, or \code{"weight"} where it exists. For \code{what = "nodes"}, one row per node with columns \code{node}
 and \code{degree} (the number of hyperedges it belongs to), plus \code{block}
 for a hypergraph with planted blocks (\code{\link[=random_hypergraph]{random_hypergraph()}} with \code{type = "sbm"}); \code{sort_by = "degree"} orders it. For \code{what = "memberships"}, one row per non-zero
@@ -56,12 +56,12 @@ table raises \code{hypergraphs_bad_input}.
 \description{
 One row per hyperedge: its identifier, size (number of distinct member
 states), the member states, and its weight (for hypergraphs built by
-\code{\link[=window_hypergraph]{window_hypergraph()}}, the number of windows collapsed into the
+\code{\link[=hypergraph_window]{hypergraph_window()}}, the number of windows collapsed into the
 hyperedge; \code{NA} for the other constructors, whose hyperedges are
 unweighted).
 }
 \examples{
-hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c")), window = 2L)
+hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 hg_get(hg)
 hg_get(hg, sort_by = "weight")
 hg_get(hg, sort_by = "weight", top = 3)

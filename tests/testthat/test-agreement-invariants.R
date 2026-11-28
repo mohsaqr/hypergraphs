@@ -110,7 +110,7 @@ test_that("the community medoid is the run with the largest summed AMI", {
     data.frame(member = paste0("n", (block - 1L) * 15L + sample(1:15, 4)),
                event = paste0("e", k), stringsAsFactors = FALSE)
   }))
-  fit <- hg_communities(group_hypergraph(dat, "member", "event"),
+  fit <- hg_communities(hypergraph_membership(dat, "member", "event"),
                         n_runs = 8, trials = 20)
   ami <- fit$similarity$ami
   expect_true(isTRUE(all.equal(ami, t(ami))))

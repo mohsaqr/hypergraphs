@@ -65,7 +65,7 @@ test_that("edge-independent weights collapse to the graph walk (Chitra & Raphael
     edge = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3"),
     w = c(1, 2, 3, 2, 3, 1.5, 1, 1.5)
   )
-  hg <- group_hypergraph(long, node = "vertex", hyperedge = "edge",
+  hg <- hypergraph_membership(long, node = "vertex", hyperedge = "edge",
                                     weight = "w")
   omega <- c(1, 2, 0.5)
 
@@ -142,8 +142,8 @@ test_that("hg_pagerank equals .hg_centrality_fit(type = \"pagerank\")", {
     edge = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e3", "e4", "e4"),
     w = c(2, 1, 3, 1, 4, 2, 1, 1, 5, 1, 2)
   )
-  binary <- group_hypergraph(long, node = "vertex", hyperedge = "edge")
-  weighted <- group_hypergraph(long, node = "vertex", hyperedge = "edge",
+  binary <- hypergraph_membership(long, node = "vertex", hyperedge = "edge")
+  weighted <- hypergraph_membership(long, node = "vertex", hyperedge = "edge",
                                weight = "w")
   for (hg in list(binary, weighted)) {
     verb <- hg_pagerank(hg, damping = 0.85, tol = 1e-14)
@@ -157,7 +157,7 @@ test_that("hg_pagerank equals .hg_centrality_fit(type = \"pagerank\")", {
 test_that("hg_pagerank defaults to window counts like the other walk verbs", {
   # Before 0.6.0 hg_pagerank() ignored window_counts while
   # hg_centrality(type = "pagerank") and the Laplacian used them.
-  hg <- window_hypergraph(ring_sequences, window = 3L)
+  hg <- hypergraph_window(ring_sequences, window = 3L)
   pr <- hg_pagerank(hg)
   cen <- hg_centrality(hg, type = "pagerank")
   # Two independent power iterations, each stopped at L1 change < 1e-8, so
@@ -171,7 +171,7 @@ test_that("hg_pagerank defaults to window counts like the other walk verbs", {
 # ---- Audit regressions (2026-10-06) ---------------------------------------
 
 .pr_path <- function(sparse = FALSE) {
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(node = c("a", "b", "b", "c"), hyperedge = c("X", "X", "Y", "Y")),
     node = "node", hyperedge = "hyperedge", sparse = sparse
   )
@@ -203,7 +203,7 @@ test_that("A11: a character personalization is a set; huge weights are finite", 
 
 test_that("A12: undamped PageRank refuses a disconnected hypergraph", {
   lapply(c(FALSE, TRUE), \(sparse) {
-    hg <- group_hypergraph(
+    hg <- hypergraph_membership(
       data.frame(node = c("a", "b", "c", "d"),
                  hyperedge = c("X", "X", "Y", "Y")),
       node = "node", hyperedge = "hyperedge", sparse = sparse
@@ -249,7 +249,7 @@ test_that("count and tolerance controls are validated with a classed error", {
                   edge = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3",
                            "e4", "e4", "e4"),
                   w = c(1, 2, 1, 3, 1, 1, 2, 2, 1, 1, 4))
-  group_hypergraph(d, node = "node", hyperedge = "edge", weight = "w",
+  hypergraph_membership(d, node = "node", hyperedge = "edge", weight = "w",
                    nodes = nodes, sparse = sparse)
 }
 

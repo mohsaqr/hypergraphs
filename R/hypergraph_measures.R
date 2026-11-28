@@ -30,12 +30,12 @@
 #' Structural measures for a hypergraph
 #'
 #' Computes a comprehensive structural-statistics suite for a
-#' [net_hg][network_hypergraph]: node-level, hyperedge-level, and
+#' [net_hg][hypergraph_cliques]: node-level, hyperedge-level, and
 #' global measures. All measures are derived in a few BLAS calls on the
 #' incidence matrix.
 #'
-#' @param hg A `net_hg` (from [network_hypergraph()] or
-#'   [group_hypergraph()]).
+#' @param hg A `net_hg` (from [hypergraph_cliques()] or
+#'   [hypergraph_membership()]).
 #'
 #' @return An object of class `hg_measures` (a named list) with
 #'   components:
@@ -94,7 +94,7 @@
 #' Empty hypergraph (`n_hyperedges == 0`) returns trivial zeros and
 #' empty matrices.
 #'
-#' @seealso [network_hypergraph()], [group_hypergraph()],
+#' @seealso [hypergraph_cliques()], [hypergraph_membership()],
 #'   [pairwise_network()].
 #'
 #' @references

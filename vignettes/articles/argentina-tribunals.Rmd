@@ -91,17 +91,17 @@ stored as hyperedge attributes. Construct comparable objects for all
 ICSID cases and for cases against states other than Argentina.
 
 ```{r build}
-tribunals <- temporal_hypergraph(argentina, node = "arbitrator",
+tribunals <- hypergraph_temporal(argentina, node = "arbitrator",
                                  hyperedge = "case", start = "constituted",
                                  end = "concluded",
                                  observation_end = as.Date("2023-06-15"))
 summary(tribunals)
-all_tribunals <- temporal_hypergraph(icsid_tribunals, node = "arbitrator",
+all_tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
                                      hyperedge = "case", start = "constituted",
                                      end = "concluded",
                                      observation_end = as.Date("2023-06-15"))
 others <- subset(icsid_tribunals, respondent != "Argentine Republic")
-other_tribunals <- temporal_hypergraph(others, node = "arbitrator",
+other_tribunals <- hypergraph_temporal(others, node = "arbitrator",
                                        hyperedge = "case", start = "constituted",
                                        end = "concluded",
                                        observation_end = as.Date("2023-06-15"))

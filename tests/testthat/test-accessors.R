@@ -240,7 +240,7 @@ test_that("hg_get.persistence_landscape returns the grid", {
 # ---- hypergraph family ---------------------------------------------------
 
 test_that("hg_get.net_hg_measures returns all three tables", {
-  hg <- network_hypergraph(.ac_mat(), threshold = 0.5)
+  hg <- hypergraph_cliques(.ac_mat(), threshold = 0.5)
   hm <- .hg_measures_fit(hg)
 
   nd <- hg_get(hm)
@@ -367,7 +367,7 @@ test_that("hg_get.default names the class it cannot read", {
   ph <- hg_homology(m, n_steps = 6L, max_dim = 2L)
   pl <- hg_landscape(ph, dimension = 1L)
   qa <- hg_qanalysis(sc)
-  hg <- window_hypergraph(seqs, window = 3L)
+  hg <- hypergraph_window(seqs, window = 3L)
   hm <- .hg_measures_fit(hg)
   cl <- .hg_cluster_fit(hg, k = 3L, seed = 1L)
   lb <- stats::setNames(rep(NA_character_, hg$n_nodes), hg$nodes)
@@ -496,7 +496,7 @@ test_that("sort_by and top compose rather than fighting", {
 })
 
 test_that("an unknown `what` is refused with hypergraphs_bad_input", {
-  hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c")), window = 2L)
+  hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
   expect_error(hg_get(hg, what = "vocabulary"), class = "hypergraphs_bad_input")
   expect_error(hg_get(hg, what = c("edges", "nodes")), class = "hypergraphs_bad_input")
   expect_error(hg_get(hg, what = 1), class = "hypergraphs_bad_input")
@@ -517,7 +517,7 @@ test_that("top = refuses fractions, NA and values beyond the integer range", {
 })
 
 test_that("hg_get() refuses an argument its method does not take", {
-  hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c", "d", "a")),
+  hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c", "d", "a")),
                           window = 2L)
   thg <- text_hypergraph(c(a = "salt soup night", b = "soup stars night",
                            c = "stars sky night"))

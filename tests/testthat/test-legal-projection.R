@@ -1,5 +1,5 @@
 test_that("association projection can count or collapse repeated hyperedges", {
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = rep(c("a", "b", "c"), 2),
                event = rep(c("e1", "e2"), each = 3)),
     "member", "event"
@@ -12,7 +12,7 @@ test_that("association projection can count or collapse repeated hyperedges", {
 })
 
 test_that("self-association contributes one unit per source", {
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = c("a", "b", "b", "c"),
                event = rep(c("e1", "e2"), each = 2)),
     "member", "event"
@@ -27,7 +27,7 @@ test_that("self-association contributes one unit per source", {
 })
 
 test_that("self-association supports sparse incidence", {
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = c("a", "b", "b", "c"),
                event = rep(c("e1", "e2"), each = 2)),
     "member", "event", sparse = TRUE
@@ -40,7 +40,7 @@ test_that("self-association supports sparse incidence", {
 })
 
 test_that("hyperedge incidence threshold is configurable", {
-  h <- group_hypergraph(
+  h <- hypergraph_membership(
     data.frame(member = c("a", "b", "c", "b", "c", "d", "c", "e"),
                event = rep(c("e1", "e2", "e3"), c(3, 3, 2))),
     "member", "event"

@@ -3,7 +3,7 @@ testthat::skip_on_cran()
 # {1, 2, 3} twice and {1, 2, 4}: one repeated set; 9 member pairs with
 # multiplicity against 5 distinct pairs, so 4 repeated pairs.
 .null_fixture <- function() {
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(member = c(1, 2, 3, 1, 2, 3, 1, 2, 4),
                event = rep(c("e1", "e2", "e3"), each = 3)),
     "member", "event"

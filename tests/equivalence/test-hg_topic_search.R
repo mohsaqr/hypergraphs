@@ -11,7 +11,7 @@ corpus <- ref_topic_corpus(5L, len = 60L)
 # probabilities, whose order then rests on rounding). Seed 5 is a corpus whose anchor counts are distinct per topic.
 stopifnot("the anchor words of a topic have distinct counts" =
             all(tapply(colSums(corpus$X)[seq_len(18L)], rep(1:3, each = 6L), \(counts) anyDuplicated(counts) == 0L)))
-hg <- group_hypergraph(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
+hg <- hypergraph_membership(corpus$memberships, node = "doc", hyperedge = "word", weight = "count")
 ks <- 2:5
 search <- hg_topic_search(hg, k = ks, nstart = 2L, n = 8L, tol = 0, max_iter = 1500L, seed = 3L)
 fits <- lapply(ks, \(k) hg_topics(hg, k = k, nstart = 2L, tol = 0, max_iter = 1500L, depth = 8L, seed = 3L))

@@ -1,5 +1,5 @@
 # Windowed construction: hand-computed windows, conservation invariant, and
-# the reduction identity to window_hypergraph().
+# the reduction identity to hypergraph_window().
 
 test_that("sliding windows are hand-computed correctly", {
   hg <- text_hypergraph(c(d = "a b c a b"), construction = "window",
@@ -83,11 +83,11 @@ test_that("min_count filtering closes the gap before windowing", {
 })
 
 # The reduction identity: text_hypergraph(construction = "window") is the
-# text front end of window_hypergraph(). On token sequences with no repeated
+# text front end of hypergraph_window(). On token sequences with no repeated
 # word inside a window, and with every document long enough to fill a window
 # (tumbling: lengths that are multiples of `window`), the two constructions
 # produce the same incidence matrix. The hyperedge NAMES differ by design:
-# window_hypergraph() numbers them (h1, h2, ...), text_hypergraph() names them
+# hypergraph_window() numbers them (h1, h2, ...), text_hypergraph() names them
 # by their word content.
 .unnamed_incidence <- function(hg) {
   m <- as.matrix(hg$incidence)
@@ -95,14 +95,14 @@ test_that("min_count filtering closes the gap before windowing", {
   unname(m[, order(apply(m, 2, paste, collapse = "\x01")), drop = FALSE])
 }
 
-test_that("window construction equals window_hypergraph() on its shared domain", {
+test_that("window construction equals hypergraph_window() on its shared domain", {
   corpus <- c(d1 = "salt soup onion carrot pepper",
               d2 = "soup stars sky night",
               d3 = "stars galaxy telescope night sky")
   tokens <- strsplit(corpus, " ")
   for (w in 2:3) {
     text <- text_hypergraph(corpus, construction = "window", window = w)
-    engine <- window_hypergraph(tokens, window = w, step = 1L)
+    engine <- hypergraph_window(tokens, window = w, step = 1L)
     expect_identical(text$nodes, engine$nodes)
     expect_identical(text$n_hyperedges, engine$n_hyperedges)
     expect_identical(.unnamed_incidence(text), .unnamed_incidence(engine))
@@ -110,14 +110,14 @@ test_that("window construction equals window_hypergraph() on its shared domain",
   tumbling_corpus <- c(d1 = "salt soup onion carrot", d2 = "soup stars sky night")
   text <- text_hypergraph(tumbling_corpus, construction = "window",
                           window = 2, window_mode = "tumbling")
-  engine <- window_hypergraph(strsplit(tumbling_corpus, " "), window = 2,
+  engine <- hypergraph_window(strsplit(tumbling_corpus, " "), window = 2,
                               step = 2L)
   expect_identical(.unnamed_incidence(text), .unnamed_incidence(engine))
   # and the two constructions differ exactly where the definitions do: a
   # repeated word inside a window is collapsed here, counted by the engine
   rep_corpus <- c(d = "a a b")
   text <- text_hypergraph(rep_corpus, construction = "window", window = 2)
-  engine <- window_hypergraph(list(c("a", "a", "b")), window = 2, step = 1L)
+  engine <- hypergraph_window(list(c("a", "a", "b")), window = 2, step = 1L)
   expect_identical(text$n_hyperedges, 2L)
   expect_identical(engine$n_hyperedges, 2L)
   expect_identical(max(text$incidence), 1)

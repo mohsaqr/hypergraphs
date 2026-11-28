@@ -25,7 +25,7 @@ A grouping column (\code{time}, \code{s}) present in the table gives one curve p
 group.
 }
 \examples{
-hg <- group_hypergraph(data.frame(node = c("a", "b", "c", "a", "c", "d"),
+hg <- hypergraph_membership(data.frame(node = c("a", "b", "c", "a", "c", "d"),
                                   hyperedge = c(1, 1, 1, 2, 2, 2)),
                        node = "node", hyperedge = "hyperedge")
 plot(hg_edges(hg, what = "distribution"))

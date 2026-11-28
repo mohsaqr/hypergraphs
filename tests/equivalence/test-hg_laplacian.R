@@ -34,7 +34,7 @@ test_that("the Zhou Laplacian equals its formula on the incidence matrix", {
   expected <- diag(nrow(incidence)) - degree_root %*% incidence %*% size_inverse %*% t(incidence) %*% degree_root
   dimnames(expected) <- list(rownames(incidence), rownames(incidence))
   # A few products of numbers of order 1.
-  expect_reference(hg_laplacian(group_hypergraph(memberships, node = "node", hyperedge = "edge"), type = "zhou"),
+  expect_reference(hg_laplacian(hypergraph_membership(memberships, node = "node", hyperedge = "edge"), type = "zhou"),
                    expected, reference = "independent: the formula of Zhou, Huang and Scholkopf (2007), base R",
                    covers = "hg_laplacian()", quantity = "Zhou Laplacian", tolerance = 1e-12)
 })
@@ -69,7 +69,7 @@ test_that("the Zhou Laplacian equals XGI and HyperNetX with unit weights, and XG
   hnx_version <- ref_python_version("hypernetx")
   invisible(Map(\(config, index) {
     theirs <- as.data.frame(ref_python_run(script, as.list(config)))
-    hg <- group_hypergraph(subset(config, select = c(node, edge)), node = "node", hyperedge = "edge")
+    hg <- hypergraph_membership(subset(config, select = c(node, edge)), node = "node", hyperedge = "edge")
     edge_weights <- unique(subset(config, select = c(edge, w)))
     ours <- ref_long(hg_laplacian(hg, type = "zhou"), name = "value")
     label <- sprintf("hypergraph %d", index)
@@ -110,8 +110,8 @@ test_that("the random-walk Laplacian and its stationary distribution equal Hyper
   version <- ref_python_version("hypernetx")
   invisible(Map(\(config, index) {
     theirs <- ref_python_run(script, as.list(config))
-    unit <- group_hypergraph(subset(config, select = c(node, edge)), node = "node", hyperedge = "edge")
-    weighted <- group_hypergraph(config, node = "node", hyperedge = "edge", weight = "w")
+    unit <- hypergraph_membership(subset(config, select = c(node, edge)), node = "node", hyperedge = "edge")
+    weighted <- hypergraph_membership(config, node = "node", hyperedge = "edge", weight = "w")
     # A few products of numbers of order 1 on each side.
     expect_reference(ref_long(hg_laplacian(unit, type = "random_walk"), name = "value"), as.data.frame(theirs$unit),
                      reference = "hypernetx", covers = "hg_laplacian()",

@@ -7,7 +7,7 @@ testthat::skip_on_cran()
 
 # A hypergraph from a list of hyperedges (character node names).
 .mm_hg <- function(edges) {
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(member = unlist(edges),
                edge = sprintf("e%03d", rep(seq_along(edges), lengths(edges)))),
     node = "member", hyperedge = "edge")
@@ -320,7 +320,7 @@ test_that("A18: a fit with an isolated node still converges", {
 
 test_that("parallel starts reproduce the serial fit and the caller's stream", {
   skip_on_os("windows")
-  h <- group_hypergraph(utils::head(icsid_tribunals, 300),
+  h <- hypergraph_membership(utils::head(icsid_tribunals, 300),
                         node = "arbitrator", hyperedge = "case")
   quiet <- function(e) withCallingHandlers(
     e, hypergraphs_collapsed_membership = \(w) invokeRestart("muffleWarning"),
@@ -342,7 +342,7 @@ test_that("parallel starts reproduce the serial fit and the caller's stream", {
 })
 
 test_that("hg_mmsbm validates parallel and n_cores", {
-  h <- group_hypergraph(utils::head(icsid_tribunals, 60),
+  h <- hypergraph_membership(utils::head(icsid_tribunals, 60),
                         node = "arbitrator", hyperedge = "case")
   expect_error(hg_mmsbm(h, k = 2, nstart = 1, parallel = NA),
                class = "hypergraphs_bad_input")

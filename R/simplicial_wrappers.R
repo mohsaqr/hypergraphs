@@ -8,9 +8,11 @@
 # returns (igraph's clique enumeration and the Euler-Poincare identity),
 # surfaced as a classed warning, never a silent pass.
 
-#' Simplicial complex from sequences, a network or a memory network
+#' Simplicial complex from a hypergraph, sequences, a network or a memory
+#' network
 #'
-#' Builds a simplicial complex: the sets of actions that occur together in
+#' Builds a simplicial complex: the hyperedges of a hypergraph
+#' (`type = "hypergraph"`), the sets of actions that occur together in
 #' windows of consecutive actions (`type = "window"`), every clique of a
 #' thresholded weighted network (`type = "clique"`), every higher-order
 #' pathway of a memory network (`type = "pathway"`), or the Vietoris-Rips
@@ -23,6 +25,19 @@
 #' set; a set observed in at least `min_count` windows becomes a simplex,
 #' together with all its subsets. A window of `window` actions yields
 #' simplices of dimension at most `window - 1`.
+#'
+#' `type = "hypergraph"`, the default for a hypergraph, is the simplicial
+#' closure of its hyperedges (Battiston et al. 2020): each distinct set of
+#' nodes held by a hyperedge becomes a simplex together with all its
+#' subsets, so the complex contains a set of nodes only when some hyperedge
+#' holds it. A clique complex of the pairwise network of the same
+#' hypergraph also fills in sets whose pairs all occur but which no
+#' hyperedge holds. The count of a set is the number of hyperedges holding
+#' exactly that set (for a [hypergraph_window()], its number of windows),
+#' and a set is kept when its count reaches `min_count`. As for a window
+#' complex, the count of a simplex is the largest count of a kept set that
+#' contains it, and [hg_homology()] reads the count filtration of these
+#' values.
 #'
 #' With `validate = TRUE` a window complex needs no count threshold. A set
 #' of actions becomes a simplex when it occurs in more windows than a null
@@ -69,7 +84,8 @@
 #' (the Euler-Poincare identity). A failed check raises the warning
 #' `hypergraphs_simplicial_unverified`; the complex is returned either way.
 #'
-#' @param x Sequences for `type = "window"`, in any form described in
+#' @param x A hypergraph from [hypergraph()] for `type = "hypergraph"`;
+#'   sequences for `type = "window"`, in any form described in
 #'   [sequence-input]; a square weighted matrix, a network object carrying
 #'   one (`netobject`, `tna`) or sequences for `type = "clique"`; a memory
 #'   network
@@ -79,13 +95,14 @@
 #'   coordinate (not square), or a data frame of numeric coordinates, whose
 #'   one character column, if present, names the points. Points are turned
 #'   into Euclidean distances. A square numeric matrix is read as distances.
-#' @param type `"clique"` (default), `"window"`, `"pathway"`, or `"vr"`
-#'   (alias `"rips"`).
+#' @param type `"clique"` (default), `"hypergraph"` (default for a
+#'   hypergraph), `"window"`, `"pathway"`, or `"vr"` (alias `"rips"`).
 #' @param window For `type = "window"`: the number of consecutive actions in
 #'   a window. Default `3`.
 #' @param min_count For `type = "window"`: the number of windows in which a
-#'   set of actions must occur to become a simplex. Default `1`. Not used
-#'   with `validate = TRUE`.
+#'   set of actions must occur to become a simplex. Not used with
+#'   `validate = TRUE`. For `type = "hypergraph"`: the number of hyperedges
+#'   that must hold a set of nodes for it to become a simplex. Default `1`.
 #' @param validate For `type = "window"`: `TRUE` keeps only the sets of
 #'   actions that pass the statistical validation described in Details.
 #'   Default `FALSE`.
@@ -120,7 +137,8 @@
 #' @param max_scale For `type = "vr"`: the longest edge admitted. `NULL`
 #'   uses the largest distance.
 #' @param verify Logical. Check a clique complex on construction (see
-#'   Details). Default `TRUE`; set `FALSE` to skip the check on very large
+#'   Details); for a hypergraph closure only the Euler-Poincare identity is
+#'   checked. Default `TRUE`; set `FALSE` to skip the check on very large
 #'   complexes.
 #' @param ... For `type = "pathway"` on a network object: arguments passed
 #'   to the memory-network builder. An argument the chosen `type` does not
@@ -208,8 +226,10 @@ simplicial <- function(x, type = "clique", threshold = 0, max_dim = 10L,
                        n_null = NULL, seed = NULL, action = NULL,
                        actor = NULL, time = NULL, session = NULL,
                        time_threshold = 900, timezone = "UTC", ...) {
-  type <- .sc_choice(type, c("clique", "window", "pathway", "vr", "rips"),
-                     "type")
+  # a hypergraph is closed under subsets unless another type is asked for
+  if (missing(type) && inherits(x, "net_hg")) type <- "hypergraph"
+  type <- .sc_choice(type, c("clique", "window", "pathway", "vr", "rips",
+                             "hypergraph"), "type")
   # an argument the chosen type does not read is refused, never ignored
   .sc_refuse_args(names(match.call(expand.dots = FALSE))[-1L], type,
                   validate = validate, null = null)
@@ -250,6 +270,15 @@ simplicial <- function(x, type = "clique", threshold = 0, max_dim = 10L,
     # the smaller of the two absolute weights must reach it
     w <- abs(.sc_weight_matrix(x))
     x <- pmin(w, t(w))
+  }
+  if (identical(type, "hypergraph")) {
+    if (!inherits(x, "net_hg")) {
+      .thg_bad_input(paste0("For type = \"hypergraph\", `x` must be a ",
+                            "hypergraph from hypergraph()."))
+    }
+    sc <- .sc_from_hypergraph(x, min_count = min_count, max_dim = max_dim)
+    if (verify) .sc_verify(sc, NULL, threshold = 0, max_dim = max_dim)
+    return(structure(sc, class = c("hypergraphs_simplicial", class(sc))))
   }
   if (identical(type, "window")) {
     sc <- .sc_from_windows(x, window = window, min_count = min_count,
@@ -387,6 +416,8 @@ print.hypergraphs_simplicial <- function(x, n = 10L, ...) {
               format(x$alpha), sum(x$validation$significant),
               nrow(x$validation))
     },
+    hypergraph = sprintf("Simplicial closure of a hypergraph (min_count = %d)",
+                         x$min_count),
     clique = "Clique complex",
     vr = "Vietoris-Rips complex",
     pathway = "Pathway complex",
@@ -481,8 +512,10 @@ print.hypergraphs_simplicial <- function(x, n = 10L, ...) {
 #' @param x A square matrix, a network object carrying one (`netobject`,
 #'   `tna`), points for `type = "vr"` (see [simplicial()]), a
 #'   `simplicial_complex` built with `type = "vr"` (its stored
-#'   filtration is used as is), or a window complex from
-#'   `simplicial(type = "window")`. For a window complex the filtration is
+#'   filtration is used as is), a window complex from
+#'   `simplicial(type = "window")`, or the closure of a hypergraph from
+#'   `simplicial(type = "hypergraph")`, whose count filtration counts
+#'   hyperedges in place of windows. For a window complex the filtration is
 #'   the count filtration (Petri et al. 2013): the complex at count `t` holds
 #'   the sets of actions observed in at least `t` windows and their faces, so
 #'   a class is born at the count where it appears and dies at a lower count;
@@ -526,14 +559,16 @@ hg_homology <- function(x, n_steps = 20L, max_dim = 3L, type = "clique",
   .ho_check_count(n_steps, "n_steps")
   .ho_check_count(max_dim, "max_dim", min = 0)
   if (!is.null(max_scale)) .ho_check_number(max_scale, "max_scale", min = 0)
-  if (inherits(x, "simplicial_complex") && identical(x$type, "window")) {
+  if (inherits(x, "simplicial_complex") &&
+      isTRUE(x$type %in% c("window", "hypergraph"))) {
     return(.ho_result(.ph_window(x, max_dim = max_dim)))
   }
   if (inherits(x, "simplicial_complex") && !identical(x$type, "vr")) {
     .thg_bad_input(sprintf(paste0(
-      "hg_homology() takes a complex built with simplicial(type = \"vr\") ",
-      "or simplicial(type = \"window\"), not a %s complex; pass the ",
-      "network or distances it was built from"), x$type %||% "plain"))
+      "hg_homology() takes a complex built with simplicial(type = \"vr\"), ",
+      "simplicial(type = \"window\") or from a hypergraph, not a %s ",
+      "complex; pass the network or distances it was built from"),
+      x$type %||% "plain"))
   }
   if (type %in% c("vr", "rips")) x <- .sc_distances(x)
   .ho_result(Nestimate::persistent_homology(x, n_steps = n_steps,
@@ -754,7 +789,7 @@ hg_degree <- function(sc, normalized = FALSE) {
 
 
 # Co-occurrence complex of windows of consecutive actions: the distinct
-# actions of each window form a set (window_hypergraph() collapses repeats
+# actions of each window form a set (hypergraph_window() collapses repeats
 # and counts identical sets); sets seen in >= min_count windows are simplices,
 # closed under subsets.
 .sc_from_windows <- function(x, window, min_count, validate, alpha,
@@ -781,7 +816,7 @@ hg_degree <- function(sc, normalized = FALSE) {
                              session = session,
                              time_threshold = time_threshold,
                              timezone = timezone)
-  wh <- window_hypergraph(data, window = as.integer(window))
+  wh <- hypergraph_window(data, window = as.integer(window))
   validation <- NULL
   if (validate) {
     if (!is.null(seed) && identical(null, "swap")) {
@@ -804,7 +839,29 @@ hg_degree <- function(sc, normalized = FALSE) {
   } else {
     kept <- wh$hyperedges[wh$window_counts >= min_count]
   }
-  keys <- unique(unlist(lapply(kept, \(set) {
+  kept_counts <- if (validate) wh$window_counts[validation$validated] else
+    wh$window_counts[wh$window_counts >= min_count]
+  sc <- .sc_closure(kept, kept_counts, wh$nodes, max_dim, "window")
+  sc$window <- as.integer(window)
+  sc$min_count <- as.integer(min_count)
+  if (validate) {
+    sc$validation <- validation$table
+    sc$alpha <- alpha
+    sc$null <- null
+    sc$n_null <- validation$n_null
+  }
+  sc
+}
+
+# The simplicial closure of a family of node sets: every set becomes a
+# simplex together with all its subsets (up to max_dim + 1 nodes), and every
+# node is a vertex. `counts` is the number of observations of each set; the
+# count of a simplex is the largest count of any set that contains it, the
+# highest min_count at which it is present (the count filtration of Petri et
+# al. 2013). Vertices enter that filtration at the top, since every node is
+# a vertex at every min_count.
+.sc_closure <- function(sets, counts, nodes, max_dim, type) {
+  keys <- unique(unlist(lapply(sets, \(set) {
     set <- .ho_sort(set)
     sizes <- seq_len(min(length(set), max_dim + 1L))
     unlist(lapply(sizes, \(k) {
@@ -816,23 +873,30 @@ hg_degree <- function(sc, normalized = FALSE) {
   simplices <- lapply(strsplit(keys, ",", fixed = TRUE), as.integer)
   dims <- lengths(simplices)
   simplices <- simplices[.ho_order(dims, keys)]
-  sc <- .sc_make_complex(simplices, wh$nodes, "window")
-  sc$window <- as.integer(window)
-  sc$min_count <- as.integer(min_count)
-  if (validate) {
-    sc$validation <- validation$table
-    sc$alpha <- alpha
-    sc$null <- null
-    sc$n_null <- validation$n_null
-  }
-  # count of each simplex: the largest number of windows of any kept window
-  # set that contains it, i.e. the highest min_count at which it is present
-  kept_counts <- if (validate) wh$window_counts[validation$validated] else
-    wh$window_counts[wh$window_counts >= min_count]
-  sc$count <- .sc_face_counts(sc$simplices, kept, kept_counts, max_dim)
-  # every action is a vertex of the complex at every min_count, so vertices
-  # enter the count filtration at the top
+  sc <- .sc_make_complex(simplices, nodes, type)
+  sc$count <- .sc_face_counts(sc$simplices, sets, counts, max_dim)
   sc$count[lengths(sc$simplices) == 1L] <- max(sc$count)
+  sc
+}
+
+# The simplicial closure of a hypergraph: its distinct hyperedges, each
+# counted by the number of hyperedges holding exactly that set of nodes (by
+# its window counts for a hypergraph_window()), kept when the count reaches
+# min_count.
+.sc_from_hypergraph <- function(x, min_count, max_dim) {
+  .thg_check_hg(x)
+  min_count <- .ho_check_count(min_count, "min_count")
+  max_dim <- .ho_check_count(max_dim, "max_dim", min = 0)
+  distinct <- .hg_distinct_sets(x)
+  kept <- distinct$count >= min_count
+  if (!any(kept)) {
+    .thg_bad_input(sprintf(paste0(
+      "no set of nodes occurs in %d or more hyperedges; the largest count ",
+      "is %d"), min_count, as.integer(max(distinct$count))))
+  }
+  sc <- .sc_closure(distinct$sets[kept], distinct$count[kept], x$nodes,
+                    max_dim, "hypergraph")
+  sc$min_count <- as.integer(min_count)
   sc
 }
 
@@ -1046,7 +1110,8 @@ hg_degree <- function(sc, normalized = FALSE) {
              "seed", "max_dim", .sc_long_args),
   pathway = c("max_dim", "max_pathways", "anomaly", "..."),
   vr = c("max_dim", "max_scale"),
-  rips = c("max_dim", "max_scale")
+  rips = c("max_dim", "max_scale"),
+  hypergraph = c("min_count", "max_dim", "verify")
 )
 
 # Refuse every argument given to simplicial() that the chosen type does not

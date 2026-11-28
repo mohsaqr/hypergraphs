@@ -1,3 +1,67 @@
+# hypergraphs (development version)
+
+* `hypergraph()` takes `type =`: `"membership"`, `"temporal"`, `"window"`
+  or `"cliques"`, each with its own function and help page,
+  `hypergraph_membership()`, `hypergraph_temporal()`, `hypergraph_window()`
+  and `hypergraph_cliques()`. Without `type`,
+  the type is read from the input and the arguments, as before.
+* Renamed: `group_hypergraph()` is `hypergraph_membership()`,
+  `temporal_hypergraph()` is `hypergraph_temporal()`, `window_hypergraph()`
+  is `hypergraph_window()` and `network_hypergraph()` is
+  `hypergraph_cliques()`. The old names are removed. `params$source` of a
+  hypergraph names the new function.
+* The help page of `hypergraph()` is rewritten: a table of the types, and
+  one example per kind of input.
+* `simplicial()` takes a hypergraph (`type = "hypergraph"`, the default for
+  one): the simplicial closure of its hyperedges, each distinct set of nodes
+  a simplex with all its subsets, kept when `min_count` hyperedges hold it.
+  `hg_homology()` reads its count filtration.
+* Pairwise networks have a theme, registered with cograph as
+  `"hypergraphs"`: the nodes on an oval, ordered so that strongly tied
+  nodes sit together, pale blue with a faint border and haloed names
+  inside, and grey edges scaled by the square root of the weight.
+  `plot()` of a pairwise network and of `hg_communities()` use it.
+  `plot(x, overlay = TRUE, top = 4)` of a pairwise network draws the most
+  frequent sets of the hypergraph over it with a key, and
+  `pairwise_network()` keeps those sets with their counts. The
+  communities are drawn as shaded regions with a key.
+* `plot()` of a hypergraph takes `layout = "fan"`, a layered drawing of
+  nested sets, and a numeric `linetype_by` (such as `"count"`), ranked into
+  up to six line types from solid (most) down, with thin translucent
+  outlines and no legend.
+* `summary()` of a hypergraph counts the distinct sets among its
+  hyperedges.
+* The print of a temporal hypergraph lists one row per hyperedge, its start
+  and end and its members in the order they joined, with times on the
+  calendar when the hypergraph has one. The clock origin keeps its time of
+  day.
+* `plot()` of a temporal hypergraph with neither `at` nor `mode` plots every
+  hyperedge of the observation (the cumulative snapshot at its end). The
+  former default, the instant at the end, often held no hyperedge to plot.
+* `hg_snapshots()` returns a list that prints one row per snapshot, and
+  `hg_get()` of it gives the same table. It used to print every snapshot
+  in full.
+* Event data with `actor` and `session` name each session hyperedge by its
+  session when every session belongs to one actor, and by `actor.session`
+  only when a session name recurs across actors.
+* `hg_growth()` documents that, with membership times, the cumulative count
+  of distinct sets can fall when a hyperedge in progress grows into a set
+  another hyperedge already holds; the count agrees with `hg_snapshot()`.
+* New vignette, "Constructing hypergraphs": the step, session, window,
+  temporal and clique hypergraphs of one event log, compared.
+
+* `window_hypergraph()` takes coded events, one row per event with one
+  column per code (`codes =`), such as chat messages coded for several
+  processes at once. A window is `window` consecutive rows of a sequence
+  (by `actor`, `session`, `time` and `time_threshold`), and its hyperedge
+  binds every code active in its rows; a positive value (1, a count or a
+  rank) or `TRUE` is active. `mode = "non-overlapping"` (default) cuts
+  consecutive blocks, the last one holding the rows that remain;
+  `mode = "overlapping"` steps by one row and keeps full windows only. The
+  moving stanza windows of Siebert-Evenstone et al. (2017). `hypergraph()`
+  routes `codes =` and `mode =` here. `step` with `codes`, and `mode`
+  without them, raise `hypergraphs_bad_input`.
+
 # hypergraphs 0.7.20
 
 * `hg_get()` on a `mogen()` model: the orders table gains `p_value`, the

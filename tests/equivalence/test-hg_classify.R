@@ -9,7 +9,7 @@ blocks <- rep(1:3, each = 6L)
 nodes <- sprintf("n%02d", seq_len(18L))
 edges <- c(lapply(seq_len(30L), \(i) sample(nodes[blocks == ((i - 1L) %% 3L + 1L)], 3L)), list(c("n01", "n07"), c("n08", "n13")))
 memberships <- data.frame(member = unlist(edges), edge = sprintf("e%03d", rep(seq_along(edges), lengths(edges))))
-hg <- group_hypergraph(memberships, node = "member", hyperedge = "edge")
+hg <- hypergraph_membership(memberships, node = "member", hyperedge = "edge")
 
 #' Label spreading by the closed form: one row per node with the predicted class, its score and margin
 by_definition <- function(labels, xi = 0.99) {

@@ -29,7 +29,7 @@ hg_motifs(
 \method{plot}{hypergraphs_motifs}(x, motif = c("Y", "T", "O"), ...)
 }
 \arguments{
-\item{hg}{A 3-uniform \code{net_hg} or a \code{\link[=temporal_hypergraph]{temporal_hypergraph()}}.}
+\item{hg}{A 3-uniform \code{net_hg} or a \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
 \item{n}{Number of configuration-model draws. The paper uses 1000. For
 \code{print()}: the number of rows of the test table shown (default \code{10}).}
@@ -90,7 +90,7 @@ cardinality before duplicate-edge collapse.
 dat <- data.frame(
   member = c(1, 2, 3, 1, 2, 4), edge = rep(c("e1", "e2"), each = 3)
 )
-h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 hg_motifs(h, what = "counts")
 }
 \references{

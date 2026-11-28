@@ -120,7 +120,7 @@
 #' Local clustering coefficients of a hypergraph
 #'
 #' Computes one or more published local clustering coefficients for every
-#' node of a [net_hg][network_hypergraph]. Each variant is named after its
+#' node of a [net_hg][hypergraph_cliques]. Each variant is named after its
 #' definition:
 #'
 #' * `"projection"` -- the Watts & Strogatz (1998) local clustering of the
@@ -167,8 +167,8 @@
 #' few thousand hyperedges; the other variants use sparse products when the
 #' incidence is sparse.
 #'
-#' @param hg A hypergraphs `net_hg` ([network_hypergraph()],
-#'   [group_hypergraph()], [text_hypergraph()], ...), dense or sparse.
+#' @param hg A hypergraphs `net_hg` ([hypergraph_cliques()],
+#'   [hypergraph_membership()], [text_hypergraph()], ...), dense or sparse.
 #' @param type One or more of `"projection"` (default), `"extra_overlap"`,
 #'   `"two_node_union"`, `"two_node_min"`, `"two_node_max"`.
 #' @param what `"nodes"` (default; one row per node) or `"summary"` (one row
@@ -226,7 +226,7 @@
 #'   member = c("a", "b", "c", "a", "d", "b", "d", "c", "d", "e"),
 #'   group  = c("g1", "g1", "g1", "g2", "g2", "g3", "g3", "g4", "g4", "g4")
 #' )
-#' hg <- group_hypergraph(groups, node = "member", hyperedge = "group")
+#' hg <- hypergraph_membership(groups, node = "member", hyperedge = "group")
 #' hg_transitivity(hg, type = c("projection", "extra_overlap"))
 #' hg_transitivity(hg, type = "two_node_union", what = "summary")
 #' @export

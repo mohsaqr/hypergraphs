@@ -227,8 +227,8 @@
 #' [text_hypergraph()] with documents as nodes, the communities are topics
 #' and the memberships the documents' topic shares.
 #'
-#' @param hg A hypergraphs `net_hg` ([text_hypergraph()], [group_hypergraph()],
-#'   [window_hypergraph()], ...).
+#' @param hg A hypergraphs `net_hg` ([text_hypergraph()], [hypergraph_membership()],
+#'   [hypergraph_window()], ...).
 #' @param k Number of communities, a whole number between 1 and the number of
 #'   nodes.
 #' @param assortative If `TRUE`, `w` is diagonal (communities interact only
@@ -261,7 +261,7 @@
 #'   \eqn{D} is the largest size in the data.
 #' @param edge_weights `NULL` or positive hyperedge weights \eqn{A_e}, one
 #'   per hyperedge or one recycled. `NULL` uses the window counts of a
-#'   [window_hypergraph()] and 1 otherwise. The incidence is read as binary:
+#'   [hypergraph_window()] and 1 otherwise. The incidence is read as binary:
 #'   the stored cell weights (word counts, tf-idf) do not enter the model.
 #' @param seed `NULL` (default: the current random stream) or a whole number
 #'   for the random starts; the caller's stream is restored on exit.

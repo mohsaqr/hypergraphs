@@ -8,7 +8,7 @@ planted_hg <- function(seed = 1) {
                    group = paste0("g", sample(60, 400, TRUE)))
   planted <- data.frame(actor = rep(c("x", "y"), 25),
                         group = rep(paste0("p", 1:25), each = 2))
-  group_hypergraph(rbind(bg, planted), node = "actor", hyperedge = "group")
+  hypergraph_membership(rbind(bg, planted), node = "actor", hyperedge = "group")
 }
 
 # Two hubs that each join 60 background hyperedges but never the same one:
@@ -19,7 +19,7 @@ avoiding_hubs_hg <- function(seed = 1) {
   edges <- lapply(seq_len(300), \(e) sample(background, 3))
   edges[1:60] <- lapply(edges[1:60], \(e) c(e, "h1"))
   edges[61:120] <- lapply(edges[61:120], \(e) c(e, "h2"))
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(node = unlist(edges),
                hyperedge = rep(sprintf("e%03d", seq_along(edges)),
                                lengths(edges))),
@@ -35,14 +35,14 @@ random_incidence_hg <- function(seed, n = 40L, n_edges = 1000L) {
   q <- stats::runif(n_edges, 0.03, 0.12)
   inc <- matrix(stats::rbinom(n * n_edges, 1L, outer(p, q)), n, n_edges)
   member <- which(inc == 1L, arr.ind = TRUE)
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(node = sprintf("n%02d", member[, "row"]),
                hyperedge = sprintf("e%04d", member[, "col"])),
     node = "node", hyperedge = "hyperedge")
 }
 
 star_hg <- function(leaves = 8L) {
-  group_hypergraph(
+  hypergraph_membership(
     data.frame(node = c(rbind("hub", paste0("l", seq_len(leaves)))),
                hyperedge = rep(paste0("e", seq_len(leaves)), each = 2L)),
     node = "node", hyperedge = "hyperedge")
@@ -175,7 +175,7 @@ test_that("the scored set is exactly the pairs that can be classified", {
              lapply(c("a", "b", "c", "d"), \(x) c("h2", x)),
              list(c("a", "b")))
   names(edges) <- sprintf("e%d", seq_along(edges))
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(node = unlist(edges),
                hyperedge = rep(names(edges), lengths(edges))),
     node = "node", hyperedge = "hyperedge")
@@ -276,7 +276,7 @@ test_that("hypa is invariant to relabelling and reordering the nodes", {
   set.seed(7)
   shuffle <- sample(nrow(member))
   map <- stats::setNames(paste0("N", sample(nrow(inc))), rownames(inc))
-  relabelled <- group_hypergraph(
+  relabelled <- hypergraph_membership(
     data.frame(node = unname(map[rownames(inc)[member[shuffle, "row"]]]),
                hyperedge = colnames(inc)[member[shuffle, "col"]]),
     node = "node", hyperedge = "hyperedge")
@@ -309,7 +309,7 @@ test_that("hypa rejects bad input by class", {
   expect_error(hypa(hg, order = 2L), class = bad)
   expect_error(hypa(hg, min_count = 10000L),
                class = "hypergraphs_empty_result")
-  singletons <- group_hypergraph(
+  singletons <- hypergraph_membership(
     data.frame(node = c("a", "b"), hyperedge = c("e1", "e2")),
     node = "node", hyperedge = "hyperedge")
   expect_error(hypa(singletons, min_count = 1L),

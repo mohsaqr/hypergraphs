@@ -3,10 +3,12 @@
 # pairwise edges. Foundation for higher-order analyses (centrality, walks,
 # contagion, public-goods games).
 
-#' Higher-order hypergraph from a network's clique structure
+#' Build a hypergraph from the cliques of a network
 #'
-#' Takes a network and produces a hypergraph by promoting k-cliques (k >= 3)
-#' to k-hyperedges. Each k-clique is independently included as a k-hyperedge
+#' @description
+#' `hypergraph(type = "cliques")`, or for short `hypergraph_cliques()`,
+#' builds a hypergraph from a pairwise network by promoting its k-cliques
+#' (k >= 3) to k-hyperedges. Each k-clique is independently included as a k-hyperedge
 #' with probability `p`. Optionally retains the underlying pairwise edges as
 #' 2-hyperedges. Foundation for higher-order analyses.
 #'
@@ -69,7 +71,7 @@
 #'               dimnames = list(people, people))
 #' diag(adj) <- 0
 #' adj <- (adj + t(adj)) > 0
-#' hg <- network_hypergraph(adj, p = 1, max_size = 3L)
+#' hg <- hypergraph_cliques(adj, p = 1, max_size = 3L)
 #' print(hg)
 #' summary(hg)
 #'
@@ -80,7 +82,7 @@
 #' \doi{10.3390/e22070744}
 #'
 #' @export
-network_hypergraph <- function(net,
+hypergraph_cliques <- function(net,
                               p = 1,
                               type = c("clique", "vr", "rips"),
                               include_pairwise = TRUE,
@@ -90,7 +92,7 @@ network_hypergraph <- function(net,
   type <- match.arg(type)
   if (type == "vr" || type == "rips") {
     .thg_bad_input(paste0(
-      "network_hypergraph() builds hyperedges from the cliques of a ",
+      "hypergraph_cliques() builds hyperedges from the cliques of a ",
       "network (type = \"clique\"). A Vietoris-Rips complex is built from ",
       "points or distances by simplicial(type = \"vr\")."))
   }
@@ -164,7 +166,7 @@ network_hypergraph <- function(net,
       n_hyperedges      = m,
       size_distribution = size_dist,
       params = list(
-        source           = "network_hypergraph",
+        source           = "hypergraph_cliques",
         type             = type,
         p                = p,
         include_pairwise = include_pairwise,
@@ -274,7 +276,7 @@ network_hypergraph <- function(net,
 #' @param n Number of rows of the default table to print. Default `10`.
 #' @param ... Additional arguments (ignored).
 #' @return The input `x` invisibly.
-#' @rdname network_hypergraph
+#' @rdname hypergraph_cliques
 #' @export
 print.net_hg <- function(x, n = 10L, ...) {
   sizes <- sub("^size_", "", names(x$size_distribution))
@@ -285,12 +287,18 @@ print.net_hg <- function(x, n = 10L, ...) {
                         paste(sprintf("%s: %d", sizes, x$size_distribution),
                               collapse = ", "))
               } else ""))
-  if (identical(x$params$source, "window_hypergraph")) {
+  if (identical(x$params$source, "hypergraph_window") &&
+      !is.null(x$params$mode)) {
+    cat(sprintf(
+      "Source: windows of rows, window = %d, %s (%d windows from %d sequences)\n",
+      x$params$window, x$params$mode,
+      x$params$n_windows, x$params$n_sequences))
+  } else if (identical(x$params$source, "hypergraph_window")) {
     cat(sprintf(
       "Source: windowed sequences, window = %d, step = %d (%d windows from %d sequences)\n",
       x$params$window, x$params$step,
       x$params$n_windows, x$params$n_sequences))
-  } else if (identical(x$params$source, "group_hypergraph")) {
+  } else if (identical(x$params$source, "hypergraph_membership")) {
     cat(sprintf("Source: group membership (node = %s, hyperedge = %s)\n",
                 x$params$node, x$params$hyperedge))
   } else if (identical(x$params$source, "clustered_sequences")) {
@@ -317,7 +325,7 @@ print.net_hg <- function(x, n = 10L, ...) {
     cat(sprintf("Source: random %s model\n", x$params$model))
   } else if (identical(x$params$source, "dual_hypergraph")) {
     cat("Source: dual of a hypergraph (nodes and hyperedges swapped)\n")
-  } else if (identical(x$params$source, "network_hypergraph")) {
+  } else if (identical(x$params$source, "hypergraph_cliques")) {
     cat(sprintf(
       "Source: network %ss (p = %.2f, include_pairwise = %s, max_size = %d)\n",
       x$params$type, x$params$p,
@@ -331,7 +339,7 @@ print.net_hg <- function(x, n = 10L, ...) {
 #'
 #' One row per hyperedge: its identifier, size (number of distinct member
 #' states), the member states, and its weight (for hypergraphs built by
-#' [window_hypergraph()], the number of windows collapsed into the
+#' [hypergraph_window()], the number of windows collapsed into the
 #' hyperedge; `NA` for the other constructors, whose hyperedges are
 #' unweighted).
 #'
@@ -343,13 +351,13 @@ print.net_hg <- function(x, n = 10L, ...) {
 #' @param what `"edges"` (default) for one row per hyperedge, `"nodes"`
 #'   for one row per node, or `"memberships"` for one row per node-in-
 #'   hyperedge cell of the incidence matrix. A hypergraph of clustered
-#'   sequences ([group_hypergraph()] on a clustering of sequences) also has
+#'   sequences ([hypergraph_membership()] on a clustering of sequences) also has
 #'   `"sets"` and `"state_counts"`. `"edge_data"` returns the per-hyperedge
 #'   attribute table a constructor attached.
 #' @return A data.frame. For `what = "edges"`, one row per hyperedge with
 #'   columns `hyperedge` (character id), `size` (integer), `members`
 #'   (the member nodes, comma separated), and, for a hypergraph of windows
-#'   ([window_hypergraph()]), `weight` (the number of windows with that
+#'   ([hypergraph_window()]), `weight` (the number of windows with that
 #'   member set). `sort_by` is `"size"`, or `"weight"` where it exists. For `what = "nodes"`, one row per node with columns `node`
 #'   and `degree` (the number of hyperedges it belongs to), plus `block`
 #'   for a hypergraph with planted blocks ([random_hypergraph()] with `type = "sbm"`); `sort_by =
@@ -370,7 +378,7 @@ print.net_hg <- function(x, n = 10L, ...) {
 #'   applied after any filter and after `sort_by`, so `sort_by` and
 #'   `top` compose. Default `NULL` returns every row.
 #' @examples
-#' hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c")), window = 2L)
+#' hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 #' hg_get(hg)
 #' hg_get(hg, sort_by = "weight")
 #' hg_get(hg, sort_by = "weight", top = 3)
@@ -395,7 +403,7 @@ hg_get.net_hg <- function(x, what = c("edges", "nodes", "memberships",
   if (what %in% c("sets", "state_counts")) {
     if (is.null(x$group_sizes)) {
       .thg_bad_input(sprintf(
-        "`what = \"%s\"` needs a hypergraph of clustered sequences (group_hypergraph() on a net_mmm, net_clustering or netobject_group)",
+        "`what = \"%s\"` needs a hypergraph of clustered sequences (hypergraph_membership() on a net_mmm, net_clustering or netobject_group)",
         what))
     }
     sequences <- stats::setNames(x$group_sizes$sequences, x$group_sizes$group)
@@ -492,15 +500,20 @@ hg_get.net_hg <- function(x, what = c("edges", "nodes", "memberships",
 }
 
 #' @return A data.frame, one row per node: `node`, `degree` (the number of
-#'   hyperedges the node belongs to), returned invisibly: `summary(x)`
+#'   hyperedges the node belongs to), returned invisibly. The printed
+#'   summary gives the number of nodes, of hyperedges and of distinct sets
+#'   of nodes among them, and the mean and largest size: `summary(x)`
 #'   prints the summary and nothing else; assign the result to keep the table.
-#' @rdname network_hypergraph
+#' @rdname hypergraph_cliques
 #' @export
 summary.net_hg <- function(object, ...) {
   he_sizes <- vapply(object$hyperedges, length, integer(1L))
   cat("Hypergraph summary\n")
   cat(sprintf("  Nodes:         %d\n", object$n_nodes))
   cat(sprintf("  Hyperedges:    %d\n", object$n_hyperedges))
+  # hyperedges holding the same set of nodes count once here
+  cat(sprintf("  Distinct sets: %d\n",
+              length(.hg_distinct_sets(object)$sets)))
   if (length(he_sizes)) {
     cat(sprintf("  Mean size:     %.2f\n", mean(he_sizes)))
     cat(sprintf("  Max size:      %d\n", max(he_sizes)))

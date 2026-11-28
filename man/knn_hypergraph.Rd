@@ -17,7 +17,7 @@ and \code{nrow(embeddings) - 1}; a fraction is refused, not truncated.}
 \item{weight}{\code{"cosine"} (default) or \code{"binary"}.}
 }
 \value{
-A \code{net_hg} (from \code{\link[=group_hypergraph]{group_hypergraph()}}) with one
+A \code{net_hg} (from \code{\link[=hypergraph_membership]{hypergraph_membership()}}) with one
 hyperedge per item, each of size \code{k + 1}, plus a \code{knn} field recording
 \code{k} and the weighting. Accepted by \code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_centrality]{hg_centrality()}},
 \code{\link[=hg_cluster]{hg_cluster()}}, and \code{\link[=hg_classify]{hg_classify()}}.

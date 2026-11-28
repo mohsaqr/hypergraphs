@@ -1,0 +1,491 @@
+---
+title: "Membership hypergraphs"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Membership hypergraphs}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
+                      fig.height = 6, out.width = "100%", dpi = 150)
+```
+
+Membership data record which nodes belong to which group: the authors of a
+paper, the members of a team, the events of a problem step. Each group is
+one hyperedge, and the hyperedge holds all of its members at once. A step in
+which a child answers wrongly, receives a hint and then answers rightly is
+one hyperedge of those states. A pairwise network of the same data replaces
+the step by the pairs of its states, so it records that a hint occurred
+with a wrong answer and with a right answer, and loses that the three
+occurred in one step.
+
+The data are a data frame in long format, with one row per member of a
+group. One column names the member, and another names the group it belongs
+to. The groups can have any size, and a member can belong to any number of
+groups.
+
+This tutorial builds the hypergraph of the steps of an AI-tutoring event log
+and analyses it in the order of a network analysis: description, plotting,
+the structure that exceeds chance, the importance of each state, the
+comparison of two groups of children, communities and the pairwise network.
+
+## Data
+
+The examples use `tutor_events`, a simulated event log of 200 children
+working through mathematics skills with an AI tutor. In each problem step a
+child attempts an answer, the platform marks it right or wrong, and the
+tutor responds: it praises a right answer, and after a wrong one it gives a
+hint, asks a question, gives an order, disproves the answer or reassures the
+child, and may offer to skip the step. The step ends with a right answer or
+when the child quits. Each row is one event, and the columns `vocabulary`
+and `age` describe the child.
+
+```{r data}
+library(hypergraphs)
+head(tutor_events)
+```
+
+## Building the hypergraph
+
+The states are the nodes, and each step is the hyperedge of the states that
+occur in it. A state that occurs twice in a step counts once.
+
+```{r steps}
+steps <- hypergraph(tutor_events, type = "membership", node = "event",
+                    hyperedge = "step")
+steps
+```
+
+`hypergraph_membership()` builds the same hypergraph and takes the same
+arguments without `type`.
+
+```{r alias}
+same_steps <- hypergraph_membership(tutor_events, node = "event",
+                                    hyperedge = "step")
+identical(same_steps, steps)
+```
+
+## Describing the hypergraph
+
+The summary gives the number of nodes and hyperedges, the density of the
+incidence matrix, the mean size of a hyperedge and the share of pairs of
+nodes that occur together in at least one hyperedge.
+
+```{r summary}
+step_summary <- hg_measures(steps, what = "summary")
+step_summary
+```
+
+A step holds 3.9 states on average, and 96% of the pairs of states occur
+together in some step. The size of a hyperedge is the number of states in a
+step.
+
+```{r sizes}
+step_sizes <- hg_measures(steps, what = "distribution", measure = "size")
+step_sizes
+```
+
+The 5,230 steps of size three are steps solved at the first attempt
+(`Attempt`, `Right`, `Praise`). The larger steps hold at least one wrong
+answer and the tutor's response to it. The figure plots the share of steps
+of each size or larger, on a log scale.
+
+```{r sizes-plot, fig.height = 4.5}
+plot(step_sizes)
+```
+
+The degree of a state is the number of steps in which it occurs.
+
+```{r degree}
+state_degree <- hg_get(steps, what = "nodes", sort_by = "degree")
+state_degree
+```
+
+Every step holds an attempt, 2,120 steps hold a wrong answer, and a child
+quits 334 steps. The figure plots the share of states with each degree or
+larger.
+
+```{r degree-plot, fig.height = 4.5}
+degree_distribution <- hg_measures(steps, what = "distribution",
+                                   measure = "hyperdegree")
+plot(degree_distribution)
+```
+
+## Plotting the hypergraph
+
+The figure plots the whole hypergraph. Steps with the same set of states
+are drawn once, so the 7,350 steps become one region for each distinct set,
+coloured by the number of steps with that set.
+
+```{r whole-plot, fig.width = 9, fig.height = 8}
+plot(steps)
+```
+
+The regions overlap where sets share states, and every set holds
+`Attempt`. The most frequent sets are easier to read on their own.
+Counting each distinct set of states, and keeping the eight most frequent,
+gives the ways in which steps recur. The share is the count divided by the
+number of steps.
+
+```{r sets}
+step_sets <- hypergraph(tutor_events, type = "membership", node = "event",
+                        hyperedge = "step", top = 8)
+frequent_steps <- hg_get(step_sets, what = "sets")
+frequent_steps
+```
+
+The first set is the step solved at once. The next four are steps with a
+wrong answer that end rightly after a hint or an order, with or without a
+question. The sixth and eighth sets hold `Quit`: the tutor offers to skip
+the step, reassures the child, and the child leaves without a right answer.
+
+The figure plots the eight sets as hyperedges. Each set is a region drawn
+around its states and coloured by the number of steps with that set, and
+each state is a dot sized by the number of steps in which it occurs.
+
+```{r sets-plot, fig.width = 9, fig.height = 8}
+plot(step_sets)
+```
+
+The dismantled view plots each set in its own panel, with the states of
+the set on a circle and the set drawn as a region around them. The panels
+run in order of the number of steps with the set, from the step solved at
+once to the steps a child quits.
+
+```{r sets-dismantled, fig.width = 11, fig.height = 7}
+plot(step_sets, dismantled = TRUE, ncol = 4)
+```
+
+The incidence view plots the sets as the columns of a matrix of states: the
+dots of a column are the states of one set, the bar above it is the number
+of steps with that set, and the bar beside each state is the number of sets
+that hold it.
+
+```{r sets-incidence, fig.height = 4.5}
+plot(step_sets, type = "incidence")
+```
+
+## Pairs of states beyond chance
+
+Two states that occur in many steps occur together in many steps by chance
+alone. The hypergeometric test of LaRock et al. (2020) compares the number
+of steps that hold both states of a pair with the number expected when
+every state keeps its total co-occurrence and the states are paired at
+random. A ratio above one marks a pair that occurs together more often
+than this null predicts, and a ratio below one a pair that occurs together
+less often. The p-values are adjusted for the 55 pairs with the method of
+Benjamini and Hochberg (1995).
+
+```{r pairs}
+state_pairs <- hypa(steps, p_adjust = "BH")
+state_pairs
+```
+
+The strongest over-represented pairs are `Quit`, `SkipOffer` and
+`Reassure`, each pair about seven times more frequent than expected: the
+tutor's offer to skip and its reassurance belong to the steps a child
+leaves. `Hint` occurs with `Wrong` 1.8 times more often than expected.
+`Quit` never occurs with `Right` or `Praise`, against about 451 expected
+steps each, so a step ends either way and never both.
+
+## Importance of the states
+
+Centrality measures rank the states by their position in the hypergraph.
+The clique eigenvector centrality is the eigenvector centrality of the
+weighted pairwise network of the hypergraph (Benson 2019). The PageRank of a
+state is its share of time in a random walk that moves from a state to a
+step that holds it and from the step to one of its states (Chitra and
+Raphael 2019).
+
+```{r centrality}
+state_centrality <- hg_centrality(steps, type = c("clique", "pagerank"),
+                                  sort_by = "pagerank")
+state_centrality
+```
+
+```{r centrality-plot, fig.height = 5}
+cograph::plot_centrality(state_centrality)
+```
+
+`Attempt`, `Right` and `Praise` share the top of both rankings, since
+nearly every step holds them. Among the tutor's responses `Hint` ranks
+first, then `Question` and `Order`.
+
+The degree assortativity measures whether states of high degree share steps
+with states of high degree (Chodrow 2020). Its value lies between -1 and 1.
+
+```{r assortativity}
+step_assortativity <- hg_assortativity(steps)
+step_assortativity
+```
+
+The positive value shows that the frequent states tend to occur in the same
+steps, as `Attempt`, `Right` and `Praise` do.
+
+## Repetition beyond chance
+
+A whole hypergraph can be compared with random hypergraphs of the same
+margins. The swap null keeps the number of steps that hold each state and
+the number of states in each step, and exchanges states between steps by
+checkerboard swaps (Gotelli 2000). The mean Jaccard similarity of pairs of
+steps measures how much their sets of states overlap, and the number of
+repeated hyperedges counts the steps whose set already occurred in an
+earlier step. The test is run with 99 draws of the null.
+
+```{r null}
+step_null <- hg_null_test(steps, statistic = c("avg_jaccard",
+                                               "repeated_edges"),
+                          n = 99, seed = 2026)
+step_null
+```
+
+Both statistics lie above every draw of the null. The steps repeat a few
+compositions far more often than random steps with the same states and
+sizes would.
+
+## Comparing groups of children
+
+The column `vocabulary` marks each child's vocabulary score as high or low.
+The comparison computes the degree, clique and PageRank centrality of each
+state in the steps of each group and tests the difference by permuting the
+groups across children, since the steps of one child are not independent.
+The intervals are percentile intervals of a bootstrap that resamples
+children, and the p-values are adjusted with the method of Benjamini and
+Hochberg (1995).
+
+```{r compare}
+by_vocabulary <- hg_compare(steps, group = "vocabulary", cluster = "child",
+                            n_perm = 199, n_boot = 199, seed = 2026)
+vocabulary_differences <- hg_get(by_vocabulary, significant = TRUE,
+                                 sort_by = "abs_diff", top = 10)
+vocabulary_differences
+```
+
+```{r compare-plot, fig.height = 6}
+plot(by_vocabulary)
+```
+
+In the steps of children with a low vocabulary score `Hint`, `Wrong` and
+`Question` occur more often, and `Right` and `Praise` less often. The
+degree of `Hint` is the share of a group's steps that hold a hint, 16% for
+the high group against 29% for the low group.
+
+The frequent steps of each group show the same difference in the sets
+themselves. With `group`, the sets are counted within each value of
+`vocabulary`, and a bar above a column of the incidence view is the share
+of the group's steps with that set.
+
+```{r group-sets}
+group_sets <- hypergraph(tutor_events, type = "membership", node = "event",
+                         hyperedge = "step", group = "vocabulary", top = 5)
+group_sets
+```
+
+```{r group-incidence, fig.height = 4.5}
+plot(group_sets, type = "incidence", color_by = "group",
+     legend_title = "Vocabulary")
+```
+
+The five sets of each group are nested: all of them hold `Attempt`,
+`Praise` and `Right`, four of them add `Wrong`, and the rest differ by
+`Hint`, `Order` or `Question`. The fan layout draws this nesting. The states
+held by every set form the base row, each row above holds states of fewer
+sets, and a state points to the side of the sets that hold it, so that each
+set opens upwards from the base (Sugiyama et al. 1981). The outline of the
+most frequent set is solid, and the rarer sets are dashed, then dotted.
+
+```{r group-high, fig.width = 10, fig.height = 7.5}
+plot(group_sets, group = "high", layout = "fan", linetype_by = "count")
+```
+
+```{r group-low, fig.width = 10, fig.height = 7.5}
+plot(group_sets, group = "low", layout = "fan", linetype_by = "count")
+```
+
+## Communities of states
+
+Infomap groups the nodes of a network into communities that a random walk
+tends to stay within (Rosvall and Bergstrom 2008). Here it runs on the
+pairwise network of the hypergraph, and the result is the medoid partition
+of ten runs.
+
+```{r communities}
+state_communities <- hg_communities(steps, n_runs = 10)
+state_communities
+```
+
+The 11 states form one community. Every state shares steps with `Attempt`,
+`Right` and `Praise`, so the random walk has no region to stay within. The
+figure plots the network the communities were found on, with each
+community drawn as a shaded region around its states.
+
+```{r communities-plot, fig.width = 8, fig.height = 7, results = "hide"}
+plot(state_communities)
+```
+
+## The pairwise network
+
+The pairwise network connects two states when a step holds both, weighted
+by the number of such steps. A step with six states adds fifteen edges, and
+the network keeps no record of which pairs came from the same step.
+
+```{r pairwise}
+state_network <- pairwise_network(steps)
+state_network
+```
+
+The plot places the states on an oval, ordered so that states that share
+many steps sit next to each other, and the width of an edge grows with the
+number of steps the pair shares.
+
+```{r pairwise-plot, fig.width = 9, fig.height = 8}
+plot(state_network)
+```
+
+The heatmap plots the same weights as a matrix, one cell for each pair of
+states.
+
+```{r pairwise-heatmap, fig.width = 8, fig.height = 7}
+cograph::plot_heatmap(state_network)
+```
+
+In the network `Hint` is connected to both `Right` and `Quit`, and the
+1,295 steps that hold `Hint` and `Right` are most of the 1,564 steps with a
+hint. The network does not show what else those steps hold. The frequent
+sets do: a hint leads to a right answer with or without a question, and the
+sets that hold `Quit` also hold `SkipOffer` and `Reassure`.
+
+## The simplicial complex of the states
+
+A hypergraph can be read as a simplicial complex by closing it under
+subsets: each distinct set of states held by a step becomes a simplex, and
+so does every subset of it (Battiston et al. 2020). The complex then holds
+a group of states only when some step held them all. A complex built from
+the pairwise network would hold every group whose pairs all share steps,
+whether or not a step held the whole group. The f-vector counts the
+simplices of each dimension, a simplex of dimension k holding k + 1
+states, and the Betti numbers count the connected components (dimension 0)
+and the holes of each higher dimension.
+
+```{r simplicial}
+state_complex <- simplicial(steps)
+state_complex
+```
+
+The 7,350 steps hold 37 distinct sets of states, and their closure has
+1,183 simplices up to dimension 8. It is one component with no holes.
+
+The four panels plot the f-vector, the Betti numbers, the simplicial degree
+of each state, which is the number of simplices of dimension one or more
+that hold it, and that degree split by dimension. The simplicial degree is
+a higher-order centrality: a state counts once for every group of states
+it belongs to, where the degree of the pairwise network counts its
+partners only (Serrano and Gómez 2020).
+
+```{r simplicial-plot, fig.width = 11, fig.height = 8}
+plot(state_complex, type = "summary")
+```
+
+The complex has four maximal simplices, each of nine states, and each is
+held by between one and five steps. Most of the simplices are faces of
+these four rare steps, so the simplicial degree of the complex mostly
+reflects which states those steps hold. Keeping only the sets of states
+held by at least 20 steps removes them.
+
+```{r simplicial-frequent}
+frequent_complex <- simplicial(steps, min_count = 20)
+frequent_complex
+```
+
+```{r simplicial-degree}
+state_degree <- hg_degree(frequent_complex)
+state_degree
+```
+
+`Attempt`, `Hint`, `Question` and `Wrong` have the highest simplicial
+degree, and `Right` and `Praise` the lowest, although they lead the
+eigenvector and PageRank rankings. The 5,230 steps solved at the first
+attempt all hold the same three states, which make one simplex however
+often they occur. A wrong answer, a hint and a question occur in many
+different sets of states, the sets of the steps that go wrong.
+
+## Persistence across counts
+
+The cut-off of 20 steps is one choice among many. Persistent homology
+follows the complex over every cut-off, from the set held by the most
+steps down to the sets held by one step. It records the count at which each
+component or hole appears (its birth) and the count at which it merges into
+another (its death) (Edelsbrunner et al. 2002; Zomorodian and Carlsson
+2005). Read this way, the counts of the sets form a filtration of the
+complex (Petri et al. 2013). The Betti curve plots the number of
+components and holes at each count, and the persistence diagram plots the
+birth and death of each feature.
+
+```{r homology}
+state_homology <- hg_homology(state_complex)
+state_homology
+```
+
+```{r homology-plot, fig.width = 11, fig.height = 6}
+plot(state_homology)
+```
+
+Every feature is a component. At 5,230 steps the complex holds `Attempt`,
+`Right` and `Praise` together, and every other state is a component of its
+own. The other states join as the count falls: `Hint`, `Question` and
+`Wrong` at 549 steps, `Order` at 294, `Quit`, `Reassure` and `SkipOffer` at
+114, and `Disprove` at 108. The component that never dies is plotted with
+death 0. No hole appears at any count, so the absence of holes holds for
+every choice of `min_count`.
+
+## References
+
+Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M., Patania,
+A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
+interactions: Structure and dynamics. *Physics Reports*, 874, 1–92.
+
+Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate:
+a practical and powerful approach to multiple testing. *Journal of the Royal
+Statistical Society B*, 57(1), 289–300.
+
+Benson, A. R. (2019). Three hypergraph eigenvector centralities. *SIAM
+Journal on Mathematics of Data Science*, 1(2), 293–312.
+
+Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
+edge-dependent vertex weights. *Proceedings of the 36th International
+Conference on Machine Learning*, PMLR 97, 1172–1181.
+
+Chodrow, P. S. (2020). Configuration models of random hypergraphs. *Journal
+of Complex Networks*, 8(3), cnaa018.
+
+Edelsbrunner, H., Letscher, D., & Zomorodian, A. (2002). Topological
+persistence and simplification. *Discrete & Computational Geometry*, 28(4),
+511–533.
+
+Gotelli, N. J. (2000). Null model analysis of species co-occurrence
+patterns. *Ecology*, 81(9), 2606–2621.
+
+LaRock, T., Nanumyan, V., Scholtes, I., Casiraghi, G., Eliassi-Rad, T., &
+Schweitzer, F. (2020). HYPA: Efficient detection of path anomalies in time
+series data on networks. *Proceedings of the SIAM International Conference
+on Data Mining*, 460–468.
+
+Petri, G., Scolamiero, M., Donato, I., & Vaccarino, F. (2013).
+Topological strata of weighted complex networks. *PLoS ONE*, 8(6), e66506.
+
+Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
+networks reveal community structure. *Proceedings of the National Academy of
+Sciences*, 105(4), 1118–1123.
+
+Serrano, D. H., & Gómez, D. S. (2020). Centrality measures in simplicial
+complexes: Applications of topological data analysis to network science.
+*Applied Mathematics and Computation*, 382, 125331.
+
+Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
+understanding of hierarchical system structures. *IEEE Transactions on
+Systems, Man, and Cybernetics*, 11(2), 109–125.
+
+Zomorodian, A., & Carlsson, G. (2005). Computing persistent homology.
+*Discrete & Computational Geometry*, 33(2), 249–274.

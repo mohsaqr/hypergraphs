@@ -88,7 +88,7 @@ test_that("hg_cocluster refuses a k its singular vectors cannot embed (TXT-05)",
   one_word <- text_hypergraph(c(a = "apple", b = "apple", c = "apple"))
   expect_error(hg_cocluster(one_word, k = 2, seed = 1),
                class = "hypergraphs_bad_input")
-  one_doc <- group_hypergraph(data.frame(node = "a", hyperedge = c("x", "y", "z")),
+  one_doc <- hypergraph_membership(data.frame(node = "a", hyperedge = c("x", "y", "z")),
                               node = "node", hyperedge = "hyperedge")
   expect_error(hg_cocluster(one_doc, k = 2, seed = 1),
                class = "hypergraphs_bad_input")

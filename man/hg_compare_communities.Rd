@@ -68,7 +68,7 @@ dat <- data.frame(
   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
   edge = rep(paste0("e", 1:4), each = 3)
 )
-h <- group_hypergraph(dat, node = "member", hyperedge = "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 if (requireNamespace("igraph", quietly = TRUE)) {
   multi <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
   binary <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2,

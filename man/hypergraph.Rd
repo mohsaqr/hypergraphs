@@ -2,81 +2,105 @@
 % Please edit documentation in R/hypergraph_main.R
 \name{hypergraph}
 \alias{hypergraph}
-\title{Build a hypergraph from any input}
+\title{Build a hypergraph}
 \usage{
-hypergraph(data, ...)
+hypergraph(data, type = NULL, ...)
 }
 \arguments{
-\item{data}{The input: a data frame, a list of sequences, a network, a
-topic model or a clustering of sequences.}
+\item{data}{The input: a data frame; a list of sequences, each a character
+vector; a network (a weight matrix, a sparse matrix, a \code{netobject}, a
+\code{cograph_network} or a \code{tna} model); a topic model from \code{\link[=hg_topics]{hg_topics()}}; or
+a clustering of sequences (\code{net_clustering}, \code{net_mmm},
+\code{netobject_group}). Any other class raises \code{hypergraphs_bad_input}.}
 
-\item{...}{Arguments of the constructor that the input selects.}
+\item{type}{What the hyperedges are. Each type has its own page with its
+arguments:
+\tabular{lll}{
+\code{"membership"} \tab each value of a column binds the nodes of its
+rows, such as the authors of a paper \tab see
+\code{\link[=hypergraph_membership]{hypergraph_membership()}} for details \cr
+\code{"temporal"} \tab membership with a time on each hyperedge \tab see
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}} for details \cr
+\code{"window"} \tab consecutive events, or coded messages, in windows
+\tab see \code{\link[=hypergraph_window]{hypergraph_window()}} for details \cr
+\code{"cliques"} \tab the cliques of a pairwise network \tab see
+\code{\link[=hypergraph_cliques]{hypergraph_cliques()}} for details \cr
+}
+Default \code{NULL} reads the type from the input and the arguments given: a
+network is \code{"cliques"} and a list of sequences \code{"window"}; a data frame
+is \code{"window"} with \code{window} or \code{codes}, \code{"temporal"} with \code{time},
+\code{start} or \code{end}, and \code{"membership"} otherwise. Event data named with
+\code{action} and \code{session} (or \code{actor}) are membership data: the states of
+each session form one hyperedge. A topic model or a clustering of sequences is
+\code{"membership"}. A type the input cannot be built as raises
+\code{hypergraphs_bad_input}.}
+
+\item{...}{The arguments of the type, by name, as listed on its page, such
+as \code{node} and \code{hyperedge}, \code{action} and \code{session}, or \code{codes} and
+\code{window}.}
 }
 \value{
-A \code{net_hg} object (a \code{net_temporal_hypergraph} for data with a
-clock), identical to the result of the constructor called directly.
+A \code{net_hg} (a \code{net_temporal_hypergraph} for data with a time),
+identical to the result of the type's function, such as
+\code{\link[=hypergraph_membership]{hypergraph_membership()}}.
 }
 \description{
-\code{hypergraph()} is the main constructor of the package. It reads the
-input and builds the hypergraph the input describes, through the
-constructor of that kind of data. A data frame is read in one of three
-formats, each with its own argument names, and the format is recognised
-from the arguments given:
-}
-\details{
-\itemize{
-\item \strong{Membership data} name a \code{node} and a \code{hyperedge} (or \code{from} and \code{to}
-for an edge list): every value of \code{hyperedge} becomes a hyperedge of the
-nodes it holds (\code{\link[=group_hypergraph]{group_hypergraph()}}). With \code{time}, \code{start} or \code{end} the
-hyperedges carry a clock (\code{\link[=temporal_hypergraph]{temporal_hypergraph()}}).
-\item \strong{Event data} name an \code{action}, the column of what happened, with the
-\code{session} and \code{actor} it belongs to, in the vocabulary of the memory
-family. Without \code{window}, the actions of each session become one
-hyperedge; a session is read within its actor when both are given, and
-with \code{actor} alone each actor's actions become one hyperedge. With
-\code{window}, every window of consecutive actions within an actor becomes a
-hyperedge (\code{\link[=window_hypergraph]{window_hypergraph()}}), ordered by \code{time}.
-\item With \code{group}, \code{top} or \code{min_share}, the sets of either format are
-counted and the most frequent become hyperedges; \code{group} names the
-comparison variable within whose values the sets are counted.
-A whole-number \code{top} keeps that many sets; a fraction such as
-\code{top = 0.95} keeps sets covering at least 95\% of eligible transactions.
-}
+\code{hypergraph()} builds a hypergraph from a data frame, a list of sequences,
+a network or a fitted model, and returns a \code{net_hg}, the object every
+\verb{hg_*()} verb reads. A hyperedge binds any number of nodes at once: the
+authors of a paper, the codes of a chat message, the states of a window of
+a sequence. The arguments given declare what the nodes and the hyperedges
+are; column names are never read as roles.
 
-A list of sequences is read as event data with \code{window}. A network, as a
-weight matrix, a sparse matrix, a \code{netobject}, a \code{cograph_network} or a
-\code{tna} model, has its cliques promoted to hyperedges
-(\code{\link[=network_hypergraph]{network_hypergraph()}}); with \code{window}, a model object built from
-sequences is read as sequences instead. A topic model fitted by \code{\link[=hg_topics]{hg_topics()}}, or a clustering of
-sequences, becomes the hypergraph of its frequent sets
-(\code{\link[=group_hypergraph]{group_hypergraph()}}).
-
-Every argument in \code{...} is passed to that constructor, whose
-documentation describes it, and the result is the constructor's own.
+Each type of hypergraph has its own arguments, given here by name and
+described on the page of its type, as in
+\code{hypergraph(authorships, type = "membership", node = "author", hyperedge = "paper")}. The result is that type's result. Print it for an
+overview; \code{\link[=hg_get]{hg_get()}} returns one row per hyperedge, node or membership,
+and \code{plot()} plots the hyperedges.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} for an input of a class no constructor reads,
-naming the class; for event data given a clock without \code{window}, since the
-set of a session has no order; and the conditions of the constructor
-called.
+\code{hypergraphs_bad_input} for an input of another class, for event data
+given \code{time} without \code{window} (the states of a session form an unordered
+set), and the conditions of the constructor called.
 }
 
 \examples{
-meetings <- data.frame(
-  person = c("Alice", "Bob", "Carol", "Alice", "Bob", "Dave", "Eve"),
-  meeting = c("m1", "m1", "m1", "m2", "m2", "m3", "m3"))
-hypergraph(meetings, node = "person", hyperedge = "meeting")
+# Each paper binds its authors
+authorships <- data.frame(
+  paper = c("p1", "p1", "p1", "p2", "p2", "p3", "p3", "p3", "p3"),
+  author = c("Ana", "Ben", "Cai", "Ana", "Dee", "Ben", "Cai", "Dee", "Eli"))
+papers <- hypergraph(authorships, type = "membership", node = "author",
+                     hyperedge = "paper")
+papers
 
+# The same papers, with the authors of a paper in one cell
+records <- data.frame(
+  paper = c("p1", "p2", "p3"),
+  authors = c("Ana; Ben; Cai", "Ana; Dee", "Ben; Cai; Dee; Eli"))
+hypergraph(records, node = "authors", hyperedge = "paper", separator = ";")
+
+# Events: the pages of each visit form one hyperedge
 visits <- data.frame(
   user = c("u1", "u1", "u1", "u1", "u2", "u2"),
   visit = c(1, 1, 2, 2, 1, 1),
   page = c("home", "cart", "home", "help", "home", "cart"))
 hypergraph(visits, action = "page", actor = "user", session = "visit")
 
+# Coded messages: the codes of two consecutive messages form one hyperedge
+chat <- data.frame(
+  group = c("g1", "g1", "g1", "g1", "g2", "g2"),
+  sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") + c(0, 60, 90, 200, 0, 30),
+  plan = c(1, 0, 1, 0, 1, 0), monitor = c(1, 1, 0, 0, 0, 1),
+  emotion = c(0, 0, 1, 1, 0, 1))
+hypergraph(chat, codes = c("plan", "monitor", "emotion"), actor = "group",
+           time = "sent", window = 2)
+
+# Sequences: the states of two consecutive positions form one hyperedge
 sessions <- list(c("a", "b", "c", "a"), c("b", "c", "d"))
 hypergraph(sessions, window = 2)
 
+# A network: its edges and its triangle become hyperedges
 weights <- matrix(c(0, 1, 1, 1, 0, 1, 1, 1, 0), 3, 3,
                   dimnames = list(c("x", "y", "z"), c("x", "y", "z")))
 hypergraph(weights)
@@ -88,7 +112,6 @@ interactions: Structure and dynamics. \emph{Physics Reports}, 874, 1-92.
 \doi{10.1016/j.physrep.2020.05.004}
 }
 \seealso{
-\code{\link[=group_hypergraph]{group_hypergraph()}}, \code{\link[=window_hypergraph]{window_hypergraph()}},
-\code{\link[=temporal_hypergraph]{temporal_hypergraph()}}, \code{\link[=network_hypergraph]{network_hypergraph()}}, \code{\link[=text_hypergraph]{text_hypergraph()}}
-for a corpus.
+\code{\link[=text_hypergraph]{text_hypergraph()}} for a corpus; \code{\link[=pairwise_network]{pairwise_network()}} for the
+pairwise network of a hypergraph.
 }

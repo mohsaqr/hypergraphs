@@ -39,7 +39,7 @@ to a word of the same meaning, similar events are merged, and learner and
 skill identifiers are removed. Rebuilt by \code{data-raw/tutoring_events.R}.
 }
 \examples{
-step_sets <- group_hypergraph(tutoring_events, node = "event",
+step_sets <- hypergraph_membership(tutoring_events, node = "event",
                               hyperedge = "trial", group = "outcome", top = 4)
 step_sets
 }

@@ -10,7 +10,7 @@
                 "m4", "m4", "m4", "m5", "m5"),
     stringsAsFactors = FALSE
   )
-  group_hypergraph(events, node = "person", hyperedge = "meeting")
+  hypergraph_membership(events, node = "person", hyperedge = "meeting")
 }
 
 # Small weighted hypergraph (EDVW cells) - connected
@@ -22,7 +22,7 @@
     hours = c(2, 1, 1, 3, 2, 1, 2, 2, 4, 1, 1),
     stringsAsFactors = FALSE
   )
-  group_hypergraph(events, node = "person", hyperedge = "meeting",
+  hypergraph_membership(events, node = "person", hyperedge = "meeting",
                    weight = "hours")
 }
 
@@ -36,7 +36,7 @@ test_that("zhou Laplacian equals the paper formula on a hand-computed case", {
   # Theta_aa = Theta_ab = Theta_bb = (1/2 + 2/3) / 3 = 7/18,
   # Theta_ac = Theta_bc = (2/3) / sqrt(6), Theta_cc = (2/3) / 2 = 1/3,
   # so L = I - Theta has 11/18, -7/18, -2 / (3 sqrt(6)) and 2/3.
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(node = c("a", "b", "a", "b", "c"),
                edge = c("e1", "e1", "e2", "e2", "e2")),
     node = "node", hyperedge = "edge")
@@ -255,7 +255,7 @@ test_that("disconnected hypergraphs raise a classed condition", {
   events <- data.frame(person = c("a", "b", "c", "d"),
                        meeting = c("m1", "m1", "m2", "m2"),
                        stringsAsFactors = FALSE)
-  hg <- group_hypergraph(events, node = "person", hyperedge = "meeting")
+  hg <- hypergraph_membership(events, node = "person", hyperedge = "meeting")
   expect_error(hg_laplacian(hg),
                class = "hypergraphs_hypergraph_disconnected")
   expect_error(.hg_cluster_fit(hg, k = 2),
@@ -390,9 +390,9 @@ test_that("A05: hg_laplacian on a sparse hypergraph equals the dense one", {
     hyperedge = c("X", "X", "Y", "Y", "Z", "Z", "W", "W"),
     hours = c(2, 1, 3, 1, 2, 2, 1, 4)
   )
-  dense <- group_hypergraph(long, node = "node", hyperedge = "hyperedge",
+  dense <- hypergraph_membership(long, node = "node", hyperedge = "hyperedge",
                             weight = "hours")
-  sparse <- group_hypergraph(long, node = "node", hyperedge = "hyperedge",
+  sparse <- hypergraph_membership(long, node = "node", hyperedge = "hyperedge",
                              weight = "hours", sparse = TRUE)
   lapply(list(NULL, c(1, 2, 3, 4)), \(w) lapply(c("zhou", "random_walk"),
     \(ty) {
@@ -411,7 +411,7 @@ test_that("A05: hg_laplacian on a sparse hypergraph equals the dense one", {
   split_long <- data.frame(node = c("a", "b", "c", "d"),
                            hyperedge = c("X", "X", "Y", "Y"))
   expect_error(
-    hg_laplacian(group_hypergraph(split_long, node = "node",
+    hg_laplacian(hypergraph_membership(split_long, node = "node",
                                   hyperedge = "hyperedge", sparse = TRUE)),
     class = "hypergraphs_hypergraph_disconnected"
   )
@@ -440,7 +440,7 @@ test_that("dense-only engines refuse sparse input with a classed condition", {
     node = c("a", "b", "b", "c", "c", "d", "a", "d"),
     hyperedge = c("X", "X", "Y", "Y", "Z", "Z", "W", "W")
   )
-  sparse <- group_hypergraph(long, node = "node", hyperedge = "hyperedge",
+  sparse <- hypergraph_membership(long, node = "node", hyperedge = "hyperedge",
                              sparse = TRUE)
   expect_error(.hg_cluster_fit(sparse, k = 2),
                class = "hypergraphs_sparse_unsupported")
@@ -472,8 +472,8 @@ test_that("A16: the embedding plot builds for more than nine clusters", {
 test_that("hg_cluster() warns when the spectrum does not identify k clusters", {
   d <- data.frame(node = c("a", "b", "c", "c", "d", "e"),
                   hyperedge = c(1, 1, 1, 2, 2, 2))
-  dense <- group_hypergraph(d, node = "node", hyperedge = "hyperedge")
-  sparse <- group_hypergraph(d, node = "node", hyperedge = "hyperedge",
+  dense <- hypergraph_membership(d, node = "node", hyperedge = "hyperedge")
+  sparse <- hypergraph_membership(d, node = "node", hyperedge = "hyperedge",
                              sparse = TRUE)
   # eigenvalues 0, 1/3, 1, 1, 1: the third and fourth coincide
   values <- hg_cluster(dense, k = 2, what = "eigenvalues")$value
@@ -496,7 +496,7 @@ test_that("hg_cluster() warns when the spectrum does not identify k clusters", {
              "e", "f", "g", "f", "g", "h", "e", "g", "h"),
     edge = c(rep("x1", 3), rep("x2", 2), rep("x3", 3), rep("y1", 3),
              rep("y2", 3), rep("y3", 3), rep("y4", 3)))
-  group_hypergraph(d, node = "node", hyperedge = "edge", sparse = sparse)
+  hypergraph_membership(d, node = "node", hyperedge = "edge", sparse = sparse)
 }
 
 test_that("the Laplacian matches Zhou et al. (2007) written out by hand", {
@@ -515,7 +515,7 @@ test_that("the Laplacian matches Zhou et al. (2007) written out by hand", {
 
 test_that("spectral contracts raise hypergraphs_bad_input, not simpleError", {
   hg <- .lap_two_blocks()
-  one <- group_hypergraph(data.frame(node = "a", edge = "x"), node = "node",
+  one <- hypergraph_membership(data.frame(node = "a", edge = "x"), node = "node",
                           hyperedge = "edge")
   empty <- .thg_from_incidence(
     matrix(0, 2, 0, dimnames = list(c("a", "b"), NULL)), params = list())

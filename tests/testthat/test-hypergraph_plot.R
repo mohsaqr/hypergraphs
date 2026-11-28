@@ -5,7 +5,7 @@ testthat::skip_on_cran()
     member = c("a", "b", "c", "b", "c", "d", "d", "e", "f"),
     event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e4")
   )
-  hg <- group_hypergraph(dat, "member", "event")
+  hg <- hypergraph_membership(dat, "member", "event")
   hg$edge_data <- data.frame(
     edge = c("e1", "e2", "e3", "e4"),
     sector = c("x", "y", "x", "z"),
@@ -75,19 +75,14 @@ test_that("the bipartite layout places nodes and hyperedges in one frame", {
   expect_equal(spring$edges$x[1L], mean(spring$nodes$x[e1]))
 })
 
-test_that("dismantled panels ink exactly the members of their hyperedge", {
+test_that("dismantled panels are cograph's simplicial view, one panel per hyperedge", {
   hg <- .plot_fixture()
-  p <- plot(hg, dismantled = TRUE)
-  expect_s3_class(p, "ggplot")
-  built <- ggplot2::ggplot_build(p)
-  text_layer <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomText"),
-                             logical(1L)))
-  labelled <- built$data[[text_layer]]
-  panel_names <- levels(p$layers[[1L]]$data$hyperedge)
-  shown <- split(labelled$label, panel_names[as.integer(labelled$PANEL)])
-  expected <- lapply(stats::setNames(hg$hyperedges, colnames(hg$incidence)),
-                     function(idx) hg$nodes[idx])
-  lapply(names(shown), function(e) expect_setequal(shown[[e]], expected[[e]]))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_invisible(plot(hg, dismantled = TRUE))
+  panels <- plot(hg, dismantled = TRUE)
+  expect_s3_class(panels, "gtable")
+  expect_length(panels$grobs, sum(lengths(hg$hyperedges) >= 2L))
   expect_error(plot(hg, dismantled = TRUE, edge_labels = TRUE),
                class = "hypergraphs_bad_input")
 })
@@ -130,7 +125,7 @@ test_that("plot.net_hg rejects bad selectors", {
   expect_error(plot(hg, color_by = c(e1 = 1)), class = "hypergraphs_bad_input")
   expect_error(plot(hg, labels = c("A", "B")), class = "hypergraphs_bad_input")
   expect_error(plot(hg, alpha = 2))
-  singletons <- group_hypergraph(
+  singletons <- hypergraph_membership(
     data.frame(member = c("a", "b"), event = c("e1", "e2")), "member", "event"
   )
   expect_error(plot(singletons), class = "hypergraphs_bad_input")
@@ -208,7 +203,7 @@ test_that("every hyperedge label lies inside its own pebble", {
     project = c("p1", "p1", "p1", "p2", "p2", "p3", "p3", "p4", "p4", "p5",
                 "p6", "p6")
   )
-  hg <- group_hypergraph(memberships, node = "researcher", hyperedge = "project")
+  hg <- hypergraph_membership(memberships, node = "researcher", hyperedge = "project")
   inside <- vapply(1:6, function(seed) {
     p <- plot(hg, edge_labels = TRUE, seed = seed)
     shapes <- p$layers[[1L]]$data
@@ -273,7 +268,7 @@ test_that("center pins the named nodes in the middle of every layout", {
               "out1", "out2", "c1", "c2", "out1", "out2", "d1", "d2", "d3"),
     step = rep(c("s1", "s2", "s3", "s4"), c(4, 4, 4, 5))
   )
-  hg <- group_hypergraph(memberships, node = "event", hyperedge = "step")
+  hg <- hypergraph_membership(memberships, node = "event", hyperedge = "step")
   # two leaves that would sit at the rim if left alone; the shared outcome
   # nodes land in the middle without help, so they would prove nothing
   middle <- c("a1", "d3")
@@ -348,7 +343,7 @@ test_that("a numeric colour with a missing value draws that hyperedge grey", {
 })
 
 test_that("the set names of repeated hyperedges do not depend on the locale", {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(n = c("b", "A", "b", "A", "a", "B"),
                e = c("x", "x", "y", "y", "z", "z")),
     node = "n", hyperedge = "e")
@@ -364,4 +359,70 @@ test_that("the set names of repeated hyperedges do not depend on the locale", {
   in_us <- names_in("en_US.UTF-8")
   skip_if(is.null(in_us), "en_US.UTF-8 locale not available")
   expect_identical(in_us, in_c)
+})
+
+test_that("a numeric line type ranks the hyperedges, largest solid", {
+  hg <- .plot_fixture()
+  ranked <- plot(hg, linetype_by = c(e1 = 40, e2 = 300, e3 = 7, e4 = 1000))
+  built <- ggplot2::ggplot_build(ranked)
+  scale <- built$plot$scales$get_scales("linetype")
+  # levels run from the largest value down, with thousands marked
+  expect_identical(scale$get_limits(), c("1,000", "300", "40", "7"))
+  expect_identical(unname(scale$map(scale$get_limits())),
+                   c("solid", "dashed", "dotted", "dotdash"))
+  # white seams would hide the dashes: the outline turns dark
+  polygons <- built$data[[1L]]
+  expect_identical(unique(polygons$colour), grDevices::adjustcolor("#333333", alpha.f = 0.55))
+  white <- plot(hg, linetype_by = 1:4, outline = "white")
+  expect_true(all(ggplot2::ggplot_build(white)$data[[1L]]$colour == "white"))
+})
+
+test_that("more than six numeric line types fall into six ranked classes", {
+  sets <- data.frame(node = rep(c("a", "b", "c", "d"), 8L),
+                     edge = rep(paste0("e", 1:8), each = 4L))
+  sets <- sets[c(TRUE, TRUE, TRUE, FALSE), ]
+  hg <- hypergraph_membership(sets, node = "node", hyperedge = "edge")
+  values <- c(e1 = 800, e2 = 700, e3 = 600, e4 = 500, e5 = 400, e6 = 300,
+              e7 = 200, e8 = 100)
+  classed <- plot(hg, linetype_by = values)
+  limits <- ggplot2::ggplot_build(classed)$plot$scales$get_scales("linetype")$get_limits()
+  expect_length(limits, 6L)
+  expect_identical(limits[1L], "800")
+  expect_identical(limits[6L], "100-200")
+})
+
+test_that("the fan layout puts the most shared nodes in the base row", {
+  sets <- data.frame(
+    node = c("a", "b", "c", "x",  "a", "b", "c", "x", "y",
+             "a", "b", "c", "x", "z",  "a", "b", "c"),
+    edge = rep(c("e1", "e2", "e3", "e4"), c(4L, 5L, 5L, 3L))
+  )
+  hg <- hypergraph_membership(sets, node = "node", hyperedge = "edge")
+  pos <- hypergraphs:::.thg_layout(hg, "fan", seed = 1L)
+  y <- stats::setNames(pos$y, pos$node)
+  x <- stats::setNames(pos$x, pos$node)
+  # a, b and c are in every set: one row, the lowest
+  expect_equal(unname(y[c("a", "b", "c")]), rep(min(y), 3L))
+  # x is in three sets, y and z in one: the layer sets the distance from the
+  # base, so x lies nearer the base than y and z, which open to the sides
+  base_x <- mean(x[c("a", "b", "c")])
+  reach <- sqrt((x - base_x)^2 + (y - min(y))^2)
+  expect_true(reach[["x"]] > 0 && reach[["x"]] < min(reach[c("y", "z")]))
+  # y and z open to opposite sides
+  expect_true(sign(x[["y"]] - x[["x"]]) != sign(x[["z"]] - x[["x"]]))
+  # the layout does not depend on the order of the rows
+  shuffled <- hypergraph_membership(sets[rev(seq_len(nrow(sets))), ],
+                                    node = "node", hyperedge = "edge")
+  again <- hypergraphs:::.thg_layout(shuffled, "fan", seed = 1L)
+  expect_equal(again$x[match(pos$node, again$node)], pos$x)
+  expect_s3_class(plot(hg, layout = "fan"), "ggplot")
+  expect_error(plot(hg, layout = "fans"))
+})
+
+test_that("a ranked line type draws no legend of its own", {
+  hg <- .plot_fixture()
+  ranked <- plot(hg, linetype_by = 1:4)
+  expect_identical(ranked$scales$get_scales("linetype")$guide, "none")
+  discrete <- plot(hg, linetype_by = "sector")
+  expect_false(identical(discrete$scales$get_scales("linetype")$guide, "none"))
 })

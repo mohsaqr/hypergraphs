@@ -10,7 +10,7 @@ skip_on_cran()
 }
 
 .inc_hg <- function(data = .inc_data(), ...) {
-  group_hypergraph(data, node = "member", hyperedge = "event", ...)
+  hypergraph_membership(data, node = "member", hyperedge = "event", ...)
 }
 
 # the member points: the GeomPoint layer whose data names the nodes
@@ -26,7 +26,7 @@ skip_on_cran()
 }
 
 .argentina <- function() {
-  h <- group_hypergraph(icsid_tribunals, node = "arbitrator",
+  h <- hypergraph_membership(icsid_tribunals, node = "arbitrator",
                         hyperedge = "case")
   hg_subset(h, where = list(respondent = "Argentine Republic"),
             component = "largest")
@@ -79,7 +79,7 @@ test_that("a numeric sort_by runs up only on a clock the object knows", {
   events <- data.frame(who = c("a", "b", "b", "c", "c", "a"),
                        what = rep(c("e1", "e2", "e3"), each = 2L),
                        when = rep(c(3, 1, 2), each = 2L))
-  snap <- hg_snapshot(temporal_hypergraph(events, node = "who", hyperedge = "what",
+  snap <- hg_snapshot(hypergraph_temporal(events, node = "who", hyperedge = "what",
                                           time = "when"), mode = "cumulative")
   order_of <- function(p) {
     cols <- unique(.inc_members(p)[c("edge", "col")])
@@ -89,7 +89,7 @@ test_that("a numeric sort_by runs up only on a clock the object knows", {
     order_of(plot(snap, type = "incidence", sort_by = "start")),
     c("e2", "e3", "e1"))
   # a column of the same name in a plain hypergraph is an ordinary number
-  attribute <- group_hypergraph(transform(events, start = when), node = "who",
+  attribute <- hypergraph_membership(transform(events, start = when), node = "who",
                                 hyperedge = "what")
   expect_identical(
     order_of(plot(attribute, type = "incidence", sort_by = "start")),
@@ -142,7 +142,7 @@ test_that("size bars appear only when hyperedge sizes differ", {
 test_that("the grid of empty cells is left out of a large figure", {
   small <- plot(.inc_hg(), type = "incidence")
   expect_identical(.inc_geoms(small, "GeomPoint"), 2L)
-  everything <- group_hypergraph(icsid_tribunals, node = "arbitrator",
+  everything <- hypergraph_membership(icsid_tribunals, node = "arbitrator",
                                  hyperedge = "case")
   expect_gt(everything$n_nodes * everything$n_hyperedges, 20000)
   large <- plot(everything, type = "incidence")
@@ -175,7 +175,7 @@ test_that("the hull plot is unchanged by the new arguments", {
 test_that("sort_by on the clock of an uncollapsed window hypergraph runs forward", {
   d <- data.frame(code = c("a", "b", "c", "a", "b", "c", "a", "b"), who = "p",
                   at = 1:8)
-  h <- window_hypergraph(d, action = "code", actor = "who", time = "at",
+  h <- hypergraph_window(d, action = "code", actor = "who", time = "at",
                          window = 3L, collapse = FALSE)
   p <- plot(h, type = "incidence", sort_by = "start")
   cols <- unique(.inc_members(p)[c("edge", "col")])
@@ -183,4 +183,37 @@ test_that("sort_by on the clock of an uncollapsed window hypergraph runs forward
   starts <- h$edge_data$start[match(cols$edge, h$edge_data$edge)]
   # eight events, windows of three: starts 1 to 6, left to right
   expect_identical(as.numeric(starts), as.numeric(1:6))
+})
+
+# ---- counted sets: counts (or group shares) above the columns ----
+
+.inc_top_bars <- function(p) {
+  layers <- Filter(\(l) inherits(l$geom, "GeomText") && "text" %in% names(l$data), p$layers)
+  layers[[1L]]$data
+}
+
+test_that("counted sets show their counts above the columns, largest first", {
+  steps <- data.frame(step = c("s1", "s1", "s2", "s2", "s3", "s3", "s4", "s4", "s4", "s5"),
+                      state = c("a", "b", "a", "b", "a", "b", "a", "b", "c", "c"))
+  sets <- hypergraph_membership(steps, node = "state", hyperedge = "step", top = 3)
+  bars <- .inc_top_bars(plot(sets, type = "incidence"))
+  # by hand: {a, b} three steps, then {a, b, c} and {c} one each
+  expect_identical(bars$value, c(3, 1, 1))
+  expect_identical(bars$text, c("3", "1", "1"))
+})
+
+test_that("sets counted within groups show the share of their group", {
+  steps <- data.frame(step = c("s1", "s1", "s2", "s2", "s3", "s4", "s4", "s5"),
+                      state = c("a", "b", "a", "b", "a", "a", "b", "c"),
+                      group = c("x", "x", "x", "x", "x", "y", "y", "y"))
+  sets <- hypergraph_membership(steps, node = "state", hyperedge = "step", group = "group", top = 2)
+  bars <- .inc_top_bars(plot(sets, type = "incidence"))
+  # x: {a, b} 2 of 3 steps, {a} 1 of 3; y: {a, b} 1 of 2, {c} 1 of 2
+  expect_equal(sort(bars$value, decreasing = TRUE), c(200 / 3, 50, 50, 100 / 3))
+  expect_identical(bars$text[1L], "67%")
+})
+
+test_that("a hypergraph that is not counted keeps its size bars", {
+  bars <- .inc_top_bars(plot(.inc_hg(), type = "incidence"))
+  expect_identical(sort(bars$value, decreasing = TRUE), c(3L, 3L, 2L, 2L))
 })

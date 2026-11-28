@@ -177,7 +177,7 @@
 
 # Storyline of a static hypergraph whose hyperedges have an order: the
 # stored order, or `sort_by` ascending (a position, a time, any value), as
-# the ordered windows of window_hypergraph(collapse = FALSE).
+# the ordered windows of hypergraph_window(collapse = FALSE).
 .thg_plot_storyline_hg <- function(x, sort_by = NULL, edge_labels = TRUE,
                                    top = 8L, point_size = 2.5,
                                    spacing = c("even", "strength"),

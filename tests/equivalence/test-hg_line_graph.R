@@ -4,7 +4,7 @@
 # igraph's bipartite projection, and HyperNetX on six random hypergraphs for s = 1, 2, 3.
 
 memberships <- ref_memberships()
-hg <- group_hypergraph(memberships, node = "node", hyperedge = "edge")
+hg <- hypergraph_membership(memberships, node = "node", hyperedge = "edge")
 
 #' Six random membership tables of 8 to 30 hyperedges, each with one hyperedge repeated
 line_configs <- function() {
@@ -82,7 +82,7 @@ test_that("line graphs and edge centralities equal HyperNetX for s = 1, 2, 3 on 
   # every hypergraph and s stacked in one table, so that an s-line graph without pairs adds no row
   both <- Map(\(config, index) {
     theirs <- ref_python_run(script, as.list(config))
-    ours <- group_hypergraph(config, node = "member", hyperedge = "edge")
+    ours <- hypergraph_membership(config, node = "member", hyperedge = "edge")
     lapply(1:3, \(s) {
       reference <- theirs[[as.character(s)]]
       line <- hg_line_graph(ours, s = s, what = "edges")

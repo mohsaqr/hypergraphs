@@ -137,7 +137,7 @@ test_that("the seed reproduces the fit and leaves the caller's stream alone", {
 })
 
 test_that("any hypergraph is factorized on its incidence", {
-  hg <- group_hypergraph(
+  hg <- hypergraph_membership(
     data.frame(actor = c("a", "b", "c", "a", "b", "d", "e", "f", "e", "f"),
                group = c("g1", "g1", "g1", "g2", "g2", "g2", "g3", "g3",
                          "g4", "g4")),
@@ -361,11 +361,11 @@ test_that("topic_network() refuses inconsistent input by class", {
   expect_s3_class(net, "cograph_network")
 })
 
-test_that("group_hypergraph() counts the topic combinations of documents", {
+test_that("hypergraph_membership() counts the topic combinations of documents", {
   hg <- text_hypergraph(.tm_network_corpus())
   fit <- hg_topics(hg, k = 3, nstart = 3)
   shares <- hg_get(fit, what = "shares")
-  combos <- group_hypergraph(fit, threshold = 0.2, top = Inf)
+  combos <- hypergraph_membership(fit, threshold = 0.2, top = Inf)
   sets <- hg_get(combos, what = "sets")
   # by hand: each document's set of topics at the threshold
   present <- subset(shares, share >= 0.2)
@@ -378,7 +378,7 @@ test_that("group_hypergraph() counts the topic combinations of documents", {
   expect_equal(sets$share, sets$count / 9)
   expect_false(is.unsorted(rev(sets$count)))
   # min_size keeps the multi-topic documents, shares still over all nine
-  multi <- hg_get(group_hypergraph(fit, threshold = 0.2, top = Inf,
+  multi <- hg_get(hypergraph_membership(fit, threshold = 0.2, top = Inf,
                                    min_size = 2), what = "sets")
   expect_true(all(multi$size >= 2))
   expect_equal(multi$share, multi$count / 9)
@@ -389,23 +389,23 @@ test_that("group_hypergraph() counts the topic combinations of documents", {
                half = rep(c("first", "second"), c(5, 4))),
     column = "text", id = "id")
   meta_fit <- hg_topics(meta_hg, k = 3, nstart = 2)
-  halves <- group_hypergraph(meta_fit, threshold = 0.2, group = "half",
+  halves <- hypergraph_membership(meta_fit, threshold = 0.2, group = "half",
                              top = Inf)
   expect_setequal(unique(hg_get(halves, what = "sets")$group),
                   c("first", "second"))
   expect_output(print(halves), "within each half")
 })
 
-test_that("group_hypergraph() refuses bad topic-combination arguments", {
+test_that("hypergraph_membership() refuses bad topic-combination arguments", {
   hg <- text_hypergraph(.tm_network_corpus())
   fit <- hg_topics(hg, k = 3, nstart = 2)
-  expect_error(group_hypergraph(fit), class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(fit, threshold = 0), class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(fit, threshold = 0.2, group = "nope"),
+  expect_error(hypergraph_membership(fit), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(fit, threshold = 0), class = "hypergraphs_bad_input")
+  expect_error(hypergraph_membership(fit, threshold = 0.2, group = "nope"),
                class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(fit, threshold = 0.2, min_size = 0),
+  expect_error(hypergraph_membership(fit, threshold = 0.2, min_size = 0),
                class = "hypergraphs_bad_input")
-  expect_error(group_hypergraph(data.frame(actor = "a", group = "g"),
+  expect_error(hypergraph_membership(data.frame(actor = "a", group = "g"),
                                 node = "actor", hyperedge = "group",
                                 threshold = 0.2),
                class = "hypergraphs_bad_input")
@@ -516,7 +516,7 @@ test_that("a topic model is checked against the corpus it was fitted on (TXT-11)
   expect_error(hg_topic_quality(renamed, topics = legacy),
                class = "hypergraphs_bad_input")
   # counts that are negative are refused before fitting
-  plain <- group_hypergraph(data.frame(node = c("a", "a", "b", "b", "c", "c"),
+  plain <- hypergraph_membership(data.frame(node = c("a", "a", "b", "b", "c", "c"),
                                        hyperedge = c("x", "y", "x", "z", "y", "z")),
                             node = "node", hyperedge = "hyperedge")
   plain$incidence["a", "y"] <- -1

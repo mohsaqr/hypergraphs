@@ -34,6 +34,45 @@
   out
 }
 
+# Keep the membership rows whose (node, hyperedge) pair reaches `threshold`.
+# The pair's value is its `weight` summed over its rows, the same sum the
+# weighted incidence matrix holds; a pair below the threshold is no
+# membership, as a topic below `threshold` is absent from a document in
+# `.thg_topic_set_hypergraph()`. Rows with a missing node or hyperedge are
+# left for the caller's own missing-value handling.
+.thg_threshold_rows <- function(data, member, hyperedge, weight, threshold) {
+  if (!.thg_is_column(weight, data)) {
+    .thg_bad_input("`weight` must name one column of `data`")
+  }
+  if (!is.numeric(threshold) || length(threshold) != 1L ||
+      !is.finite(threshold) || threshold <= 0) {
+    .thg_bad_input("`threshold` must be one positive number")
+  }
+  value <- data[[weight]]
+  keyed <- !is.na(data[[member]]) & !is.na(data[[hyperedge]])
+  unweighted <- keyed & is.na(value)
+  if (any(unweighted)) {
+    warning(warningCondition(sprintf(
+      "dropped %d of %d rows with a missing value in `%s`",
+      sum(unweighted), nrow(data), weight),
+      class = "hypergraphs_dropped_rows", call = NULL))
+  }
+  scored <- keyed & !unweighted
+  value[scored] <- .ho_check_weights(value[scored], "weight")
+  pair <- paste(data[[member]], data[[hyperedge]], sep = .HON_SEP)
+  total <- rep(NA_real_, nrow(data))
+  total[scored] <- stats::ave(value[scored], pair[scored], FUN = sum)
+  kept <- !keyed | (scored & total >= threshold)
+  if (!any(scored & kept)) {
+    stop(errorCondition(sprintf(
+      "no (node, hyperedge) pair has a `%s` of at least %s", weight,
+      format(threshold)),
+      class = c("hypergraphs_empty_result", "hypergraphs_bad_input"),
+      call = NULL))
+  }
+  data[kept, , drop = FALSE]
+}
+
 #' Build a hypergraph from membership data
 #'
 #' @description
@@ -96,9 +135,15 @@
 #'   set before counting, and a sequence left with no state is not counted.
 #'   `NULL` (default) keeps every state. For a topic model, the topics to
 #'   keep.
-#' @param threshold Topic model only: the share at which a topic counts as
-#'   present in a document, one number in (0, 1]. Required for a topic
-#'   model and refused for any other input.
+#' @param threshold The value at which a node counts as a member of a
+#'   hyperedge. For a topic model, the share at which a topic counts as
+#'   present in a document, one number in (0, 1], and required. For a data
+#'   frame, one positive number compared with the `weight` column, which it
+#'   needs: a (node, hyperedge) pair whose summed `weight` is below
+#'   `threshold` is dropped before the hypergraph is built, and with `group`,
+#'   `top` or `min_share` the sets are then counted from the pairs kept (a
+#'   table of topic shares per document with `threshold = 0.2` gives the
+#'   sets the topic model gives). Refused for clustered sequences.
 #' @param group The comparison variable: count frequent sets separately
 #'   within each value of this column, which must be constant within each
 #'   `hyperedge` (an outcome, a cluster, a year). Each value of `hyperedge`
@@ -300,8 +345,15 @@ hypergraph_membership <- function(data, node = NULL, hyperedge = NULL,
                                      states = states, min_size = min_size,
                                      min_share = min_share))
   }
-  if (!is.null(threshold)) {
-    .thg_bad_input("`threshold` applies to a topic model fitted by hg_topics()")
+  if (!is.null(threshold) &&
+      inherits(data, c("net_mmm", "net_clustering", "netobject_group"))) {
+    .thg_bad_input(paste0("`threshold` applies to a topic model or to a ",
+                          "data frame with `weight`, not to a ", class(data)[1L]))
+  }
+  if (!is.null(threshold) && is.null(weight)) {
+    .thg_bad_input(paste0("`threshold` on a data frame needs `weight`, the ",
+                          "column of each node's value in its hyperedge (a ",
+                          "share, a count) that is compared with it"))
   }
   if (inherits(data, c("net_mmm", "net_clustering", "netobject_group"))) {
     if (!is.null(group) || !identical(min_size, 1L)) {
@@ -325,10 +377,11 @@ hypergraph_membership <- function(data, node = NULL, hyperedge = NULL,
       "sequences, not an object of class %s"),
       paste(class(data), collapse = "/")))
   }
-  if (counted && (!is.null(weight) || !is.null(nodes) ||
-                  !identical(sparse, FALSE))) {
-    .thg_bad_input(paste0("`weight`, `nodes` and `sparse` do not apply when ",
-                          "sets are counted (`group`, `top` or `min_share`)"))
+  if (counted && ((!is.null(weight) && is.null(threshold)) ||
+                  !is.null(nodes) || !identical(sparse, FALSE))) {
+    .thg_bad_input(paste0("`weight` (without `threshold`), `nodes` and ",
+                          "`sparse` do not apply when sets are counted ",
+                          "(`group`, `top` or `min_share`)"))
   }
   if (!is.null(separator)) {
     data <- .thg_expand_delimited(data, node, separator)
@@ -385,10 +438,18 @@ hypergraph_membership <- function(data, node = NULL, hyperedge = NULL,
   if (!.thg_is_column(hyperedge, data)) {
     .thg_bad_input("`hyperedge` must name one column of `data`")
   }
+  if (!is.null(threshold)) {
+    data <- .thg_threshold_rows(data, member, hyperedge, weight, threshold)
+  }
   if (counted) {
-    return(.thg_frame_set_hypergraph(data, member, hyperedge, group,
+    out <- .thg_frame_set_hypergraph(data, member, hyperedge, group,
                                      top %||% default_top, states, min_size,
-                                     min_share))
+                                     min_share)
+    if (!is.null(threshold)) {
+      out$params$threshold <- threshold
+      out$params$weight <- weight
+    }
+    return(out)
   }
   if (!is.null(weight) && !.thg_is_column(weight, data)) {
     .thg_bad_input("`weight` must name one column of `data`")
@@ -542,9 +603,16 @@ hypergraph_membership <- function(data, node = NULL, hyperedge = NULL,
       n_observations = nrow(d)
     )
   )
+  if (!is.null(threshold)) out$params$threshold <- threshold
   if (!is.null(edge_data)) out$edge_data <- edge_data
   structure(out, class = "net_hg")
 }
+
+#' @rdname hypergraph_membership
+#' @details `group_hypergraph()` is another name for `hypergraph_membership()`:
+#'   the same function, with the same arguments and result.
+#' @export
+group_hypergraph <- hypergraph_membership
 
 # Does `name` name exactly one column of `data`?
 .thg_is_column <- function(name, data) {

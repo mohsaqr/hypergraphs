@@ -1228,6 +1228,22 @@ topic_network <- function(hg, clusters = NULL, topics = NULL, threshold = NULL,
                    stats::setNames(as.integer(sizes), names(sizes)), what)
 }
 
+#' @rdname topic_network
+#' @details `hg_relations()` is the earlier name of `topic_network()` for a
+#'   clustering, with its earlier arguments `(hg, clusters, similarity,
+#'   what)`, kept so that scripts using it run unchanged. It returns what
+#'   `topic_network(hg, clusters = clusters, similarity = similarity, what =
+#'   what)` returns.
+#' @export
+hg_relations <- function(hg, clusters,
+                         similarity = c("none", "association", "cosine",
+                                        "jaccard", "inclusion",
+                                        "equivalence"),
+                         what = c("edges", "network")) {
+  topic_network(hg, clusters = clusters, similarity = similarity,
+                what = what)
+}
+
 # Normalise a co-occurrence matrix by its diagonal (van Eck & Waltman 2009).
 .thg_normalise_counts <- function(co, similarity) {
   total <- diag(co)

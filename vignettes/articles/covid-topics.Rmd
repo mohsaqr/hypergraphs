@@ -9,12 +9,19 @@ vignette: >
 
 ```{r setup, include = FALSE}
 # The corpus is bundled with the suggested sbert package. Without it the
-# vignette shows code and prose only.
+# article ends here with a note: its inline values (from line 28 on) are
+# computed from the corpus and cannot be evaluated.
 has_sbert <- requireNamespace("sbert", quietly = TRUE)
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE,
                       warning = FALSE, eval = has_sbert,
                       fig.width = 7, fig.height = 5, out.width = "100%")
 library(hypergraphs)
+if (!has_sbert) {
+  knitr::knit_exit(append = paste(
+    "This article analyses the `covid` corpus of the sbert package;",
+    "install sbert (`install.packages(\"sbert\", repos =",
+    "\"https://mohsaqr.r-universe.dev\")`) to build it."))
+}
 ```
 
 This tutorial analyses the document structure of a bibliographic corpus

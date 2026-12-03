@@ -38,6 +38,7 @@ jobs:
             any::rmarkdown
             any::igraph
             any::gridExtra
+            sbert
           needs: website
 
       - name: Build site

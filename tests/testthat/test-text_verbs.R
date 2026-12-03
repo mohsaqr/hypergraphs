@@ -870,3 +870,25 @@ test_that("hg_centrality() refuses a centrality named twice", {
   expect_equal(hg_centrality(hg)$clique, c(1, sqrt(5), 2) / sqrt(10),
                tolerance = 1e-10)
 })
+
+test_that("hg_relations() is topic_network() with the earlier arguments (Prova FR-1)", {
+  skip_on_cran()
+  hg <- .kw_fixture(weight = "n")
+  expect_identical(
+    hg_relations(hg, .kw_clusters),
+    topic_network(hg, clusters = .kw_clusters)
+  )
+  # the third positional argument is `similarity`, as it was
+  expect_identical(
+    hg_relations(hg, .kw_clusters, "cosine"),
+    topic_network(hg, clusters = .kw_clusters, similarity = "cosine")
+  )
+  expect_identical(
+    hg_relations(hg, .kw_clusters, what = "network"),
+    topic_network(hg, clusters = .kw_clusters, what = "network")
+  )
+  expect_no_warning(hg_relations(hg, .kw_clusters))
+  expect_error(hg_relations(hg, .kw_clusters, similarity = "nope"))
+  expect_true("hg_relations" %in% getNamespaceExports("hypergraphs"))
+  expect_false("hg_relations" %in% getNamespaceExports("Nestimate"))
+})

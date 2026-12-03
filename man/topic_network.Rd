@@ -2,6 +2,7 @@
 % Please edit documentation in R/text_verbs.R
 \name{topic_network}
 \alias{topic_network}
+\alias{hg_relations}
 \title{Network of topics}
 \usage{
 topic_network(
@@ -10,6 +11,13 @@ topic_network(
   topics = NULL,
   threshold = NULL,
   cutoff = 0.01,
+  similarity = c("none", "association", "cosine", "jaccard", "inclusion", "equivalence"),
+  what = c("edges", "network")
+)
+
+hg_relations(
+  hg,
+  clusters,
   similarity = c("none", "association", "cosine", "jaccard", "inclusion", "equivalence"),
   what = c("edges", "network")
 )
@@ -89,6 +97,10 @@ i and \code{A_ij} the raw count: \code{"association"} is \verb{A_ij / (D_i D_j)}
 The pairwise network of topics is the projection of the topic
 combinations that \code{\link[=hypergraph_membership]{hypergraph_membership()}} builds from the same topic model,
 in which every document binds all the topics it contains at once.
+
+\code{hg_relations()} is the earlier name of \code{topic_network()} for a
+clustering, with its earlier arguments \verb{(hg, clusters, similarity, what)}, kept so that scripts using it run unchanged. It returns what
+\code{topic_network(hg, clusters = clusters, similarity = similarity, what = what)} returns.
 }
 \examples{
 hg <- text_hypergraph(c(

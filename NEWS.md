@@ -8,8 +8,21 @@
 * Renamed: `group_hypergraph()` is `hypergraph_membership()`,
   `temporal_hypergraph()` is `hypergraph_temporal()`, `window_hypergraph()`
   is `hypergraph_window()` and `network_hypergraph()` is
-  `hypergraph_cliques()`. The old names are removed. `params$source` of a
-  hypergraph names the new function.
+  `hypergraph_cliques()`. `params$source` of a hypergraph names the new
+  function.
+* `group_hypergraph()` is back, as another name for
+  `hypergraph_membership()` (it was removed in 0.7.21, which broke scripts
+  that used it).
+* `hg_relations()` is back, with its earlier arguments `(hg, clusters,
+  similarity, what)`: it returns what `topic_network(hg, clusters = )`
+  returns.
+* `hypergraph_membership()` takes `threshold` on a data frame with `weight`:
+  a (node, hyperedge) pair whose summed weight is below it is dropped, also
+  when sets are counted (`group`, `top`, `min_share`). A table of topic
+  shares per document with `threshold = 0.2` gives the sets the topic model
+  gives. It was refused for anything but a topic model.
+* The pkgdown site builds again: the covid-topics article no longer fails
+  the build when sbert is missing, and the site workflow installs sbert.
 * The help page of `hypergraph()` is rewritten: a table of the types, and
   one example per kind of input.
 * `simplicial()` takes a hypergraph (`type = "hypergraph"`, the default for

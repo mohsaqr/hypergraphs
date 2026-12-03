@@ -2,9 +2,28 @@
 % Please edit documentation in R/hypergraph_groups.R
 \name{hypergraph_membership}
 \alias{hypergraph_membership}
+\alias{group_hypergraph}
 \title{Build a hypergraph from membership data}
 \usage{
 hypergraph_membership(
+  data,
+  node = NULL,
+  hyperedge = NULL,
+  weight = NULL,
+  nodes = NULL,
+  sparse = FALSE,
+  separator = NULL,
+  from = NULL,
+  to = NULL,
+  top = NULL,
+  states = NULL,
+  threshold = NULL,
+  min_size = 1L,
+  group = NULL,
+  min_share = NULL
+)
+
+group_hypergraph(
   data,
   node = NULL,
   hyperedge = NULL,
@@ -79,9 +98,15 @@ set before counting, and a sequence left with no state is not counted.
 \code{NULL} (default) keeps every state. For a topic model, the topics to
 keep.}
 
-\item{threshold}{Topic model only: the share at which a topic counts as
-present in a document, one number in (0, 1]. Required for a topic
-model and refused for any other input.}
+\item{threshold}{The value at which a node counts as a member of a
+hyperedge. For a topic model, the share at which a topic counts as
+present in a document, one number in (0, 1], and required. For a data
+frame, one positive number compared with the \code{weight} column, which it
+needs: a (node, hyperedge) pair whose summed \code{weight} is below
+\code{threshold} is dropped before the hypergraph is built, and with \code{group},
+\code{top} or \code{min_share} the sets are then counted from the pairs kept (a
+table of topic shares per document with \code{threshold = 0.2} gives the
+sets the topic model gives). Refused for clustered sequences.}
 
 \item{min_size}{For counted sets (\code{group}, \code{top}, \code{min_share} or a topic model): the smallest set
 counted (default \code{1}); \code{2} keeps only the sets of two or more. The share
@@ -140,6 +165,9 @@ is raised. An argument that does not apply to the input (\code{weight},
 \code{nodes} or \code{sparse} when sets are counted; any column, weight or storage
 argument for a topic model or a clustering) raises
 \code{hypergraphs_bad_input} rather than being ignored.
+
+\code{group_hypergraph()} is another name for \code{hypergraph_membership()}:
+the same function, with the same arguments and result.
 }
 \note{
 Dense and sparse paths are tested for exact equality. The sparse

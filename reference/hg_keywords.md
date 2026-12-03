@@ -76,7 +76,9 @@ plot(x, value = c("score", "share"), label = TRUE, ncol = NULL, ...)
   [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
   measure: `"pagerank"` (default; it reads the incidence weights and
   does not tie on words present in every document, as the clique measure
-  does), `"clique"`, `"Z"` or `"H"`.
+  does), `"clique"`, `"Z"` or `"H"`. `"Z"` and `"H"` need every
+  document-level word hypergraph to be uniform and otherwise raise
+  `hypergraphs_nonuniform_hypergraph`.
 
 - scores:
 
@@ -135,9 +137,10 @@ cluster has one has zero rows and the same columns. With
 view, truncated to the console width; the returned table itself is the
 long form. Raises `hypergraphs_bad_input` for unknown node names, a
 `type` that needs the token layer on a hypergraph without one, a
-malformed `scores` table, or a bag-of-words
+malformed `scores` table, a bag-of-words
 `text_hypergraph(nodes = "word")`, whose hyperedges are documents rather
-than words.
+than words, or a `text_hypergraph(construction = "knn")`, whose
+hyperedges are document neighbourhoods.
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
 ggplot: one panel per cluster (rows) and score type (columns), each with

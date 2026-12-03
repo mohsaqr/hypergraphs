@@ -29,7 +29,9 @@ One reader for every object.
 - [`hg_get(`*`<hypergraphs_bootstrap>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_bootstrap.md)
   : Inference table of a memory-network bootstrap
 - [`hg_get(`*`<hypergraphs_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_comparison.md)
-  : Edge table of a memory-network comparison
+  : Tables of a memory-network comparison
+- [`hg_get(`*`<hypergraphs_hg_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_hg_comparison.md)
+  : Table of a hypergraph comparison
 - [`hg_get(`*`<hypergraphs_memory_communities>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_communities.md)
   : Tidy tables of a memory-network community result
 - [`print(`*`<hypergraphs_memory_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_group.md)
@@ -51,6 +53,7 @@ One reader for every object.
 - [`hg_get(`*`<net_markov_order_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_markov_order_group.md)
   : Tables of a grouped Markov order test
 - [`hg_get(`*`<net_markov_stability>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_markov_stability.md)
+  [`hg_get(`*`<net_markov_stability_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_markov_stability.md)
   : Tables of a Markov stability analysis
 - [`hg_get(`*`<net_mogen>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_mogen.md)
   : Tables of a multi-order generative model
@@ -75,8 +78,13 @@ One reader for every object.
   : Mixed-membership communities of a hypergraph (Hy-MMSBM)
 - [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
   [`hg_get(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
+  [`print(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
   [`plot(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
   : Y, T and O motif census with a hypergraph configuration null
+- [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  [`print(`*`<net_hg_snapshots>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  [`hg_get(`*`<net_hg_snapshots>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  : Extract a sequence of temporal-hypergraph snapshots
 - [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
   [`hg_get(`*`<net_hg_topics>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
   [`print(`*`<net_hg_topics>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
@@ -92,6 +100,7 @@ One reader for every object.
   [`summary(`*`<hypergraphs_hypa>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hypergraphs_community_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hg_communities>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
+  [`summary(`*`<hypergraphs_hg_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<net_hg_mmsbm>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hypergraphs_memory_communities>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
@@ -106,7 +115,8 @@ One reader for every object.
   [`plot(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`hg_get(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`print(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-  : Simplicial complex from sequences, a network or a memory network
+  : Simplicial complex from a hypergraph, sequences, a network or a
+  memory network
 
 ## Memory networks
 
@@ -136,7 +146,9 @@ A node is a state plus the memory of how it was reached.
 - [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
   : Bootstrap inference for higher-order network rules
 - [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
-  : Permutation comparison of the rules of two groups
+  : Permutation comparison of two groups
+- [`hg_compare(`*`<hypergraphs_memory_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.hypergraphs_memory_group.md)
+  : Compare the rules of two groups of a memory network
 - [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md)
   : Test the Markov order of sequences
 - [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md)
@@ -152,7 +164,8 @@ A set of mutually related nodes together with every subset.
   [`plot(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`hg_get(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`print(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-  : Simplicial complex from sequences, a network or a memory network
+  : Simplicial complex from a hypergraph, sequences, a network or a
+  memory network
 - [`hg_betti()`](https://pak.dynasite.org/hypergraphs/reference/hg_betti.md)
   : Betti numbers of a simplicial complex
 - [`hg_euler()`](https://pak.dynasite.org/hypergraphs/reference/hg_euler.md)
@@ -177,24 +190,29 @@ An arbitrary set of nodes bound as a unit.
 ### Constructors
 
 - [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-  : Build a hypergraph from any input
-- [`network_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md)
-  [`print(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md)
-  [`summary(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md)
-  : Higher-order hypergraph from a network's clique structure
-- [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)
-  : Windowed Sequence Hyperedges
-- [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
-  : Hypergraph from membership data or an edge list
+  : Build a hypergraph
+- [`hypergraph_cliques()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
+  [`print(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
+  [`summary(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
+  : Build a hypergraph from the cliques of a network
+- [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+  : Build a hypergraph of windows of events
+- [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  : Build a hypergraph from membership data
 - [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md)
   : Build a k-nearest-neighbor hypergraph from embeddings
 - [`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md)
   : Dual of a hypergraph
-- [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md)
-  : Temporal hypergraph from an edge list or co-occurrence data
+- [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
+  [`print(`*`<net_temporal_hypergraph>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
+  [`summary(`*`<net_temporal_hypergraph>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
+  : Build a temporal hypergraph
 - [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md)
   : Extract one snapshot from a temporal hypergraph
 - [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  [`print(`*`<net_hg_snapshots>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  [`hg_get(`*`<net_hg_snapshots>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
   : Extract a sequence of temporal-hypergraph snapshots
 - [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md)
   : Sub-hypergraph by hyperedges, nodes or hyperedge attributes
@@ -203,11 +221,12 @@ An arbitrary set of nodes bound as a unit.
 
 ### Measures and centralities
 
-- [`print(`*`<net_hg_measures>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-  [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
+- [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
   : Structural measures for a hypergraph
 - [`hg_centrality(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.net_hg.md)
   : Hypergraph eigenvector centralities
+- [`hg_compare(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.net_hg.md)
+  : Compare node centralities between two groups of hyperedges
 - [`hg_pagerank()`](https://pak.dynasite.org/hypergraphs/reference/hg_pagerank.md)
   : Hypergraph PageRank with edge-dependent vertex weights
 - [`hg_transitivity()`](https://pak.dynasite.org/hypergraphs/reference/hg_transitivity.md)
@@ -227,6 +246,7 @@ An arbitrary set of nodes bound as a unit.
   : Graph and hypergraph representations of the same data
 - [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
   [`hg_get(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
+  [`print(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
   [`plot(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
   : Y, T and O motif census with a hypergraph configuration null
 
@@ -243,6 +263,8 @@ An arbitrary set of nodes bound as a unit.
 
 - [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
   : The pairwise network of a hypergraph
+- [`print(`*`<net_hg_pairwise>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.net_hg_pairwise.md)
+  : Print the pairwise network of a hypergraph
 - [`plot(`*`<net_hg_pairwise>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg_pairwise.md)
   : Plot the pairwise network of a hypergraph
 - [`hg_line_graph()`](https://pak.dynasite.org/hypergraphs/reference/hg_line_graph.md)
@@ -280,8 +302,7 @@ verbs.
   : Build a weighted hypergraph from a text corpus
 - [`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md)
   : English function-word stop list
-- [`print(`*`<net_hg_measures>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-  [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
+- [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
   : Structural measures for a hypergraph
 - [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
   : Centralities of a hypergraph or a memory network
@@ -294,6 +315,7 @@ verbs.
 - [`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md)
   : Per-actor state sequences from a clustered corpus
 - [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
+  [`hg_relations()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
   : Network of topics
 - [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
   [`plot(`*`<hypergraphs_topic_sizes>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
@@ -353,14 +375,20 @@ verbs.
   [`print(`*`<hypergraphs_keywords>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
   [`plot(`*`<hypergraphs_keywords>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
   : Characteristic words (keywords) per cluster
-- [`print(`*`<net_hg_measures>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-  [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-  : Structural measures for a hypergraph
 - [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
   [`hg_get(`*`<net_hg_mmsbm>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
   [`print(`*`<net_hg_mmsbm>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
   [`plot(`*`<net_hg_mmsbm>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
   : Mixed-membership communities of a hypergraph (Hy-MMSBM)
+- [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
+  [`hg_get(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
+  [`print(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
+  [`plot(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
+  : Y, T and O motif census with a hypergraph configuration null
+- [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  [`print(`*`<net_hg_snapshots>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  [`hg_get(`*`<net_hg_snapshots>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  : Extract a sequence of temporal-hypergraph snapshots
 - [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
   [`hg_get(`*`<net_hg_topics>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
   [`print(`*`<net_hg_topics>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
@@ -369,20 +397,28 @@ verbs.
 - [`hypa(`*`<default>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypa.default.md)
   [`print(`*`<hypergraphs_hypa>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypa.default.md)
   : Path anomalies (HYPA) in sequences
-- [`network_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md)
-  [`print(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md)
-  [`summary(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md)
-  : Higher-order hypergraph from a network's clique structure
+- [`hypergraph_cliques()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
+  [`print(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
+  [`summary(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
+  : Build a hypergraph from the cliques of a network
+- [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
+  [`print(`*`<net_temporal_hypergraph>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
+  [`summary(`*`<net_temporal_hypergraph>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
+  : Build a temporal hypergraph
 - [`print(`*`<hypergraphs_bootstrap>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.hypergraphs_bootstrap.md)
   : Print method for hypergraphs_bootstrap
 - [`print(`*`<hypergraphs_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.hypergraphs_comparison.md)
   : Print method for hypergraphs_comparison
+- [`print(`*`<hypergraphs_hg_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.hypergraphs_hg_comparison.md)
+  : Print a hypergraph comparison
 - [`print(`*`<hypergraphs_memory_communities>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.hypergraphs_memory_communities.md)
   : Print a memory-network community result
 - [`hg_get(`*`<hypergraphs_result>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.hypergraphs_result.md)
   [`print(`*`<hypergraphs_result>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.hypergraphs_result.md)
   [`plot(`*`<hypergraphs_result>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.hypergraphs_result.md)
   : Print a result of an imported estimator
+- [`print(`*`<net_hg_pairwise>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.net_hg_pairwise.md)
+  : Print the pairwise network of a hypergraph
 - [`print(`*`<text_hypergraph>`*`)`](https://pak.dynasite.org/hypergraphs/reference/print.text_hypergraph.md)
   : Print a text hypergraph
 - [`hg_get(`*`<hypergraphs_summary>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
@@ -391,6 +427,7 @@ verbs.
   [`summary(`*`<hypergraphs_hypa>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hypergraphs_community_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hg_communities>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
+  [`summary(`*`<hypergraphs_hg_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<net_hg_mmsbm>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hypergraphs_memory_communities>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
@@ -405,17 +442,14 @@ verbs.
   [`plot(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`hg_get(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`print(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-  : Simplicial complex from sequences, a network or a memory network
+  : Simplicial complex from a hypergraph, sequences, a network or a
+  memory network
 - [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
   [`plot(`*`<hypergraphs_series>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
   : Growth of a temporal hypergraph over time
 - [`hg_membership()`](https://pak.dynasite.org/hypergraphs/reference/hg_membership.md)
   [`plot(`*`<hypergraphs_membership>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_membership.md)
   : Soft topic membership from the spectral embedding
-- [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
-  [`hg_get(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
-  [`plot(`*`<hypergraphs_motifs>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
-  : Y, T and O motif census with a hypergraph configuration null
 - [`hg_topic_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_quality.md)
   [`plot(`*`<hypergraphs_topic_quality>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_quality.md)
   : Topic coherence and exclusivity
@@ -427,8 +461,12 @@ verbs.
   : Topic sizes
 - [`plot(`*`<hypergraphs_bootstrap>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_bootstrap.md)
   : Plot a memory-network bootstrap
+- [`plot(`*`<hypergraphs_bootstrap_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_bootstrap_group.md)
+  : Plot one group of a grouped memory-network bootstrap
 - [`plot(`*`<hypergraphs_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_comparison.md)
   : Plot a memory-network comparison
+- [`plot(`*`<hypergraphs_hg_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_hg_comparison.md)
+  : Plot a hypergraph comparison
 - [`plot(`*`<hypergraphs_memory_communities>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_memory_communities.md)
   : Plot memory-network communities
 - [`plot(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)
@@ -449,6 +487,8 @@ verbs.
   : A random sample of 1,000 COVID-19 education research abstracts
 - [`tutoring_events`](https://pak.dynasite.org/hypergraphs/reference/tutoring_events.md)
   : Problem steps of learners with a tutor
+- [`tutor_events`](https://pak.dynasite.org/hypergraphs/reference/tutor_events.md)
+  : Simulated event log of children with an AI mathematics tutor
 - [`covid_embeddings`](https://pak.dynasite.org/hypergraphs/reference/covid_embeddings.md)
   : Sentence embeddings of the COVID-19 abstracts
 - [`icsid_tribunals`](https://pak.dynasite.org/hypergraphs/reference/icsid_tribunals.md)

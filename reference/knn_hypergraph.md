@@ -32,7 +32,7 @@ knn_hypergraph(embeddings, k, weight = c("cosine", "binary"))
 ## Value
 
 A `net_hg` (from
-[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md))
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md))
 with one hyperedge per item, each of size `k + 1`, plus a `knn` field
 recording `k` and the weighting. Accepted by
 [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md),
@@ -45,7 +45,8 @@ and
 
 Cosine similarity and Euclidean distance order neighbors identically on
 L2-normalized embeddings, so normalized encoder output (the default of
-`sbert::encode()`) gives the conventional kNN structure.
+[`sbert::encode()`](https://sonsoles.me/sbert/reference/encode.html))
+gives the conventional kNN structure.
 
 ## Conditions
 

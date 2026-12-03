@@ -32,7 +32,10 @@ hg_pagerank(
   A
   [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
   [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md),
-  or any hypergraphs `net_hg` (connected when `damping = 1`).
+  or any hypergraphs `net_hg` (connected when `damping = 1`). A vertex
+  in no hyperedge (left by `nodes =` or by filtering) sends its mass to
+  the teleport distribution at every step, so it receives teleport mass
+  only, as in `hg_centrality(type = "pagerank")`.
 
 - damping:
 
@@ -53,11 +56,12 @@ hg_pagerank(
 
 - edge_weights:
 
-  Positive hyperedge weights (one per hyperedge), or `NULL` (default): a
-  window hypergraph's window counts when present, otherwise the Hayashi
-  et al. heuristic used by the Laplacian engines (the population
-  standard deviation of each edge's non-zero vertex weights plus one,
-  which reduces to unit weights on a binary incidence).
+  Positive hyperedge weights (one per hyperedge, or a single number
+  recycled to every hyperedge), or `NULL` (default): a window
+  hypergraph's window counts when present, otherwise the Hayashi et al.
+  heuristic used by the Laplacian engines (the population standard
+  deviation of each edge's non-zero vertex weights plus one, which
+  reduces to unit weights on a binary incidence).
 
 - sort_by:
 
@@ -83,11 +87,12 @@ A base `data.frame`, one row per vertex, with columns `node` and
 
 Chitra & Raphael prove that with edge-*independent* vertex weights the
 walk collapses to a random walk on a weighted clique-expansion graph —
-so the hypergraph brings genuinely new information exactly when the
-incidence weights differ across the hyperedges a vertex belongs to
-(tested against the closed-form graph stationary distribution). With
-`damping = 1` and default `edge_weights`, the result equals the
-stationary distribution of the Hayashi et al. (2020) EDVW walk used by
+so edge-dependent weights are necessary for this walk to carry
+information beyond that graph reduction; they are not sufficient on
+their own (the edge-independent case is tested against the graph
+stationary distribution). With `damping = 1` and default `edge_weights`,
+the result equals the stationary distribution of the Hayashi et al.
+(2020) EDVW walk used by
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
 (tested at `1e-12` against
 [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md)),

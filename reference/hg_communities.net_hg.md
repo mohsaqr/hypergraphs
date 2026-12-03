@@ -102,7 +102,7 @@ hg_communities(
 
   For `type = "irmm"`: initial positive hyperedge weights (one per
   hyperedge, or one value recycled). `NULL` uses the window counts of a
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md),
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
   else unit weights.
 
 - parallel:
@@ -124,18 +124,39 @@ hg_communities(
 
 ## Value
 
-An `hg_communities` object containing `medoid` (a tidy node/community
-table), all `partitions`, AMI/ARI/NMI similarity matrices, run metadata,
-community sizes, and the graph `projection` Infomap ran on. For
-`type = "irmm"` the `"runs"` table has `run`, `seed`, `n_communities`,
-`iterations`, `converged`, `max_weight_change` and `modularity` (the
-linear hypergraph modularity of
+An `hg_communities` object with `print` and `plot` methods.
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+returns the medoid partition, one row per node with its `community`, and
+through `what` every run's partition, the runs, the community sizes and
+the AMI, ARI and NMI between runs (see
+[`hg_get.hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hg_communities.md)).
+For Infomap the `"runs"` table has `run`, `seed`, `n_communities` and
+`codelength`: the two-level map equation (Rosvall & Bergstrom 2008), in
+bits, of that run's partition, with the flow model of current Infomap
+(the authors' code, `infomap` 2.x). Undirected graphs need no
+teleportation: node flow is strength over total strength. With
+`directed = TRUE` the flow is PageRank with teleportation 0.15 to nodes
+in proportion to their out-weight, unrecorded (Lambiotte & Rosvall
+2012): only link steps are encoded. The partition comes from igraph's
+Infomap; igraph's own codelength (which records teleportation also on
+undirected graphs) is not reported. For `type = "irmm"` it has `run`,
+`seed`, `n_communities`, `iterations`, `converged`, `max_weight_change`
+and `modularity` (the linear hypergraph modularity of
 [`hg_modularity()`](https://pak.dynasite.org/hypergraphs/reference/hg_modularity.md)),
 `projection` is the reweighted clique reduction of the medoid run, and
 `hg_get(fit, what = "weights")` gives one row per hyperedge with `edge`,
 `size`, `initial_weight` and the medoid run's final `weight`.
 
 ## References
+
+Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
+networks reveal community structure. *Proceedings of the National
+Academy of Sciences*, 105(4), 1118-1123.
+[doi:10.1073/pnas.0706851105](https://doi.org/10.1073/pnas.0706851105)
+
+Lambiotte, R., & Rosvall, M. (2012). Ranking and clustering of nodes in
+networks with smart teleportation. *Physical Review E*, 85(5), 056107.
+[doi:10.1103/PhysRevE.85.056107](https://doi.org/10.1103/PhysRevE.85.056107)
 
 Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
 *Philosophical Transactions of the Royal Society A*, 382(2270),
@@ -164,7 +185,7 @@ dat <- data.frame(
   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
   edge = rep(paste0("e", 1:4), each = 3)
 )
-h <- group_hypergraph(dat, "member", "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 if (requireNamespace("igraph", quietly = TRUE)) {
   fit <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
   hg_get(fit)

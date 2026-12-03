@@ -7,7 +7,7 @@ Hartung and Katz (2024): one row per seat, so a case has three rows.
 Arbitrators sharing a case are the co-occurrence data of a temporal
 hypergraph whose hyperedges are tribunals active from constitution to
 conclusion; see
-[`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md).
+[`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 ## Usage
 
@@ -101,7 +101,7 @@ head(icsid_tribunals)
 #> 4       Jamaica
 #> 5       Jamaica
 #> 6       Jamaica
-tribunals <- temporal_hypergraph(icsid_tribunals, node = "arbitrator",
+tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
                                  hyperedge = "case", start = "constituted",
                                  end = "concluded")
 summary(tribunals)

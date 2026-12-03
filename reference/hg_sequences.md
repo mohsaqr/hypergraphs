@@ -16,7 +16,7 @@ reads through its `action` / `actor` / `time` arguments
 [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md),
 [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md),
 [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md),
-[`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)):
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)):
 
 ## Usage
 
@@ -68,7 +68,8 @@ hg_sequences(hg, clusters = NULL, actor, order_by, state = NULL, topics = NULL)
   [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md).
   Each document's state is then its main topic, the topic with its
   largest share (`hg_get(topics, what = "documents")`). Give `topics`
-  instead of `clusters` and `state`.
+  instead of `clusters` and `state`. A model fitted on another corpus
+  raises `hypergraphs_bad_input`.
 
 ## Value
 
@@ -96,14 +97,14 @@ A base `data.frame` with one row per document of `hg`, ordered by
     hon(seqs, action = "action", actor = "actor", time = "time")
 
 Those three column names are fixed, which is what makes the second call
-the same every time. Passing the long table without `action =` raises
-`hypergraphs_long_format`: read as wide (one trajectory per row) it
-would give the wrong model.
+the same every time. Name all three: column names give no role, and a
+call without `actor = "actor"` joins every actor's documents into one
+sequence.
 
 This closes the one missing edge in the cross-family design:
 `hg_get(x, what = "pathways")` bridges the memory family to the others
 and
-[`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
 bridges sequences to hypergraphs, but until now the text family
 dead-ended at clustering and the caller had to assemble the sequence
 table themselves.
@@ -123,7 +124,7 @@ Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
 higher-order dependencies in networks. *Science Advances*, 2(5),
 e1600028.
 
-Zhou, D., Huang, J., & Scholkopf, B. (2006). Learning with hypergraphs:
+Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
 clustering, classification, and embedding. *Advances in Neural
 Information Processing Systems*, 19, 1601-1608.
 [doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)
@@ -135,7 +136,7 @@ for the partition,
 [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) and
 [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
 for what to do with the sequences,
-[`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
 to read them back into a hypergraph.
 
 ## Examples

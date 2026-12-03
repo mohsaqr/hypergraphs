@@ -11,7 +11,7 @@ balance between the two largest clusters).
 ## Usage
 
 ``` r
-hg_compare_communities(..., hg = NULL, edge_source = NULL)
+hg_compare_communities(..., hg = NULL)
 
 # S3 method for class 'hypergraphs_community_comparison'
 print(x, n = 10L, ...)
@@ -40,12 +40,6 @@ plot(x, what = c("sizes", "similarity"), ...)
   scored (the measures are defined on undirected graphs): its quality
   row is `NA` and a `hypergraphs_undefined_statistic` warning is raised.
 
-- edge_source:
-
-  Deprecated and unused: the saved projections already carry the
-  hyperedge sources. Supplying it warns with class
-  `hypergraphs_deprecated`.
-
 - x:
 
   A `hypergraphs_community_comparison` object.
@@ -64,22 +58,24 @@ plot(x, what = c("sizes", "similarity"), ...)
 A `hypergraphs_community_comparison` object.
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
 returns its `"summary"` (default; one row per fit with `model`,
-`medoid_seed`, `n_communities`, `n_singletons`, `n_nontrivial`,
-`largest_size`, `second_size` and `balance` = second / largest),
-`"similarity"` (one row per pair of fits with `model_a`, `model_b`,
-`n_nodes`, `ami`, `ari`, `nmi`, on the `n_nodes` nodes the two medoids
-share; with fewer than two shared nodes the three scores are `NA` and a
-`hypergraphs_undefined_statistic` warning is raised), `"sizes"` (one row
-per community of every medoid with `model`, `rank`, `n_nodes`) or, when
-`hg` was given, `"quality"` (one row per fit with the columns of
+`medoid_seed`, `n_runs`, `n_communities`, `n_singletons`,
+`n_nontrivial`, `largest_size`, `second_size` and `balance` = second /
+largest), `"similarity"` (one row per pair of fits with `model_a`,
+`model_b`, `n_nodes`, `ami`, `ari`, `nmi`, on the `n_nodes` nodes the
+two medoids share; with fewer than two shared nodes the three scores are
+`NA` and a `hypergraphs_undefined_statistic` warning is raised),
+`"sizes"` (one row per community of every medoid with `model`, `rank`,
+`n_nodes`) or, when `hg` was given, `"quality"` (one row per fit with
+the columns of
 [`hg_community_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_community_quality.md)).
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
 cluster-size distributions (`what = "sizes"`, the number of communities
-at least as large as each size, on logarithmic axes) or the similarity
-matrix (`what = "similarity"`, AMI below and ARI above the diagonal,
-values printed in the cells, on a diverging scale from -1 through 0
-(white) to 1, since chance-corrected agreement can be negative;
-undefined cells are grey).
+at least as large as each size, on logarithmic axes, one point per
+distinct size so a fit whose communities all have the same size is still
+drawn) or the similarity matrix (`what = "similarity"`, AMI below and
+ARI above the diagonal, values printed in the cells, on a diverging
+scale from -1 through 0 (white) to 1, since chance-corrected agreement
+can be negative; undefined cells are grey).
 
 For `plot`, a ggplot object.
 
@@ -97,7 +93,7 @@ dat <- data.frame(
   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
   edge = rep(paste0("e", 1:4), each = 3)
 )
-h <- group_hypergraph(dat, "member", "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 if (requireNamespace("igraph", quietly = TRUE)) {
   multi <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
   binary <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2,

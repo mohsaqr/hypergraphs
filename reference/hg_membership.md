@@ -62,7 +62,7 @@ plot(x, ...)
 A base `data.frame` of class `hypergraphs_membership`, one row per
 document and topic: `node`, `cluster` (the hard label), `topic`,
 `membership` (rows of one document sum to one).
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws, per
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots, per
 topic, the distribution of its documents' membership in it: a topic
 whose documents sit near 1 is compact, one whose documents spread
 towards 0.5 overlaps its neighbours. Raises `hypergraphs_bad_input` for

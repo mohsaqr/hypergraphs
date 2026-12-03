@@ -1,9 +1,12 @@
 # Embedding of a higher-order network (HONEM)
 
-Low-dimensional node embedding of a higher-order network that preserves
-its higher-order dependencies: exponentially decaying powers of the
-network's transition matrix, followed by a truncated singular value
-decomposition.
+Low-dimensional node embedding of a higher-order network, after the
+HONEM approach of Saebi et al. (2020): exponentially decaying matrix
+powers of the transition matrix over all of the network's nodes (memory
+nodes such as `"a -> b"` included), followed by a truncated singular
+value decomposition, one row per node. The paper instead combines
+order-indexed neighbourhood matrices over the first-order states, which
+it does not define precisely enough to reproduce.
 
 ## Usage
 
@@ -57,7 +60,7 @@ hg_get(emb)
 #>     node      dim1          dim2
 #> 1      a -0.366535 -4.082483e-01
 #> 2 a -> b -0.428539 -4.082483e-01
-#> 3      b -0.428539  6.106227e-16
+#> 3      b -0.428539 -2.872059e-16
 #> 4      c -0.366535 -4.082483e-01
 #> 5      d -0.366535  4.082483e-01
 #> 6      x -0.366535  4.082483e-01

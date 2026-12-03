@@ -24,7 +24,7 @@ hg_snapshot(
 - x:
 
   A
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md).
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 - at:
 
@@ -39,8 +39,7 @@ hg_snapshot(
 
 - mode:
 
-  `"active"` (default) or `"cumulative"`, see Description. The former
-  `"all"` is deprecated: it is `"cumulative"` with `at` unset.
+  `"active"` (default) or `"cumulative"`, see Description.
 
 - multiedges:
 
@@ -61,7 +60,7 @@ seats <- data.frame(
   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3"),
   constituted = c(1, 1, 1, 2, 2, 2), concluded = c(4, 4, 4, 5, 5, 5)
 )
-thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 hg_snapshot(thg, at = 3)
 #> Hypergraph: 5 nodes, 2 hyperedges (sizes 3: 2)

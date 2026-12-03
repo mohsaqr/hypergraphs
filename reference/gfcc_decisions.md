@@ -32,11 +32,13 @@ A data frame with 3,618 rows and 5 columns:
 
 - type:
 
-  Decision type (`"Urteil"` or `"Beschluss"`).
+  Decision type, `"Urteil"` or `"Beschluss"`; the empty string `""` for
+  the 37 decisions the release leaves untyped.
 
 - title:
 
-  Title of the decision, in German.
+  Title of the decision, in German; `""` for the 6 decisions released
+  without one.
 
 ## Source
 

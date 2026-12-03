@@ -21,7 +21,7 @@ hg_representations(hg, graph = c("clique", "citation"), edge_source = NULL)
 - hg:
 
   A static `net_hg`, typically a snapshot of a
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md).
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 - graph:
 
@@ -61,7 +61,7 @@ tribunals <- data.frame(
   member = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a1", "a2"),
   case = rep(c("A", "B", "C"), each = 3)
 )
-hg <- group_hypergraph(tribunals, "member", "case")
+hg <- hypergraph_membership(tribunals, node = "member", hyperedge = "case")
 hg_representations(hg)
 #>   representation       type n_nodes n_edges mean_degree median_degree
 #> 1             bg      graph       5       6         2.4             2

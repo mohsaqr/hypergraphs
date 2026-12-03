@@ -21,17 +21,18 @@ hg_homology(x, n_steps = 20L, max_dim = 3L, type = "clique", max_scale = NULL)
   points for `type = "vr"` (see
   [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)),
   a `simplicial_complex` built with `type = "vr"` (its stored filtration
-  is used as is), or a window complex from
-  `simplicial(type = "window")`. For a window complex the filtration is
-  the count filtration (Petri et al. 2013): the complex at count `t`
-  holds the sets of actions observed in at least `t` windows and their
-  faces, so a class is born at the count where it appears and dies at a
-  lower count; `birth`, `death` and the Betti-curve `threshold` are
-  counts, and `n_steps` is not used (every observed count is a
-  threshold). A class that never dies (essential) has `death = 0` and
-  `persistence = birth`, as in clique mode, and every row of the Betti
-  curve, the last included, counts the Z/2 classes alive at that count
-  in the complex truncated at `max_dim`.
+  is used as is), a window complex from `simplicial(type = "window")`,
+  or the closure of a hypergraph from `simplicial(type = "hypergraph")`,
+  whose count filtration counts hyperedges in place of windows. For a
+  window complex the filtration is the count filtration (Petri et al.
+  2013): the complex at count `t` holds the sets of actions observed in
+  at least `t` windows and their faces, so a class is born at the count
+  where it appears and dies at a lower count; `birth`, `death` and the
+  Betti-curve `threshold` are counts, and `n_steps` is not used (every
+  observed count is a threshold). A class that never dies (essential)
+  has `death = 0` and `persistence = birth`, as in clique mode, and
+  every row of the Betti curve, the last included, counts the Z/2
+  classes alive at that count in the complex truncated at `max_dim`.
 
 - n_steps:
 
@@ -44,7 +45,7 @@ hg_homology(x, n_steps = 20L, max_dim = 3L, type = "clique", max_scale = NULL)
 
 - type:
 
-  `"clique"` (default) or `"vr"`.
+  `"clique"` (default) or `"vr"` (alias `"rips"`).
 
 - max_scale:
 
@@ -85,17 +86,12 @@ w <- (w + t(w)) / 2
 diag(w) <- 0
 ph <- hg_homology(w, n_steps = 10)
 hg_get(ph, sort_by = "persistence")
-#>    dimension     birth     death persistence
-#> 1          0 0.7427237 0.0000000  0.74272370
-#> 2          3 0.2344513 0.0000000  0.23445130
-#> 3          3 0.2344513 0.0000000  0.23445130
-#> 4          0 0.7427237 0.5838612  0.15886254
-#> 5          3 0.1558863 0.0000000  0.15588635
-#> 6          3 0.1558863 0.0000000  0.15588635
-#> 7          3 0.1558863 0.0000000  0.15588635
-#> 8          1 0.5170309 0.3655044  0.15152644
-#> 9          0 0.7427237 0.6583996  0.08432412
-#> 10         0 0.7427237 0.6902349  0.05248880
-#> 11         0 0.7427237 0.7162022  0.02652146
-#> 12         1 0.6441215 0.6299381  0.01418338
+#>   dimension     birth     death persistence
+#> 1         0 0.7427237 0.0000000  0.74272370
+#> 2         0 0.7427237 0.5838612  0.15886254
+#> 3         1 0.5170309 0.3655044  0.15152644
+#> 4         0 0.7427237 0.6583996  0.08432412
+#> 5         0 0.7427237 0.6902349  0.05248880
+#> 6         0 0.7427237 0.7162022  0.02652146
+#> 7         1 0.6441215 0.6299381  0.01418338
 ```

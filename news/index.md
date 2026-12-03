@@ -1,865 +1,539 @@
 # Changelog
 
-## hypergraphs 0.7.8
+## hypergraphs (development version)
 
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on a
-  classification result raises `hypergraphs_bad_input` for an argument
-  it does not take, such as the removed `type = "hyperedges"`, instead
-  of ignoring it.
+- [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+  takes `type =`: `"membership"`, `"temporal"`, `"window"` or
+  `"cliques"`, each with its own function and help page,
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md),
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+  and
+  [`hypergraph_cliques()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md).
+  Without `type`, the type is read from the input and the arguments, as
+  before.
 
-## hypergraphs 0.7.7
+- Renamed:
+  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  is
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
+  `temporal_hypergraph()` is
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md),
+  `window_hypergraph()` is
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+  and `network_hypergraph()` is
+  [`hypergraph_cliques()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md).
+  `params$source` of a hypergraph names the new function.
 
-### Breaking changes
+- [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  is back, as another name for
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  (it was removed in 0.7.21, which broke scripts that used it).
 
-- The release keeps the methods that have an independent oracle. These
-  functions are removed: `hg_neural()`, `hg_hypergat()`,
-  `text_hypergat()`, `heterogeneous_hgat()`, `hg_hypergcn()`,
-  `hg_hnhn()`, `hg_allset()`, `hg_embed()`, `hg_joint_cluster()` and
-  `hg_dictionary()`. `torch` is no longer a suggested package. Version
-  0.7.6 with every function is installed with
-  `pak::pak("mohsaqr/hypergraphs@uef")`.
+- [`hg_relations()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
+  is back, with its earlier arguments
+  `(hg, clusters, similarity, what)`: it returns what
+  `topic_network(hg, clusters = )` returns.
+
+- [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  takes `threshold` on a data frame with `weight`: a (node, hyperedge)
+  pair whose summed weight is below it is dropped, also when sets are
+  counted (`group`, `top`, `min_share`). A table of topic shares per
+  document with `threshold = 0.2` gives the sets the topic model gives.
+  It was refused for anything but a topic model.
+
+- The pkgdown site builds again: the covid-topics article no longer
+  fails the build when sbert is missing, and the site workflow installs
+  sbert.
+
+- The help page of
+  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+  is rewritten: a table of the types, and one example per kind of input.
+
+- [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
+  takes a hypergraph (`type = "hypergraph"`, the default for one): the
+  simplicial closure of its hyperedges, each distinct set of nodes a
+  simplex with all its subsets, kept when `min_count` hyperedges hold
+  it.
+  [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
+  reads its count filtration.
+
+- Pairwise networks have a theme, registered with cograph as
+  `"hypergraphs"`: the nodes on an oval, ordered so that strongly tied
+  nodes sit together, pale blue with a faint border and haloed names
+  inside, and grey edges scaled by the square root of the weight.
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a pairwise
+  network and of
+  [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+  use it. `plot(x, overlay = TRUE, top = 4)` of a pairwise network draws
+  the most frequent sets of the hypergraph over it with a key, and
+  [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
+  keeps those sets with their counts. The communities are drawn as
+  shaded regions with a key.
+
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
+  hypergraph takes `layout = "fan"`, a layered drawing of nested sets,
+  and a numeric `linetype_by` (such as `"count"`), ranked into up to six
+  line types from solid (most) down, with thin translucent outlines and
+  no legend.
+
+- [`summary()`](https://rdrr.io/r/base/summary.html) of a hypergraph
+  counts the distinct sets among its hyperedges.
+
+- The print of a temporal hypergraph lists one row per hyperedge, its
+  start and end and its members in the order they joined, with times on
+  the calendar when the hypergraph has one. The clock origin keeps its
+  time of day.
+
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a temporal
+  hypergraph with neither `at` nor `mode` plots every hyperedge of the
+  observation (the cumulative snapshot at its end). The former default,
+  the instant at the end, often held no hyperedge to plot.
+
+- [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
+  returns a list that prints one row per snapshot, and
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+  of it gives the same table. It used to print every snapshot in full.
+
+- Event data with `actor` and `session` name each session hyperedge by
+  its session when every session belongs to one actor, and by
+  `actor.session` only when a session name recurs across actors.
+
+- [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
+  documents that, with membership times, the cumulative count of
+  distinct sets can fall when a hyperedge in progress grows into a set
+  another hyperedge already holds; the count agrees with
+  [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md).
+
+- New vignette, “Constructing hypergraphs”: the step, session, window,
+  temporal and clique hypergraphs of one event log, compared.
+
+- `window_hypergraph()` takes coded events, one row per event with one
+  column per code (`codes =`), such as chat messages coded for several
+  processes at once. A window is `window` consecutive rows of a sequence
+  (by `actor`, `session`, `time` and `time_threshold`), and its
+  hyperedge binds every code active in its rows; a positive value (1, a
+  count or a rank) or `TRUE` is active. `mode = "non-overlapping"`
+  (default) cuts consecutive blocks, the last one holding the rows that
+  remain; `mode = "overlapping"` steps by one row and keeps full windows
+  only. The moving stanza windows of Siebert-Evenstone et al. (2017).
+  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+  routes `codes =` and `mode =` here. `step` with `codes`, and `mode`
+  without them, raise `hypergraphs_bad_input`.
+
+## hypergraphs 0.7.20
 
 - [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  on a classification result no longer has the tables `"hyperedges"`,
-  `"hyperedge_words"` and `"documents"`, and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) no longer has
-  `type = "hyperedges"`. They read the attention of `hg_hypergat()`.
+  on a
+  [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
+  model: the orders table gains `p_value`, the likelihood-ratio test of
+  each highest order against the one below on the layer’s degrees of
+  freedom (Scholtes 2017, Eq. 6). It is the number `criterion = "lrt"`
+  selects by, and is `NA` at orders 0 and 1. The page now says how `df`
+  and `layer_df` are counted.
 
-- [`hg_null_test()`](https://pak.dynasite.org/hypergraphs/reference/hg_null_test.md)
-  no longer tests `"density"` or `"avg_edge_size"`. The swap and
-  assignment nulls keep the number of vertices, the number of hyperedges
-  and the hyperedge sizes, so both statistics are constant under them;
-  the configuration null changes them only when stub matching collapses
-  a membership. A request for either raises `hypergraphs_bad_input`;
-  [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-  reports both.
+### Equivalence evidence (tests/equivalence, not in the built package)
+
+- [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
+  order selection: the order picked by the likelihood-ratio test equals
+  pathpy 2.2.0’s `MultiOrderModel.estimate_order()` on four inputs, one
+  of them on a sparse first-order network. The layer degrees of freedom
+  equal an enumeration of the allowed paths in base R, and the p-values
+  equal the chi-square tail of the log-likelihood ratio. pathpy’s
+  `'paths'` degrees of freedom differ from order 2 on and are recorded
+  as a known difference: pathpy codes Scholtes (2017) Eq. 7 as printed
+  (subtracting the non-zero rows of A^k, at most \|V\|), while the
+  paper’s footnote 1 and the package count one per row of the order-k
+  transition matrix, which gives \|V\|^k (\|V\| - 1) on a complete
+  network.
+
+## hypergraphs 0.7.19
+
+### Equivalence evidence (tests/equivalence, not in the built package)
+
+- The BiasedUrn comparison of
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+  tails (taken of the package’s own Xi) and the
+  [`stats::phyper()`](https://rdrr.io/r/stats/Hypergeometric.html) tails
+  of the Chung-Lu null of
+  [`hypa.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/hypa.net_hg.md)
+  (written in the test) are declared independent computations: neither
+  is an outside number for the HYPA null.
+
+## hypergraphs 0.7.18
+
+### Equivalence evidence (tests/equivalence, not in the built package)
+
+- [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md):
+  the expected counts and hypergeometric tails are now compared with an
+  independent fit of the HYPA null written in the test (the de Bruijn
+  support built from the sequences, Sinkhorn-Knopp scaling of s_out(v)
+  s_in(w)); they agree to 1.4e-14 and 0. The rounding of Xi in every
+  sweep that Nestimate documents for the authors’ Python code is
+  declared as a known difference (expected counts shift by up to 7.4e-4
+  on the test data). No outside program computes HYPA here (pathpy 2.2.0
+  has no HYPA module), so the checks of
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
+  [`summary()`](https://rdrr.io/r/base/summary.html) of its result,
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
+  and
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+  of a
+  [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md)
+  fit that took the package’s own p-values or Xi as input are labelled
+  independent computations, not `stats` or a publication.
+- [`hg_representations()`](https://pak.dynasite.org/hypergraphs/reference/hg_representations.md)
+  on the GFCC data: the multigraph edge count (77,279 against the
+  paper’s 77,284; five citations cite the same decision twice in one
+  block) is declared a defect pending the owner’s decision; the binary
+  hypergraph count (13,539 against 13,541) stays a known difference.
+
+## hypergraphs 0.7.17
 
 ### Bug fixes
 
-- [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md)
-  failed on a hypergraph with a sparse incidence matrix. The s-line
-  graph now reaches cograph as an edge list, and the component sizes of
-  the closeness correction no longer need igraph.
+- [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+  (Infomap) reports the codelength of the two-level map equation
+  (Rosvall & Bergstrom 2008) of each run’s partition, with the flow
+  model of current Infomap: no teleportation on undirected graphs,
+  unrecorded teleportation 0.15 on directed citation graphs (Lambiotte &
+  Rosvall 2012). It used to report igraph’s codelength, which records
+  teleportation also on undirected graphs: on a planted three-block
+  hypergraph 3.329498 instead of the map equation’s 2.812139. Partitions
+  are unchanged. The values equal Python `infomap` 2.16.0 scoring the
+  same partition.
 
-### Tests
+## hypergraphs 0.7.16
 
-- The development sources, which are not shipped with the package,
-  compare these functions with independent implementations:
-  [`hg_membership()`](https://pak.dynasite.org/hypergraphs/reference/hg_membership.md)
-  (XGI and scikit-fuzzy),
-  [`hg_representations()`](https://pak.dynasite.org/hypergraphs/reference/hg_representations.md)
-  (Table 2 of Coupette et al. 2024),
-  [`hg_line_graph()`](https://pak.dynasite.org/hypergraphs/reference/hg_line_graph.md)
-  and
-  [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md)
-  (HyperNetX and NetworkX),
-  [`hg_null_test()`](https://pak.dynasite.org/hypergraphs/reference/hg_null_test.md)
-  (vegan’s swap chain, an independent configuration model and the
-  authors’ assignment code), and
-  [`hg_community_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_community_quality.md)
-  and
-  [`hg_compare_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)
-  (NetworkX and scikit-learn).
+### New features
 
-## hypergraphs 0.7.6
+- [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
+  is now a generic. On a hypergraph it compares the node centralities
+  (degree share, clique and PageRank) of two groups of hyperedges named
+  by a hyperedge attribute:
+  `hg_compare(messages, group = "performance", cluster = "student", unit = "prompt")`.
+  Differences carry permutation p-values (restricted to clusters when
+  the group varies within them, over clusters when it does not),
+  Benjamini-Hochberg adjusted, and cluster-bootstrap percentile
+  intervals. The result has
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  `print`, `summary` and `plot` methods. On a group model of memory
+  networks
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
+  is unchanged.
 
-### Installation
+### Bug fixes
 
-- `pak::pak("mohsaqr/hypergraphs")` failed with “Can’t install
-  dependency Nestimate (\>= 0.9.26)”, because CRAN has an older
-  Nestimate and pak does not read `Additional_repositories`.
-  `DESCRIPTION` now names `Remotes: mohsaqr/Nestimate`, so pak installs
-  Nestimate from GitHub.
+- `plot(x, group =)` on frequent sets says how many transactions the
+  drawn sets cover when the kept sets leave some out (“LA23 (140 of 522
+  sessions)”); the title used to give the group total alone.
+- Set figures of a membership table name their unit from the hyperedge
+  column without its identifier suffix: `hyperedge = "session_id"` reads
+  “sessions”, not “session_ids”.
+- The node-size legend of hull plots keeps narrow keys, so each number
+  sits beside its own circle; the one-group heading leaves room for the
+  labels of the top nodes.
 
-## hypergraphs 0.7.5
+## hypergraphs 0.7.14
+
+### New features
+
+- For frequent-set construction, `top` accepts either a whole-number
+  count or a cumulative coverage fraction. `top = 0.95` retains the most
+  frequent sets covering at least 95% of eligible transactions,
+  separately by group. `top = 1` continues to mean one set, and
+  `top = Inf` keeps all sets.
+
+### Bug fixes
+
+- Tensor centralities (`hg_centrality(type = "Z" | "H")`) use a
+  log-space fallback when leave-one-out products underflow. Large
+  uniform hyperedges no longer silently return a zero vector; 300-member
+  sunflower hypergraphs reproduce the analytic hub-to-petal ratios.
+- Hayashi default edge weights agree on dense and sparse incidence with
+  large, nearly equal weights. Centred, scaled population standard
+  deviations avoid cancellation, overflow and underflow.
+- [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md)
+  normalises finite nonzero embeddings before squaring, preserving
+  cosine similarities under very small or large positive row scales.
+  Matrices with no embedding dimensions raise a classed error.
+- Association projections, temporal distinct-edge counts and
+  frequent-set construction distinguish member sets even when node names
+  contain control characters. Frequent sets use deterministic radix
+  ordering.
+- Assignment validation distinguishes missing labels from literal text
+  that matched its former missing-value sentinel.
+- [`hg_wasserstein()`](https://pak.dynasite.org/hypergraphs/reference/hg_wasserstein.md)
+  refuses negative, fractional and nonfinite homology dimensions.
+  Zero-length `(0, 0)` intervals in clique-mode persistence objects are
+  treated as diagonal points, in agreement with the diagram reader of
+  the current dependency. Pairwise ground costs that overflow no longer
+  make self-distance infinite, and representable distances to the
+  diagonal stay finite near the double limit.
+- Random SBM construction validates logical controls before using them
+  and validates the implicit node count. Private sequence and network
+  helpers now match the current dependency’s classed input errors.
+
+### Documentation
+
+- Random-walk help distinguishes the necessity of edge-dependent vertex
+  weights from sufficiency for avoiding graph reduction. HYPA help no
+  longer promises false discovery rate control from applying BH to
+  strict upper-tail scores. Topic-model help states the word-mass
+  adjustment used to obtain document topic shares from unnormalised NMF
+  factors.
+
+## hypergraphs 0.7.13
 
 ### Breaking changes
 
-- [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
-  defaults to `p_adjust = "none"` for sequences and for hypergraphs,
-  following LaRock et al. (2020), who classify against `alpha` without a
-  correction for multiple testing. `p_adjust = "BH"` restores the
-  previous correction.
+- Column names give no role. A column called `action`, `time`, `session`
+  or `session_id` was used when its argument was `NULL`. Now a column
+  called `action` that is not declared raises `hypergraphs_long_format`,
+  and an undeclared `time`, `session` or `session_id` column beside
+  `action` is named in a message of class `hypergraphs_column_role` and
+  not used: events follow row order and sessions are not split. Calls
+  that relied on those names need the arguments added. `session = FALSE`
+  now means the same as `NULL`.
 
-### Bug fixes
-
-- [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
-  sequences inherits the corrected HYPA estimator of Nestimate. The null
-  model is fitted on every possible path, observed or not, so that the
-  expected counts preserve every De Bruijn node’s in- and out-strength
-  (at order 2 the expected count is the first-order Markov expectation).
-  The previous null was miscalibrated: memoryless sequences produced
-  dozens of anomalies. Unobserved possible paths are scored with a count
-  of 0 and can be under-represented, over-representation uses the
-  paper’s strict upper tail `P(X > f)`, and `min_count` and `alpha` are
-  validated. Requires the Nestimate release that contains the fix.
-
-- [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
-  a hypergraph uses a strength-preserving null, the undirected analogue
-  of the sequence method. The expected co-occurrence count of a pair is
-  `x_i x_j` over every pair of nodes that take part in a co-occurrence,
-  with the fitness `x` fitted so that each node’s expected strength
-  equals its observed one; the fit costs O(n) per sweep and never builds
-  an n x n matrix. The previous version multiplied hyperdegrees on
-  co-occurring pairs only, without fitting, so the expected counts did
-  not preserve the strengths, and a pair that rarely or never co-occurs
-  could not be under-represented. Pairs are now scored when they
-  co-occur at least `min_count` times or are expected to, the
-  under-representation rule is applied first, over-representation uses
-  the strict tail `P(X > f)`, and a requested correction runs over every
-  possible pair. A star-like hypergraph, in which one node takes part in
-  every co-occurring pair, has no fitted null and raises a warning of
-  class `hypergraphs_no_converge`; the fit is recorded in the attribute
-  `"hypa_fit"`. Invalid `min_count`, `alpha` and `top` raise
-  `hypergraphs_bad_input`.
-
-- `hg_get(what = "scores", order_by = "sig")` on a sequence HYPA fit
-  sorts by the smaller of the two tails. It sorted by the lower tail
-  alone, which put the most over-represented paths last.
-
-## hypergraphs 0.7.2
-
-- The package has no compiled code again:
-  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
-  computes its expected counts in R, with the same values as 0.7.1.
-
-## hypergraphs 0.7.1
-
-Corrections from a function-by-function audit. Results change only where
-they were wrong; valid input that was handled correctly gives identical
-output.
-
-### Speed
-
-- [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  is faster with identical results. IRMM builds each reweighting pass’s
-  clique reduction as a sparse matrix (about 3 times faster on
-  `icsid_tribunals`), and the AMI between runs computes the expected
-  mutual information in one vectorised pass. New `parallel` and
-  `n_cores` arguments run the independent seeded runs with
-  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html)
-  (not on Windows); the fit is identical to the serial one. On
-  `icsid_tribunals` (441 arbitrators, 742 cases), 8 cores: Infomap 34 s
-  to 11 s, IRMM 27 s to 3 s.
-- [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
-  gains `parallel` and `n_cores`: every start’s initial values are drawn
-  first, in order, from one stream, then the EM fits run with
-  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html).
-  Fits and the caller’s random stream are identical to the serial run.
-  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
-  runs its parallel starts through the same helper, so a failed worker
-  raises `hypergraphs_parallel_failed` instead of returning an error
-  object as a start.
-- [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
+- `temporal_hypergraph()`,
+  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
   and
-  [`hg_topic_search()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_search.md)
-  no longer exhaust memory on a large corpus. The expected counts are
-  gathered in blocks of about 80 MB (identical values); a
-  6,630-document, 91,755-word corpus at `k = 52` allocated about 8 GB
-  per step before. Topic quality keeps the document x word presence
-  sparse and densifies only the top words (it was a dense 4.9 GB matrix
-  on that corpus), and matching topics across starts is computed for all
-  pairs at once (0.53 s to 0.005 s per comparison at `k = 52`, identical
-  values).
-- `hg_cluster(algorithm = "symnmf")` and `hg_embed(method = "symnmf")`
-  run on a sparse hypergraph instead of refusing it with
-  `hypergraphs_dense_required`: the dense similarity is built from the
-  sparse Laplacian (up to 15,000 nodes; beyond that
-  `hypergraphs_sparse_too_large`). On the corpus above, SymNMF graded
-  memberships for `k = 16` take about a minute per start.
-- `hg_cluster(algorithm = "symnmf")` gains `parallel` and `n_cores`:
-  every start’s initial factor is drawn first, so parallel starts give
-  the serial result.
-- k-means in
-  [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-  (spectral) and
-  [`hg_cocluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cocluster.md)
-  finishes a Hartigan-Wong start that stopped early (“Quick-TRANSfer
-  stage steps exceeded” or the iteration limit) from the centres it
-  reached, instead of comparing it unfinished and warning; when every
-  start finishes the result is identical to
-  [`stats::kmeans()`](https://rdrr.io/r/stats/kmeans.html).
-- [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  keeps a data column named `doc`, `n_tokens` or `n_types` as metadata
-  `input_doc`, `input_n_tokens`, `input_n_types`, with a
-  `hypergraphs_renamed_column` warning, instead of refusing the table.
-- Parallel runs on macOS: a forked worker the system kills (Apple’s
-  Accelerate BLAS is not fork-safe) is rerun serially with a
-  `hypergraphs_parallel_fallback` warning, and the result is unchanged.
-- [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
-  explains a collapsed membership: the rate of a hyperedge sums over its
-  node pairs, so in hyperedges of three or more nodes the other members
-  can explain it and a node’s activity goes to zero. The warning and the
-  documentation say so, and point to
-  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
-  for document mixtures, instead of suggesting more starts.
+  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+  on a table no longer detect columns from an alias table
+  (`source`/`target`, `Timestamp`, `onset`/`terminus`, `actor`/`group`,
+  a `weight` column, …). Name the columns: `from` and `to`, or `node`
+  and `hyperedge`, and `time`, or `start` and `end`. A relational table
+  without them raises `hypergraphs_bad_input`, also when it is all
+  categorical and would otherwise read as sequences. A `weight` column
+  counts only when named. A `nodes` table gives entry times in its
+  `start` column; `time` and `date` are no longer read.
 
-### Package
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
+  hypergraph no longer picks a numeric column of the data by itself. The
+  documented default that a single varying numeric attribute, such as a
+  `trials` column kept by
+  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
+  coloured the hulls and wrote title boxes is removed: the plot cannot
+  tell a count from an identifier, and a `session` number was read as a
+  count, or was skipped only because of its name. Name the column:
+  `plot(hg, color_by = "trials", titles = "trials", unit = "trials")`.
+  Frequencies the package computed are still drawn by default: the count
+  of each frequent set, the window counts of a window hypergraph and the
+  count of a text hyperedge. `sort_by` runs upward only on a clock the
+  object knows: the `start` and `end` of a temporal hypergraph, a
+  snapshot or a window hypergraph with `collapse = FALSE`, and the
+  columns declared as `time` or `end`.
 
-- The package ships one vignette,
-  [`vignette("hypergraphs")`](https://pak.dynasite.org/hypergraphs/articles/hypergraphs.md).
-  The text hypergraph guide, the COVID-19 topic walkthroughs, the text
-  constructions and the document classification guide are articles on
-  the package website, which keeps the source package small and its
-  check short; the saved classification results moved with their
-  article. `hg_hypergat()`, `hg_neural()` and the classification reader
-  have runnable examples on the bundled `forum_posts`.
+- A frame read as sequences with no role declared must be one column or
+  nothing but a numbered run of positions (`T1`, `T2`, …). Any other
+  frame raises `hypergraphs_long_format`, because its ids, dates and
+  covariates would become states. Columns of only 0 and 1 are refused
+  too, because they could be one-hot codes. Declare the columns with
+  `action`, or give a wide table’s positions alone, as a character
+  matrix or a list of sequences.
 
-### Construction and temporal hypergraphs
+- The sequence verbs no longer print that a `session_id` column is not
+  used when it is declared under any role, such as the `actor` or the
+  `time`. The message said events were read in row order and sessions
+  not split whatever was declared; it now says only what holds for the
+  call.
 
-- Hyperedges are identified by their members. Two actor/session pairs
-  whose pasted labels coincide (`a.b` + `c`, `a` + `b.c`), a node named
-  `a + b` beside the pair `{a, b}`, and two sequences sharing a list
-  name were merged into one hyperedge. Sequence lists now need unique,
-  non-empty names, and missing actor or session identifiers raise
-  `hypergraphs_bad_input`.
-- Metadata columns named like a structural column (`edge`, `node`,
-  `start`, `weight`, …) no longer replace the selected structure; they
-  are kept under a suffixed name. Edge attributes with missing values
-  take the first non-missing value of the edge whatever the row order.
-- Membership weights must be finite, non-negative numbers; negative,
-  infinite, factor and character weights raise `hypergraphs_bad_input`.
-- [`network_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md)
-  reorders a matrix whose column names are a permutation of its row
-  names, and refuses differing, duplicated or missing labels. Column
-  labels were previously overwritten, which moved edges.
-- [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md)
-  refuses clocks that fail to parse, infinite clocks and per-membership
-  intervals that end before they start. ISO 8601 offsets (`Z`, `+0200`,
-  `+02:00`) and fractional seconds are honoured, and trailing text is an
-  error (`hypergraphs_unparsed_time`). An all-missing `end` column means
-  every membership is open. Open and closed memberships of one hyperedge
-  are filtered by their own spells, so snapshots no longer depend on row
-  order.
-- [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
-  and
-  [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md)
-  share one window boundary, the temporal
-  [`summary()`](https://rdrr.io/r/base/summary.html) counts distinct
-  members, and
-  [`hg_edges()`](https://pak.dynasite.org/hypergraphs/reference/hg_edges.md)
-  and the readers of an empty snapshot return typed zero-row tables.
-- The canonical `node` and `hyperedge` columns are detected without
-  being named.
-  [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md)
-  requires a whole `k` and finite embeddings.
-- [`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md)
-  is the transpose of the full incidence, isolated vertices and empty
-  hyperedges included, and a sparse dual is a complete `net_hg`.
-  [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md)
-  keeps planted SBM blocks aligned with the kept nodes.
-  [`summary()`](https://rdrr.io/r/base/summary.html) and
-  [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md)
-  accept sparse hypergraphs.
-- `plot(pieces = "row")` places isolated nodes.
-
-### Measures, random models and null tests
-
-- Sparse
-  [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-  equals the dense result (pairwise participation, isolate edge sizes,
-  uniform density). `hg_null_test(statistic = "density")` uses the same
-  density as
-  [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md).
-- `random_hypergraph(type = "sbm")` and the configuration null drew from
-  `1:x` when a candidate pool held one node, producing wrong edge sizes
-  and invented memberships. Draws from larger pools are unchanged.
-- [`hg_null_test()`](https://pak.dynasite.org/hypergraphs/reference/hg_null_test.md)
-  requires a whole `n`, and a statistic undefined on the input
-  (`avg_jaccard` with fewer than two hyperedges) is `NA` with a
-  `hypergraphs_undefined_statistic` warning.
-- Clique eigenvector centrality is the Perron vector of each connected
-  component; power iteration oscillated on bipartite clique expansions.
-  Z- and H-eigenvector iterations that reach `max_iter` warn with
-  `hypergraphs_no_converge`. Subhypergraph centrality is computed per
-  node in log space, so isolated nodes are 0 rather than `-Inf`. A
-  hypergraph of singleton hyperedges has zero clique, Z and H
-  centrality.
-- Empty hyperedges contribute nothing to Laplacians, random walks and
-  PageRank (they produced NaN).
-  [`hg_pagerank()`](https://pak.dynasite.org/hypergraphs/reference/hg_pagerank.md)
-  refuses non-finite or conflicting `personalized` weights and, at
-  `damping = 1`, disconnected input
-  (`hypergraphs_hypergraph_disconnected`).
-- Assortativity is computed on centred scores, so near-regular
-  hypergraphs of high degree are no longer reported as undefined.
-- [`hg_compare_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)
-  reports `NA` agreement for fits sharing fewer than two nodes and
-  scores each medoid on the projection its fit saved. Directed citation
-  fits have an `NA` quality row. `edge_source` is deprecated there.
-  Duplicated node or source assignments raise `hypergraphs_bad_input` in
-  every partition reader.
-- [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
-  does not declare convergence while memberships collapse.
-- The cluster plot supports more than nine clusters (Okabe-Ito colours
-  recycle with distinct shapes), and the agreement heatmap shows
-  negative AMI and ARI on a diverging scale.
-
-### Memory networks and simplicial complexes
-
-- Missing actions split a trajectory into contiguous runs. No transition
-  crosses a gap and no state `NA` is created;
+- A network, tna or cograph object reaches
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
   [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md),
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) and
   [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md)
-  and [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
-  accept sequences with gaps, and
+  with its positions declared, whatever they are called, numbered ones
+  too (a model of 0/1 positions was refused as possible one-hot codes).
+  A column added to unnumbered positions a verb returned is refused;
+  numbered positions carry no mark, so a column added in the same run is
+  read as one more position.
+
+- The note about one long sequence follows what was built: it was shown
+  for several sequences, with `session` or with time gaps and no
+  `actor`.
+
+- [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
+  now defaults to `type = "clique"`. The `"Z"` and `"H"` centralities
+  are defined by Benson (2019) for uniform hypergraphs only: with mixed
+  hyperedge sizes the equation mixes polynomial degrees, so its solution
+  depends on the normalisation chosen inside the iteration. Requesting
+  them on a non-uniform hypergraph raises
+  `hypergraphs_nonuniform_hypergraph`;
+  `hg_keywords(centrality = "Z" | "H")` does the same for non-uniform
+  word hypergraphs. The main vignette now reports the clique centrality
+  and PageRank for the trial hypergraph, whose trials hold two to six
+  events.
+
+- The `"Z"` and `"H"` iterations normalise the tensor update before the
+  stabilising shift and require a small eigen-equation residual to count
+  as converged. On large uniform hyperedges the shift swamped the update
+  and returned the uniform vector without a warning (a 20-member,
+  3-petal sunflower gave a hub/petal ratio of 1 instead of sqrt(3)).
+
+- The memory and topology verbs follow the corrections of 2026-10-27 to
+  the imported network models once that version is installed: path-based
+  degrees of freedom in
+  [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
+  and
+  [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md),
+  the Scholtes order rule for `mogen(criterion = "lrt")`, Atkin’s
+  Q-vector in
+  [`hg_qanalysis()`](https://pak.dynasite.org/hypergraphs/reference/hg_qanalysis.md),
+  and persistent homology built one dimension above `max_dim`.
+
+- A function-by-function audit (2026-11-01) tightened every contract.
+  Arguments a verb could not use were silently ignored before and are
+  now refused with `hypergraphs_bad_input`:
+  [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
+  controls that its `type` does not read,
+  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  options on clustering or topic input,
   [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
-  resamples whole trajectories. A real state spelled `"NA"` is kept.
-- State labels containing `->` or the internal separators raise
-  `hypergraphs_bad_input`, since higher-order node names are built from
-  them.
-- [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
-  averages over the rules whose context both groups observe and reports
-  their number; with none the statistic and p-value are `NA`
-  (`hypergraphs_undefined_statistic`). The global statistic of partially
-  overlapping groups changes accordingly.
-- Window persistence
-  ([`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
-  on `simplicial(type = "window")`) keeps essential classes essential,
-  and every Betti row comes from the same Z/2 intervals.
-  [`hg_wasserstein()`](https://pak.dynasite.org/hypergraphs/reference/hg_wasserstein.md)
-  treats a finite death at 0 as finite outside clique mode and computes
-  large orders without overflow.
-- `simplicial(validate = TRUE)` refuses an automatic shuffle count above
-  100,000 and asks for an explicit `n_null`.
-- [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
-  with no rule above `min_freq` raises `hypergraphs_empty_result`. HONEM
-  variance and Infomap savings are 0 on zero spectra and zero code
-  lengths.
-- [`?memory`](https://pak.dynasite.org/hypergraphs/reference/memory.md)
-  states that `order` is the number of conditioning states;
-  [`?hg_betti`](https://pak.dynasite.org/hypergraphs/reference/hg_betti.md)
-  states that Betti numbers are computed over the rationals and differ
-  from
-  [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
-  on torsion.
+  estimation arguments on a grouped model,
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+  filters that the chosen table does not read (`order_min`, `sort_by`,
+  `topic`, `dimension`, `normalized`, …), unused plot arguments, and a
+  `type` named twice. Every `seed` is validated the same way (one whole
+  number) and restored through one helper. A long table found by its
+  `action` column but holding an unnamed actor column now raises
+  `hypergraphs_long_format` instead of joining every actor into one
+  sequence, matching the rule that a long table names its roles. Text
+  that is not valid UTF-8 is refused by name instead of crashing inside
+  [`tolower()`](https://rdrr.io/r/base/chartr.html).
+  [`hg_agreement()`](https://pak.dynasite.org/hypergraphs/reference/hg_agreement.md)
+  returns `NA` with `hypergraphs_undefined_statistic` when the
+  partitions share one node.
+  [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
+  cuts only a real copyright notice (a mark followed by a year, a
+  copyright sign or “the author(s)”), the last one, so “(c)” list items
+  and sentences about copyright law survive; 7 of the 1000
+  `covid_sample` abstracts change by a stray sign.
 
-### Text hypergraphs and neural classifiers
+### Bug fixes
 
-- [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
-  keeps alphanumeric tokens (`covid19`, `p53`, `covid-19`) intact and
-  replaces invalid numeric entities with U+FFFD.
-- [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
-  and
-  [`hg_topic_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_quality.md)
-  handle clusters without eligible words and one-word vocabularies;
-  external keyword scores count distinct documents.
-- [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  refuses metadata columns named `doc`, `n_tokens` or `n_types`.
-- [`hg_cocluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cocluster.md)
-  checks `k` against the singular vectors available.
-  [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
-  keeps isolated topics and treats constant topics as isolates
-  (`hypergraphs_constant_topics`).
-- A topic model is checked against the documents, words and counts it
-  was fitted on (`net_hg_topics` gains `$corpus`). KL-NMF ignores
-  explicit sparse zeros.
-  [`hg_membership()`](https://pak.dynasite.org/hypergraphs/reference/hg_membership.md)
-  sums to one at coincident centres.
-  [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
-  refuses negative weights.
-- Label inputs of every classifier and topic reader refuse conflicting
-  duplicates; an `NA` label marks a node as unlabelled. Embedding and
-  feature row names must be unique.
-- `hg_hypergat(min_count =)` counts token occurrences, as documented,
-  rather than sentences.
-- `hg_neural()` restores an absent random seed, HNHN operators are
-  normalised in log space, and the confusion table keeps a class named
-  `(unscored)`.
+- `window_hypergraph()` and `simplicial(type = "window")` on a network
+  read its fields as sequences: a frequency network of two sequences
+  gave 17 nodes such as `NULL` and `0.5` and 34 windows instead of 3
+  states and 4 windows. They now read its sequences.
+  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  read the one-hot networks of a group as the states 0 and 1. A one-hot
+  network (also a bare `cograph_network`), an association network
+  (`cor`, `pcor`, `glasso`, `ising`, `mgm`) and, in the window
+  constructors, a group of networks raise `hypergraphs_bad_input`, since
+  none holds one set of sequences of states.
 
-### Arguments
+- Duplicated column names raise `hypergraphs_bad_input`: a column added
+  under a name the frame already had was read as a state. A single
+  column of 0 and 1 is refused like several.
 
-- Counts (`n`, `k`, `nstart`, `max_iter`, `n_boot`, `n_perm`, `top`,
-  `dimension`, …) must be whole numbers in range; fractions, `-Inf` and
-  values beyond the integer range raise `hypergraphs_bad_input` instead
-  of being truncated.
-
-## hypergraphs 0.6.10
-
-- The result classes of the memory family drop the `hon` prefix left
-  over from the package’s former name: `net_hon_boot` is now
-  `hypergraphs_bootstrap`, `net_hon_boot_group`
-  `hypergraphs_bootstrap_group`, `net_hon_compare`
-  `hypergraphs_comparison`, `net_hon_communities`
-  `hypergraphs_memory_communities` and `net_hon_group`
-  `hypergraphs_memory_group`. Code that tests these classes with
-  [`inherits()`](https://rdrr.io/r/base/class.html) needs the new names.
-  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) and
-  [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md)
-  keep their names (the published BuildHON and HONEM methods), and
-  `net_hon` remains the Nestimate class that
-  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)
-  returns. Printed headers read “Memory-network bootstrap” and
-  “Memory-network comparison”.
-
-## hypergraphs 0.6.9
-
-- The Argentina example article gains a storyline of the busiest
-  arbitrators and restores the centrality, per-community modularity and
-  growth tables of its first version.
-- The repository now holds only package files; development notes and
-  local tooling are kept out of it.
-
-## hypergraphs 0.6.8
-
-- Test suite only: the regression test of default hull plots, whose
-  baseline was recorded on macOS, is skipped on Linux and Windows, where
-  the force-directed layout settles about 1e-4 away.
-
-## hypergraphs 0.6.7
-
-- [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  on a memory network numbers communities of equal flow the same way on
-  every platform: flows equal to 12 significant digits are ties, broken
-  by the first node.
-
-## hypergraphs 0.6.6
-
-- [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)
-  gains `collapse`: `FALSE` keeps every window as its own hyperedge, in
-  order, named by its positions (`"1-3"`), with `sequence`, `start` and
-  `end` in the edge metadata.
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on a
-  hypergraph gains `type = "storyline"` for hyperedges with an order
-  (the stored order or `sort_by`), such as the windows of one sequence:
-  codes become lines that the windows gather.
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a temporal
-  hypergraph gains `type = "storyline"` (Tanahashi and Ma 2012): the
-  `top` nodes with the most hyperedges (default 8) are lines from their
-  first to their last hyperedge, hyperedges are columns in order of
-  their start, and each column gathers the lines of its members. Lines
-  are ordered by the barycentre rule (Sugiyama et al. 1981) over
-  repeated sweeps, keeping the ordering with the fewest crossings.
-  `start` and `end` limit the period; `edge_labels` and `point_size`
-  style it. `spacing = "strength"` brings neighbouring lines closer the
-  more hyperedges their nodes share (a full row for none, 0.35 for the
-  strongest tie in the plot, linear in between) without changing their
-  order. `width_by = "degree"` widens each line with its node’s number
-  of hyperedges in the period, with a width legend. Each line has an
-  Okabe-Ito colour and a point shape, distinct for up to 72 lines, named
-  in the legend. `type` is now an explicit argument of
-  [`plot.net_temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_temporal_hypergraph.md),
-  and an argument of one view given to another raises
-  `hypergraphs_bad_input`.
-
-## hypergraphs 0.6.5
-
-- Requires Nestimate (\>= 0.9.1), whose `prepare()` takes the `timezone`
-  argument the sequence input passes; with 0.8.5 the vignettes failed.
-
-## hypergraphs 0.6.4
-
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on a
-  hypergraph gains `type = "incidence"`, the incidence matrix after
-  UpSet (Lex et al. 2014): one row per node ordered by hyperdegree, one
-  column per hyperedge, a bar joining each hyperedge’s members,
-  hyperdegree bars beside the rows and size bars above the columns when
-  sizes differ. It stays legible where hulls overlap. The new `sort_by`
-  orders the columns (`"size"`, an edge-metadata column such as a date,
-  or one value per hyperedge; numbers largest first). `color_by`,
-  `labels`, `edge_labels`, `label_size`, `edge_label_size` and
-  `legend_title` apply; a hull-only argument raises
-  `hypergraphs_bad_input`. Counts sort largest first; dates, text and
-  clock columns (`start`, `end`, …) in time order.
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on a
-  hypergraph sizes the node labels to the number of labelled nodes when
-  `label_size` is not given: 4.2 mm up to 12 labels, then shrinking with
-  the square root of the count to 2.2 mm from 44 labels on (was a fixed
-  4.2 mm). An explicit `label_size` is used as given; an invalid one
-  raises `hypergraphs_bad_input`.
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a temporal
-  hypergraph plots its snapshot as a hypergraph with
-  [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)
-  (hulls, or `type = "incidence"`), so the hyperedges are kept; it used
-  to plot a pairwise projection through
-  [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html).
-  `method` is deprecated (`hypergraphs_deprecated`);
-  `plot(pairwise_network(hg_snapshot(x, at)))` plots the projection.
-- [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md)
-  keeps the data’s names for nodes and hyperedges, so a printed or
-  plotted snapshot says “cases” and “arbitrator” instead of “edge” and
-  “node”.
-- [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md)
-  and
+- Wrong answers found by the audit: `window_hypergraph()` split a state
+  label containing the internal separator (such labels are now refused);
+  an edge list row with one missing end became a singleton hyperedge in
+  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  and `temporal_hypergraph()` (the row is dropped with
+  `hypergraphs_dropped_rows`);
+  [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
+  on a kNN text hypergraph ranked document ids as words;
+  `hg_centrality(type = c("clique", "clique"))` returned a duplicated
+  column; the sparse pair reader of
+  [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
+  lost every pair of a lower-triangle symmetric matrix;
+  [`hg_pagerank()`](https://pak.dynasite.org/hypergraphs/reference/hg_pagerank.md)
+  refused a vertex in no hyperedge where
+  `hg_centrality(type = "pagerank")` ranked it (dangling mass now
+  follows the teleport vector, so the two agree);
+  `hg_topic_search(parallel = TRUE)` lost the `hypergraphs_no_converge`
+  warning raised in a worker; `clean_text(min_chars =)` and its
+  stop-word step cut “p53” to “53”;
+  [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md)
+  refused a grouped model it documents;
+  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
+  [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
+  and [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+  read a `netobject_group` or any classed list as sequences and fitted a
+  network over garbage states; `hg_get(mogen_fit, what = "transitions")`
+  and [`summary()`](https://rdrr.io/r/base/summary.html) crashed when
+  order 0 was selected;
+  [`summary()`](https://rdrr.io/r/base/summary.html) on an
   [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
-  on a temporal hypergraph report the snapshot `time` as a date for a
-  calendar hypergraph and as the number on the clock otherwise; it used
-  to be a character label of the day offset (`"3104"`), also when `at`
-  was given as dates.
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on a
-  hypergraph with repeated member sets accepts `node_groups`: grouping
-  the nodes now draws every hyperedge, as `color_by` does, instead of
-  failing on the node sizes of the distinct-set view.
-- `icsid_tribunals`: `respondent` and `subject` are trimmed of the
-  spaces the source archive pads some values with. “Argentine Republic”
-  held 12 of Argentina’s 47 cases, so a filter on the clean name missed
-  them; there are now 145 distinct respondents instead of 201. No other
-  column changes.
-- `hg_subset(where =)` raises `hypergraphs_bad_input` for a value that
-  no hyperedge takes, naming the closest values, instead of returning an
-  empty hypergraph.
+  table crashed in `print.default`; `plot(what = "sizes")` of a
+  community comparison drew nothing for a fit whose communities share
+  one size; [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  with `top = 0` crashed on bootstrap and comparison results;
+  `hg_homology(type = "rips")` failed although documented.
 
-## hypergraphs 0.6.3
+- New where the audit found a gap:
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for a grouped
+  bootstrap (`group =`),
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+  for a grouped Markov stability result,
+  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+  on a `tna` model, [`print()`](https://rdrr.io/r/base/print.html) for a
+  motif test table, `hg_get(top =)` on temporal hypergraphs and result
+  summaries, and a classed `hypergraphs_empty_result` from
+  `window_hypergraph()` and
+  [`hg_line_graph()`](https://pak.dynasite.org/hypergraphs/reference/hg_line_graph.md)
+  on empty input.
 
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on a
-  hypergraph gains `node_groups`: each node is coloured and shaped by
-  its group, from a community fit
-  ([`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md),
-  [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md),
-  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md))
-  or any node/label table, so communities can be plotted over the
-  hyperedges. The hulls turn grey unless `color_by` is given.
+- Memory constructors preserve literal numeric states from network
+  models. Only tna models and explicitly encoded converted data decode
+  positional state codes. Equivalent raw and model inputs now give the
+  same HON, MOGen and HYPA results.
 
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) with
-  `color_by = "size"` lists only the sizes of the hyperedges it draws,
-  and the curves of a distribution over calendar times are named by
-  date.
+- Model input is normalized locally, so this fix also works with the
+  oldest supported version of the imported network models.
 
-- A clock column of a hyperedge (`start`, `end`, `time`, `session`, …)
-  is no longer chosen as the count that titles and colours the hulls;
-  the decision figures of a temporal snapshot are readable again.
+- Grouped mixture/clustering input preserves numeric state values.
+  Component matrix labels alone no longer imply encoded data; explicit
+  `labels` or `alphabet` attributes identify positional codes.
 
-- [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  on a hypergraph has a `weight` column only for a hypergraph of
-  windows; other hypergraphs no longer print a column of `NA`.
+## hypergraphs 0.7.10
 
-- An unknown `what` in any accessor or verb raises
-  `hypergraphs_bad_input` naming the available tables.
+First release on CRAN.
 
-- [`hg_agreement()`](https://pak.dynasite.org/hypergraphs/reference/hg_agreement.md)
-  reads
-  [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
-  and
-  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
-  fits and text hypergraphs directly, and a table keyed by `doc` needs
-  no `node =`.
+hypergraphs analyzes higher-order networks, in which a relation binds
+more than two nodes or depends on more than the current node. It covers
+four families of structures.
 
-- [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  on a community fit gains `converged`, `sort_by` and `top`.
-
-- New article “Legal hypergraphs” on the tribunals of ICSID and the
-  citations of the German Federal Constitutional Court, with hypergraph
-  modularity.
-
-- New dataset `forum_posts`: 360 simulated forum posts by 30 students
-  whose sequence of topics has second-order memory, generated by
-  `data-raw/forum_posts.R`. It is the example corpus for
+- Memory networks from categorical sequences: higher-order networks with
+  rule extraction
+  ([`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)),
+  their embedding
+  ([`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md)),
+  the multi-order generative model
+  ([`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)),
+  path anomaly detection
+  ([`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)),
+  a permutation test of the Markov order
+  ([`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md)),
+  centralities and communities of a higher-order network, and bootstrap
+  and permutation inference for its rules
+  ([`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md),
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)).
+- Simplicial complexes: clique, Vietoris-Rips, window and pathway
+  complexes
+  ([`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)),
+  Betti numbers, persistent homology, persistence landscapes, bottleneck
+  and Wasserstein distances, and q-analysis.
+- Hypergraphs: construction from group memberships, sliding windows,
+  network cliques, interval records and embedding neighbors
+  ([`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+  and the `*_hypergraph()` constructors); structural measures,
+  centralities, Laplacians, spectral and symmetric-NMF clustering, label
+  spreading, modularity, mixed-membership communities, motifs, null
+  models and temporal snapshots.
+- Text hypergraphs: a corpus as a document-word hypergraph
+  ([`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+  [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)),
+  analyzed by clustering, keyword extraction, topic models
+  ([`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md))
+  and classification from a few labels. A clustered corpus becomes a set
+  of sequences for the memory family with
   [`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md).
 
-- `read_hif()` and `write_hif()` are removed, and with them the
-  `jsonlite` suggestion. A hypergraph is exchanged with other packages
-  as a `netobject` or a `cograph_network`.
-  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  on a hypergraph no longer offers `what = "node_data"` or
-  `"incidence_data"`, which only a read HIF file filled.
-
-## hypergraphs 0.6.2
-
-- [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  gains `separator`: a delimited field such as the author keywords of a
-  bibliographic export is read as whole-phrase terms, each a hyperedge
-  over the papers that carry it, the keyword incidence of co-word
-  analysis (Callon et al. 1983). Terms are lowercased and trimmed of the
-  punctuation exports leave at their edges.
-
-- New `hg_dictionary()` labels each node by the dictionary category
-  whose terms it carries most (Grimmer & Stewart 2013); the result is
-  the `labels` input of
-  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
-  and `hg_hypergat()`.
-
-- Documents without a label are `split = "unlabelled"` in an
-  `hg_classification`, so `hg_get(fit, split = "unlabelled")` reads the
-  classifier’s proposals.
-
-- [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  on a text hypergraph gains `node` (documents by id or by a table with
-  a `node` column), `sort_by` and `top` (vocabulary).
-
-- [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
-  and `hg_hypergat()` gain `holdout`: a share of the labels, drawn
-  within each class with `seed`, is hidden, predicted and scored. The
-  result is an `hg_classification` that prints the held-out accuracy and
-  balanced accuracy (Brodersen et al. 2010).
-  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  reads its `"predictions"`, `"accuracy"`, `"classes"` and `"confusion"`
-  tables, and filters the predictions with `split`, `correct`, `node`,
-  `sort_by` and `top` (per class).
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
-  confusion table. A `hg_hypergat()` result retains its trained network.
-  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  computes attention on request, and `plot(type = "attention")` shows
-  its diagnostic weights. `plot(type = "hyperedges")` plots a document’s
-  word hypergraph.
-
-- `labels` of
-  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
-  and `hg_hypergat()`, `clusters` of
-  [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md),
-  [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
-  and
-  [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md),
-  and `group` of `hg_get(what = "prevalence")` accept the name of a
-  document column (`labels = "subject"`).
-
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on an
-  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
-  model gains `type = "prevalence"` with `group`, the prevalence of
-  every topic in each group.
-
-- `hg_hypergat()` now returns a reusable fitted classifier in every run.
-  [`predict()`](https://rdrr.io/r/stats/predict.html) classifies new
-  documents using its trained network, frozen vocabulary and topic
-  keywords; optional observed labels evaluate these predictions without
-  updating the model.
-  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  reads predictions, evaluation, document text, training history and
-  optional attention diagnostics.
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows
-  confusion or training loss. The vocabulary is estimated from known
-  labels only. Unscorable held-out and new labelled documents count as
-  errors, and prediction preserves all new input rows.
-
-- HyperGAT attention diagnostics include uniform normalization baselines
-  and the fraction of words exclusive to each edge. Attention plots show
-  the baseline alongside the learned weights. Attention is computed only
-  when requested and is described as an internal weight, not a
-  prediction explanation. Legacy `what` extraction remains available
-  with a warning.
-
-- [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md)
-  gains `component = "largest"`, which keeps the largest connected
-  component, the input that label spreading and spectral clustering
-  need. A subset text hypergraph now carries a matching text layer, so
-  [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
-  and the other text verbs work on it.
-
-- [`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md)
-  gains `type = "snowball"`, the 174-word Snowball English stop list
-  with pronouns and contractions, for chat and other informal text.
-
-- [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
-  repairs emoji and other characters garbled by a UTF-8-as-Windows-1252
-  export.
-
-- Labels or groups that name documents
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  or `hg_hypergat()` dropped as empty are set aside with a warning in
-  [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md),
-  [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md),
-  [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md),
-  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md),
-  `hg_neural()` and `hg_hypergat()`, so the corpus table can be passed
-  back whole; an id that never was a document is still an error.
-
-- [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  on an
-  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
-  model gains `what = "prevalence"` with `group =`: the mean share of
-  each topic within each group of documents, the topic prevalence by
-  covariate of Roberts et al. (2014).
-
-- [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
-  gains `boilerplate = TRUE`, which removes publisher names, company
-  suffixes and the phrases of licence and rights notices wherever they
-  occur in a text, so a classifier of bibliographic abstracts does not
-  learn the publisher and the year from the notice.
-
-- [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
-  removes the word “Copyright” together with the notice that follows it
-  (“Copyright © 2020 Elsevier Ltd.” left “Copyright” behind).
-
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on a
-  [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-  result gains `type =`. `"simplices"` (the default) draws the maximal
-  simplices as before; `"summary"` draws the face counts, the Betti
-  numbers and the simplicial degree, the summary figure of the complex.
-
-- **Input formats with their own vocabulary.** Membership data name a
-  `node` and a `hyperedge` (or `from` and `to`); event data name an
-  `action` with its `session` and `actor`, as in the memory family;
-  `group` is always the comparison variable, as in Nestimate. In
-  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
-  and
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md),
-  `group =` (the hyperedge column) is now `hyperedge =` and `by =` is
-  now `group =`.
-  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-  recognises the format from the arguments: `action` with `session` (or
-  `actor`) gives one hyperedge per session, `window` gives windows,
-  `node` with `hyperedge` gives membership hyperedges.
-
-- **[`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
-  builds the pairwise network of a hypergraph.** It returns a network
-  object (`net_hg_pairwise`, also `netobject` and `cograph_network`) for
-  every projection, chosen with `type = "clique"` (default),
-  `"association"` or `"citation"`;
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots it
-  through cograph,
-  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  returns its edges (`what = "nodes"` its nodes), and
-  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-  reads it as a network. It replaces `hg_project()` and
-  `hg_clique_expansion()`, which are removed.
-
-- **The topic network is
-  [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)**,
-  a constructor like
-  [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
-  It replaces `hg_network()`, its name in 0.6.1, and `hg_relations()`,
-  which are removed: `hg_relations(hg, clusters)` is
-  `hg_topic_network(hg, clusters = clusters)`.
-
-- **Constructors are bare nouns.**
-  `random_hypergraph(type = "uniform" | "regular" | "gnp" | "sbm")`
-  replaces `hg_sample_uniform()`, `hg_sample_regular()`,
-  `hg_sample_gnp()` and `hg_sample_sbm()`, with the same models and the
-  same seeded draws; its arguments are given by name. `read_hif()` and
-  `write_hif()` replace `hg_read_hif()` and `hg_write_hif()`.
-
-- **`group_hypergraph(min_share =)`** keeps the frequent sets that reach
-  a minimum support, the share of a group’s sets that contain them
-  (Agrawal & Srikant 1994); without `top`, every such set is kept. It
-  applies to data frames, clustered sequences and topic models, and
-  [`print()`](https://rdrr.io/r/base/print.html) states the rule.
-
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
-  hypergraph packs disconnected pieces into one frame by default
-  (`pieces = "packed"`), so each piece takes room in proportion to its
-  size; `pieces = "row"` gives the former side-by-side frames.
-
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
-  hypergraph whose hyperedges repeat (the trials of an event log) draws
-  its distinct sets, each coloured by its number of copies; a hypergraph
-  of counted sets with one group is drawn as that group; a window
-  hypergraph is coloured by its window counts.
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
-  [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
-  uses a circle layout. None of these needs an argument.
-
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
-  hypergraph takes a numeric hyperedge attribute as its count only when
-  the attribute varies between hyperedges; a constant one, such as the
-  session number of the runs of one session, no longer colours and
-  titles the hyperedges. `color_by = "weight"` colours the hyperedges of
-  a
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)
-  by their window counts.
-
-- **`tutoring_events` replaces `debug_events`.** It holds every step of
-  the tutoring data, 84,356 events from 13,309 problem steps (20,626
-  trials), with each event renamed to a word of the same meaning and
-  similar events merged (19 events become 15). `debug_events` held a
-  random 4,000 steps under a coding-assistant vocabulary. Its `outcome`
-  column marks a step `completed` (with a correct answer) or `stopped`
-  (without one).
-
-- [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-  builds the hyperedge-by-hyperedge overlap matrices only for
-  `what = "overlap"`. The node table and the summary of a hypergraph
-  with 20,000 hyperedges took minutes or exhausted memory; they take
-  under a second.
-
-- [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md)
-  keeps the window counts of a
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)
-  aligned with the hyperedges it keeps; printing or plotting such a
-  subset failed.
-
-- [`hg_agreement()`](https://pak.dynasite.org/hypergraphs/reference/hg_agreement.md)
-  accepts a fit of
-  [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  and compares its medoid partition.
-
-- New vignette, *Hypergraphs*: observed groups, frequent sets, windows,
-  projection, node measures, centrality, communities and null models on
-  `debug_events`.
-
-## hypergraphs 0.6.1
-
-- **The package is renamed from hypernets to hypergraphs.** Every verb
-  keeps its name; condition classes and result classes change their
-  prefix from `hypernets_` to `hypergraphs_` (`hypergraphs_bad_input`,
-  `hypergraphs_result`, …), so code that catches a condition by class
-  changes with them.
-
-- **[`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-  is the main constructor.** It reads any input and calls the
-  constructor of that kind of data, returning its result unchanged: a
-  data frame of groups goes to
-  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
-  (with `by` or `top`, the frequent sets), with a clock to
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md),
-  with `window`, `step` or `action` to
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md);
-  a list of sequences to
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md);
-  a network (matrix, sparse matrix, `netobject`, `cograph_network`) to
-  [`network_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md);
-  a topic model or a clustering of sequences to
-  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md).
-  The specific constructors remain.
-
-- **`group_hypergraph(by =)` counts frequent sets within groups.** With
-  `by`, each value of `group` (a trial, a session, a basket) is one set
-  of `actor` values, and the `top` most frequent sets within each value
-  of `by` (an outcome, a cluster) become hyperedges, read with
-  `hg_get(x, what = "sets")` and drawn per value with
-  `plot(x, group = )`, as for clustered sequences. The topic-combination
-  route names its grouping column `by` as well. Giving `top` without
-  `by` counts the sets over all groups. New dataset `debug_events`:
-  4,000 sessions with a coding assistant, one row per event, with runs
-  (a stretch of a session between two verdicts) and a quick or slow
-  group; real event sequences of another domain with every event renamed
-  (`data-raw/debug_events.R`).
-
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
-  hypergraph colours `color_by = "size"` discretely, one Okabe-Ito
-  colour per size; it was a continuous scale.
-
-- `network_hypergraph(type = "vr")` raises `hypergraphs_bad_input` and
-  points to `simplicial(type = "vr")`; it raised a plain error that said
-  the package builds no Vietoris-Rips complex.
-
-- **Communities of memory networks can be drawn over the transition
-  network.** [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of
-  a
-  [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  result can draw the network as a transition network analysis plot (TNA
-  styling through
-  [`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html)):
-  arrows carry transition probabilities, node area follows flow, and
-  every community is a blob around its nodes. New `type = "network"`
-  draws the network of states, in which a shared state lies in two
-  blobs; `type = "states"` now draws the memory nodes the same way, laid
-  out by the walk’s transitions between them, in place of cograph’s
-  group-ring layout. The default pebble view of the community hypergraph
-  is unchanged, and the labels say “state” and “memory node” as the
-  tables do.
-
-- `hg_network()` replaces `hg_relations()` (kept as a deprecated alias
-  that warns with `hypergraphs_deprecated` and returns the identical
-  result). Besides a partition (`clusters =`), it takes a topic model
-  (`topics =`). Without `threshold` two topics are linked by the
-  correlation of their shares (stm’s simple `topicCorr()`, equal on the
-  local oracle); with `threshold` the weight is the number of documents
-  in which both topics reach that share (Abuhay et al. 2017; Cassi et
-  al. 2017), normalisable by the same similarity measures.
-
-- `group_hypergraph(topic_model, threshold =)` builds the hypergraph of
-  topic combinations: each document is the set of its topics at the
-  threshold, and the most frequent sets become hyperedges, counted as
-  for clustered sequences (`hg_get(x, what = "sets")`). `by =` counts
-  them within a column of the documents table (a year, an author);
-  `min_size` and `top = Inf` keep the multi-topic sets and all of them.
-  Hypergraphs of clustered sequences now print their source.
-
-- `hg_sequences(topics =)` builds sequences from each document’s main
-  topic, grouped by any column of the documents table.
-
-- [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md)
-  reads only the possible transitions of a matrix when it checks
-  irreducibility, so an unnormalised matrix warns once with
-  `normalize = TRUE` (it warned twice) and is refused without a warning
-  with `normalize = FALSE` (it warned that it was normalising).
+Every result is read with
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+which returns a data frame, and every function that takes sequences
+accepts long, wide, list or model input.

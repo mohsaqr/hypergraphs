@@ -1,30 +1,27 @@
 # Hypergraph analysis of a text corpus
 
-A corpus of abstracts shares vocabulary unevenly: a word like
-*telescope* binds a few documents tightly, while *challenges* touches
-half the corpus weakly. A weighted hypergraph represents that structure
-directly — documents are vertices and every word is a hyperedge over the
-documents it occurs in, weighted by tf-idf. Two questions drive this
-vignette, asked of the bundled `covid_abstracts` corpus (165 COVID-19
-education-research abstracts, 2020–2024): do the abstracts organize into
-coherent groups purely through shared vocabulary, and can a handful of
-labeled abstracts classify the rest?
+A document collection can be represented by a hypergraph of word
+occurrences. In the document orientation, each document is a node and
+each word is a hyperedge containing the documents in which it occurs.
+Incidence weights record the frequency or term frequency–inverse
+document frequency (tf-idf) of each word within each document. This
+representation provides the input for structural summaries, document
+clustering, and label spreading.
 
-The methods are Zhou, Huang & Schölkopf’s (2006) hypergraph Laplacian
-and Hayashi et al.’s (2020) random-walk Laplacian with edge-dependent
-vertex weights, the spectral engines of hypergraphs’ hypergraph family
-(HyperNetX-parity verified), applied to a text hypergraph built by
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md).
+This tutorial uses `covid_abstracts`, a bundled collection of 165
+abstracts about COVID-19 and education published between 2020 and 2024.
+The analysis constructs a weighted hypergraph, examines central words,
+compares document partitions, and demonstrates classification from a
+small set of labels. The examples distinguish descriptive results from
+evidence about predictive performance.
 
 ## From corpus to hypergraph
 
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-tokenizes deterministically in base R, counts document–word occurrences,
-and hands the weighted incidence structure to
-[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md).
-Function words and a few corpus-boilerplate terms are excluded, and
-words in fewer than three abstracts are dropped — a word seen once
-cannot connect anything.
+First, tokenise the abstracts and define the vocabulary. The stop list
+removes common function words and selected terms that are frequent in
+research abstracts. `min_count = 3` retains a word only if its total
+count across the corpus is at least three. These preprocessing choices
+affect every subsequent measure and should be reported with the results.
 
 ``` r
 
@@ -60,10 +57,11 @@ hg
 #> ... 10372 more rows
 ```
 
-The corpus becomes 165 vertices connected by 1,453 word-hyperedges. The
-median word touches 4 abstracts; the largest hyperedge spans 140 of the
-165 — a near-universal term that tf-idf weighting correspondingly
-down-weights.
+The constructed hypergraph contains 165 document nodes and 1,453 word
+hyperedges. The median word occurs in 4 documents, and the most widely
+distributed word occurs in 140. Tf-idf gives a smaller
+inverse-document-frequency multiplier to widely distributed words than
+to rare ones. Their final weights also depend on within-document counts.
 
 ``` r
 
@@ -76,15 +74,19 @@ hg_measures(hg, what = "summary")
 #> 5 pairwise_participation 9.957132e-01
 ```
 
-A pairwise participation of 0.996 says nearly every pair of abstracts
-shares at least one word: the hypergraph is one dense component, so
-spectral methods apply to the whole corpus at once.
+Pairwise participation is the proportion of document pairs sharing at
+least one retained word. Its value is 0.996. This summarises overlap but
+is not, by itself, a test of connectivity. The clustering function
+checks that the document hypergraph is connected before applying the
+spectral method.
 
-## Which words hold the corpus together?
+## Central words
 
-Reversing the orientation makes words the vertices — two words are close
-when they co-occur in many documents — and centrality then ranks the
-corpus’s organizing vocabulary.
+To rank words, reverse the orientation so that words become nodes and
+abstracts become hyperedges. Clique-motif centrality then measures a
+word’s position in the binary co-occurrence projection. The score
+depends on shared document memberships and the scores of neighbouring
+words; it does not use the magnitudes of the tf-idf incidence weights.
 
 ``` r
 
@@ -98,7 +100,9 @@ word_hg <- text_hypergraph(
   min_count = 3L
 )
 #> vocabulary pruned to 1453 of 4032 words, retaining 81.71% of tokens
-hg_centrality(word_hg, type = "clique", sort_by = "clique", n = 10)
+word_centrality <- hg_centrality(word_hg, type = "clique", sort_by = "clique",
+                                 n = 10)
+word_centrality
 #>           node    clique
 #> 1        covid 0.2798710
 #> 2     pandemic 0.2707863
@@ -112,19 +116,19 @@ hg_centrality(word_hg, type = "clique", sort_by = "clique", n = 10)
 #> 10  challenges 0.1079189
 ```
 
-The ranking is the corpus in miniature: *covid*, *pandemic*,
-*education*, *students*, *learning*, *online*, *teaching*. This is
-remote-education research, and the centrality ranking recovers that
-without reading a single abstract.
+The first seven words in the centrality ranking are covid, pandemic,
+education, students, learning, online, teaching. Read these as
+structurally central terms in the chosen vocabulary. A central term need
+not be specific to a particular research theme.
 
-## Do the abstracts cluster?
+## Clusters of abstracts
 
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-with `type = "random_walk"` is the Hayashi et al. (2020) pipeline: the
-tf-idf weights become edge-dependent vertex weights of a random walk,
-whose normalized Laplacian is embedded and clustered. The number of
-clusters is explicit by design; four is the working choice here and is
-checked below.
+Set `type = "random_walk"` to use the Laplacian of the walk with
+edge-dependent vertex weights (Hayashi et al. 2020). Here, the tf-idf
+incidence weights determine the probabilities of selecting documents
+within word hyperedges. The method embeds documents using Laplacian
+eigenvectors and partitions the embedding by k-means. The example
+compares four clusters with a coarser partition of three clusters.
 
 ``` r
 
@@ -140,7 +144,8 @@ aggregate(node ~ cluster, data = clusters, FUN = length)
 ``` r
 
 merged <- merge(clusters, covid_abstracts, by.x = "node", by.y = "doc")
-aggregate(year ~ cluster, data = merged, FUN = mean)
+cluster_years <- aggregate(year ~ cluster, data = merged, FUN = mean)
+cluster_years
 #>     cluster     year
 #> 1 Cluster 1 2021.062
 #> 2 Cluster 2 2021.682
@@ -148,13 +153,14 @@ aggregate(year ~ cluster, data = merged, FUN = mean)
 #> 4 Cluster 4 2021.711
 ```
 
-The partition is 16/44/29/76, and every cluster’s mean publication year
-sits between 2021.1 and 2021.7: the clusters are thematic, not temporal.
-The vocabulary of this literature separates by topic while staying
-stable across the pandemic years.
+The mean publication year ranges from 2021.1 to 2021.7 across clusters.
+These means provide a descriptive check of their temporal composition.
+Similar means do not establish either thematic validity or the absence
+of temporal differences within the clusters.
 
-Is `k = 4` doing real work? Refitting at `k = 3` answers the sensitivity
-question:
+Cross-tabulate the four-cluster and three-cluster solutions to inspect
+which document groups remain together when the requested resolution
+changes.
 
 ``` r
 
@@ -172,18 +178,21 @@ hg_agreement(clusters, clusters_3, what = "table")
 #> 9 Cluster 4 Cluster 3 18
 ```
 
-The two compact themes survive the change almost intact (15 of 16, and
-all 29, stay together), while the largest cluster redistributes. The
-small clusters are stable structure worth interpreting; the large one is
-the corpus’s residual mass, and conclusions should not lean on its
-boundary.
+The largest overlap with a single cluster in the three-cluster solution
+contains 15 of the 16 documents in Cluster 1, and 29 of the 29 documents
+in Cluster 3. Cluster 4 contains 76 documents. The complete
+cross-tabulation shows how it is redistributed. Cluster numbers are
+arbitrary labels and do not identify the same group across separate
+fits.
 
-## Classifying from six labels
+## Classification from six labels
 
-Transductive label spreading (Zhou et al. 2006) takes labels for a few
-vertices and propagates them over the hyperedges. Labeling the three
-alphabetically first abstracts of 2020 as `"early"` and of 2024 as
-`"late"` asks whether pandemic-era vocabulary dates an abstract:
+Label spreading propagates information from labelled documents through
+the hypergraph (Zhou et al. 2006). For an illustrative task, label the
+first three document identifiers from 2020 as `"early"` and the first
+three from 2024 as `"late"`. This deliberately small training set
+demonstrates the interface; it is not a representative evaluation design
+for predicting publication year.
 
 ``` r
 
@@ -217,22 +226,19 @@ hg_agreement(predictions, covid_abstracts, label = c("predicted", "year"),
 #> 6    late    2024  5
 ```
 
-The classifier is conservative and correct where it commits: every
-abstract it calls `"early"` is genuinely from 2020, but it finds only
-three of them — the rest of the corpus, 2020 included, reads as
-`"late"`. The decisive reading: this literature’s vocabulary converged
-almost immediately, so publication year is weakly encoded in word
-choice. Label spreading here is trustworthy for what it asserts and
-honest about how little the structure supports.
+Of the 159 unlabelled abstracts, 0 receive the label `"early"`; only 37
+were published in 2020. The predictions therefore do not reproduce the
+year labels under this seed selection. Assessing year prediction would
+require a defined target for intermediate years, representative training
+labels, and evaluation on held-out documents.
 
-## Ranking, dualizing, and testing the structure
+## PageRank, the dual hypergraph and a null model
 
-Three verbs complete the analysis layer.
-[`hg_pagerank()`](https://pak.dynasite.org/hypergraphs/reference/hg_pagerank.md)
-ranks vertices by the stationary importance of the Chitra & Raphael
-(2019) random walk with edge-dependent vertex weights – the walk that
-actually uses the tf-idf weights (verified against the HyperNetX
-reference implementation at machine precision):
+PageRank provides a document ranking from the damped walk with
+edge-dependent vertex weights (Chitra and Raphael 2019). The ranking
+uses both hyperedge selection and tf-idf incidence weights, so it cannot
+be interpreted simply as the number of words or neighbours of a
+document.
 
 ``` r
 
@@ -243,12 +249,11 @@ hg_pagerank(hg, sort_by = "pagerank", n = 3)
 #> 3 2-s2.0-85115059168 0.01231774
 ```
 
-The top-ranked abstracts are the corpus’s connective tissue – documents
-whose vocabulary reaches everywhere. A `personalized =` vector turns the
-same verb into “importance from the perspective of these documents”.
-[`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md)
-swaps the vertex and hyperedge roles of a fitted object, so the
-word-level view never requires re-tokenizing:
+The `personalized` argument specifies the documents at which the walk
+restarts. This produces a ranking relative to those restart preferences.
+The dual hypergraph exchanges nodes and hyperedges by transposing the
+incidence matrix, giving the word orientation without repeating
+tokenisation.
 
 ``` r
 
@@ -269,11 +274,11 @@ dual_hypergraph(hg)
 #> ... 10372 more rows
 ```
 
-Finally,
-[`hg_null_test()`](https://pak.dynasite.org/hypergraphs/reference/hg_null_test.md)
-asks whether observed structure exceeds what the degree sequences alone
-imply: it rewires the binary membership by degree-preserving
-checkerboard swaps (Gotelli 2000) and compares. On the 2020 abstracts:
+A null model assesses a statistic relative to a specified randomisation.
+The swap model changes binary memberships while preserving each
+document’s hyperdegree and each word hyperedge’s size (Gotelli 2000).
+The example uses the abstracts published in 2020. It tests the structure
+of word occurrence, rather than the numerical tf-idf weights.
 
 ``` r
 
@@ -286,12 +291,13 @@ abstracts_2020 <- text_hypergraph(
   min_count = 3L
 )
 #> vocabulary pruned to 349 of 1641 words, retaining 56.92% of tokens
-hg_null_test(
+null_2020 <- hg_null_test(
   abstracts_2020,
   statistic = c("pairwise_participation", "avg_jaccard"),
   n = 99,
   seed = 1
 )
+null_2020
 #>                statistic   observed  null_mean    null_lo    null_hi         z
 #> 1 pairwise_participation 0.98846154 0.99109039 0.98647436 0.99487179 -1.045800
 #> 2            avg_jaccard 0.05659397 0.05583251 0.05519231 0.05634021  2.483364
@@ -300,61 +306,70 @@ hg_null_test(
 #> 2    0.01 99   swap
 ```
 
-Read the two rows together: near-universal pairwise participation
-(0.988) is *not* evidence of structure – the null reproduces it (p =
-0.36), because vocabulary-rich abstracts connect to everything under any
-degree-preserving rewiring. The mean edge Jaccard *is* significant (z =
-2.48, p = 0.01): words repeat each other’s document combinations more
-than their frequencies require, which is exactly the topical
-co-occurrence the clustering exploits. The decisive practice: never
-report a structural statistic without its null interval.
+Observed pairwise participation is 0.988, with a Monte Carlo p-value of
+0.36 under the swap model. Mean Jaccard overlap between word hyperedges
+has a standardised deviation of 2.48 and a p-value of 0.01. Interpret
+each statistic against its own null distribution. A result close to the
+null does not prove random organisation, and an overlap departure does
+not establish the substantive validity of the document clusters.
 
-## Using an existing quanteda or tidytext pipeline
+## Input from quanteda or tidytext
 
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-needs no NLP dependency, but any long document–word table is already the
-incidence structure, so existing pipelines plug into the same engines
-directly:
+A long-format document–term table can be passed directly to
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md).
+Specify the document identifier, term identifier, and count column
+explicitly. This permits the use of preprocessing pipelines from
+quanteda or tidytext while retaining a clear definition of incidence
+weights. The following code illustrates the required column structure.
 
 ``` r
 
 # quanteda: tidytext::tidy() turns a dfm into a long table with columns
-# document, term, count (verified against quanteda 4.x / tidytext 0.4.x)
-group_hypergraph(
+# document, term and count
+hypergraph_membership(
   tidytext::tidy(my_dfm),
   node = "term", hyperedge = "document", weight = "count"
 )
 
-# tidytext: word counts are already long (document, word, n)
-group_hypergraph(
+# tidytext: word counts in long format (document, word, n)
+hypergraph_membership(
   my_word_counts,
   node = "word", hyperedge = "document", weight = "n"
 )
 ```
 
-## When to use which
+## Choice of method
 
-- **[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)**
-  — no labels, discover thematic groups; prefer `type = "random_walk"`
-  whenever the weights are tf-idf (edge-dependent vertex weights are
-  exactly its assumption).
-- **[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)**
-  — a few trusted labels, classify the rest; read `margin` as the
-  confidence and expect conservative behavior when the vocabulary signal
-  is weak.
-- **[`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)**
-  — rank organizing vocabulary (words as nodes) or hub documents
-  (documents as nodes).
-- **[`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)**
-  — the structural facts (sizes, overlaps, density) that say whether
-  spectral analysis is even applicable; check connectivity-adjacent
-  quantities before clustering.
+Choose the method according to the quantity of interest:
+
+- [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
+  estimates a document partition. With `type = "random_walk"`, it uses
+  the weighted incidence in the walk.
+- [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
+  propagates supplied labels. Its `margin` is the difference between the
+  two largest class scores, not a calibrated probability of correctness.
+- [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
+  describes structural position. Its interpretation depends on whether
+  nodes represent words or documents and on the selected centrality
+  definition.
+- [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
+  describes membership counts, sizes, and overlaps. Check connectivity
+  separately when preparing a spectral analysis.
 
 ## References
 
+Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
+edge-dependent vertex weights. *Proceedings of the 36th International
+Conference on Machine Learning*, PMLR 97, 1172-1181.
+
+Gotelli, N. J. (2000). Null model analysis of species co-occurrence
+patterns. *Ecology*, 81(9), 2606-2621.
+
 Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. *CIKM 2020*.
-<doi:10.1145/3340531.3412034>.
+random walks, Laplacians, and clustering. *Proceedings of the 29th ACM
+International Conference on Information and Knowledge Management*,
+495-504. <https://doi.org/10.1145/3340531.3412034>
 
 Zhou, D., Huang, J., & Schölkopf, B. (2006). Learning with hypergraphs:
-Clustering, classification, and embedding. *NeurIPS 2006*.
+Clustering, classification, and embedding. *Advances in Neural
+Information Processing Systems 19*.

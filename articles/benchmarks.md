@@ -1,23 +1,30 @@
 # Benchmarks: R8, R52, MR, Ohsumed, 20NG
 
-How far does closed-form hypergraph label spreading go on the five
-standard text-classification benchmarks? This article reports test-set
-accuracy of `text_hypergraph(sparse = TRUE)` +
-[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
-on R8, R52, MR, Ohsumed, and 20-Newsgroups, against a tf-idf
-nearest-centroid baseline and against the published accuracy tables in
-Ding et al. (2020). Every number below was produced by running the
-package on these corpora; nothing is copied from memory.
+This article compares recorded results for hypergraph label spreading on
+five text-classification datasets: R8, R52, MR, Ohsumed, and
+20-Newsgroups. A tf-idf nearest-centroid classifier provides a baseline,
+and published values from Ding et al. (2020) provide additional context.
+Label spreading solves a regularised system of class scores rather than
+training a neural network. It still requires choices about
+preprocessing, the graph or hypergraph, the spreading coefficient, and
+the decision rule.
+
+The tables are read from the accompanying benchmark CSV files. Knitting
+this article formats those recorded results; it does not rerun the
+benchmark fits. Accuracy is reported as a proportion, with higher values
+indicating more correct test predictions. Published results and local
+experiments are identified separately because their protocols differ.
 
 ## Setup
 
-The corpora and train/test splits are the exact files of Yao, Mao & Luo
-(2019), which Ding et al. (2020) also use – any other cleaning would
-make the numbers incomparable. Each dataset becomes a sparse
-document–word hypergraph (documents are vertices, words are hyperedges,
-tf-idf incidence weights); the training documents are the labeled seeds;
-the spreading solution classifies every test document in one
-conjugate-gradient solve per class.
+The local experiments use the corpus files and train/test splits of Yao,
+Mao, and Luo (2019), also used by Ding et al. (2020). Each corpus is
+represented as a sparse document–word hypergraph. Document nodes include
+both training and test documents; only training labels are provided to
+the spreading calculation. This is a transductive protocol, in which
+test-document features are available during construction. The sparse
+implementation solves one regularised linear system per class using
+conjugate gradients.
 
 ``` r
 
@@ -25,24 +32,26 @@ hg <- text_hypergraph(docs, weight = "tfidf", sparse = TRUE)
 fit <- hg_classify(hg, labels = train_labels, normalization = "class_mass")
 ```
 
-Two checks tie the pipeline to the published setup. The split sizes
-match Ding et al.’s Table 1 exactly on all five datasets. The vocabulary
-sizes match exactly on R8 (7,688 hyperedges) and R52 (8,892); on MR,
-Ohsumed and 20NG ours are smaller (18,151 vs 18,764; 13,349 vs 14,157;
-36,970 vs 42,757) because the package tokenizer drops digit-containing
-tokens. MR has one document unreachable from the rest of the corpus; the
-harness runs on the giant component and would score unreachable test
-documents as errors (here that document is not in the test set).
+The recorded train/test counts match the reference splits. Word
+hyperedge counts are 7,688 for R8 and 8,892 for R52. For MR, Ohsumed,
+and 20NG, the local vocabulary counts are 18,151, 13,349, and 36,970,
+compared with the published counts of 18,764, 14,157, and 42,757.
+Tokenisation differs, including its treatment of digits. The recorded MR
+construction also excludes one disconnected training document. These
+differences limit exact comparability even when split identifiers are
+shared.
 
 ## Full-split results
 
-`accuracy` is test-set accuracy with a 1,000-resample percentile
-bootstrap CI; `fit_s` is the wall-clock seconds for the transductive
-solve itself.
+The table reports test accuracy, macro-averaged F1, construction time
+(`build_s`), and classification time (`fit_s`). The accuracy interval
+uses 1,000 bootstrap resamples of test predictions for a fixed fitted
+solution. It describes resampling variation within that evaluation set,
+not uncertainty from choosing another training split or model
+specification.
 
 ``` r
 
-results <- read.csv("benchmark-results.csv")
 knitr::kable(
   subset(results,
          select = c(dataset, method, accuracy, ci_low, ci_high, macro_f1,
@@ -74,81 +83,85 @@ knitr::kable(
 | mr | hypergraph_zhou | 0.7414 | 0.7273 | 0.7561 | 0.7354 | 5.775 | 0.055 |
 | mr | tfidf_centroid | 0.6851 | 0.6708 | 0.7006 | 0.6850 | 3.045 | 0.007 |
 
-Three findings. First, on the two class-balanced datasets the hypergraph
-classifier beats the centroid baseline outright: 0.8477 vs 0.7796 on
-20NG and 0.7684 vs 0.6851 on MR. Second, on the skewed multi-class
-corpora (R8, R52, Ohsumed) the centroid wins; label spreading pays for
-class imbalance even after normalization, and R52’s 52 heavily skewed
-classes are its worst case (0.5284 vs 0.8797). Third, the
-`hypergraph_zhou` rows – the raw Zhou (2006) argmax with no
-normalization – collapse onto the majority class (0.4947 on R8 is
-exactly the majority-class rate; 0.1020 on 20NG), which is why
-`normalization = "class_mass"` (Zhu, Ghahramani & Lafferty 2003) exists
-and is used everywhere else in this article. The EDVW walk
-(`hypergraph_random_walk_cmn`) is best on Ohsumed (0.5110 vs 0.4702) and
-second elsewhere.
+For these recorded splits, class-mass-normalised Zhou label spreading
+has accuracy 0.8477 on 20NG and 0.7684 on MR, compared with 0.7796 and
+0.6851 for the centroid baseline. On R8, R52, and Ohsumed, the centroid
+baseline is more accurate in this comparison. On R52, for example, the
+corresponding values are 0.5284 and 0.8797. The datasets differ in
+vocabulary and class distribution as well as size, so these comparisons
+do not isolate an effect of class imbalance.
 
-The cost side: the largest solve – 20 classes over 18,846 documents x
-36,970 hyperedges – fits in 1.2 seconds on a laptop CPU, with no
-training, no gradient steps and no GPU. Ding et al.’s Table 3 reports
-1,479 MB of GPU memory for TextGCN and 180 MB for HyperGAT on the same
-corpus.
+Rows named `hypergraph_zhou` use the largest raw spreading score without
+class-mass normalisation. Their accuracies are 0.4947 on R8 and 0.1020
+on 20NG. The `cmn` suffix identifies the alternative decision rule,
+which normalises each class-score column by its total mass before
+choosing the largest score (Zhu et al. 2003). This changes the
+predictions without changing the underlying linear solve.
 
-## Against the published tables
+`hypergraph_random_walk_cmn` instead uses the weighted random-walk
+Laplacian (Chitra and Raphael 2019; Hayashi et al. 2020). On Ohsumed its
+accuracy is 0.5110, compared with 0.4702 for the normalised Zhou
+variant. This is a within-dataset comparison of two specified operators,
+rather than a general ranking of Laplacian methods.
 
-Published rows are means over 10 runs from Ding et al. (2020), Table 2,
-plus the HyperGAT “w/o semantic” ablation from their Table 4 (the
-comparator for the sentence-only HyperGAT runs below); our transductive
-rows are deterministic given the split.
+The largest recorded solve uses 18,846 documents, 36,970 word
+hyperedges, and 20 classes. Its recorded classification time is 1.2
+seconds on the benchmark machine. Runtime depends on hardware, matrix
+sparsity, solver tolerances, and whether construction is included. These
+times are not a controlled hardware comparison with the published neural
+models.
+
+## Comparison with published results
+
+The published table quotes means over ten runs from Table 2 of Ding et
+al. (2020). The local spreading scores are deterministic conditional on
+the corpus representation, labelled split, and solver settings.
+Comparisons with inductive models have different information conditions
+because the local hypergraph uses the features of the test documents
+during construction.
 
 ``` r
 
-published <- read.csv("benchmark-published.csv")
 knitr::kable(published, digits = 4)
 ```
 
-| dataset | model | accuracy | sd | source |
-|:---|:---|---:|---:|:---|
-| 20ng | TextGCN (transductive) | 0.8643 | 0.0009 | Ding et al. 2020, Table 2 |
-| R8 | TextGCN (transductive) | 0.9707 | 0.0010 | Ding et al. 2020, Table 2 |
-| R52 | TextGCN (transductive) | 0.9356 | 0.0018 | Ding et al. 2020, Table 2 |
-| ohsumed | TextGCN (transductive) | 0.6836 | 0.0056 | Ding et al. 2020, Table 2 |
-| mr | TextGCN (transductive) | 0.7674 | 0.0020 | Ding et al. 2020, Table 2 |
-| 20ng | HyperGAT | 0.8662 | 0.0016 | Ding et al. 2020, Table 2 |
-| R8 | HyperGAT | 0.9797 | 0.0023 | Ding et al. 2020, Table 2 |
-| R52 | HyperGAT | 0.9498 | 0.0027 | Ding et al. 2020, Table 2 |
-| ohsumed | HyperGAT | 0.6990 | 0.0034 | Ding et al. 2020, Table 2 |
-| mr | HyperGAT | 0.7832 | 0.0027 | Ding et al. 2020, Table 2 |
-| 20ng | fastText | 0.7938 | 0.0030 | Ding et al. 2020, Table 2 |
-| R8 | fastText | 0.9613 | 0.0021 | Ding et al. 2020, Table 2 |
-| R52 | fastText | 0.9281 | 0.0009 | Ding et al. 2020, Table 2 |
-| ohsumed | fastText | 0.5770 | 0.0049 | Ding et al. 2020, Table 2 |
-| mr | fastText | 0.7514 | 0.0020 | Ding et al. 2020, Table 2 |
-| 20ng | HyperGAT w/o semantic | 0.8602 | 0.0031 | Ding et al. 2020, Table 4 (ablation) |
-| R8 | HyperGAT w/o semantic | 0.9714 | 0.0026 | Ding et al. 2020, Table 4 (ablation) |
-| R52 | HyperGAT w/o semantic | 0.9415 | 0.0032 | Ding et al. 2020, Table 4 (ablation) |
-| ohsumed | HyperGAT w/o semantic | 0.6848 | 0.0045 | Ding et al. 2020, Table 4 (ablation) |
-| mr | HyperGAT w/o semantic | 0.7811 | 0.0028 | Ding et al. 2020, Table 4 (ablation) |
+| dataset | model                  | accuracy |     sd | source                    |
+|:--------|:-----------------------|---------:|-------:|:--------------------------|
+| 20ng    | TextGCN (transductive) |   0.8643 | 0.0009 | Ding et al. 2020, Table 2 |
+| R8      | TextGCN (transductive) |   0.9707 | 0.0010 | Ding et al. 2020, Table 2 |
+| R52     | TextGCN (transductive) |   0.9356 | 0.0018 | Ding et al. 2020, Table 2 |
+| ohsumed | TextGCN (transductive) |   0.6836 | 0.0056 | Ding et al. 2020, Table 2 |
+| mr      | TextGCN (transductive) |   0.7674 | 0.0020 | Ding et al. 2020, Table 2 |
+| 20ng    | HyperGAT               |   0.8662 | 0.0016 | Ding et al. 2020, Table 2 |
+| R8      | HyperGAT               |   0.9797 | 0.0023 | Ding et al. 2020, Table 2 |
+| R52     | HyperGAT               |   0.9498 | 0.0027 | Ding et al. 2020, Table 2 |
+| ohsumed | HyperGAT               |   0.6990 | 0.0034 | Ding et al. 2020, Table 2 |
+| mr      | HyperGAT               |   0.7832 | 0.0027 | Ding et al. 2020, Table 2 |
+| 20ng    | fastText               |   0.7938 | 0.0030 | Ding et al. 2020, Table 2 |
+| R8      | fastText               |   0.9613 | 0.0021 | Ding et al. 2020, Table 2 |
+| R52     | fastText               |   0.9281 | 0.0009 | Ding et al. 2020, Table 2 |
+| ohsumed | fastText               |   0.5770 | 0.0049 | Ding et al. 2020, Table 2 |
+| mr      | fastText               |   0.7514 | 0.0020 | Ding et al. 2020, Table 2 |
 
-On 20NG the hypergraph classifier (0.8477) is within two points of
-transductive TextGCN (0.8643) and HyperGAT (0.8662), and above fastText
-(0.7938). On MR (0.7684) it edges out published transductive TextGCN
-(0.7674) and trails HyperGAT (0.7832). On R8, R52 and Ohsumed the
-trained models are clearly ahead. The honest summary: a closed-form
-spectral method with zero trained parameters recovers most of the
-accuracy of trained graph neural networks on balanced corpora and is not
-competitive on skewed ones.
+On 20NG, local Zhou label spreading has accuracy 0.8477, compared with
+the quoted values 0.8643 for transductive TextGCN and 0.8662 for
+HyperGAT. On MR, the corresponding values are 0.7684, 0.7674, and
+0.7832. Read the remaining datasets from the table. These results
+provide numerical context for a simple baseline; their different
+preprocessing, training, and evaluation protocols preclude attributing
+the differences to architecture alone.
 
-## The low-label regime
+## Few labels
 
-Label spreading is designed for few labels, so the full-split table
-above is its worst case. Here the training seeds are subsampled
-(stratified, at least one per class, five draws per fraction; the SD
-column is over draws) and both methods receive the same seeds.
+The low-label experiment subsamples the training labels within classes,
+retaining at least one seed per class. Both local methods receive the
+same selected labels. Five draws are used at each fraction, and `sd`
+reports the standard deviation across those draws. The graph still
+includes unlabelled test-document features, so the experiment remains
+transductive.
 
 ``` r
 
-lowlabel <- read.csv("benchmark-lowlabel.csv")
 knitr::kable(lowlabel, digits = 4)
 ```
 
@@ -179,27 +192,31 @@ knitr::kable(lowlabel, digits = 4)
 | ohsumed |     0.10 |     345 | tfidf_centroid      |   0.4876 | 0.0128 |       5 |
 | ohsumed |     0.20 |     678 | tfidf_centroid      |   0.5463 | 0.0026 |       5 |
 
-On MR the hypergraph classifier leads at every fraction, from 72 seeds
-(0.5675 vs 0.5541) to 1,422 seeds (0.6984 vs 0.6677): with few labels,
-the document–word structure carries information the centroid cannot use.
-On R8 and Ohsumed the centroid stays ahead at every fraction – strong
-tf-idf class signatures survive subsampling better than spreading does.
-Few labels help the case for structure, but they do not overturn the
-class balance effect.
+On MR, the recorded 1% condition uses 72 labels and gives accuracies
+0.5675 for spreading and 0.5541 for the centroid. At 20%, the seed count
+is 1,422 and the accuracies are 0.6984 and 0.6677. Inspect the table for
+the R8 and Ohsumed comparisons. Five draws provide only a limited
+description of sensitivity to label selection; they do not establish
+performance under other sampling mechanisms.
 
-## Unsupervised UMAP/HDBSCAN baseline
+## Unsupervised clustering against UMAP and HDBSCAN
 
-Classification accuracy is not a valid comparator for unsupervised
-clustering, so a separate R8 experiment compares
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-with fixed TF-IDF/SVD embeddings followed by UMAP and either HDBSCAN or
-a matched eight-cluster k-means control. This is explicitly **not** an
-execution of the BERTopic package; the actual BERTopic run follows in
-the next section.
+The clustering comparison fits R8 without using the document labels as
+training inputs. Hypergraph spectral clustering requests eight clusters.
+The alternatives use tf-idf features reduced by singular-value
+decomposition and UMAP, followed by HDBSCAN or eight-cluster k-means.
+The specified cluster count matches R8’s eight reference classes, which
+is information used in the comparison design.
+
+Evaluate the resulting partitions using adjusted Rand index (ARI),
+adjusted mutual information (AMI), and normalised mutual information
+(NMI). The first two include a chance adjustment. All three measure
+agreement with the reference labels, rather than intrinsic semantic
+quality. This experiment uses the stated clustering pipeline rather than
+the BERTopic package.
 
 ``` r
 
-unsupervised_effects <- read.csv("benchmark-umap-hdbscan-effects.csv")
 knitr::kable(
   subset(unsupervised_effects,
          select = c(comparator, metric, hypergraphs_mean, baseline_mean,
@@ -218,30 +235,31 @@ knitr::kable(
 | umap_kmeans_k8 | ami | 0.5416 | 0.5635 | -0.0219 | -0.0350 | -0.0088 | -0.9807 |
 | umap_kmeans_k8 | nmi | 0.5425 | 0.5644 | -0.0219 | -0.0341 | -0.0087 | -0.9825 |
 
-Default HDBSCAN over-splits R8 (142–170 clusters and 17.5–23.0%
-outliers), so hypergraphs leads all three external metrics. At matched
-cluster count, hypergraphs leads ARI by 0.0372 (95% paired bootstrap CI
-0.0270–0.0478), while the UMAP+k-means baseline leads AMI and NMI by
-about 0.0219. Both sides of the result are reported.
+The recorded HDBSCAN pipeline produces more than eight groups and marks
+some documents as outliers. Its lower agreement with the reference
+labels therefore combines differences in resolution, outlier handling,
+and assignment. Against eight-cluster k-means, the mean ARI difference
+favouring the hypergraph solution is 0.0372, with paired bootstrap
+interval 0.0270 to 0.0478. The AMI and NMI differences have the opposite
+direction in the recorded results. Report all selected metrics rather
+than treating one as a complete ranking of the methods.
 
-## BERTopic baseline (the actual package)
+## BERTopic
 
-The same R8 experiment was then run through `bertopic.BERTopic` 0.17.4
-with its own defaults (`all-MiniLM-L6-v2` sentence embeddings, seeded
-UMAP, contrib HDBSCAN, c-TF-IDF), ten UMAP seeds. Three BERTopic
-variants are scored: the package as shipped (HDBSCAN picks the topic
-count and leaves outliers as -1), the fitted model reduced with
-`reduce_topics()` to eight real topics, and that model with
-`reduce_outliers(strategy = "embeddings")` so every document is
-assigned. Two hypergraphs arms cluster with the same k = 8 through
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md) +
-k-means: the tf-idf document–word hypergraph and a kNN hypergraph
-(`text_hypergraph(construction = "knn")`) built on the identical MiniLM
-vectors, which isolates the clustering paradigm from the embedding.
+A separate R8 experiment uses BERTopic 0.17.4 (Grootendorst 2022) with
+`all-MiniLM-L6-v2` document embeddings, UMAP, HDBSCAN, and class-based
+tf-idf. Ten seeds are recorded. The comparison includes the default
+clustering, a model reduced to eight topics, and a reduced model with
+outliers reassigned by embedding similarity.
+
+Two hypergraph variants request eight clusters: a document–word tf-idf
+hypergraph and a document kNN hypergraph constructed from the same
+MiniLM embeddings. The embedding comparison holds the encoder output
+fixed while changing neighbourhood construction and clustering. This
+does not hold every downstream hyperparameter fixed.
 
 ``` r
 
-bertopic_seeds <- read.csv("benchmark-bertopic-seeds.csv")
 knitr::kable(
   aggregate(cbind(ari, ami, nmi, n_clusters, outlier_fraction) ~ method,
             data = bertopic_seeds, FUN = mean),
@@ -261,7 +279,6 @@ Means over ten seeds {.table}
 
 ``` r
 
-bertopic_effects <- read.csv("benchmark-bertopic-effects.csv")
 knitr::kable(
   subset(bertopic_effects, comparator == "bertopic_k_assigned",
          select = c(reference, metric, hypergraphs_mean, baseline_mean,
@@ -282,42 +299,71 @@ knitr::kable(
 
 Paired effects against the fully assigned eight-topic BERTopic {.table}
 
-BERTopic as shipped finds 121–138 topics and leaves a third of R8 as
-outliers, so it trails on every metric. At matched topic count with
-every document assigned, the tf-idf hypergraph leads ARI by 0.0207 (95%
-paired bootstrap CI 0.0176–0.0230) and AMI/NMI by under 0.01 with
-intervals that narrowly exclude zero. On the same sentence embeddings,
-the kNN hypergraph leads ARI by 0.1026 (0.0992–0.1050) and AMI/NMI by
-about 0.077. The hypergraphs arms have essentially no seed variance (the
-spectral embedding is deterministic), so the intervals reflect
-BERTopic’s UMAP seed variance. Only cluster assignments are scored;
-BERTopic’s topic representations are not part of this comparison.
+Default BERTopic produces between 121 and 138 topics and leaves an
+average of 33% of documents labelled as outliers. Differences from the
+fully assigned eight-cluster solutions therefore include both resolution
+and outlier treatment.
 
-## When to use which
+Against the eight-topic BERTopic variant with reassigned outliers, the
+mean ARI differences are 0.0207 for the tf-idf hypergraph and 0.1026 for
+the embedding kNN hypergraph. Their paired intervals are 0.0176 to
+0.0230 and 0.0992 to 0.1050, respectively. The kNN AMI difference is
+0.0778.
 
-Label spreading with `normalization = "class_mass"` suits corpora whose
-classes are roughly balanced or whose labels are scarce. The raw argmax
-assigns every document to the majority class when the seeds are skewed.
-The random-walk Laplacian (`type = "random_walk"`) lets the tf-idf
-weights shape the walk, and it gave the best Ohsumed accuracy here. On
-20NG label spreading reached 0.8477, the highest accuracy of the methods
-run for this article. On skewed corpora with many classes, a tf-idf
-centroid is a strong baseline at almost no cost, and the published
-HyperGAT with LDA hyperedges holds the best accuracy reported for these
-corpora. Each row above that is not taken from a publication was
-computed in R in seconds.
+These intervals summarise seed variation in the recorded runs. They
+exclude uncertainty from corpus selection, encoder choice, and
+hyperparameter selection. Only document assignments are evaluated;
+BERTopic’s topic representations are outside this comparison.
+
+## Choice of method
+
+Use these results to define comparisons for the intended application.
+Include a transparent baseline, state whether the protocol is
+transductive or inductive, and distinguish preprocessing from the
+classification or clustering method. Compare decision rules on the same
+split and report macro-F1 alongside accuracy when class balance matters.
+
+The recorded results support dataset-specific comparisons under the
+reported settings. They do not establish that one method is generally
+preferable for balanced, imbalanced, or sparsely labelled corpora. For a
+new study, evaluate on held-out data and assess sensitivity to label
+selection and model specification.
 
 ## References
 
+Campello, R. J. G. B., Moulavi, D., & Sander, J. (2013). Density-based
+clustering based on hierarchical density estimates. *Advances in
+Knowledge Discovery and Data Mining (PAKDD 2013)*, 160-172.
+<https://doi.org/10.1007/978-3-642-37456-2_14>
+
+Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
+edge-dependent vertex weights. *Proceedings of the 36th International
+Conference on Machine Learning*, PMLR 97, 1172-1181.
+
 Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
-Hypergraph attention networks for inductive text classification. *EMNLP
-2020*.
+Hypergraph attention networks for inductive text classification.
+*Proceedings of the 2020 Conference on Empirical Methods in Natural
+Language Processing*, 4927-4936.
+
+Grootendorst, M. (2022). BERTopic: Neural topic modeling with a
+class-based TF-IDF procedure. arXiv:2203.05794.
+
+Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
+random walks, Laplacians, and clustering. *Proceedings of the 29th ACM
+International Conference on Information and Knowledge Management*,
+495-504. <https://doi.org/10.1145/3340531.3412034>
+
+McInnes, L., Healy, J., & Melville, J. (2018). UMAP: Uniform manifold
+approximation and projection for dimension reduction. arXiv:1802.03426.
 
 Yao, L., Mao, C., & Luo, Y. (2019). Graph convolutional networks for
-text classification. *AAAI 2019*.
+text classification. *Proceedings of the AAAI Conference on Artificial
+Intelligence*, 33, 7370-7377.
 
-Zhou, D., Huang, J., & Scholkopf, B. (2006). Learning with hypergraphs:
-Clustering, classification, and embedding. *NeurIPS 19*.
+Zhou, D., Huang, J., & Schölkopf, B. (2006). Learning with hypergraphs:
+Clustering, classification, and embedding. *Advances in Neural
+Information Processing Systems 19*.
 
 Zhu, X., Ghahramani, Z., & Lafferty, J. (2003). Semi-supervised learning
-using Gaussian fields and harmonic functions. *ICML 20*.
+using Gaussian fields and harmonic functions. *Proceedings of the 20th
+International Conference on Machine Learning*, 912-919.

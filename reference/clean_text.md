@@ -70,10 +70,13 @@ clean_text(
 
 - copyright:
 
-  Remove a trailing copyright notice: everything from the last copyright
-  sign, `(c)` or `Copyright` to the end when that tail is under
-  `copyright_max` characters, plus "All rights reserved" (default
-  `TRUE`).
+  Remove a trailing copyright notice: everything from the last notice to
+  the end when that tail is under `copyright_max` characters, plus "All
+  rights reserved" (default `TRUE`). A notice starts at a copyright
+  sign, or at `(c)` or the word `Copyright` followed by a year, a
+  copyright sign or "the author(s)" (`(c) 2021 Informa`,
+  `Copyright: (c) 2020`, `Copyright the authors`), so a list item "(c)"
+  or a sentence about copyright is kept.
 
 - copyright_max:
 
@@ -120,7 +123,9 @@ clean_text(
   Minimum number of characters for a word to be kept (default `0L`, keep
   everything). Raise it to drop the single letters and short fragments
   left by initials, enumerations and hyphenated line breaks;
-  `min_chars = 3` keeps words of three characters or more.
+  `min_chars = 3` keeps words of three characters or more. A letter
+  joined to digits is one word with them (`p53` has three characters);
+  digits alone are a number, left to `numbers`.
 
 - min_content:
 

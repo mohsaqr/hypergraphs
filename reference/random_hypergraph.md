@@ -84,8 +84,9 @@ random_hypergraph(
 
 ## Value
 
-A `net_hg` with binary incidence and the model parameters in `$params`;
-for `"sbm"`, `$blocks` records the planted block of each node.
+A `net_hg` with binary incidence. For `"sbm"`,
+`hg_get(x, what = "nodes")` has a `block` column with the planted block
+of each node.
 
 ## Details
 
@@ -109,10 +110,11 @@ chosen type does not take is an error.
 
 ## Conditions
 
-`hypergraphs_bad_input` for an argument the chosen type does not take,
-an argument given without a name, or a count (`n`, `m`, `k`, `impurity`,
-`seed`) that is not one whole number in range – fractions, `NA`, `Inf`
-and values beyond the integer range are refused, never truncated.
+`hypergraphs_bad_input` for an argument the chosen type does not take, a
+required argument of the type left out, an argument given without a
+name, or a count (`n`, `m`, `k`, `impurity`, `seed`) that is not one
+whole number in range – fractions, `NA`, `Inf` and values beyond the
+integer range are refused, never truncated.
 
 ## References
 

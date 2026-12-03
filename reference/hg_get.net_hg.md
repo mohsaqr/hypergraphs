@@ -2,7 +2,7 @@
 
 One row per hyperedge: its identifier, size (number of distinct member
 states), the member states, and its weight (for hypergraphs built by
-[`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md),
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
 the number of windows collapsed into the hyperedge; `NA` for the other
 constructors, whose hyperedges are unweighted).
 
@@ -30,7 +30,7 @@ hg_get(
   `"edges"` (default) for one row per hyperedge, `"nodes"` for one row
   per node, or `"memberships"` for one row per node-in- hyperedge cell
   of the incidence matrix. A hypergraph of clustered sequences
-  ([`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
+  ([`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
   on a clustering of sequences) also has `"sets"` and `"state_counts"`.
   `"edge_data"` returns the per-hyperedge attribute table a constructor
   attached.
@@ -56,7 +56,7 @@ hg_get(
 A data.frame. For `what = "edges"`, one row per hyperedge with columns
 `hyperedge` (character id), `size` (integer), `members` (the member
 nodes, comma separated), and, for a hypergraph of windows
-([`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)),
+([`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)),
 `weight` (the number of windows with that member set). `sort_by` is
 `"size"`, or `"weight"` where it exists. For `what = "nodes"`, one row
 per node with columns `node` and `degree` (the number of hyperedges it
@@ -79,7 +79,7 @@ attribute table raises `hypergraphs_bad_input`.
 ## Examples
 
 ``` r
-hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c")), window = 2L)
+hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 hg_get(hg)
 #>   hyperedge size members weight
 #> 1        h1    2    a, b      2

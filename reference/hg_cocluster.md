@@ -41,8 +41,9 @@ hg_cocluster(
 
 - seed:
 
-  Seed for the k-means starts; the caller's random number stream is
-  restored on exit. `NULL` (default) uses the current stream.
+  Seed for the k-means starts, one whole number; the caller's random
+  number stream is restored on exit. `NULL` (default) uses the current
+  stream.
 
 - nstart:
 
@@ -74,7 +75,7 @@ hyperedge (zero degree, where the scaling is undefined).
 ## Details
 
 For a binary incidence with unit hyperedge weights, the node half of the
-embedding spans the same space as the Zhou et al. (2006) hypergraph
+embedding spans the same space as the Zhou et al. (2007) hypergraph
 Laplacian eigenvectors that
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
 cuts (the squared singular values are one minus the Laplacian
@@ -91,7 +92,7 @@ International Conference on Knowledge Discovery and Data Mining*,
 269–274.
 [doi:10.1145/502512.502550](https://doi.org/10.1145/502512.502550)
 
-Zhou, D., Huang, J., & Schölkopf, B. (2006). Learning with hypergraphs:
+Zhou, D., Huang, J., & Schölkopf, B. (2007). Learning with hypergraphs:
 Clustering, classification, and embedding. *Advances in Neural
 Information Processing Systems 19*, 1601–1608.
 [doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)

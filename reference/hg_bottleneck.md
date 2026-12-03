@@ -17,6 +17,7 @@ hg_bottleneck(d1, d2, dimension = NULL, tol = .Machine$double.eps^0.5)
 
   [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
   results, or data.frames with columns `dimension`, `birth`, `death`.
+  Anything else raises `hypergraphs_bad_input`.
 
 - dimension:
 
@@ -30,6 +31,16 @@ hg_bottleneck(d1, d2, dimension = NULL, tol = .Machine$double.eps^0.5)
 ## Value
 
 A named numeric vector, one distance per dimension, named `"dim_<k>"`.
+
+## Details
+
+An essential class is a row with `death = Inf` or `death = 0`, in an
+[`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
+result and in a data.frame alike.
+[`hg_wasserstein()`](https://pak.dynasite.org/hypergraphs/reference/hg_wasserstein.md)
+reads a data.frame differently: there only `death = Inf` marks an
+essential class and `death = 0` is a finite death, so the two distances
+can disagree on a data.frame with rows that die at 0.
 
 ## References
 

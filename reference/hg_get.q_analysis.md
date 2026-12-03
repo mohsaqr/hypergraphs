@@ -23,13 +23,12 @@ hg_get(x, what = c("q_levels", "nodes"), ..., top = NULL)
 
 - ...:
 
-  Additional arguments (ignored).
+  Not used; an unknown argument is refused with `hypergraphs_bad_input`.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer or `NULL`. Return only the first `top` rows. Default `NULL`
+  returns every row.
 
 ## Value
 

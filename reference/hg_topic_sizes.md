@@ -46,11 +46,17 @@ A base `data.frame` of class `hypergraphs_topic_sizes`, one row per
 topic in natural order: `topic`, `n`, `share`, and with `weights` also
 `weighted_n` and `weighted_share`. When every clustered document has
 weight zero the weighted shares are undefined and reported as `NA`.
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
 shares as horizontal bars, weighted beside unweighted when both exist.
 Raises `hypergraphs_bad_input` for unknown node names, a node given two
 different clusters, or weights that do not name every clustered document
 once with a finite non-negative value.
+
+## References
+
+Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
+for structural topic models. *Journal of Statistical Software*, 91(2),
+1-40. [doi:10.18637/jss.v091.i02](https://doi.org/10.18637/jss.v091.i02)
 
 ## Examples
 

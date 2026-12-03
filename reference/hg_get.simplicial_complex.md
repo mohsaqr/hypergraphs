@@ -35,24 +35,25 @@ hg_get(
 
 - ...:
 
-  Additional arguments (ignored).
+  Not used; an unknown argument is refused with `hypergraphs_bad_input`.
 
 - dimension:
 
   Integer or `NULL`. For `what = "simplices"`: keep only simplices of
   this dimension (`0` vertices, `1` edges, `2` triangles). For
   `what = "validation"`: keep only the sets of `dimension + 1` actions.
+  Given with another table it is refused with `hypergraphs_bad_input`.
 
 - normalized:
 
   Logical. Only for `what = "degree"`: divide each count by its largest
-  possible value. Default `FALSE`.
+  possible value. Default `FALSE`. Set to `TRUE` with another table it
+  is refused with `hypergraphs_bad_input`.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer or `NULL`. Return only the first `top` rows, applied after the
+  `dimension` filter. Default `NULL` returns every row.
 
 ## Value
 

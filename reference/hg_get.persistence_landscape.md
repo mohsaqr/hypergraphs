@@ -22,7 +22,7 @@ hg_get(x, what = "landscape", ..., k = NULL, top = NULL)
 
 - ...:
 
-  Additional arguments (ignored).
+  Not used; an unknown argument is refused with `hypergraphs_bad_input`.
 
 - k:
 
@@ -30,9 +30,8 @@ hg_get(x, what = "landscape", ..., k = NULL, top = NULL)
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer or `NULL`. Return only the first `top` rows, applied after the
+  `k` filter. Default `NULL` returns every row.
 
 ## Value
 

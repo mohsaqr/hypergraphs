@@ -71,7 +71,7 @@ Saqr, M. (2026). Human-AI vibe coding interaction study.
 The same data feed all three structure families: the ordered codes are
 sequences for the memory family, a session is a natural hyperedge over
 the codes that co-occur in it
-([`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)),
+([`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)),
 and a fitted memory network becomes a pathway complex for the simplicial
 family
 ([`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
@@ -83,8 +83,7 @@ with `type = "pathway"`).
 bs <- hg_bootstrap(human_long, action = "code", actor = "session_id",
                     time = "timestamp", n_boot = 20, max_order = 2,
                     seed = 1)
-rules <- hg_get(bs, order_min = 2)
-head(rules)
+hg_get(bs, order_min = 2, top = 6)
 #>                   from        to order count probability   ci_lower   ci_upper
 #> 1 Frustrate -> Specify   Command     2     6  0.05405405 0.02738722 0.07904095
 #> 2 Frustrate -> Specify   Correct     2     9  0.08108108 0.03276329 0.12788847

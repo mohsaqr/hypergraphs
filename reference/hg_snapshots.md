@@ -19,14 +19,19 @@ hg_snapshots(
   at = NULL,
   multiedges = TRUE
 )
+
+# S3 method for class 'net_hg_snapshots'
+print(x, n = 10L, ...)
+
+# S3 method for class 'net_hg_snapshots'
+hg_get(x, what = NULL, ...)
 ```
 
 ## Arguments
 
 - x:
 
-  A
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md).
+  A `net_hg_snapshots` list (for `print` and `hg_get`).
 
 - start, end:
 
@@ -47,8 +52,7 @@ hg_snapshots(
 
 - mode:
 
-  `"active"` (default) or `"cumulative"`, see Description. The former
-  `"all"` is deprecated: it is `"cumulative"` with `at` unset.
+  `"active"` (default) or `"cumulative"`, see Description.
 
 - at:
 
@@ -60,10 +64,28 @@ hg_snapshots(
   matches a multi-hypergraph; `FALSE` collapses them to one edge and
   records their counts in `edge_multiplicity`.
 
+- n:
+
+  Number of snapshots to print. Default `10`.
+
+- ...:
+
+  Ignored.
+
 ## Value
 
 A named list of `net_hg` objects with class `net_hg_snapshots`, named by
 the window starts on the hypergraph's clock.
+
+[`print()`](https://rdrr.io/r/base/print.html) returns `x` invisibly,
+after printing the number of snapshots, the window and one row per
+snapshot for the first `n`.
+
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+returns a base data.frame with one row per snapshot: `snapshot` (its
+name in the list), `time` (the window start on the hypergraph's clock),
+`datetime` for a calendar hypergraph, `n_nodes`, `n_hyperedges` and
+`n_distinct_sets`.
 
 ## Examples
 
@@ -73,7 +95,7 @@ seats <- data.frame(
   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
   constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
 )
-thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 yearly <- hg_snapshots(thg, step = 2)
 names(yearly)

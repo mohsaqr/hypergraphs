@@ -1,30 +1,31 @@
 # Legal hypergraphs
 
-A legal relation often binds more than two parties at once. An arbitral
-tribunal binds its arbitrators for the duration of a case, and a
-citation block, the set of earlier decisions cited together in one
-passage of a judgment, binds those decisions to one another. Such
-relations are hyperedges, and a collection of them observed over time is
-a temporal hypergraph. Each hyperedge of a temporal hypergraph carries a
-time: an interval, during which the hyperedge is active, or an instant,
-at which it occurs. Coupette, Hartung and Katz (2024) model two legal
-systems in this way and compare what the hypergraph and the graph built
-from the same data show about them. This document reproduces their
-analyses on the released data and extends them with hypergraph
-modularity. The methods are the construction of temporal hypergraphs and
-their snapshots, descriptive measures of growth, a null-model test of
-repeated collaboration, hyperedge centrality, motifs, and communities.
+Legal datasets contain relations involving several entities within a
+single observation. An arbitral tribunal groups its arbitrators within a
+case. A citation block groups earlier decisions cited together in one
+passage of a judgment. A hypergraph represents these observed groups as
+hyperedges, retaining membership that a pairwise network cannot recover
+from its edges alone.
+
+This tutorial reconstructs selected analyses of Coupette, Hartung, and
+Katz (2024) from their released data. It introduces temporal
+construction, snapshots, alternative representations, growth measures,
+null models, hyperedge centrality, motifs, and community detection. An
+additional analysis examines hypergraph modularity. Some simulation and
+optimisation settings are reduced for the tutorial and are stated
+explicitly, so the results are not presented as an exact replication of
+every published estimate.
 
 ## Data
 
-The data were released by Coupette, Hartung and Katz (2024) under a CC
-BY-NC 4.0 licence (Zenodo record 8081507) and ship with the package.
-`icsid_tribunals` is a data frame with one row per seat on a tribunal of
-the International Centre for Settlement of Investment Disputes (ICSID).
-Each case has three seats. A row records the case, the seat, the
-arbitrator, the dates on which the tribunal was constituted and the case
-concluded, and attributes of the case such as its economic sector. A
-case still pending at the end of observation has no conclusion date.
+The package includes data released by Coupette, Hartung, and Katz
+(2024), with source and licence information recorded in the dataset help
+pages. The release is archived as Zenodo record 8081507 under CC BY-NC
+4.0. `icsid_tribunals` contains one row per seat on an International
+Centre for Settlement of Investment Disputes (ICSID) tribunal. Rows
+identify the case, seat, arbitrator, constitution date, conclusion date,
+and case attributes such as economic sector. A missing conclusion date
+indicates an open observation interval in this analysis.
 
 ``` r
 
@@ -52,14 +53,15 @@ head(icsid_tribunals)
 #> 6       Jamaica
 ```
 
-The data contain 742 cases heard by 441 arbitrators, of which 243 were
-pending on 15 June 2023, the end of observation.
+The dataset contains 742 cases and 441 arbitrators. At the observation
+endpoint of 15 June 2023, 243 cases were recorded as pending.
 
-The decisions of the German Federal Constitutional Court (GFCC) are held
-in two data frames. `gfcc_decisions` has one row per decision with its
-date, and `gfcc_citations` has one row per citation, with the citing
-decision, the cited decision, the citation block, and the dates of the
-two decisions.
+The German Federal Constitutional Court (GFCC) data use two tables.
+`gfcc_decisions` contains decision identifiers and dates.
+`gfcc_citations` records individual citations, their citing and cited
+decisions, their citation blocks, and the corresponding dates. Keeping
+decision metadata separate permits the node universe to include
+decisions that are never cited.
 
 ``` r
 
@@ -73,31 +75,30 @@ head(gfcc_citations)
 #> 6 001-202 001-184 001-202:000  1952-03-20 1952-03-20
 ```
 
-The court issued 3,618 decisions between 1951 and 2022, which contain
-77,284 citations in 46,257 blocks.
+The release contains 3,618 decisions dated between 1951 and 2022, with
+77,284 citations grouped into 46,257 blocks.
 
 ## Temporal hypergraphs
 
-A temporal hypergraph is built from membership data, one row per node
-and hyperedge, with a column of times. Two formats of time are
-distinguished. In the interval format, a hyperedge has a start and an
-end and is active on the interval between them, which describes a
-tribunal that sits from its constitution to the conclusion of its case.
-In the contact format, a hyperedge has a single time and is an
-instantaneous event, which describes a citation block that appears on
-the date of the citing decision. Dates are converted to days since the
-first time in the data, and that origin is reported with the object.
+Temporal construction begins with a membership table and declared clock
+columns. For interval data, `start` and `end` define when a membership
+is active. For contact data, `time` identifies an instantaneous event.
+Tribunal case intervals use the first format; citation blocks dated by
+the citing decision use the second. Calendar dates are stored relative
+to a reported origin and unit. The underlying date conversion does not
+change the interpretation of the observation interval.
 
-The tribunals are built in the interval format. The argument `node`
-names the column of the arbitrators, `hyperedge` the column of the
-cases, and `start` and `end` the columns of the dates. A case without a
-conclusion date is active until `observation_end`. Columns that are
-constant within a case, such as the economic sector, are kept as
-attributes of the hyperedge.
+For tribunals, specify the arbitrator column as `node`, the case column
+as `hyperedge`, and the constitution and conclusion dates as `start` and
+`end`. An open interval remains active through the declared
+`observation_end`. A column constant within a case, such as economic
+sector, is retained as a hyperedge attribute. Activity here refers to
+the recorded case interval, not continuous joint work by the
+arbitrators.
 
 ``` r
 
-tribunals <- temporal_hypergraph(icsid_tribunals, node = "arbitrator",
+tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
                                  hyperedge = "case", start = "constituted",
                                  end = "concluded",
                                  observation_end = as.Date("2023-06-15"))
@@ -108,20 +109,20 @@ summary(tribunals)
 #> 1              3                3      1303.436 interval      days
 ```
 
-Every tribunal has three arbitrators, so every hyperedge has size three,
-and a tribunal sits for 1,303 days on average.
+Each tribunal contains three arbitrators. The mean observed interval is
+1,303 days. Open cases are bounded by the observation endpoint, so this
+summary is not an estimate of mean completed-case duration.
 
-The citation blocks are built in the contact format, with the cited
-decision as the node, the block as the hyperedge and the date of the
-citing decision as `time`. The data frame of decisions is passed as
-`nodes`, so that a decision is a node from its own date whether or not
-it is ever cited. The citing decision is constant within a block and
-becomes an attribute of the hyperedge. With `sparse = TRUE` the
-incidence matrix is stored as a sparse matrix.
+For citation blocks, cited decisions are nodes, blocks are hyperedges,
+and the citing decision’s date is the contact time. Supply the decision
+table through `nodes` to include every decision from its own entry date,
+including uncited decisions. The citing-decision identifier is constant
+within a block and becomes a hyperedge attribute. `sparse = TRUE` stores
+the incidence without allocating a cell for every absent membership.
 
 ``` r
 
-blocks <- temporal_hypergraph(gfcc_citations, node = "cited",
+blocks <- hypergraph_temporal(gfcc_citations, node = "cited",
                               hyperedge = "block", time = "date_citing",
                               nodes = gfcc_decisions, sparse = TRUE)
 summary(blocks)
@@ -131,17 +132,18 @@ summary(blocks)
 #> 1       1.670644                1            NA contact      days
 ```
 
-The median block cites 1 decision and the mean block 1.67. These two
-summaries are Table 1 of Coupette, Hartung and Katz (2024).
+The median block size is 1 cited decisions, and the mean is 1.67. These
+quantities correspond to the citation-block summaries in Table 1 of
+Coupette et al. (2024).
 
 ## Snapshots and representations
 
-A snapshot is the static hypergraph of the hyperedges present at a time.
-With `mode = "active"`, a snapshot holds the intervals that contain the
-time; with `mode = "cumulative"`, it holds every hyperedge begun by that
-time. A cumulative snapshot at the end of observation is the static
-aggregate of the data. With `multiedges = FALSE`, hyperedges with the
-same members are merged into one.
+A snapshot selects the memberships present under a specified temporal
+rule. At a single time, `mode = "active"` selects intervals containing
+that time and contacts occurring at that instant. `mode = "cumulative"`
+selects everything observed up to that time. The cumulative snapshot at
+the observation endpoint is the aggregate hypergraph.
+`multiedges = FALSE` combines hyperedges with identical member sets.
 
 ``` r
 
@@ -151,13 +153,14 @@ tribunals_active <- hg_snapshot(tribunals, at = as.Date("2023-06-15"),
 blocks_all <- hg_snapshot(blocks, mode = "cumulative")
 ```
 
-The same data can be represented in four ways. The multi-hypergraph
-(`mh`) keeps every hyperedge, the binary hypergraph (`bh`) keeps each
-distinct set of members once, and the corresponding graphs keep (`mg`)
-or merge (`bg`) repeated edges. For the tribunals, the graph is the
-clique expansion, in which two arbitrators are joined when they sat on a
-tribunal together. The degree of a node is its number of neighbours in a
-graph and its number of hyperedges in a hypergraph.
+Compare four representations of the same observations. The
+multi-hypergraph (`mh`) retains every observed group, while the binary
+hypergraph (`bh`) retains each distinct member set once. Their graph
+projections either count repeated pairwise edges (`mg`) or merge them
+(`bg`). In the tribunal clique projection, an edge joins two arbitrators
+who share a tribunal. Binary graph degree counts distinct colleagues;
+hyperdegree counts incident tribunals. These measures have different
+observational units.
 
 ``` r
 
@@ -169,14 +172,15 @@ hg_representations(tribunals_all)
 #> 4             mh hypergraph     441     742    5.047619             2
 ```
 
-An arbitrator has a median of 4 colleagues and sits on a median of 2
-tribunals. The 742 tribunals hold 722 distinct sets of arbitrators, so
-20 tribunals repeat a set that sat before.
+The median number of distinct colleagues is 4, while the median number
+of tribunals is 2. The 742 tribunals contain 722 distinct panels. Thus,
+20 observations repeat a member set already counted. This is a count of
+repetition, without an assumption about how the panels were selected.
 
-For the citation blocks, the graph is the citation graph, in which the
-citing decision is joined to each decision of the block. The argument
-`graph = "citation"` selects it, and `edge_source` names the attribute
-that holds the citing decision.
+For the GFCC data, use the source-to-member citation graph. Each citing
+decision is connected to the decisions cited in its blocks.
+`graph = "citation"` selects this projection, and `edge_source`
+identifies the hyperedge attribute containing the citing decision.
 
 ``` r
 
@@ -193,19 +197,19 @@ hg_representations(blocks_all, graph = "citation", edge_source = "citing")
 #> 4                NA               NA
 ```
 
-A decision has a median of 6 outgoing citations in the binary citation
-graph and belongs to a median of 10 blocks in the multi-hypergraph. The
-46,257 blocks hold 13,539 distinct sets of decisions, so a set of
-decisions occurs in 3.4 blocks on average. These counts are Table 2 of
-Coupette, Hartung and Katz (2024).
+The median binary out-degree is 6 cited decisions. The median
+hyperdegree is 10 citation-block memberships. There are 46,257 blocks
+and 13,539 distinct cited-decision sets, giving 3.4 blocks per distinct
+set on average. These are representation summaries corresponding to
+Table 2 of Coupette et al. (2024).
 
 ## One decision as a hypergraph
 
-The citations of a single decision form a hypergraph of its own, in
-which each block is a hyperedge over the decisions it cites. With
-`where`, the blocks whose `citing` attribute is decision 153-001, the
-decision of 14 January 2020 on the headscarf ban (Kopftuch III), are
-kept.
+A single judgment can be examined as a hypergraph of its citation
+blocks. The following subset selects blocks whose `citing` attribute is
+decision 153-001, dated 14 January 2020 (Kopftuch III). The operation
+selects recorded citation structure and does not evaluate the legal
+significance of the cited decisions.
 
 ``` r
 
@@ -227,10 +231,10 @@ headscarf
 #> ... 58 more rows
 ```
 
-The decision cites 85 decisions in 68 blocks, and 28 of the blocks cite
-a single decision. The figure plots each block of two or more decisions
-as a hull around its members, coloured by its size, which is Figure 3 of
-Coupette, Hartung and Katz (2024).
+The selected judgment cites 85 decisions in 68 blocks, including 28
+singleton blocks. The plot encloses the members of each block with at
+least two decisions and uses colour for block size. It follows the
+representation used in Figure 3 of Coupette et al. (2024).
 
 ``` r
 
@@ -240,30 +244,31 @@ plot(headscarf, color_by = "size", labels = FALSE,
 
 ![](legal-hypergraphs_files/figure-html/headscarf-plot-1.png)
 
-The blocks form 14 connected components. The largest joins 37 of the
-cited decisions through 46 overlapping blocks, which share decisions
-that the judgment cites in several passages. The other blocks lie apart,
-and a decision cited in a block of its own is a point outside every
-hull.
+There are 14 connected components. The largest contains 37 cited
+decisions in 46 blocks. Components indicate chains of shared block
+membership. Singleton citations appear outside the multi-member regions
+unless the cited decision also belongs to another displayed block.
 
 ## Growth
 
-The growth of a temporal hypergraph is the number of its nodes,
-hyperedges and memberships at each time. With `mode = "cumulative"`,
-each count includes everything that has appeared up to that time.
+[`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
+counts nodes, hyperedges, distinct member sets, and memberships on a
+measurement grid. With `mode = "cumulative"`, each row summarises all
+observations up to its time. Inspecting all four counts distinguishes
+growth in observations from growth in distinct combinations.
 
 ``` r
 
 blocks_growth <- hg_growth(blocks, mode = "cumulative")
 tail(blocks_growth, 3)
 #>       time n_nodes n_edges n_edges_distinct n_memberships
-#> 2024 25722    3615   46167            13505         77029
-#> 2025 25748    3616   46173            13506         77051
-#> 2026 25762    3618   46257            13539         77284
+#> 2024 25722    3126   46167            13505         77029
+#> 2025 25748    3126   46173            13506         77051
+#> 2026 25762    3128   46257            13539         77284
 ```
 
-The figure plots the four counts against the date, Figure 4a of
-Coupette, Hartung and Katz (2024).
+Plot the cumulative counts against calendar time, following the
+quantities in Figure 4a of Coupette et al. (2024).
 
 ``` r
 
@@ -273,14 +278,15 @@ plot(blocks_growth,
 
 ![](legal-hypergraphs_files/figure-html/gfcc-growth-plot-1.png)
 
-The number of decisions grows close to linearly over the seven decades,
-and the numbers of blocks and memberships grow faster than linearly. At
-the end of observation the 46,257 blocks hold 13,539 distinct sets of
-decisions, 29% of their number.
+The curves describe the accumulation of decisions, blocks, and
+memberships. At the final time, there are 46,257 blocks and 13,539
+distinct member sets. Distinct sets account for 29% of the block count.
+The visual trend should not be treated as a fitted growth law without a
+separate model.
 
-The size of a block is the number of decisions it cites. The
-distribution of block sizes is computed for the cumulative hypergraph at
-five dates given in `at`.
+Block size is the number of distinct decisions cited in a block. Compute
+its distribution for cumulative snapshots at the five specified dates.
+Each snapshot contains all blocks observed up to its date.
 
 ``` r
 
@@ -290,8 +296,9 @@ block_sizes <- hg_edges(blocks, what = "distribution", measure = "size",
                         at = census_dates, snapshot_mode = "cumulative")
 ```
 
-The figure plots the complementary cumulative distribution of block size
-at each date, Figure 4b of Coupette, Hartung and Katz (2024).
+The complementary cumulative distribution gives the proportion of blocks
+with size at least each value on the horizontal axis. This is the
+quantity displayed in Figure 4b of Coupette et al. (2024).
 
 ``` r
 
@@ -300,14 +307,15 @@ plot(block_sizes)
 
 ![](legal-hypergraphs_files/figure-html/gfcc-sizes-plot-1.png)
 
-The curves move to the right over time. The largest block cited 7
-decisions by the end of 1960 and 27 by the end of 2020, and the mean
-size rose from 1.24 to 1.64.
+Across these snapshots, the largest observed block size ranges from 7 to
+27 decisions, and the mean ranges from 1.24 to 1.64. Read individual
+curves to assess where in the distribution the temporal differences
+occur.
 
 ## Arbitrators and tribunals over time
 
-The hyperdegree of an arbitrator is the number of tribunals on which the
-arbitrator sat.
+For arbitrators, hyperdegree counts tribunal memberships. The cumulative
+snapshot includes every tribunal observed by the selected date.
 
 ``` r
 
@@ -322,8 +330,9 @@ tribunal_counts <- hg_measures(tribunals_all, what = "distribution",
                                measure = "hyperdegree")
 ```
 
-The figure plots the complementary cumulative distribution of the
-hyperdegree, Figure 5a of Coupette, Hartung and Katz (2024).
+The complementary cumulative plot summarises the distribution of
+tribunal counts per arbitrator, corresponding to Figure 5a of Coupette
+et al. (2024).
 
 ``` r
 
@@ -332,15 +341,18 @@ plot(tribunal_counts)
 
 ![](legal-hypergraphs_files/figure-html/icsid-degrees-plot-1.png)
 
-The distribution is heavy-tailed. Of the arbitrators, 61% sat on one or
-two tribunals, and Brigitte STERN sat on 94, almost twice as many as the
-next arbitrator, Stanimir A. ALEXANDROV, with 50.
+The observed distribution is highly unequal: 61% of arbitrators appear
+on one or two tribunals, while Brigitte STERN appears on 94 and Stanimir
+A. ALEXANDROV on 50. A long upper tail in this plot is descriptive
+evidence of concentration; it does not establish a particular
+heavy-tailed probability model.
 
-For a hypergraph in the interval format, growth counts the active
-hyperedges at each time, and the columns ending in `_cumulative` count
-every hyperedge begun by that time. With `components = TRUE`, the number
-of connected components of the active hypergraph, the share of its nodes
-in the largest component and the diameter of that component are added.
+For interval observations, the default growth view counts active
+tribunals and their arbitrators. Columns ending in `_cumulative` retain
+the counts of everything observed by that time. With
+`components = TRUE`, the result also gives connected-component count,
+the proportion of active nodes in the largest component, and its
+diameter.
 
 ``` r
 
@@ -360,8 +372,8 @@ tail(tribunals_growth, 3)
 #> 1076         0.9571429        7
 ```
 
-The figure plots the active and cumulative counts of arbitrators and
-tribunals, Figure 5b of Coupette, Hartung and Katz (2024).
+The plot compares active and cumulative counts, following Figure 5b of
+Coupette et al. (2024).
 
 ``` r
 
@@ -373,24 +385,24 @@ plot(tribunals_growth,
 
 ![](legal-hypergraphs_files/figure-html/icsid-growth-plot-1.png)
 
-At the end of observation, 208 of the 742 tribunals were active, with
-210 of the 441 arbitrators. The active counts stay close to zero until
-2002 and rise steeply after it. Since 2007 the largest component has
-held between 91% and 100% of the active arbitrators, and its diameter
-has stayed between 6 and 9.
+At the observation endpoint, 208 of the 742 tribunals are active,
+involving 210 of the 441 arbitrators observed cumulatively. On the
+inspected grid since 2007, the largest component contains between 91%
+and 100% of active arbitrators, with diameter between 6 and 9. These
+values describe concurrent structure under the recorded intervals.
 
-The neighbourhood of a tribunal is the set of arbitrators who share a
-tribunal with one of its members. Its size is computed for every active
-tribunal at every time, and `what = "summary"` returns its mean and
-quartiles.
+The external neighbourhood of a tribunal contains arbitrators outside
+that tribunal who share another tribunal with at least one of its
+members. `what = "summary"` reports the distribution of neighbourhood
+sizes across active tribunals at each measurement time.
 
 ``` r
 
 neighbourhood <- hg_edges(tribunals, what = "summary", measure = "n_neighbors")
 ```
 
-The figure plots these summaries over time, Figure 5c of Coupette,
-Hartung and Katz (2024).
+Plot the mean and quartiles to examine changes in tribunal neighbourhood
+size, following Figure 5c of Coupette et al. (2024).
 
 ``` r
 
@@ -400,26 +412,25 @@ plot(neighbourhood, columns = c("mean", "q25", "median", "q75"),
 
 ![](legal-hypergraphs_files/figure-html/icsid-neighbourhood-plot-1.png)
 
-The mean and the median stay close together, so the size of a
-neighbourhood has a symmetric distribution, unlike the hyperdegree of an
-arbitrator. At the end of observation the median tribunal had 24
-arbitrators in its neighbourhood.
+The final snapshot has median neighbourhood size 24. Comparing its mean,
+median, and quartiles describes location and spread. Similar mean and
+median values alone are insufficient to establish that the distribution
+is symmetric.
 
 ## Repeated collaboration
 
-A repeated collaboration is a pair or a set of three arbitrators who sit
-together on more than one tribunal. The statistic `repeated_pairs` is
-the number of pairs counted with their multiplicity minus the number of
-distinct pairs, and `repeated_edges` is the number of tribunals whose
-set of arbitrators sat before. A null model tells whether these counts
-exceed what the number of tribunals of each arbitrator implies. In the
-null model of Coupette, Hartung and Katz (2024), selected with
-`method = "assignment"`, the arbitrators are taken in decreasing order
-of hyperdegree, and each arbitrator is assigned to as many tribunals as
-the arbitrator sat on, chosen at random among the tribunals with a free
-seat. The model keeps the hyperdegree of every arbitrator and the size
-of every tribunal. Its draws are not uniform over the hypergraphs with
-these margins, and the test compares the observed count with 999 draws.
+Define repeated-pair count as the total number of pair occurrences
+across tribunals minus the number of distinct pairs. Repeated-edge count
+is the number of tribunals minus the number of distinct three-arbitrator
+panels. These statistics count additional occurrences, not just the
+number of pairs or panels that recur.
+
+The assignment null of Coupette et al. (2024) processes arbitrators in
+decreasing hyperdegree and assigns each to available tribunal seats.
+Successful draws preserve each arbitrator’s tribunal count and each
+tribunal’s size. They are not uniform draws from all incidence matrices
+with these margins. The following test uses 999 draws and compares the
+observed repetition counts with this specified reference distribution.
 
 ``` r
 
@@ -435,22 +446,25 @@ repeats
 #> 2 assignment
 ```
 
-The tribunals contain 357 repeated pairs, against a null range of 275 to
-323, and 20 repeated sets of three, against a null range of 0 to 6. Both
-counts lie above every null draw. Arbitrators who sat together once sit
-together again more often than their numbers of tribunals explain.
+The observed additional pair count is 357, compared with a central 95%
+null interval from 275 to 323. The corresponding panel count is 20, with
+null interval 0 to 6. The table supplies the Monte Carlo p-values for
+the selected test. An excess indicates repetition beyond this assignment
+model; it does not identify the institutional or behavioural causes of
+the repetition.
 
 ## Hyperedge centrality
 
-The s-line graph of a hypergraph has one vertex per hyperedge, and two
-vertices are adjacent when their hyperedges share at least *s* nodes.
-The s-betweenness of a hyperedge is its betweenness centrality in the
-s-line graph, the share of shortest paths between other hyperedges that
-pass through it, and its s-closeness is the inverse of its mean distance
-to the other hyperedges. With *s* = 1, two tribunals are adjacent when
-they share an arbitrator. The centralities are computed on the tribunals
-active at the end of observation, with the normalisation of NetworkX
-that Coupette, Hartung and Katz (2024) use.
+An s-line graph represents each hyperedge as a vertex and connects two
+vertices when their hyperedges share at least s members. Hyperedge
+s-betweenness counts shortest paths passing through a hyperedge, with
+fractional contributions when several shortest paths exist. Hyperedge
+s-closeness uses graph distances, with the Wasserman–Faust correction
+for disconnected line graphs when normalisation is enabled.
+
+At s = 1, two tribunals are adjacent when they share an arbitrator. The
+following analysis uses tribunals active at the observation endpoint and
+the normalisation convention used by NetworkX in the source study.
 
 ``` r
 
@@ -486,10 +500,10 @@ hg_edge_centrality(tribunals_active, s = 1, measure = "closeness", top = 10)
 #> 10 ADHOC/17/1 1 closeness 0.4552738
 ```
 
-6 of the ten tribunals with the highest betweenness are also among the
-ten with the highest closeness. With `edges`, the ten tribunals with the
-highest betweenness are kept, and the figure plots them coloured by
-economic sector, Figure 6a of Coupette, Hartung and Katz (2024).
+Of the ten tribunals highest in betweenness, 6 also appear among the ten
+highest in closeness. Select the ten highest-betweenness tribunals with
+`hg_subset(edges = ...)` and colour them by economic sector. This
+follows the display in Figure 6a of Coupette et al. (2024).
 
 ``` r
 
@@ -504,38 +518,43 @@ plot(central_tribunals, color_by = "economic_sector",
 
 ![](legal-hypergraphs_files/figure-html/icsid-central-plot-1.png)
 
-The central tribunals are joined through a few arbitrators who sit on
-several of them. Brigitte STERN sits on 5 of the ten, and the tribunals
-span 5 economic sectors.
+Within this selected set, Brigitte STERN appears on 5 tribunals, which
+collectively cover 5 economic sectors. Centrality describes connectivity
+through shared arbitrators; the displayed sectors are attributes rather
+than inputs to the centrality calculation.
 
 ## Motifs
 
-A motif is a small pattern of hyperedges over a fixed number of nodes.
-In a hypergraph whose hyperedges all have three nodes, four nodes can
-hold up to four hyperedges, one for each set of three. The motif Y has
-two of the four hyperedges, T has three and O has all four. A motif
-count is compared with its distribution under a configuration model that
-keeps the hyperdegree of every node and the size of every hyperedge,
-sampled by repeated exchanges of members between pairs of hyperedges
-(Lotito et al. 2023). The census is computed on the aggregate of all
-tribunals, with 300 draws from the null model.
+For a simple three-uniform hypergraph, an induced set of four nodes can
+contain up to four distinct three-node hyperedges. The labels Y, T, and
+O denote configurations with exactly two, three, and four of these
+hyperedges. The census first collapses repeated identical tribunals.
+
+The configuration randomisation exchanges members between hyperedge
+pairs. It preserves degrees and edge sizes before duplicate-edge
+collapse; collapse can change the degrees in the simple hypergraphs used
+for the census. The following comparison uses 300 draws on the aggregate
+of all tribunals. It therefore uses a different null model from the
+assignment test in the preceding section.
 
 ``` r
 
 motifs <- hg_motifs(tribunals_all, n = 300, seed = 1)
 motifs
-#>   motif count    expected    null_sd        z     p_value     delta
-#> 1     Y   478 291.6066667 20.3490857 9.159789 0.003322259 0.2409407
-#> 2     T     7   0.7033333  0.8095197 7.778274 0.003322259 0.5380234
-#> 3     O     0   0.0000000  0.0000000       NA 1.000000000 0.0000000
-#>   normalized_delta n_null             method
-#> 1        0.4087138    300 configuration_mcmc
-#> 2        0.9126626    300 configuration_mcmc
-#> 3        0.0000000    300 configuration_mcmc
+#> Y/T/O motif census against 300 configuration-model draws
+#>  motif count    expected    null_sd        z     p_value     delta
+#>      Y   478 293.8700000 20.6699403 8.908105 0.003322259 0.2373207
+#>      T     7   0.7466667  0.8220841 7.606683 0.003322259 0.5323496
+#>      O     0   0.0000000  0.0000000       NA 1.000000000 0.0000000
+#>  normalized_delta n_null             method
+#>          0.407171    300 configuration_mcmc
+#>          0.913352    300 configuration_mcmc
+#>          0.000000    300 configuration_mcmc
 ```
 
-The figure plots the null distribution of the count of Y with the
-observed count, Figure 7c of Coupette, Hartung and Katz (2024).
+The plot compares the observed Y count with its simulated null
+distribution, following the quantity displayed in Figure 7c of Coupette
+et al. (2024).
 
 ``` r
 
@@ -544,120 +563,128 @@ plot(motifs)
 
 ![](legal-hypergraphs_files/figure-html/icsid-motifs-plot-1.png)
 
-The tribunals contain 478 motifs Y against a null mean of 292 (z = 9.2)
-and 7 motifs T against a null mean of 0.7. The motif O does not occur.
-Two tribunals that share two arbitrators form a Y, so the excess of Y is
-the repeated collaboration of pairs seen in the null-model test.
+The observed Y count is 478, with null mean 294 and standardised
+deviation 8.9. The T count is 7, with null mean 0.7. An excess of Y
+indicates a concentration of induced four-arbitrator sets containing two
+tribunals that share a pair. This is related to repeated pair
+membership, but the motif census and repeated-pair test use different
+counting rules and reference distributions.
 
 ## Communities of arbitrators
 
-A community is a set of nodes that share more hyperedges with each other
-than with the rest of the hypergraph. Hypergraph modularity measures the
-quality of a partition of the nodes into communities (Kamiński et
-al. 2019). Let hyperedge *e* have size $`d_e`$ and weight $`w_e`$, and
-let $`W = \sum_e w_e`$. For a partition, let $`c_e`$ be the largest
-number of nodes of *e* in one community. The hyperedge is owned by that
-community when $`c_e > d_e/2`$ and contributes $`w_e\,\omega(d_e, c_e)`$
-to it. The linear weighting, $`\omega(d, c) = c/d`$, is the default
-(Kamiński, Prałat and Théberge 2020). The expected owned weight of a
-community *A* under a null model that keeps the weighted degree of every
-node and the size of every hyperedge is its degree tax,
+Hypergraph modularity assesses a node partition relative to a
+degree-based reference model (Kamiński et al. 2019). For an edge e, let
+its size be d_e and its weight be w_e. Let c_e be the largest number of
+its members assigned to one community. Only an edge with a strict
+majority in a community contributes to that community. Under the default
+linear rule, its contribution is w_e times c_e/d_e.
+
+The reference contribution, called `degree_tax` in the output, depends
+on community degree shares. In the formula below, W_d is the total
+weight of size-d hyperedges, p_A is the proportion of total weighted
+degree held by community A, and omega(d,c) is c/d for c greater than
+d/2.
 
 ``` math
 T_A = \sum_d W_d \sum_{c > d/2} \omega(d, c)\,
 \binom{d}{c} p_A^{\,c} (1 - p_A)^{d-c},
 ```
 
-where $`W_d`$ is the total weight of the hyperedges of size *d* and
-$`p_A`$ is the share of the weighted degree held by *A*. The modularity
-of the partition is
+The binomial term gives the reference probability of c of d positions
+belonging to community A at degree share p_A. Let W be total hyperedge
+weight and E_A the observed weighted majority contribution to A.
+Modularity is the observed contribution minus this reference
+contribution, divided by W:
 
 ``` math
 Q = \frac{1}{W}\Big(\sum_A E_A - \sum_A T_A\Big),
 \qquad E_A = \sum_{e \text{ owned by } A} w_e\,\omega(d_e, c_e).
 ```
 
-A partition with a single community has $`Q = 0`$. Iteratively
-reweighted modularity maximisation (IRMM) finds a partition of high
-modularity (Kumar et al. 2020). It maximises graph modularity on a
-weighted clique expansion of the hypergraph with the Louvain method
-(Blondel et al. 2008), raises the weight of the hyperedges that the
-partition keeps whole relative to those it splits, and repeats until the
-weights settle. The Louvain step is randomised, so IRMM is run from 20
-seeds, and the partition reported is the medoid, the run with the
-largest summed adjusted mutual information with the other runs (Vinh,
-Epps and Bailey 2010). Modularity cannot resolve communities below a
-size set by the total weight (Fortunato and Barthélemy 2007), and runs
-from different seeds reach different partitions of similar modularity,
-so the agreement between runs is part of the result.
+A single-community partition has modularity zero under this definition.
+Iteratively reweighted modularity maximisation (IRMM; Kumar et al. 2020)
+alternates a weighted clique projection, Louvain graph partitioning, and
+updates to hyperedge weights. It does not guarantee the global optimum
+of the reported hypergraph modularity.
+
+Use 20 seeds to examine optimisation variation. The reported medoid is
+the run with the greatest summed adjusted mutual information with the
+other runs. Graph modularity has a known resolution limit (Fortunato and
+Barthélemy 2007), so inspect the sizes and stability of the resulting
+communities rather than treating one partition as uniquely determined.
 
 ``` r
 
 irmm <- hg_communities(tribunals_all, type = "irmm", seeds = 1:20,
                        n_runs = 20, max_iter = 300)
 irmm
-#> Hypergraph IRMM communities: 441 nodes, 15 communities (the medoid of 20 runs, run 10, seed 10)
+#> Hypergraph IRMM communities: 441 nodes, 17 communities (the medoid of 20 runs, run 2, seed 2)
 #>                     node community
 #>    Abdulqawi Ahmed YUSUF         1
-#>          Achille NGWANZA         2
-#>           Adolfo JIMÉNEZ         3
-#>   Ahmed Sadek EL-KOSHERI         4
-#>    Aimery DE SCHOUTHEETE         5
-#>          Aktham EL KHOLY         2
+#>          Achille NGWANZA         1
+#>           Adolfo JIMÉNEZ         2
+#>   Ahmed Sadek EL-KOSHERI         3
+#>    Aimery DE SCHOUTHEETE         4
+#>          Aktham EL KHOLY         5
 #>             Alain PELLET         6
 #>           Alain VIANDIER         7
 #>  Albert Jan VAN DEN BERG         6
-#>        Alejandro ESCOBAR         2
+#>        Alejandro ESCOBAR         8
 #> ... 431 more rows
 ```
 
-The medoid has 15 communities of between 3 and 79 arbitrators. All 20
-runs converged, with between 13 and 17 communities, and two runs agree
-with a median adjusted mutual information of 0.55. The modularity of the
-medoid is computed for the hypergraph.
+The medoid contains 17 communities, with sizes from 3 to 68 arbitrators.
+The runs produce between 13 and 17 communities. Median pairwise adjusted
+mutual information is 0.53. Inspect the runs table for convergence
+before interpreting the medoid. The next calculation scores that
+partition on the original hypergraph.
 
 ``` r
 
 irmm_modularity <- hg_modularity(tribunals_all, irmm)
 irmm_modularity
 #>     type modularity edge_contribution degree_tax n_communities n_edges
-#> 1 linear  0.3491433         0.6042228  0.2550796            15     742
+#> 1 linear  0.3559968         0.5849057  0.2289089            17     742
 #>   total_weight
 #> 1          742
 ```
 
-The medoid owns a weighted share of 0.60 of the tribunals against a
-degree tax of 0.26, for a modularity of 0.349. The runs reach
-modularities between 0.341 and 0.370. The contribution of each community
-shows where the score comes from.
+The medoid’s normalised observed edge contribution is 0.58, and its
+reference contribution is 0.23. Their difference is the modularity,
+0.356. Across runs, modularity ranges from 0.338 to 0.362. The
+per-community table decomposes the total score.
 
 ``` r
 
 hg_modularity(tribunals_all, irmm, what = "communities")
 #>    community n_nodes volume edge_contribution   degree_tax  modularity
-#> 1          3      79    426       0.125786164 6.623957e-02 0.059546596
-#> 2          5      64    374       0.103773585 5.171481e-02 0.052058773
-#> 3          6      57    448       0.119946092 7.285756e-02 0.047088533
-#> 4          1      51    229       0.062893082 2.007782e-02 0.042815261
-#> 5          2      42    177       0.046720575 1.214247e-02 0.034578101
-#> 6          4      40    226       0.053459119 1.956910e-02 0.033890018
-#> 7          9      28     88       0.025606469 3.063900e-03 0.022542569
-#> 8          8      30    121       0.027852650 5.748883e-03 0.022103768
-#> 9          7      25     94       0.022012579 3.491142e-03 0.018521437
-#> 10        10       7     15       0.004492363 9.050998e-05 0.004401853
-#> 11        13       3      9       0.004043127 3.262765e-05 0.004010499
-#> 12        14       6     10       0.003593890 4.027199e-05 0.003553618
-#> 13        11       3      3       0.001347709 3.630191e-06 0.001344079
-#> 14        12       3      3       0.001347709 3.630191e-06 0.001344079
-#> 15        15       3      3       0.001347709 3.630191e-06 0.001344079
+#> 1          4      68    426       0.121293801 6.623957e-02 0.055054233
+#> 2          2      59    341       0.096136568 4.333919e-02 0.052797381
+#> 3          6      46    407       0.103324349 6.074798e-02 0.042576365
+#> 4          3      42    205       0.052111411 1.618134e-02 0.035930070
+#> 5          5      42    240       0.056603774 2.199558e-02 0.034608196
+#> 6          8      35    114       0.031446541 5.111211e-03 0.026335330
+#> 7          9      26     90       0.023360288 3.203282e-03 0.020157005
+#> 8          7      26     96       0.022461815 3.639610e-03 0.018822205
+#> 9          1      24     96       0.021563342 3.639610e-03 0.017923732
+#> 10        10      23     91       0.019766397 3.274111e-03 0.016492286
+#> 11        12      19     47       0.013926325 8.821982e-04 0.013044127
+#> 12        13       9     25       0.008535490 2.508500e-04 0.008284640
+#> 13        11      10     30       0.006289308 3.608160e-04 0.005928492
+#> 14        16       3      9       0.004043127 3.262765e-05 0.004010499
+#> 15        14       3      3       0.001347709 3.630191e-06 0.001344079
+#> 16        15       3      3       0.001347709 3.630191e-06 0.001344079
+#> 17        17       3      3       0.001347709 3.630191e-06 0.001344079
 ```
 
-The largest communities contribute most of the score. The 4 communities
-of three arbitrators are the small components of the hypergraph,
-tribunals whose arbitrators never sat with anyone else.
+Inspect community contributions alongside their sizes and volumes. The 4
+communities containing three arbitrators include small groups that
+should be checked against the component structure. Community size alone
+does not establish that a group is an isolated tribunal or that its
+members have no other appointments.
 
-The figure plots the ten central tribunals of the previous section with
-each arbitrator coloured and shaped by its IRMM community.
+The following plot shows the previously selected central tribunals, with
+each arbitrator’s colour and shape indicating its IRMM community.
 
 ``` r
 
@@ -666,17 +693,17 @@ plot(central_tribunals, node_groups = irmm, label_size = 2.8)
 
 ![](legal-hypergraphs_files/figure-html/icsid-communities-plot-1.png)
 
-The 16 arbitrators of the central tribunals belong to 5 communities, and
-9 of the ten tribunals join arbitrators of more than one community. A
-tribunal that is central in the line graph connects parts of the
-hypergraph that modularity separates.
+The 16 displayed arbitrators belong to 6 communities. Of the ten
+tribunals, 9 include members from more than one community. This compares
+a line-graph centrality ranking with a node partition; the two analyses
+describe different structural features.
 
-Infomap partitions a graph by minimising the description length of a
-random walk on it (Rosvall and Bergstrom 2008). The default method of
+Infomap minimises the description length of a random walk on a graph
+(Rosvall and Bergstrom 2008). The default
 [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-runs Infomap on the association graph of the hypergraph, in which a
-hyperedge of size *d* adds $`1/(d-1)`$ to the weight of each pair of its
-members, following Coupette, Hartung and Katz (2024).
+applies it to the association projection, where a hyperedge of size d
+adds 1/(d−1) to each pairwise edge among its members. This differs from
+ordinary shared-hyperedge counts when hyperedge sizes vary.
 
 ``` r
 
@@ -688,51 +715,63 @@ hg_modularity(tribunals_all, infomap)
 #> 1          742
 ```
 
-The Infomap medoid has 59 communities, and its largest holds 217
-arbitrators. It owns more of the tribunals than the IRMM medoid, with an
-edge contribution of 0.89, and pays a larger degree tax, 0.77, for a
-modularity of 0.127. Two Infomap runs agree with a median adjusted
-mutual information of 0.98. The two partitions are compared directly.
+The Infomap medoid has 59 communities, with largest size 217. Its
+observed edge contribution is 0.89, reference contribution is 0.77, and
+hypergraph modularity is 0.127. Median agreement across Infomap runs is
+0.98. Compare the medoids directly to assess how much the two objectives
+change the partition.
 
 ``` r
 
 hg_agreement(irmm, infomap, method = c("ari", "ami"))
 #>     n  agreement aligned        ari       ami
-#> 1 441 0.09977324     239 0.05325693 0.3334312
+#> 1 441 0.01587302     245 0.07474495 0.3724986
 ```
 
-The adjusted Rand index between the two medoids is 0.05 and the adjusted
-mutual information 0.33. Infomap keeps 217 arbitrators of the densely
-connected core in one community, because a random walk remains in the
-core for long periods, and IRMM divides the arbitrators among
-communities of at most 79. The two objectives give different partitions
-of the same tribunals.
+The medoids agree with adjusted Rand index 0.07 and adjusted mutual
+information 0.37. The largest Infomap community contains 217
+arbitrators, compared with 68 for IRMM. These differences are outcomes
+of the specified objectives, projections, and optimisation settings;
+they do not identify a single objectively correct division of the
+arbitrators.
 
 ## Communities of decisions across representations
 
-Coupette, Hartung and Katz (2024) partition the GFCC decisions in eight
-representations and compare the partitions. Four are citation graphs,
-binary (`bg`) or with multiplicities (`mg`), directed or undirected
-(`bgu`, `mgu`). Four are association graphs of the hypergraph, binary
-(`bh`) or with multiplicities (`mh`), with (`bhs`, `mhs`) or without
-self-association, the term that joins the citing decision to the
-decisions of its block. The partitions use the backward citations, those
-whose citing decision is later than the cited one.
+The GFCC comparison follows eight representations used by Coupette et
+al. (2024). Citation graphs differ by edge multiplicity and direction.
+Association projections differ by repeated-hyperedge handling and by
+self-association, which adds links from a citing decision to the cited
+members of its blocks. The analysis retains backward citations, for
+which the cited decision predates the citing decision. The next
+specification table makes the abbreviated representation labels
+explicit.
+
+| Label | Projection  | Repeated observations | Direction  | Self-association |
+|:------|:------------|:----------------------|:-----------|:-----------------|
+| `bg`  | Citation    | Collapsed             | Directed   | Not applicable   |
+| `bgu` | Citation    | Collapsed             | Undirected | Not applicable   |
+| `mg`  | Citation    | Counted               | Directed   | Not applicable   |
+| `mgu` | Citation    | Counted               | Undirected | Not applicable   |
+| `bh`  | Association | Collapsed             | Undirected | Excluded         |
+| `bhs` | Association | Collapsed             | Undirected | Included         |
+| `mh`  | Association | Counted               | Undirected | Excluded         |
+| `mhs` | Association | Counted               | Undirected | Included         |
 
 ``` r
 
 backward_citations <- subset(gfcc_citations, date_citing > date_cited)
-backward <- temporal_hypergraph(backward_citations, node = "cited",
+backward <- hypergraph_temporal(backward_citations, node = "cited",
                                 hyperedge = "block", time = "date_citing",
                                 nodes = gfcc_decisions, sparse = TRUE)
 backward_all <- hg_snapshot(backward, mode = "cumulative")
 ```
 
-Each representation is partitioned by Infomap from five seeds with five
-trials each. The original analysis uses 50 seeds with 100 trials. The
-citation graphs are selected with `method = "citation"`, the binary
-representations with `duplicate_edges = "collapse"`, and
-self-association with `self_association = TRUE`.
+Each representation is fitted with five seeds and five Infomap trials
+per seed. The source study uses 50 seeds and 100 trials, so this
+tutorial explores a smaller optimisation ensemble. Use
+`method = "citation"` for citation graphs,
+`duplicate_edges = "collapse"` for collapsed repeated observations, and
+`self_association = TRUE` to include the citing-decision term.
 
 ``` r
 
@@ -767,10 +806,12 @@ communities_mhs <- hg_communities(backward_all, n_runs = 5, trials = 5,
                                   edge_source = "citing")
 ```
 
-The eight partitions are set side by side. With `hg`, each medoid is
-also scored on the graph it was computed on. The quality measures are
-defined on undirected graphs, so the two directed citation fits (`bg`,
-`mg`) get no score and the comparison warns about them.
+[`hg_compare_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)
+reports partition sizes and agreement. When `hg` is supplied, it also
+calculates quality measures on each fit’s saved projection. These
+quality measures are defined here for undirected graphs. The two
+directed citation fits therefore receive missing quality scores and an
+explanatory warning.
 
 ``` r
 
@@ -804,13 +845,13 @@ comparison
 #>           87 0.8529412
 ```
 
-The association graphs without self-association leave 664 (`bh`) and 664
-(`mh`) decisions as singletons, the decisions that no later decision
-cites. With self-association a citing decision is joined to the
-decisions it cites, and the number of singletons falls to 216 (`bhs`),
-close to the 221 of the binary citation graph. The figure plots the
-distribution of community sizes in the eight partitions, Figure 8b of
-Coupette, Hartung and Katz (2024).
+Without self-association, the medoids contain 664 (`bh`) and 664 (`mh`)
+singleton communities. Uncited decisions have no membership connections
+in these association graphs. Adding self-association gives 216
+singletons for `bhs`, compared with 221 in the binary citation graph.
+Singleton communities need not all be isolated vertices, so inspect the
+graph when attributing their origin. The plot follows Figure 8b of
+Coupette et al. (2024).
 
 ``` r
 
@@ -819,12 +860,11 @@ plot(comparison)
 
 ![](legal-hypergraphs_files/figure-html/gfcc-compare-plot-1.png)
 
-The curves are close between sizes of about 3 and 30 and differ at both
-ends. The partitions without self-association have the most singletons,
-and the binary citation graphs have the largest communities, of 284
-(`bg`) and 363 (`bgu`) decisions, against 63 for `mh`. The similarity
-between two partitions is measured by the adjusted mutual information
-and the adjusted Rand index.
+The community-size distributions differ particularly at the smallest and
+largest sizes. Largest-community sizes are 284 for `bg`, 363 for `bgu`,
+and 63 for `mh`. Use adjusted mutual information and the adjusted Rand
+index to compare membership directly; similar size distributions alone
+do not imply similar partitions.
 
 ``` r
 
@@ -833,14 +873,13 @@ plot(comparison, what = "similarity")
 
 ![](legal-hypergraphs_files/figure-html/gfcc-similarity-1.png)
 
-The figure shows the adjusted mutual information below the diagonal and
-the adjusted Rand index above it, Figure 8c of Coupette, Hartung and
-Katz (2024). Partitions of two hypergraph representations agree with a
-mean adjusted mutual information of 0.76, and a partition of a
-hypergraph representation agrees with a partition of a citation graph
-with a mean of 0.52. The quality of each medoid is measured on its own
-graph by coverage, performance, modularity and the largest conductance
-of a community.
+The matrix displays adjusted mutual information below the diagonal and
+the adjusted Rand index above it, following Figure 8c of Coupette et
+al. (2024). Mean adjusted mutual information is 0.76 within the four
+association representations and 0.52 between an association and a
+citation representation. The subsequent table reports coverage,
+performance, modularity, and worst-community conductance for the
+eligible undirected fits.
 
 ``` r
 
@@ -865,41 +904,44 @@ hg_get(comparison, what = "quality")
 #> 8           450
 ```
 
-The medoids of the hypergraph representations reach a graph modularity
-between 0.55 and 0.60 on their own graphs, and those of the undirected
-citation graphs between 0.42 and 0.53. Each score is computed on a
-different graph, so the comparison describes how clearly each
-representation divides into communities and does not rank the partitions
-on a common scale.
+Graph modularity ranges from 0.55 to 0.60 across association
+representations, and from 0.42 to 0.53 across undirected citation
+representations. Each score uses a different graph and reference
+distribution. These values describe partition structure within each
+representation and do not rank the partitions on a common objective.
 
 ## Interpretation
 
-The hypergraph and the graph built from the same data describe the nodes
-differently. An arbitrator sits on a median of 2 tribunals but has a
-median of 4 colleagues, and repeated sets of colleagues, which the graph
-merges, exceed a null model that keeps every arbitrator’s number of
-tribunals. The excess of the motif Y is the same repetition seen in
-groups of four arbitrators. The central tribunals and the communities
-answer different questions. The central tribunals sit between
-communities, and the partitions of the core of the hypergraph depend on
-the objective, modularity or description length. For the court, the
-partitions of the four hypergraph representations resemble each other
-more than they resemble the partitions of the citation graphs.
+The tutorial shows how the observation unit and temporal rule change the
+quantities reported for the same entities. Arbitrator hyperdegree counts
+tribunal participation, graph degree counts distinct colleagues, and
+repetition statistics retain information about observed panels. For
+citation data, block membership and source-to-target citation edges also
+define different relations.
+
+Centrality, motifs, and community detection address separate structural
+questions. Their results depend on the snapshot, projection, null model,
+and optimisation objective. They should be interpreted as analyses of
+recorded relationships, with substantive explanations requiring
+additional institutional evidence.
 
 ## Limitations
 
-The data end on 15 June 2023, and the tribunals pending on that date are
-treated as active until then, so the active snapshot at the end of
-observation includes cases of unknown length. The null model of the
-repeated-collaboration test draws hypergraphs with the correct margins
-but not uniformly among them. The motif census uses 300 draws and the
-GFCC partitions five seeds with five trials, against 1,000 draws and 50
-seeds with 100 trials in the original analysis, so the tails of the null
-distributions and the medoids are estimated with less precision.
-Hypergraph modularity counts a hyperedge for a community only when a
-majority of its nodes belong to that community, so for tribunals of
-three arbitrators a tribunal split two to one counts as owned. Both
-community methods are randomised, and a single run is not a finding.
+Observation ends on 15 June 2023. Pending cases are right-censored, and
+the recorded case interval is an approximation to the time during which
+tribunal membership is relevant. The assignment null preserves margins
+but does not sample uniformly over all matching hypergraphs. The motif
+randomisation also includes duplicate collapse, which changes the final
+simple-hypergraph degree sequences.
+
+The tutorial uses 300 motif draws and five GFCC seeds with five trials,
+compared with 1,000 draws and 50 seeds with 100 trials in the source
+study. Smaller ensembles give less precise tail estimates and a more
+limited assessment of optimisation variability. Majority-based
+hypergraph modularity counts a three-member tribunal split two-to-one as
+contributing to the majority community. This convention should accompany
+its reported score. None of these structural measures establishes the
+legal importance of a case or a causal mechanism of appointment.
 
 ## References
 

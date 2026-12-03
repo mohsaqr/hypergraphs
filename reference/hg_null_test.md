@@ -71,8 +71,9 @@ hg_null_test(
 
 - seed:
 
-  Seed for the null draws; set it for a reproducible test. The global
-  RNG state is restored on exit.
+  `NULL` (default: the current random stream) or one whole number
+  seeding the null draws; set it for a reproducible test. The caller's
+  random number stream is restored on exit.
 
 - alternative:
 
@@ -86,33 +87,41 @@ A base `data.frame`, one row per statistic: `statistic`, `observed`,
 ## Details
 
 The permutation p-value is `(1 + extreme) / (n + 1)` (Phipson & Smyth
-2010), two-sided by default around the null mean; `null_lo`/`null_hi`
-are the 2.5% and 97.5% null quantiles – report them with the observed
-value, not the p-value alone.
+2010), two-sided by default around the null mean. `null_lo` and
+`null_hi` are the 2.5% and 97.5% null quantiles, which place the
+observed value within the null distribution.
 
 ## Conditions
 
 Raises `hypergraphs_bad_input` for broken contracts, including an `n`
-that is not one whole number \>= 19 and a request for `"density"` or
-`"avg_edge_size"` (see Description), whatever the storage of the
-incidence matrix. `"avg_jaccard"` on fewer than two hyperedges is
-undefined in every null draw as well (the nulls keep the hyperedge
-count), so its row is `NA` in every column but `statistic`, `n` and
-`method`, with a `hypergraphs_undefined_statistic` warning; the other
-requested statistics are tested as usual. `method = "configuration"`
-signals a `hypergraphs_configuration_collapse` warning when stub
-matching collapses more than 1% of memberships on average, which happens
-whenever hyperedges are large relative to the vertex set – the usual
-case in the document orientation.
+that is not one whole number \>= 19, a `seed` that is not `NULL` or one
+whole number, and a request for `"density"` or `"avg_edge_size"` (see
+Description), whatever the storage of the incidence matrix.
+`"avg_jaccard"` on fewer than two hyperedges is undefined in every null
+draw as well (the nulls keep the hyperedge count), so its row is `NA` in
+every column but `statistic`, `n` and `method`, with a
+`hypergraphs_undefined_statistic` warning; the other requested
+statistics are tested as usual. `method = "configuration"` signals a
+`hypergraphs_configuration_collapse` warning when stub matching
+collapses more than 1% of memberships on average, which happens whenever
+hyperedges are large relative to the vertex set – the usual case in the
+document orientation. A hypergraph stored as a sparse matrix
+(`sparse = TRUE`) raises `hypergraphs_sparse_unsupported`.
 
 ## References
 
 Gotelli, N. J. (2000). Null model analysis of species co-occurrence
-patterns. *Ecology*, 81(9).
+patterns. *Ecology*, 81(9), 2606-2621.
 
 Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
 zero. *Statistical Applications in Genetics and Molecular Biology*,
-9(1).
+9(1), Article 39.
+[doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
+
+Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
+*Philosophical Transactions of the Royal Society A*, 382(2270),
+20230141.
+[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
 
 Chodrow, P. S. (2020). Configuration models of random hypergraphs.
 *Journal of Complex Networks*, 8(3), cnaa018.

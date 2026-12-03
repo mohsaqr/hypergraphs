@@ -1,51 +1,52 @@
 # Analysis of ICSID tribunals in claims against Argentina
 
-Of the 742 cases of the International Centre for Settlement of
-Investment Disputes (ICSID) in the `icsid_tribunals` data, 47 were
-brought against the Argentine Republic, the largest number against any
-state. Each case is heard by a tribunal of three arbitrators, and the
-tribunals of the claims against one state form a temporal hypergraph.
-Its nodes are the arbitrators, its hyperedges the tribunals, and each
-hyperedge is active from the constitution of the tribunal to the
-conclusion of its case. A hypergraph keeps the tribunal as a unit, where
-a network of pairs of arbitrators dissolves it into three ties, and its
-temporal form keeps apart tribunals that never sat at the same time.
-This document asks three questions of the tribunals in the claims
-against Argentina. The first is who decided the claims, and how
-concentrated the seats were. The second is whether the same panels sat
-again more often than the numbers of tribunals of the arbitrators imply.
-The third is how the structure of the docket changed over two decades,
-and which tribunals connected it at each time. The tribunals are
-analysed over time and compared with the other ICSID cases.
+This case study examines tribunal membership in ICSID claims against the
+Argentine Republic. In the released `icsid_tribunals` data, 47 of 742
+cases concern Argentina, the largest count among respondent states.
+Arbitrators are represented as nodes and three-member tribunals as
+hyperedges. Constitution and conclusion dates define the recorded
+observation interval for each tribunal.
+
+The tutorial describes appointment concentration, repeated panels,
+concurrent connectivity, hyperedge centrality, and communities. It also
+compares these observations with cases against other states in the same
+release. The hypergraph retains complete tribunal membership; temporal
+snapshots distinguish concurrent appointments from relationships visible
+only after aggregation. The analysis concerns recorded membership
+structure and does not estimate appointment mechanisms or case outcomes.
 
 ## Data
 
-The cases against Argentina are the rows of `icsid_tribunals` with
-Argentina as the respondent, one row per seat on a tribunal.
+Select records whose respondent is Argentina. Each retained row
+identifies one tribunal seat. Keep case identifiers and dates available
+so that repeated panels and overlapping observation intervals can be
+examined separately.
 
 ``` r
 
 argentina <- subset(icsid_tribunals, respondent == "Argentine Republic")
 ```
 
-The 47 cases were heard by 77 arbitrators. Their tribunals were
-constituted between 1997 and 2020, 26 of them before 2006 and 19 in 2003
-and 2004 alone. 6 cases are marked as pending on 15 June 2023, the end
-of observation. One of these, ARB/14/32, also carries a conclusion date,
-5 November 2021, and its tribunal is treated as concluded on that date.
+The subset contains 47 cases and 77 arbitrators. Tribunal constitution
+dates range from 1997 to 2020; 26 tribunals were constituted before
+2006, including 19 in 2003–2004. At the observation endpoint of 15 June
+2023, 6 cases have a pending status. One of them, ARB/14/32, also has a
+conclusion date of 5 November 2021. The temporal construction uses that
+recorded date as its endpoint. This data inconsistency is retained
+explicitly rather than resolved through the status label.
 
 ## The temporal hypergraph
 
-The tribunals are built in the interval format. A case without a
-conclusion date is active until `observation_end`, and the columns that
-are constant within a case, such as the economic sector, are kept as
-attributes of the hyperedge. The same construction on all ICSID
-tribunals, and on the tribunals of the cases against other states, gives
-the systems the claims against Argentina are compared with.
+Use interval construction with arbitrator identifiers as `node`, case
+identifiers as `hyperedge`, and the constitution and conclusion columns
+as the clock. Missing conclusion dates remain open through
+`observation_end`. Case-level constants, including economic sector, are
+stored as hyperedge attributes. Construct comparable objects for all
+ICSID cases and for cases against states other than Argentina.
 
 ``` r
 
-tribunals <- temporal_hypergraph(argentina, node = "arbitrator",
+tribunals <- hypergraph_temporal(argentina, node = "arbitrator",
                                  hyperedge = "case", start = "constituted",
                                  end = "concluded",
                                  observation_end = as.Date("2023-06-15"))
@@ -54,24 +55,24 @@ summary(tribunals)
 #> 1      77           47            82          0      9018           141
 #>   mean_edge_size median_edge_size mean_duration   format time_unit
 #> 1              3                3      2449.143 interval      days
-all_tribunals <- temporal_hypergraph(icsid_tribunals, node = "arbitrator",
+all_tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
                                      hyperedge = "case", start = "constituted",
                                      end = "concluded",
                                      observation_end = as.Date("2023-06-15"))
 others <- subset(icsid_tribunals, respondent != "Argentine Republic")
-other_tribunals <- temporal_hypergraph(others, node = "arbitrator",
+other_tribunals <- hypergraph_temporal(others, node = "arbitrator",
                                        hyperedge = "case", start = "constituted",
                                        end = "concluded",
                                        observation_end = as.Date("2023-06-15"))
 ```
 
-A tribunal in the claims against Argentina sits for 6.7 years on
-average. The cumulative snapshot at the end of observation is the static
-aggregate of all tribunals. Four representations of the aggregate differ
-in what they keep. The multi-hypergraph (`mh`) keeps every tribunal, the
-binary hypergraph (`bh`) keeps each distinct set of arbitrators once,
-and the clique expansions keep (`mg`) or merge (`bg`) the repeated pairs
-of arbitrators.
+The mean observed interval for the Argentina subset is 6.7 years. This
+includes intervals bounded by the observation endpoint and therefore
+differs from completed-case duration. The endpoint cumulative snapshot
+contains all tribunals in the subset. Its multi-hypergraph (`mh`)
+retains each observation, while its binary hypergraph (`bh`) retains
+each distinct panel once. The clique projection either counts all pair
+occurrences (`mg`) or retains distinct pairs only (`bg`).
 
 ``` r
 
@@ -86,19 +87,21 @@ hg_representations(argentina_all)
 #> 4             mh hypergraph      77      47    1.831169             1
 ```
 
-The clique expansion turns the 47 tribunals into 141 ties between pairs
-of arbitrators, of which 127 are distinct. Nothing in the graph records
-that three ties came from one tribunal, so the repeated panels examined
-below are invisible in it. The 47 tribunals hold 44 distinct sets of
-arbitrators, so 6% of them repeat a panel that sat before, against 2% of
-the tribunals in the cases against other states.
+The 47 tribunals contribute 141 pair occurrences and 127 distinct
+arbitrator pairs. The pairwise projection cannot recover which three
+pairs belong to the same tribunal. There are 44 distinct panels, so
+repeated observations beyond the first occurrence account for 6% of
+tribunals. The corresponding share for cases against other states is 2%.
+This comparison describes repetition in two differently sized sets of
+observations.
 
 ## Who decided the claims
 
-The incidence view plots one row per arbitrator and one column per
-tribunal, with a bar joining the three members of each tribunal. Rows
-are ordered by the number of tribunals, and columns by the date of
-constitution. Colour and shape mark the economic sector.
+The incidence plot places arbitrators in rows and tribunals in columns.
+Each column marks its three members. Rows are ordered by tribunal count
+and columns by constitution date. Colour and shape encode economic
+sector, permitting membership structure to be read alongside case
+attributes.
 
 ``` r
 
@@ -109,16 +112,18 @@ plot(argentina_all, type = "incidence", color_by = "economic_sector",
 
 ![](argentina-tribunals_files/figure-html/incidence-1.png)
 
-A tribunal that repeats a panel appears as a second column with dots in
-the same three rows. The 3 repeated panels are the pairs ARB/03/13 and
-ARB/04/8, ARB/02/16 and ARB/03/2, ARB/03/17 and ARB/03/19. All were
-constituted in 2003 and 2004, and the two tribunals of 2 of the pairs on
-the same day. The 9 arbitrators with four or more tribunals hold the top
-rows, and 66% of their seats are on tribunals constituted before 2006.
+An identical panel produces another column with marks in the same three
+rows. The 3 repeated-panel pairs are ARB/03/13 and ARB/04/8, ARB/02/16
+and ARB/03/2, ARB/03/17 and ARB/03/19. They were constituted in 2003 and
+2004; 2 pairs share a constitution date. Of the seats held by
+arbitrators with at least four appointments, 66% belong to tribunals
+constituted before 2006. These temporal details are important when
+interpreting repetition as a sequence of appointments.
 
-The hyperdegree of an arbitrator is the number of tribunals on which the
-arbitrator sat, and the degree in the clique expansion is the number of
-distinct colleagues.
+Hyperdegree counts an arbitrator’s tribunals. Binary clique degree
+counts distinct colleagues across those tribunals. An arbitrator can
+therefore have a large appointment count while working repeatedly with a
+relatively small set of colleagues.
 
 ``` r
 
@@ -135,8 +140,8 @@ colleague_counts <- hg_measures(argentina_all, what = "distribution",
                                 measure = "n_neighbors")
 ```
 
-The figures plot the complementary cumulative distributions of the
-number of tribunals and of the number of colleagues of an arbitrator.
+The complementary cumulative curves give the proportion of arbitrators
+with at least each tribunal count or colleague count.
 
 ``` r
 
@@ -152,17 +157,20 @@ plot(colleague_counts)
 
 ![](argentina-tribunals_files/figure-html/degrees-plot-2.png)
 
-Of the arbitrators, 55% sat on a single tribunal in these cases, and
-Charles N. BROWER sat on 6. The largest number of colleagues is 10. The
-ten arbitrators with the most tribunals, 13% of the arbitrators, hold
-31% of the seats in the claims against Argentina; in the cases against
-other states the ten busiest arbitrators hold 20%.
+In this subset, 55% of arbitrators appear on one tribunal. Charles N.
+BROWER has 6 tribunal memberships, and the largest colleague count is
+10. The ten most frequently appointed arbitrators constitute 13% of
+arbitrators and hold 31% of seats. The corresponding ten-person seat
+share for cases against other states is 20%. This is a descriptive
+concentration measure, whose denominator depends on the number of cases
+and arbitrators in each subset.
 
-Degree assortativity asks whether arbitrators with many tribunals sit
-with other arbitrators with many tribunals. From each tribunal a pair of
-arbitrators is chosen at random, and the coefficient is the rank
-correlation of their numbers of tribunals over all tribunals, a
-generalised Spearman coefficient.
+Degree assortativity describes whether frequently appointed arbitrators
+tend to share tribunals. The uniform choice function selects a pair of
+distinct members within each tribunal, and the measure correlates their
+degree ranks over that pair distribution. The function calculates the
+expected coefficient directly rather than simulating one pair per
+tribunal. This is a generalised Spearman-type measure (Chodrow 2020).
 
 ``` r
 
@@ -174,25 +182,26 @@ hg_assortativity(others_all)
 #> 1 uniform  rank     0.1467613     695
 ```
 
-The coefficient is 0.25 for the claims against Argentina and 0.15 for
-the cases against other states. In both, the busier arbitrators tend to
-share tribunals with each other, and the tendency is stronger in the
-claims against Argentina.
+The rank assortativity coefficients are 0.25 for Argentina cases and
+0.15 for the other cases. Positive values describe assortative mixing by
+appointment frequency. The difference between these coefficients is
+descriptive; no test of the between-subset difference has been specified
+here.
 
 ## Repeated panels
 
-A repeated collaboration is a pair or a set of three arbitrators who sit
-together on more than one tribunal. The statistic `repeated_pairs` is
-the number of pairs counted with their multiplicity minus the number of
-distinct pairs, and `repeated_edges` is the number of tribunals whose
-set of arbitrators sat before. Whether these counts exceed what the
-numbers of tribunals of the arbitrators imply is tested against a null
-model. The swap null keeps the number of tribunals of every arbitrator
-and the size of every tribunal exactly and randomises the memberships by
-checkerboard swaps. The assignment null is a looser alternative, in
-which the arbitrators are taken in decreasing order of hyperdegree and
-assigned at random to tribunals with a free seat. Both are reported,
-each with 999 draws.
+Two repetition statistics count additional joint appearances.
+`repeated_pairs` is the number of pair occurrences minus the number of
+distinct pairs. `repeated_edges` is the number of tribunals minus the
+number of distinct panels. Both retain multiplicity beyond the first
+appearance of a pair or panel.
+
+Compare them under two null models, each using 999 draws. The swap model
+preserves node hyperdegrees and tribunal sizes through checkerboard
+swaps (Gotelli 2000). The assignment model processes arbitrators in
+decreasing hyperdegree and assigns them to free tribunal seats (Coupette
+et al. 2024). Successful assignment draws preserve the same margins, but
+the two algorithms define different reference distributions.
 
 ``` r
 
@@ -200,12 +209,9 @@ repeats_swap <- hg_null_test(argentina_all,
                              statistic = c("repeated_pairs", "repeated_edges"),
                              method = "swap", n = 999, seed = 1)
 repeats_swap
-#>        statistic observed  null_mean null_lo null_hi        z p_value   n
-#> 1 repeated_pairs       14 2.09109109       0       7 6.276624   0.001 999
-#> 2 repeated_edges        3 0.07807808       0       1 8.804718   0.003 999
-#>   method
-#> 1   swap
-#> 2   swap
+#>        statistic observed null_mean null_lo null_hi        z p_value   n method
+#> 1 repeated_pairs       14 2.7977978       0       9 5.083060   0.001 999   swap
+#> 2 repeated_edges        3 0.1251251       0       2 5.554392   0.016 999   swap
 repeats_assignment <- hg_null_test(argentina_all,
                                    statistic = c("repeated_pairs", "repeated_edges"),
                                    method = "assignment", n = 999, seed = 1)
@@ -218,9 +224,10 @@ repeats_assignment
 #> 2 assignment
 ```
 
-The same test on all ICSID tribunals, and on the tribunals of the cases
-against other states, tells whether the claims against Argentina differ
-from the system.
+Repeat the swap-model calculation on all ICSID tribunals and on the
+subset excluding Argentina. This examines how the observed departure
+changes when the subset is removed; it is not a formal test comparing
+the two groups’ effects.
 
 ``` r
 
@@ -229,50 +236,51 @@ repeats_icsid <- hg_null_test(icsid_all,
                               method = "swap", n = 999, seed = 1)
 repeats_icsid
 #>        statistic observed null_mean null_lo null_hi        z p_value   n method
-#> 1 repeated_pairs      357 328.77978     305     354 2.086455   0.001 999   swap
-#> 2 repeated_edges       20  12.51451       7      20 1.865566   0.034 999   swap
+#> 1 repeated_pairs      357  337.2873     318     358 1.429588   0.098 999   swap
+#> 2 repeated_edges       20   16.0991      12      20 1.539079   0.166 999   swap
 repeats_other <- hg_null_test(others_all,
                               statistic = c("repeated_pairs", "repeated_edges"),
                               method = "swap", n = 999, seed = 1)
 repeats_other
 #>        statistic observed null_mean null_lo null_hi        z p_value   n method
-#> 1 repeated_pairs      330 299.41141     267     330 1.412722   0.130 999   swap
-#> 2 repeated_edges       17  11.28328       6      17 1.439547   0.105 999   swap
+#> 1 repeated_pairs      330 301.59459     281  326.05 2.006010   0.001 999   swap
+#> 2 repeated_edges       17  11.51552       9   17.00 2.634404   0.032 999   swap
 ```
 
-Against the swap null, the claims against Argentina contain 14 repeated
-pairs (null range 0 to 7, z = 6.3) and 3 repeated panels (null range 0
-to 1, z = 8.8, p = 0.003). The assignment null gives z = 5.8 for the
-pairs and z = 16.1 for the panels. Across all 742 ICSID tribunals, the
-excess is modest: z = 2.1 for the 357 repeated pairs and z = 1.9 for the
-20 repeated panels (p = 0.03). Without the claims against Argentina it
-disappears. In the cases against other states, neither the 330 repeated
-pairs (p = 0.13) nor the 17 repeated panels (p = 0.10) differ from the
-swap null. Under the null that keeps every margin exactly, the
-repetition of arbitrators and panels found in ICSID as a whole is the
-repetition in the claims against Argentina.
+For Argentina cases, the additional pair count is 14, with a central 95%
+swap-null interval from 0 to 9 and a standardised deviation of 5.1. The
+additional panel count is 3, with interval 0 to 2, z-score 5.6, and
+p-value 0.016.
+
+Under the assignment model, the z-scores are 5.8 for pairs and 16.1 for
+panels. For all ICSID tribunals, the corresponding swap-model z-scores
+are 1.4 and 1.5. After excluding Argentina, p-values are 0.00 and 0.03.
+Interpret these results conditional on each subset’s margins and the
+chosen randomisation. A change in statistical significance across
+subsets does not itself establish a significant difference between them.
 
 ## Motifs
 
-In a hypergraph whose hyperedges all have three nodes, four nodes can
-hold up to four hyperedges. The motif Y has two of them, two tribunals
-that share two arbitrators; T has three and O has all four. A motif
-count is compared with its distribution under a configuration model that
-keeps the hyperdegree of every node and the size of every hyperedge. The
-census of the aggregate uses 1,000 draws.
+The motif census evaluates induced configurations on four arbitrators.
+Y, T, and O contain exactly two, three, and four distinct three-member
+tribunals, respectively. Duplicate panels are collapsed before counting.
+The configuration randomisation preserves degrees and edge sizes during
+member exchanges, followed by duplicate collapse for the simple-graph
+census. The aggregate comparison uses 1,000 draws.
 
 ``` r
 
 motifs <- hg_motifs(argentina_all, n = 1000, seed = 1)
 motifs
-#>   motif count expected  null_sd        z    p_value     delta normalized_delta
-#> 1     Y     5    1.789 1.304791 2.460931 0.03196803 0.2976179                1
-#> 2     T     0    0.000 0.000000       NA 1.00000000 0.0000000                0
-#> 3     O     0    0.000 0.000000       NA 1.00000000 0.0000000                0
-#>   n_null             method
-#> 1   1000 configuration_mcmc
-#> 2   1000 configuration_mcmc
-#> 3   1000 configuration_mcmc
+#> Y/T/O motif census against 1000 configuration-model draws
+#>  motif count expected  null_sd        z    p_value     delta normalized_delta
+#>      Y     5    1.789 1.304791 2.460931 0.03196803 0.2976179                1
+#>      T     0    0.000 0.000000       NA 1.00000000 0.0000000                0
+#>      O     0    0.000 0.000000       NA 1.00000000 0.0000000                0
+#>  n_null             method
+#>    1000 configuration_mcmc
+#>    1000 configuration_mcmc
+#>    1000 configuration_mcmc
 ```
 
 ``` r
@@ -282,11 +290,11 @@ plot(motifs)
 
 ![](argentina-tribunals_files/figure-html/motifs-plot-1.png)
 
-The aggregate contains 5 motifs Y against a null mean of 1.8 (z = 2.5, p
-= 0.032), and the motifs T and O do not occur. The aggregate joins
-tribunals that never sat at the same time, so the census is repeated on
-the snapshot of the first of January of each year, which holds only the
-tribunals active together on that day.
+The aggregate has 5 Y configurations, with null mean 1.8, z-score 2.5,
+and p-value 0.032. Aggregation can combine tribunals with
+non-overlapping case intervals. The next calculation therefore repeats
+the census on annual snapshots, which include only tribunals active
+together at those measurement times.
 
 ``` r
 
@@ -310,19 +318,20 @@ subset(yearly_motifs, motif == "Y",
 #> 37 2015-01-01     0 0.1000000 -0.3216338 1.00000000
 ```
 
-No snapshot holds more than 3 motifs Y, and the smallest p-value of a
-snapshot is 0.06. The counts on a single day are too small for the test
-to separate them from the null, and the excess is established only for
-the aggregate.
+The largest annual-snapshot Y count is 3, and the smallest snapshot
+p-value is 0.06. The evidence from these snapshots differs from that of
+the aggregate. The snapshots have smaller counts and address concurrent
+structure; absence of a small p-value is not evidence that concurrent
+structure is random.
 
 ## How the docket changed
 
-Growth counts the active tribunals and arbitrators at each time, and the
-columns ending in `_cumulative` count every tribunal begun by that time.
-With `components = TRUE`, the number of connected components of the
-active hypergraph, the share of its arbitrators in the largest component
-and the diameter of that component are added. The grid is the first of
-January of each year from 2002 to 2022.
+Measure the active tribunal and arbitrator counts on 1 January of each
+year from 2002 to 2022. Columns ending in `_cumulative` describe
+everything observed by that date. With `components = TRUE`, the result
+also reports concurrent component count, the largest component’s node
+share, and its diameter. This is a sequence of static snapshots, not a
+model of time-ordered movement through cases.
 
 ``` r
 
@@ -360,18 +369,20 @@ plot(docket, columns = c("n_components", "diameter"), facets = TRUE)
 
 ![](argentina-tribunals_files/figure-html/growth-plot-2.png)
 
-On the first of January of 2005 and 2006, every active tribunal belonged
-to one connected component, with up to 41 arbitrators linked through
-shared seats. The two most distant arbitrators of that component were 14
-steps apart in 2005, each step a tribunal on which two arbitrators sat
-together. The component broke apart afterwards, and in 2022 the 6 active
-tribunals formed 6 separate components. The number of active arbitrators
-per active tribunal fell to 1.62 in 2005, when the active tribunals
-shared many of their arbitrators, and rose to 3.00 in 2022, when no two
-active tribunals shared one.
+At the inspected dates in 2005 and 2006, all active tribunals belong to
+one component, involving up to 41 arbitrators. The largest reported
+diameter is 14 in 2005; each graph step links arbitrators sharing an
+active tribunal. At the last date, 2022, there are 6 active tribunals in
+6 components.
 
-The neighbourhood of a tribunal is the set of arbitrators who share a
-tribunal with one of its members.
+The active-arbitrator count divided by active-tribunal count reaches
+1.62 in 2005 and is 3.00 at the final date. A smaller ratio is
+consistent with more shared memberships, but component structure and the
+actual incidence are needed to describe how that overlap is arranged.
+
+A tribunal’s external neighbourhood consists of non-member arbitrators
+connected to one of its members through another tribunal. Summarise
+these neighbourhood sizes within each active snapshot.
 
 ``` r
 
@@ -387,16 +398,17 @@ plot(neighbourhood, columns = c("mean", "q25", "median", "q75"),
 
 ![](argentina-tribunals_files/figure-html/neighbourhood-plot-1.png)
 
-The mean neighbourhood of an active tribunal peaks at 4.5 arbitrators in
-2005.
+The largest mean neighbourhood size is 4.5 arbitrators in 2005. The
+surrounding time series shows whether this observation is isolated or
+part of a sustained change.
 
-The storyline plots the eight arbitrators with the most tribunals as
-lines across their tribunals, in the order the tribunals were
-constituted. A line runs from an arbitrator’s first tribunal to the
-last, and a grey bar at a tribunal gathers the lines of its members
-among the eight. Two neighbouring lines sit closer the more tribunals
-the two arbitrators shared, and a line is wider the more tribunals the
-arbitrator sat on.
+The storyline display follows the eight arbitrators with the largest
+tribunal counts (Tanahashi and Ma 2012). Columns are ordered by tribunal
+constitution, and a line spans an arbitrator’s first and last displayed
+tribunal. Grey bars mark common memberships. The layout brings
+frequently co-occurring arbitrators closer together, and line width
+represents appointment count. The lines do not represent continuous
+observation or uninterrupted service between cases.
 
 ``` r
 
@@ -405,20 +417,20 @@ plot(tribunals, type = "storyline", spacing = "strength", width_by = "degree")
 
 ![](argentina-tribunals_files/figure-html/storyline-1.png)
 
-Francisco ORREGO VICUÑA and Marc LALONDE shared 3 tribunals, the most of
-any two of the eight, and their lines run closest. Gabrielle
-KAUFMANN-KOHLER and Henri C. ÁLVAREZ shared no tribunal with any of the
-other seven. The longest line is Francisco ORREGO VICUÑA’s, from 2001 to
-2013.
+Francisco ORREGO VICUÑA and Marc LALONDE share 3 tribunals, the largest
+pair count among these eight arbitrators. Gabrielle KAUFMANN-KOHLER and
+Henri C. ÁLVAREZ shares no tribunal with another member of the displayed
+subset. The longest displayed span is for Francisco ORREGO VICUÑA, from
+2001 to 2013. These are summaries of the selected appointments, rather
+than measures of the full careers.
 
 ## Which tribunals held the docket together
 
-The s-betweenness of a tribunal is its betweenness centrality in the
-s-line graph, in which two tribunals are adjacent when they share at
-least *s* arbitrators. With *s* = 1, a tribunal of high betweenness lies
-on many of the shortest chains of shared arbitrators between other
-tribunals. Computed on the snapshot of each year, it shows which
-tribunal bridged the docket at each time.
+For s = 1, the line graph connects tribunals sharing an arbitrator.
+Tribunal betweenness accumulates the fractions of shortest paths between
+other tribunals passing through it. Computing this measure within each
+snapshot identifies cases that connect concurrently active tribunal
+groups under the shared-member definition.
 
 ``` r
 
@@ -449,12 +461,17 @@ bridges
 #> 21 2022-01-01 ARB/02/17 1 betweenness 0.00000000
 ```
 
-The bridge changes over time: 7 tribunals hold the highest betweenness
-in at least one year. From 2016 on, no active tribunal lies between two
-others, because the active tribunals no longer share arbitrators.
+Across the grid, 7 tribunals attain the largest betweenness at least
+once. From 2016, the inspected snapshots have no active tribunal with
+positive intermediary betweenness. Check the line-graph structure before
+attributing a zero score to one cause: it can occur in isolated or
+directly connected groups as well as fully disconnected data.
 
-On 1 June 2006, near the peak of the docket, the backbone is the ten
-tribunals of highest betweenness in the snapshot of that day.
+The largest active docket on this grid occurs in 2007, with 27
+tribunals. For a closer view, select the ten highest-betweenness
+tribunals in the snapshot dated 1 June 2006 (Aksoy et al. 2020). This is
+a ranked subset of the snapshot, rather than a formally defined network
+backbone.
 
 ``` r
 
@@ -471,13 +488,15 @@ plot(backbone, color_by = "economic_sector", legend_title = "economic sector")
 
 ![](argentina-tribunals_files/figure-html/backbone-plot-1.png)
 
-On that day 25 tribunals were active. The ten tribunals of the backbone
-span 4 economic sectors and are joined through a few arbitrators;
-Francisco ORREGO VICUÑA sits on 3 of them.
+The selected date contains 25 active tribunals. The top-ten subset
+covers 4 economic sectors, and Francisco ORREGO VICUÑA appears on 3 of
+its tribunals. The economic sector colours help describe the selected
+cases without affecting their betweenness ranking.
 
-The aggregate hypergraph gives a different backbone. Closeness computed
-on all tribunals at once ranks tribunals as close to each other whether
-or not they were ever active together.
+Compare this with closeness calculated on the aggregate of all
+tribunals. Aggregate paths can connect cases that were never
+concurrently active, so this ranking describes a different relation from
+snapshot closeness.
 
 ``` r
 
@@ -497,12 +516,14 @@ aggregate_cases
 #> 10  ARB/02/8 1 closeness 0.3344482
 ```
 
-Of the 45 pairs among these ten tribunals, 14 were never active at the
-same time. A static centrality on the aggregate treats the docket as if
-all of it had sat at once, which is the reason centrality is computed
-here on snapshots.
+Among the 45 pairs in the selected aggregate top ten, 14 have no overlap
+in their case intervals. Aggregation retains their shared-arbitrator
+relations while removing the constraint of concurrent activity. Choose
+the aggregate or snapshot analysis according to whether the research
+question concerns appointment history or concurrent structure.
 
-Betweenness on all tribunals at once ranks them as follows.
+The following table reports aggregate betweenness for comparison with
+the snapshot ranking.
 
 ``` r
 
@@ -522,9 +543,9 @@ aggregate_bridges
 #> 10 ARB/12/38 1 betweenness 0.06957787
 ```
 
-6 of the ten tribunals with the highest betweenness are also among the
-ten with the highest closeness. The figure plots the ten with the
-highest betweenness, coloured by economic sector.
+The aggregate top-ten betweenness and closeness lists share 6 tribunals.
+Plot the highest-betweenness subset by economic sector to inspect its
+membership structure.
 
 ``` r
 
@@ -539,19 +560,20 @@ plot(central_tribunals, color_by = "economic_sector",
 
 ![](argentina-tribunals_files/figure-html/aggregate-central-plot-1.png)
 
-The central tribunals are joined through a few arbitrators who sit on
-several of them; Brigitte STERN sits on 3 of the ten.
+Within this selected subset, Brigitte STERN appears on 3 tribunals.
+Shared membership helps explain the displayed connectivity, but the
+aggregate still includes nonconcurrent appointments.
 
 ## Communities of arbitrators
 
-Hypergraph modularity measures the quality of a partition of the nodes
-into communities, counting a hyperedge for a community when a majority
-of its nodes belong to it. Iteratively reweighted modularity
-maximisation (IRMM) finds a partition of high modularity, and Infomap
-partitions the association graph by minimising the description length of
-a random walk on it. Both are run from 20 seeds, and the partition
-reported is the medoid, the run with the largest summed adjusted mutual
-information with the other runs.
+Compare two community objectives on the aggregate. IRMM iterates
+weighted clique projection, Louvain partitioning, and hyperedge
+reweighting (Kumar et al. 2020). Infomap partitions the association
+projection by minimising random-walk description length (Rosvall and
+Bergstrom 2008). Each method uses 20 seeds. Its medoid is the run with
+greatest summed adjusted mutual information with the other runs.
+Hypergraph modularity subsequently scores the partitions using
+majority-based hyperedge contributions (Kamiński et al. 2019).
 
 ``` r
 
@@ -559,7 +581,7 @@ irmm <- hg_communities(argentina_all, type = "irmm", seeds = 1:20,
                        n_runs = 20, max_iter = 300)
 hg_modularity(argentina_all, irmm)
 #>     type modularity edge_contribution degree_tax n_communities n_edges
-#> 1 linear  0.6146005          0.893617  0.2790165            11      47
+#> 1 linear  0.6136052          0.893617  0.2800118            11      47
 #>   total_weight
 #> 1           47
 infomap <- hg_communities(argentina_all, seeds = 1:20, n_runs = 20)
@@ -570,16 +592,15 @@ hg_modularity(argentina_all, infomap)
 #> 1           47
 hg_agreement(irmm, infomap, method = c("ari", "ami"))
 #>    n agreement aligned       ari       ami
-#> 1 77 0.3116883      58 0.6141959 0.7615006
+#> 1 77 0.3116883      57 0.5772323 0.7344407
 ```
 
-The IRMM medoid has 11 communities of between 3 and 14 arbitrators and a
-modularity of 0.615, and its runs agree with a median adjusted mutual
-information of 0.92. The Infomap medoid has 14 communities and a
-modularity of 0.640, and its runs agree with a median of 1.00. The two
-medoids agree with an adjusted Rand index of 0.61 and an adjusted mutual
-information of 0.76. The figure plots the backbone of 1 June 2006 with
-each arbitrator coloured and shaped by its IRMM community.
+The IRMM medoid has 11 communities, sizes from 3 to 14, and hypergraph
+modularity 0.614. Median agreement across its runs is 0.89. The Infomap
+medoid has 14 communities, modularity 0.640, and median run agreement
+1.00. Between the medoids, the adjusted Rand index is 0.58 and adjusted
+mutual information is 0.73. The plot applies IRMM labels to the
+previously selected top-ten snapshot tribunals.
 
 ``` r
 
@@ -588,18 +609,19 @@ plot(backbone, node_groups = irmm)
 
 ![](argentina-tribunals_files/figure-html/communities-plot-1.png)
 
-The contribution of each IRMM community shows where the modularity comes
-from.
+Inspect the per-community decomposition to identify the observed and
+reference contributions underlying the IRMM partition’s total hypergraph
+modularity.
 
 ``` r
 
 hg_modularity(argentina_all, irmm, what = "communities")
 #>    community n_nodes volume edge_contribution   degree_tax modularity
 #> 1          2      13     35        0.21985816 0.1079383324 0.11191982
-#> 2          8      14     30        0.17730496 0.0809069281 0.09639804
-#> 3          6      11     19        0.12056738 0.0338692525 0.08669812
+#> 2          6      12     20        0.13475177 0.0373855647 0.09736621
+#> 3          8      14     30        0.17730496 0.0809069281 0.09639804
 #> 4          4       7     14        0.09929078 0.0187384441 0.08055234
-#> 5          7       9     14        0.09219858 0.0187384441 0.07346014
+#> 5          7       8     13        0.07801418 0.0162174156 0.06179677
 #> 6          9       6     11        0.05673759 0.0116976150 0.04503997
 #> 7          3       5      6        0.04255319 0.0035444940 0.03900870
 #> 8          1       3      3        0.02127660 0.0008957553 0.02038084
@@ -608,12 +630,20 @@ hg_modularity(argentina_all, irmm, what = "communities")
 #> 11         5       3      3        0.02127660 0.0008957553 0.02038084
 ```
 
-The community of 13 arbitrators contributes most, 0.112 of the 0.615. 4
-communities hold three arbitrators with a volume of three, so each is a
-single tribunal whose arbitrators sat on no other tribunal in these
-claims.
+The community containing 13 arbitrators makes the largest contribution,
+0.112, to total modularity 0.614. There are 4 communities of three
+arbitrators and weighted degree volume three. Compare their member sets
+with the observed panels to determine whether each community corresponds
+to a single tribunal.
 
 ## Argentina and the other cases
+
+The table brings together the descriptive comparisons made above.
+Concentration, repetition, assortativity, and null-model deviations
+measure different aspects of tribunal membership. Their denominators and
+reference distributions differ between subsets. A comparative
+inferential analysis would need to specify a common estimand and account
+for those differences.
 
 |  | claims against Argentina | cases against other states |
 |:---|:---|:---|
@@ -622,4 +652,45 @@ claims.
 | share of seats held by the ten busiest arbitrators | 31% | 20% |
 | share of tribunals that repeat a panel | 6% | 2% |
 | degree assortativity | 0.25 | 0.15 |
-| repeated panels, z against the swap null | 8.8 | 1.4 |
+| repeated panels, z against the swap null | 5.6 | 2.6 |
+
+## References
+
+Aksoy, S. G., Joslyn, C., Ortiz Marrero, C., Praggastis, B., & Purvine,
+E. (2020). Hypernetwork science via high-order hypergraph walks. *EPJ
+Data Science*, 9, 16. <https://doi.org/10.1140/epjds/s13688-020-00231-0>
+
+Chodrow, P. S. (2020). Configuration models of random hypergraphs.
+*Journal of Complex Networks*, 8(3), cnaa018.
+<https://doi.org/10.1093/comnet/cnaa018>
+
+Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
+*Philosophical Transactions of the Royal Society A*, 382(2270),
+20230141. <https://doi.org/10.1098/rsta.2023.0141>
+
+Gotelli, N. J. (2000). Null model analysis of species co-occurrence
+patterns. *Ecology*, 81(9), 2606–2621.
+
+Kamiński, B., Poulin, V., Prałat, P., Szufel, P., & Théberge, F. (2019).
+Clustering via hypergraph modularity. *PLOS ONE*, 14(11), e0224307.
+<https://doi.org/10.1371/journal.pone.0224307>
+
+Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy, S.,
+& Ravindran, B. (2020). Hypergraph clustering by iteratively reweighted
+modularity maximization. *Applied Network Science*, 5, 52.
+<https://doi.org/10.1007/s41109-020-00300-3>
+
+Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
+networks reveal community structure. *Proceedings of the National
+Academy of Sciences*, 105(4), 1118–1123.
+<https://doi.org/10.1073/pnas.0706851105>
+
+Tanahashi, Y., & Ma, K.-L. (2012). Design considerations for optimizing
+storyline visualizations. *IEEE Transactions on Visualization and
+Computer Graphics*, 18(12), 2679–2688.
+<https://doi.org/10.1109/TVCG.2012.212>
+
+Vinh, N. X., Epps, J., & Bailey, J. (2010). Information theoretic
+measures for clusterings comparison: Variants, properties, normalization
+and correction for chance. *Journal of Machine Learning Research*, 11,
+2837–2854.

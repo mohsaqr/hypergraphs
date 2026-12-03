@@ -54,8 +54,7 @@ plot(x, columns = NULL, facets = TRUE, ...)
 
 - mode:
 
-  `"active"` (default) or `"cumulative"`, see Description. The former
-  `"all"` is deprecated: it is `"cumulative"` with `at` unset.
+  `"active"` (default) or `"cumulative"`, see Description.
 
 - components:
 
@@ -83,12 +82,16 @@ plot(x, columns = NULL, facets = TRUE, ...)
 
 A base data.frame of class `hypergraphs_series`, one row per window,
 with `time` (the window start on the hypergraph's clock), `n_nodes`,
-`n_edges`, `n_edges_distinct`, `n_memberships`, and for
-`mode = "active"` also `n_nodes_cumulative`, `n_edges_cumulative` and
+`n_edges`, `n_edges_distinct`, `n_memberships` (the rows of the
+membership table present, so a node recorded twice in one hyperedge, or
+a state at two positions of a sequence, counts twice; the same count
+[`summary()`](https://rdrr.io/r/base/summary.html) of the temporal
+hypergraph reports), and for `mode = "active"` also
+`n_nodes_cumulative`, `n_edges_cumulative` and
 `n_edges_distinct_cumulative`. With `components = TRUE`, further
 `n_components`, `largest_component` (share of active nodes) and
 `diameter`. [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
-draws each count against time, on the calendar when the hypergraph has
+plots each count against time, on the calendar when the hypergraph has
 one.
 
 For `plot`, a ggplot object.
@@ -103,6 +106,13 @@ report. `mode = "cumulative"` reports only that growing view, and then
 counts a node from its own entry time when the constructor received a
 node table with a `start` column, otherwise from the first hyperedge
 that contains it.
+
+When each membership has its own time, as in an event log, a hyperedge
+holds at each time the members that have joined it by then, as in
+[`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md).
+The cumulative count of hyperedges never falls, but the cumulative count
+of distinct sets falls when a hyperedge in progress grows into a set
+that another hyperedge already holds.
 
 ## References
 
@@ -119,7 +129,7 @@ seats <- data.frame(
   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
   constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
 )
-thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 growth <- hg_growth(thg)
 growth

@@ -40,8 +40,9 @@ hypa(x, min_count = 5L, alpha = 0.05, p_adjust = "none", top = NULL, ...)
 
   Multiplicity correction, any
   [stats::p.adjust](https://rdrr.io/r/stats/p.adjust.html) method or
-  `"none"` (default `"none"`, as in LaRock et al. 2020). `"BH"` controls
-  the false discovery rate within each direction.
+  `"none"` (default `"none"`, as in LaRock et al. 2020). Corrections are
+  applied separately within each direction; see the limitation of strict
+  upper-tail scores in Details.
 
 - top:
 
@@ -140,7 +141,9 @@ pairs are computed; the others enter
 [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) through its
 `n` argument, which treats them as larger p-values. Adjusting within the
 scored pairs alone would under-correct, because a pair enters the scored
-set partly through its observed count.
+set partly through its observed count. The strict upper-tail scores are
+not valid conservative p-values, so applying `"BH"` to them does not
+guarantee false discovery rate control.
 
 Time is handled by scoring a cumulative snapshot rather than by slicing
 into periods. Disjoint periods split a pair's evidence across cells
@@ -174,7 +177,7 @@ memberships <- data.frame(
   actor = c("a","b","c", "a","b","d", "a","b","e", "c","d","e", "a","b","f"),
   group = rep(c("g1","g2","g3","g4","g5"), each = 3)
 )
-hg <- group_hypergraph(memberships, node = "actor", hyperedge = "group")
+hg <- hypergraph_membership(memberships, node = "actor", hyperedge = "group")
 hypa(hg, min_count = 2L)
 #>   from to observed expected    ratio   p_under    p_over p_adjusted_under
 #> 1    a  b        4 3.354836 1.192309 0.7801609 0.2198391        0.7801609

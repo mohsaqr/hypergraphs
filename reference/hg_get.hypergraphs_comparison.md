@@ -1,12 +1,19 @@
-# Edge table of a memory-network comparison
+# Tables of a memory-network comparison
 
-Edge table of a memory-network comparison
+Tables of a memory-network comparison
 
 ## Usage
 
 ``` r
 # S3 method for class 'hypergraphs_comparison'
-hg_get(x, what = "edges", ..., significant = FALSE, sort_by = NULL, top = NULL)
+hg_get(
+  x,
+  what = c("edges", "global"),
+  ...,
+  significant = FALSE,
+  sort_by = NULL,
+  top = NULL
+)
 ```
 
 ## Arguments
@@ -18,11 +25,16 @@ hg_get(x, what = "edges", ..., significant = FALSE, sort_by = NULL, top = NULL)
 
 - what:
 
-  `"edges"`, the only table: one row per pooled rule edge.
+  `"edges"` (default), one row per pooled rule edge, or `"global"`, one
+  row with the global permutation test: `statistic` (the weighted mean
+  absolute difference), `p_value`, `n_comparable` (rules estimated in
+  both groups), `n_rules` and `n_perm_used`, the permutations with a
+  defined statistic.
 
 - ...:
 
-  Additional arguments (ignored).
+  Must be empty: an argument this method does not take raises
+  `hypergraphs_bad_input`.
 
 - significant:
 
@@ -43,9 +55,9 @@ hg_get(x, what = "edges", ..., significant = FALSE, sort_by = NULL, top = NULL)
 
 ## Value
 
-A data.frame, one row per pooled rule edge (see
+A data.frame: for `"edges"` one row per pooled rule edge (see
 [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
-for the columns).
+for the columns), for `"global"` one row.
 
 ## Examples
 
@@ -73,4 +85,7 @@ hg_get(comparison, sort_by = "p_adj", top = 6)
 #> 4                0.6 -0.3692308    0.01 0.01333333        TRUE          99
 #> 5                0.0  0.3000000    0.01 0.01333333        TRUE          99
 #> 6                1.0 -0.6000000    0.01 0.01333333        TRUE          99
+hg_get(comparison, what = "global")
+#>   statistic p_value n_comparable n_rules n_perm_used
+#> 1 0.4814188    0.01           12      12          99
 ```

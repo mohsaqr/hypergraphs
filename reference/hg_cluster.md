@@ -12,7 +12,7 @@ from the sparse Laplacian and factorised dense (8 n^2 bytes: 350 MB for
 6,630 documents); beyond 15,000 nodes this raises
 `hypergraphs_sparse_too_large`. With `type = "random_walk"` and a
 weighted incidence (e.g. from
-[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
 with `weight =`), the edge-dependent vertex weights genuinely change the
 partition - with edge-independent weights the walk collapses to a graph
 random walk (Chitra & Raphael 2019).
@@ -53,7 +53,7 @@ hg_cluster(
 
   The Laplacian, as in
   [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md):
-  `"zhou"` (Zhou et al. 2006) or `"random_walk"` (Hayashi et al. 2020).
+  `"zhou"` (Zhou et al. 2007) or `"random_walk"` (Hayashi et al. 2020).
 
 - edge_weights:
 
@@ -138,6 +138,15 @@ Both solvers are stochastic: `nstart` initializations are used and a
 `seed` fixes the result. Report stability across seeds for consequential
 results.
 
+The spectral embedding is defined only when the `k`-th and `(k + 1)`-th
+smallest Laplacian eigenvalues differ. When they coincide (to within
+`sqrt(.Machine$double.eps)`), any basis of the tied eigenspace is
+equally valid and the partition depends on the eigensolver, so
+`algorithm = "spectral"` warns with `hypergraphs_tied_spectrum` (not
+with `what = "eigenvalues"`, which returns no partition); inspect
+`what = "eigenvalues"` and choose a `k` followed by a gap (von Luxburg
+2007).
+
 `type = "random_walk"` (Hayashi et al. 2020) is the natural choice for
 tf-idf-weighted text hypergraphs. `what =` returns the cluster table,
 the embedding or the leading eigenvalues as a tidy data.frame.
@@ -155,6 +164,10 @@ random walks, Laplacians, and clustering. *CIKM 2020*, 495-504.
 
 Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
 edge-dependent vertex weights. *ICML 2019*.
+
+von Luxburg, U. (2007). A tutorial on spectral clustering. *Statistics
+and Computing*, 17(4), 395-416.
+[doi:10.1007/s11222-007-9033-z](https://doi.org/10.1007/s11222-007-9033-z)
 
 ## Examples
 
@@ -179,7 +192,7 @@ hg_cluster(hg, k = 2, seed = 1, what = "embedding")
 #> 4   space_2 Cluster 2 0.25 0.8037070 -0.5950253
 hg_cluster(hg, k = 2, seed = 1, what = "eigenvalues", n = 5)
 #>   index         value        gap
-#> 1     1 -5.551115e-17 0.07162811
+#> 1     1 -1.804112e-17 0.07162811
 #> 2     2  7.162811e-02 0.17318608
 #> 3     3  2.448142e-01 0.23041019
 #> 4     4  4.752244e-01         NA

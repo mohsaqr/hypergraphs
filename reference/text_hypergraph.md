@@ -2,7 +2,7 @@
 
 Tokenizes a corpus (base R, deterministic) and builds a weighted
 hypergraph (a
-[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
 object with a text layer), in one of three constructions:
 
 ## Usage
@@ -127,8 +127,9 @@ text_hypergraph(
 
 - model:
 
-  Passed to `sbert::encode()` when embeddings are computed (`NULL` =
-  sbert's default model).
+  Passed to
+  [`sbert::encode()`](https://sonsoles.me/sbert/reference/encode.html)
+  when embeddings are computed (`NULL` = sbert's default model).
 
 - sparse:
 
@@ -160,7 +161,7 @@ text_hypergraph(
 ## Value
 
 An object of class `c("text_hypergraph", "net_hg")` – a
-[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
 hypergraph accepted by every hypergraphs hypergraph verb and by
 [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md),
 [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md),
@@ -191,7 +192,7 @@ vocabulary tables.
   shorter than `window` forms one whole-document window); `"tumbling"`
   uses consecutive chunks, trailing partial chunk included. This is the
   text front end of
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md):
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md):
   on token sequences with no repeated word inside a window, the two
   constructions produce the same incidence matrix (tested), with the
   hyperedges here named by their word content. They differ only at the
@@ -229,15 +230,19 @@ closes the gap it leaves in the sequence.
 
 ## Conditions
 
-Raises `hypergraphs_bad_input` (broken argument contract, including
-bag-only arguments passed to other constructions, and a data.frame
-column other than `column` and `id` named like a column of the document
-table: `doc`, and for the token-based constructions also `n_tokens` or
-`n_types`), `hypergraphs_empty_corpus` (no document survives
-tokenization and filtering), `hypergraphs_missing_embeddings`
-(`construction = "knn"` with neither `embeddings` nor the sbert
-package), and warns with `hypergraphs_dropped_documents` when some
-documents end up empty.
+A data.frame column other than `column` and `id` that shares a name with
+a column of the document table (`doc`, and for the token-based
+constructions also `n_tokens` and `n_types`) is kept as metadata under
+`input_<name>`, with a `hypergraphs_renamed_column` warning. Raises
+`hypergraphs_bad_input` for a broken argument contract, including
+bag-only arguments passed to other constructions and a clashing column
+whose `input_<name>` is also taken, and a text that is not valid UTF-8
+(re-encode it with [`iconv()`](https://rdrr.io/r/base/iconv.html)
+first); `hypergraphs_empty_corpus` when no document survives
+tokenization and filtering; `hypergraphs_missing_embeddings` for
+`construction = "knn"` with neither `embeddings` nor the sbert package.
+Warns with `hypergraphs_dropped_documents` when some documents end up
+empty.
 
 ## References
 

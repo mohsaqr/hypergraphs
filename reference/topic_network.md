@@ -17,6 +17,13 @@ topic_network(
   similarity = c("none", "association", "cosine", "jaccard", "inclusion", "equivalence"),
   what = c("edges", "network")
 )
+
+hg_relations(
+  hg,
+  clusters,
+  similarity = c("none", "association", "cosine", "jaccard", "inclusion", "equivalence"),
+  what = c("edges", "network")
+)
 ```
 
 ## Arguments
@@ -107,9 +114,16 @@ topic i and `A_ij` the raw count: `"association"` is `A_ij / (D_i D_j)`,
 
 The pairwise network of topics is the projection of the topic
 combinations that
-[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
 builds from the same topic model, in which every document binds all the
 topics it contains at once.
+
+`hg_relations()` is the earlier name of `topic_network()` for a
+clustering, with its earlier arguments
+`(hg, clusters, similarity, what)`, kept so that scripts using it run
+unchanged. It returns what
+`topic_network(hg, clusters = clusters, similarity = similarity, what = what)`
+returns.
 
 ## References
 

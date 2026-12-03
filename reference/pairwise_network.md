@@ -5,7 +5,7 @@ are joined when they belong to a common hyperedge, and the weight of the
 edge depends on `type`. `"clique"` is the clique expansion: a hyperedge
 of size \\\|e\|\\ contributes the same amount to each of its
 \\\|e\|(\|e\|-1)/2\\ pairs, so the weight of a pair is the number of
-hyperedges that contain both nodes (Zhou et al. 2006). `"association"`
+hyperedges that contain both nodes (Zhou et al. 2007). `"association"`
 divides the contribution of each hyperedge by \\\|e\|-1\\, following
 Coupette et al. (2024):
 
@@ -53,9 +53,10 @@ pairwise_network(
 
   For `type = "association"`: add the source-to-member association term
   of Coupette et al. (2024). Requires one source node per hyperedge
-  through `edge_source` or `hg$edge_data$source`. For source `u`, every
-  membership of target `v` contributes `1 / sum_e |e|` over the
-  hyperedges sourced by `u`.
+  through `edge_source` or a `source` column of the hyperedge attributes
+  (`hg_get(hg, what = "edge_data")`). For source `u`, every membership
+  of target `v` contributes `1 / sum_e |e|` over the hyperedges sourced
+  by `u`.
 
 - edge_source:
 
@@ -116,7 +117,7 @@ Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
 20230141.
 [doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
 
-Zhou, D., Huang, J., & Schoelkopf, B. (2006). Learning with hypergraphs:
+Zhou, D., Huang, J., & Schoelkopf, B. (2007). Learning with hypergraphs:
 clustering, classification, and embedding. *NeurIPS 19*, 1601-1608.
 [doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)
 

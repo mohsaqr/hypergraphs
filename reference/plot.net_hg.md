@@ -18,7 +18,7 @@ with a single member is drawn as its node alone.
 # S3 method for class 'net_hg'
 plot(
   x,
-  layout = c("bipartite", "spring", "circle"),
+  layout = c("bipartite", "spring", "circle", "fan"),
   center = NULL,
   seed = 1L,
   color_by = NULL,
@@ -70,11 +70,16 @@ plot(
 
   `"bipartite"` (default; a Fruchterman-Reingold layout of the star
   expansion, nodes and hyperedges placed together), `"spring"` (the same
-  on the clique projection), `"circle"`, or a data.frame with `node`,
-  `x` and `y` columns to reuse node coordinates across panels
+  on the clique projection), `"circle"`, `"fan"`, or a data.frame with
+  `node`, `x` and `y` columns to reuse node coordinates across panels
   (hyperedges then sit at the centroid of their members). The two
   force-directed layouts place each connected component separately and
-  pack the results; a `layout` table is used exactly as given.
+  pack the results; a `layout` table is used exactly as given. `"fan"`
+  is a layered drawing (Sugiyama et al. 1981) for nested sets: the nodes
+  held by the most sets form a base row, each layer above holds nodes of
+  fewer sets, and a node's direction from the base is its first
+  principal coordinate (Gower 1966) on the sets that hold it, so each
+  set opens upwards as a petal. `center` nodes join the base row.
 
 - center:
 
@@ -94,22 +99,27 @@ plot(
 
 - color_by:
 
-  Colour of the hulls: `NULL` (the hyperedges' count attribute described
-  above, the window counts of a
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md),
+  Colour of the hulls: `NULL` (the frequency the package computed,
+  described above: the count of a frequent set or text hyperedge, the
+  window counts of a
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
   else one colour), `"size"` (hyperedge cardinality, one Okabe-Ito
   colour per size), `"weight"` (the hyperedge weights of a
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md),
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
   the number of windows behind each hyperedge), the name of a column in
   the edge metadata (`x$edge_data`), a vector named by hyperedge, or a
   vector with one value per hyperedge. Character or factor values get
   the Okabe-Ito palette; numeric values a sequential scale built from
-  it.
+  it. A hyperedge whose value is missing is drawn grey.
 
 - linetype_by:
 
-  Outline line type of the hulls, resolved like `color_by`; discrete
-  only.
+  Outline line type of the hulls, resolved like `color_by`. A discrete
+  variable gets one line type per value. A numeric one, such as the
+  `count` of a set, ranks the hyperedges: the largest value is solid and
+  the next ones dashed, dotted, dot-dashed, long-dashed and two-dashed
+  (more than six values are split by rank into six classes). A numeric
+  line type has no legend, the colour scale showing the values.
 
 - labels:
 
@@ -119,9 +129,9 @@ plot(
 - label_size:
 
   Text size of the node labels, in mm. `NULL` (default) scales it to the
-  number of labelled nodes `n`: `4.2` up to 12 labels, then
-  `4.2 * sqrt(12 / n)`, the side of the area each label can claim, down
-  to a floor of `2.2` (reached at 44 labels). A number is used as given.
+  number of labelled nodes `n`: `3.2` up to 12 labels, then
+  `3.2 * sqrt(12 / n)`, the side of the area each label can claim, down
+  to a floor of `2.2` (reached at 25 labels). A number is used as given.
   With `type = "incidence"` it sizes the row names instead.
 
 - edge_labels:
@@ -143,9 +153,11 @@ plot(
 - dismantled:
 
   Draw one panel per hyperedge instead of one figure with every hull
-  overlaid (default `FALSE`). All panels share the layout, so positions
-  are comparable; each panel greys out the non-members and is titled
-  with its hyperedge name. `edge_labels` does not apply.
+  overlaid (default `FALSE`), with
+  [`cograph::plot_simplicial()`](https://sonsoles.me/cograph/reference/plot_simplicial.html):
+  the nodes in a circle and each panel's hyperedge a blob around its
+  members, titled by them. Counted sets are ordered by their count.
+  `edge_labels` does not apply.
 
 - ncol:
 
@@ -161,24 +173,25 @@ plot(
   How much of the hull's shape the smoothing keeps: the width, in
   harmonics, of the Gaussian low-pass applied to the outline. The
   default `5` gives rounded, tapering petals; `3` is rounder still, `8`
-  stays close to the members, and `Inf` draws the unsmoothed rounded
+  stays close to the members, and `Inf` plots the unsmoothed rounded
   hull.
 
 - outline:
 
-  Outline colour: `"white"` (default) draws seams that part overlapping
-  hyperedges; `"fill"` outlines each hyperedge in its own colour (pair
-  it with a lower `alpha`, e.g. `0.15`); any other colour is used as
-  given.
+  Outline colour: `"white"` (default) gives seams that part overlapping
+  hyperedges, and a translucent dark grey is the default with
+  `linetype_by` so the line types show; `"fill"` outlines each hyperedge
+  in its own colour (pair it with a lower `alpha`, e.g. `0.15`); any
+  other colour is used as given.
 
 - alpha:
 
-  Fill transparency (default `0.5`); the outline is always drawn at full
-  strength.
+  Fill transparency (default `0.5`); the outline is always plotted at
+  full strength.
 
 - linewidth:
 
-  Width of the outlines (default `1.1`).
+  Width of the outlines (default `1.1`, or `0.3` with `linetype_by`).
 
 - padding:
 
@@ -204,12 +217,12 @@ plot(
   [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md).
   Without `direction` the nodes are points whose area follows the value
   ([`ggplot2::scale_size_area()`](https://ggplot2.tidyverse.org/reference/scale_size.html),
-  largest 10 mm), with a size legend, and each label sits just above its
+  largest 7 mm), with a size legend, and each label sits just above its
   dot. With `direction` they are circles in data units (the figure has a
   fixed 1:1 aspect): the largest has a radius of 4% of the layout extent
   and none is smaller than 30% of that radius, so the rarest nodes stay
   visible, and a caption says what area and triangle show. `NULL`
-  (default) draws plain points.
+  (default) plots plain points.
 
 - direction:
 
@@ -231,8 +244,8 @@ plot(
 
 - node_fill:
 
-  Colour of the circles drawn by `node_sizes` with `direction` (default
-  black).
+  Colour of the circles plotted by `node_sizes` with `direction`
+  (default black).
 
 - arrow_fill:
 
@@ -260,7 +273,7 @@ plot(
 
   Write a title box beside every hyperedge, just outside its pebble on
   the side facing away from the centre of the figure. `NULL` (default)
-  writes the hyperedges' count attribute described above (not when
+  writes the count of each hyperedge where described above (not when
   `dismantled = TRUE`), else none; `FALSE` writes none; `TRUE` writes
   the hyperedge names; a selector resolved like `color_by` (an
   edge-metadata column, a vector named by hyperedge, or one value per
@@ -290,9 +303,8 @@ plot(
   given), follows the number in each title box, and names the node area
   ("trials with the event") and the transition widths. `NULL` (default)
   is the unit the hypergraph records (`"sequences"` for
-  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
-  of a clustering), else the name of the hyperedges' count attribute
-  described above, else those texts stay generic.
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  of a clustering), else those texts stay generic.
 
 - pieces:
 
@@ -316,16 +328,16 @@ plot(
   Draw one group only: the name of a value of the hyperedges' `group`
   attribute (a hypergraph of counted sets with a single group is drawn
   as that group without it), such as `"Cluster 1"` of a
-  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
   built from a clustering of sequences. Only that group's hyperedges and
-  their members are drawn; for clustered sequences each node is sized by
-  the sequences of the group containing it (unless `node_sizes` is
+  their members are plotted; for clustered sequences each node is sized
+  by the sequences of the group containing it (unless `node_sizes` is
   given), each set is named by the states it adds to those every drawn
   set shares (listed in the subtitle), the figure is titled with the
   group and its number of sequences, `titles` defaults to `FALSE` and
   the legends are stacked. A name that is not a group, or a hypergraph
   without a `group` attribute, raises `hypergraphs_bad_input`. `NULL`
-  (default) draws every hyperedge.
+  (default) plots every hyperedge.
 
 - node_groups:
 
@@ -362,21 +374,21 @@ plot(
   metadata such as a date, a vector named by hyperedge, or a vector with
   one value per hyperedge. Numbers sort largest first, as in
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md);
-  dates, text and a clock column (`start`, `end`, `time`, ... as
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md)
-  names them, numeric in a snapshot) sort ascending. Ties fall back to
-  the default order. For `type = "storyline"` it is the order of the
-  columns, always ascending; `NULL` keeps the stored order of the
-  hyperedges.
+  dates, text and a clock of the object (the `start` and `end` of a
+  temporal hypergraph or snapshot, or a column declared as `time` or
+  `end`) sort ascending. Ties fall back to the default order. For
+  `type = "storyline"` it is the order of the columns, always ascending;
+  `NULL` keeps the stored order of the hyperedges.
 
 - ...:
 
   For `type = "storyline"`: `top` (the number of nodes with the most
-  hyperedges drawn as lines, default `8`, `NULL` for all), `spacing`
+  hyperedges plotted as lines, default `8`, `NULL` for all), `spacing`
   (`"even"` or `"strength"`), `width_by` (`NULL` or `"degree"`) and
   `point_size`, as in
   [`plot.net_temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_temporal_hypergraph.md).
-  Otherwise unused.
+  For the other types it must be empty: any argument there raises
+  `hypergraphs_bad_input`, so a misspelt argument is never ignored.
 
 ## Value
 
@@ -388,16 +400,14 @@ the last layer.
 
 ## Details
 
-A hypergraph whose hyperedges carry one numeric attribute – such as a
-`trials` count that
-[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md)
-kept because it is constant within each group – is drawn by that
-attribute with no further argument: it colours the pebbles, writes a
-title box with the count beside each one, and names the unit of the
-legends. Of several numeric attributes, the one that varies between
-hyperedges is read when only one does (a membership share of 1 on every
-hyperedge is passed over); otherwise none is. `color_by`, `titles` and
-`unit` override it.
+The frequency the package computed for each hyperedge is drawn with no
+further argument: the count of each frequent set, the window counts of a
+window hypergraph and the count of a text hyperedge colour the pebbles
+and name the unit of the legends. A text hypergraph and frequent sets of
+several groups also get a title box beside each hyperedge. A numeric
+column of the data, whatever it is called, is shown only when named:
+`plot(hg, color_by = "trials", titles = "trials", unit = "trials")`.
+`color_by`, `titles` and `unit` override the default.
 
 Node labels are bold with a white halo, the legends sit below the plot
 (a colour bar 2.5 cm per key, discrete legends at most four keys to a
@@ -413,7 +423,7 @@ trials of an event log, is drawn as its distinct sets: each set once,
 coloured by its number of copies, with each node sized by the hyperedges
 that contain it. A call that styles or labels the hyperedges one by one
 (`titles`, `color_by`, `linetype_by`, `edge_labels`, `notes`,
-`dismantled`), or groups the nodes (`node_groups`), draws every
+`dismantled`), or groups the nodes (`node_groups`), plots every
 hyperedge.
 
 A hypergraph that falls into several disconnected pieces is laid out one
@@ -427,7 +437,7 @@ at its own size and the frame spent on structure.
 
 `type = "storyline"` plots a hypergraph whose hyperedges have an order,
 such as the windows of one sequence from
-`window_hypergraph(collapse = FALSE)`, as a storyline (Tanahashi and Ma
+`hypergraph_window(collapse = FALSE)`, as a storyline (Tanahashi and Ma
 2012): each hyperedge is a column, in stored order or by `sort_by`, and
 each of the busiest nodes a line that its hyperedges gather, laid out as
 for
@@ -440,28 +450,46 @@ the storyline arguments in `...`.
 vertical bar joins the members of a hyperedge. Rows are ordered by
 decreasing hyperdegree, which a bar at the right of each row also shows,
 and columns by `sort_by`, then by their highest member row, so
-hyperedges that share the busiest nodes stand together. A bar above each
-column shows the hyperedge's size when sizes differ. Empty cells are
-grey points up to 20,000 cells. Every hyperedge is a column, repeated
-sets included. The figure grows linearly with the number of hyperedges,
-so it stays legible where hulls overlap into one shape. It takes
-`color_by` (discrete values also get a point shape each),
-`legend_title`, `labels`, `edge_labels` (the column names), `label_size`
-and `edge_label_size` (row and column text in mm; defaults 8 and 7 pt).
+hyperedges that share the busiest nodes stand together. For counted sets
+(`group`, `top` or `min_share`), the bar above each column is the number
+of the set's hyperedges (steps, sessions, ...), and the columns are
+ordered by it unless `sort_by` is given; when the sets are counted
+within several groups, the bar is the set's share of its group, so
+groups of different sizes are compared on one scale. For any other
+hypergraph the bar above each column shows the hyperedge's size when
+sizes differ. Empty cells are grey points up to 20,000 cells. Every
+hyperedge is a column, repeated sets included. The figure grows linearly
+with the number of hyperedges, so it stays legible where hulls overlap
+into one shape. It takes `color_by` (discrete values also get a point
+shape each), `legend_title`, `labels`, `edge_labels` (the column names),
+`label_size` and `edge_label_size` (row and column text in mm; defaults
+8 and 7 pt).
 
 ## Conditions
 
-`hypergraphs_bad_input` for an invalid selector or layout, a
-`node_sizes` that misses a node or holds a negative value, a `direction`
-or `transitions` table without `from`, `to` and one non-negative numeric
-weight, a `direction` without `node_sizes`, `titles` that are not
-numeric, `notes` without titles, an invalid `unit`, `title_prefix` or
-`title_gap`, `pieces = "row"` with a layout other than `"bipartite"`, or
-node overlays or titles combined with `dismantled = TRUE`; with
-`type = "incidence"`, any argument of the hull plot other than those
-listed in Details, and `sort_by` with `type = "hulls"`.
+`hypergraphs_bad_input` for an invalid selector or layout, an `alpha`,
+`padding`, `linewidth`, `node_size`, `detail`, `outline`, `dismantled`,
+`ncol` or `seed` that is not a valid value, an argument the plot does
+not take, a `node_sizes` that misses a node or holds a negative value, a
+`direction` or `transitions` table without `from`, `to` and one
+non-negative numeric weight, a `direction` without `node_sizes`,
+`titles` that are not numeric, `notes` without titles, an invalid
+`unit`, `title_prefix` or `title_gap`, `pieces = "row"` with a layout
+other than `"bipartite"`, or node overlays or titles combined with
+`dismantled = TRUE`; with `type = "incidence"`, any argument of the hull
+plot other than those listed in Details, and `sort_by` with
+`type = "hulls"`.
 
 ## References
+
+Gower, J. C. (1966). Some distance properties of latent root and vector
+methods used in multivariate analysis. *Biometrika*, 53(3-4), 325-338.
+[doi:10.1093/biomet/53.3-4.325](https://doi.org/10.1093/biomet/53.3-4.325)
+
+Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
+understanding of hierarchical system structures. *IEEE Transactions on
+Systems, Man, and Cybernetics*, 11(2), 109-125.
+[doi:10.1109/TSMC.1981.4308636](https://doi.org/10.1109/TSMC.1981.4308636)
 
 Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
 *Philosophical Transactions of the Royal Society A*, 382(2270),
@@ -490,7 +518,7 @@ dat <- data.frame(
   member = c("a", "b", "c", "b", "c", "d", "d", "e", "f"),
   event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e4")
 )
-hg <- group_hypergraph(dat, "member", "event")
+hg <- hypergraph_membership(dat, node = "member", hyperedge = "event")
 plot(hg, color_by = "size", edge_labels = TRUE)
 
 plot(hg, detail = Inf, outline = "fill", alpha = 0.15)
@@ -505,12 +533,12 @@ plot(hg, type = "incidence", edge_labels = TRUE)
 # the windows of one sequence, in order, as a storyline
 steps <- list(c("plan", "monitor", "discuss", "plan", "adapt", "monitor",
                 "discuss", "consensus"))
-windows <- window_hypergraph(steps, window = 3, collapse = FALSE)
+windows <- hypergraph_window(steps, window = 3, collapse = FALSE)
 plot(windows, type = "storyline", top = NULL)
 
 
 # tribunals in claims against Argentina, one column per tribunal by date
-tribunals <- group_hypergraph(icsid_tribunals, node = "arbitrator",
+tribunals <- hypergraph_membership(icsid_tribunals, node = "arbitrator",
                               hyperedge = "case")
 argentina <- hg_subset(tribunals,
                        where = list(respondent = "Argentine Republic"),
@@ -520,10 +548,10 @@ plot(argentina, type = "incidence", color_by = "economic_sector",
 
 
 # disconnected pieces are laid out separately and packed
-apart <- group_hypergraph(
+apart <- hypergraph_membership(
   data.frame(member = c("a", "b", "c", "b", "c", "d", "x", "y", "z"),
              event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e3")),
-  "member", "event"
+  node = "member", hyperedge = "event"
 )
 plot(apart, color_by = "size")
 
@@ -540,16 +568,17 @@ plot(hg, node_sizes = counts, direction = moves, transitions = moves,
      arrow_style = "outside")
 
 
-# groups of events with their trial counts: the count colours the pebbles
-# and writes a title box per group; points sized by how many trials
+# groups of events with their trial counts: named, the count colours the
+# pebbles and writes a title box per group; points sized by how many trials
 # contain each event
 members <- data.frame(
   group = c("Hint", "Hint", "Hint", "Question", "Question", "Question"),
   state = c("Wrong", "Hint", "Retry", "Wrong", "Question", "Retry"),
   trials = c(120, 120, 120, 80, 80, 80)
 )
-trial_groups <- group_hypergraph(members, node = "state", hyperedge = "group")
+trial_groups <- hypergraph_membership(members, node = "state", hyperedge = "group")
 event_trials <- data.frame(state = c("Wrong", "Hint", "Question", "Retry"),
                            trials = c(200, 120, 80, 190))
-plot(trial_groups, node_sizes = event_trials)
+plot(trial_groups, color_by = "trials", titles = "trials", unit = "trials",
+     node_sizes = event_trials)
 ```

@@ -103,7 +103,7 @@ a ggplot of the confusion table.
 
 ## Details
 
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
 counts of true against predicted labels on the test documents.
 
 ## References

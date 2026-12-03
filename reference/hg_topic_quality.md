@@ -105,7 +105,7 @@ order): `topic`, `size` (the cluster's documents; `NA` without
 `clusters`), `n_words` (top words scored), `coherence`, `exclusivity`
 (`NA` for fewer than two words, or `exclusivity = "none"`),
 `coherence_type` and `exclusivity_type`.
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots
 exclusivity against coherence with one labelled point per topic. Raises
 `hypergraphs_bad_input` for unknown node names, a malformed `words`
 table, words outside the vocabulary, topics of `words` that are not

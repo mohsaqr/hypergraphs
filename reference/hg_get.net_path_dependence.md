@@ -52,7 +52,8 @@ hg_get(
 
   Integer or `NULL`. Return only the first `top` rows, applied after any
   filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  `NULL` returns every row. An invalid `min_count`, `flips`, `sort_by`
+  or `top` raises `hypergraphs_bad_input`.
 
 ## Value
 

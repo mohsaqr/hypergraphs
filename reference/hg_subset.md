@@ -28,7 +28,7 @@ hg_subset(
 - hg:
 
   A `net_hg` (from
-  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md),
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
   [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md),
   [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
   ...).
@@ -51,7 +51,7 @@ hg_subset(
 
   Hyperedge attribute values to keep: a named vector or list, one
   element per attribute column of the edge metadata (the columns
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md)
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
   keeps because they are constant within a hyperedge), each holding the
   value or values to keep.
 
@@ -83,10 +83,9 @@ A `net_hg` whose incidence matrix is the selected sub-matrix of the
 input, sparse if the input is sparse. Edge metadata (`edge_data`),
 duplicate multiplicities (`edge_multiplicity`) and the window counts of
 a
-[`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)
-are subset alongside. The nodes the subset removes are recorded in
-`params$subset$removed`, and the labels of removed nodes are set aside
-with a `hypergraphs_dropped_documents` warning by
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+are subset alongside. The labels of removed nodes are set aside with a
+`hypergraphs_dropped_documents` warning by
 [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md),
 [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
 and the other verbs that take labels, so the table that built the
@@ -112,7 +111,7 @@ dat <- data.frame(
   event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3"),
   kind = c("x", "x", "x", "x", "x", "x", "y", "y")
 )
-hg <- group_hypergraph(dat, node = "member", hyperedge = "event")
+hg <- hypergraph_membership(dat, node = "member", hyperedge = "event")
 hg_subset(hg, edges = c("e1", "e2"))
 #> Hypergraph: 4 nodes, 2 hyperedges (sizes 3: 2)
 #> Source: group membership (node = member, hyperedge = event)

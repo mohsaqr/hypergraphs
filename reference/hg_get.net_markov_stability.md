@@ -16,6 +16,18 @@ hg_get(
   to = NULL,
   top = NULL
 )
+
+# S3 method for class 'net_markov_stability_group'
+hg_get(
+  x,
+  what = c("states", "passage_time", "stationary"),
+  ...,
+  sort_by = NULL,
+  decreasing = TRUE,
+  from = NULL,
+  to = NULL,
+  top = NULL
+)
 ```
 
 ## Arguments
@@ -23,7 +35,9 @@ hg_get(
 - x:
 
   A `net_markov_stability` object from
-  [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md).
+  [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md),
+  or the `net_markov_stability_group` it returns for a
+  `netobject_group`.
 
 - what:
 
@@ -69,7 +83,9 @@ them (probabilities rounded to 4 decimals, times to 2). For
 `what = "passage_time"`, one row per ordered pair with `from`, `to` and
 `steps`. For `what = "stationary"`, one row per state with `state`,
 `stationary` and `return_time`; the passage and stationary tables are
-unrounded.
+unrounded. For a `net_markov_stability_group`, the same table for every
+group (`from`, `to` and `sort_by` applied within each group), stacked
+with a `group` column first; `top` applies to the stacked table.
 
 ## Examples
 

@@ -34,3 +34,14 @@ plot(x, log = TRUE, ...)
 ## Value
 
 A ggplot object.
+
+## Examples
+
+``` r
+hg <- hypergraph_membership(data.frame(node = c("a", "b", "c", "a", "c", "d"),
+                                  hyperedge = c(1, 1, 1, 2, 2, 2)),
+                       node = "node", hyperedge = "hyperedge")
+plot(hg_edges(hg, what = "distribution"))
+#> `geom_path()`: Each group consists of only one observation.
+#> ℹ Do you need to adjust the group aesthetic?
+```

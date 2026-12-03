@@ -3,6 +3,10 @@
 ### Hypergraphs
 
 - [Hypergraphs](https://pak.dynasite.org/hypergraphs/articles/hypergraphs.md):
+- [Constructing
+  hypergraphs](https://pak.dynasite.org/hypergraphs/articles/hypergraph-constructions.md):
+- [Membership
+  hypergraphs](https://pak.dynasite.org/hypergraphs/articles/hypergraph-membership.md):
 
 ### Text hypergraphs
 

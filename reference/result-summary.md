@@ -1,10 +1,9 @@
 # Summaries of results
 
-[`summary()`](https://rdrr.io/r/base/summary.html) on a result returns
-every table of the result as a list of data frames, named after the
-`what` values of
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
-so `summary(x)$validation` is the same data frame as
+[`summary()`](https://rdrr.io/r/base/summary.html) on a result collects
+every table of the result, named after the `what` values of
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
+`hg_get(summary(x), what = "validation")` is the same data frame as
 `hg_get(x, what = "validation")`. Results with overall figures add them
 as further one-row or per-group tables. Tables that a particular result
 does not hold are left out. The result itself is not changed.
@@ -13,7 +12,7 @@ does not hold are left out. The result itself is not changed.
 
 ``` r
 # S3 method for class 'hypergraphs_summary'
-hg_get(x, what = names(x)[1L], ...)
+hg_get(x, what = names(x)[1L], ..., top = NULL)
 
 # S3 method for class 'hypergraphs_summary'
 print(x, n = 5L, ...)
@@ -28,6 +27,9 @@ summary(object, ...)
 summary(object, ...)
 
 # S3 method for class 'hg_communities'
+summary(object, ...)
+
+# S3 method for class 'hypergraphs_hg_comparison'
 summary(object, ...)
 
 # S3 method for class 'net_hg_mmsbm'
@@ -74,6 +76,13 @@ summary(object, ...)
 
   Unused.
 
+- top:
+
+  For
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+  on a summary: the first `top` rows of the table. `NULL` (default)
+  returns every row.
+
 - n:
 
   For [`print()`](https://rdrr.io/r/base/print.html): number of rows of
@@ -104,8 +113,9 @@ summary(object, ...)
 
 ## Value
 
-A `hypergraphs_summary`: a named list of data frames. Its print method
-shows the first rows of each.
+A `hypergraphs_summary` holding data frames, read with
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
+Its print method shows the first rows of each.
 
 ## Examples
 
@@ -134,7 +144,7 @@ fit_summary
 #> overall (1 row)
 #>  n_contexts n_flips kl_weighted entropy_drop_weighted
 #>           6       1         0.5                   0.5
-fit_summary$contexts
+hg_get(fit_summary, what = "contexts")
 #>   context count entropy_first_order entropy_order_k entropy_drop kl
 #> 1  a -> b     4                   1               0            1  1
 #> 2  x -> b     4                   1               0            1  1

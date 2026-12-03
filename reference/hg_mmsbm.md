@@ -57,8 +57,8 @@ plot(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
 
   A hypergraphs `net_hg`
   ([`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
-  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md),
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md),
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
   ...).
 
 - k:
@@ -120,7 +120,7 @@ plot(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
 
   `NULL` or positive hyperedge weights \\A_e\\, one per hyperedge or one
   recycled. `NULL` uses the window counts of a
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
   and 1 otherwise. The incidence is read as binary: the stored cell
   weights (word counts, tf-idf) do not enter the model.
 
@@ -165,7 +165,7 @@ plot(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
 
   For [`plot()`](https://rdrr.io/r/graphics/plot.default.html):
   `"membership"` (default) stacks each node's memberships in a bar,
-  nodes grouped in panels by hard community; `"affinity"` draws `w` as a
+  nodes grouped in panels by hard community; `"affinity"` plots `w` as a
   labelled tile map; `"restarts"` the log-likelihood of every start,
   shaped by convergence.
 

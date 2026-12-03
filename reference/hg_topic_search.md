@@ -46,7 +46,7 @@ plot(x, ...)
 
 - nstart:
 
-  Number of random starts (default `10`).
+  Number of random starts for each number of topics (default `1`).
 
 - n:
 
@@ -97,11 +97,13 @@ number of topics: `k`, `coherence` and `exclusivity` (means over the
 topics), `divergence` (of the kept start), `agreement` (mean agreement
 of the topics across the starts; `NA` with `nstart = 1`), `converged`
 and `frontier`. [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
-draws exclusivity against coherence, one labelled point per number of
-topics, the frontier joined by a line and drawn as filled points.
+plots exclusivity against coherence, one labelled point per number of
+topics, the frontier joined by a line and plotted as filled points.
 Conditions are those of
 [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md);
-a start that does not converge raises `hypergraphs_no_converge`.
+when the kept start of some `k` does not converge, one
+`hypergraphs_no_converge` warning names those `k`, with or without
+`parallel`.
 
 ## References
 

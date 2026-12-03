@@ -45,9 +45,13 @@ plot(x, ...)
 
   Table to return: `"medoid"` (default: one row per node with its
   community in the AMI-medoid run), `"partitions"`, `"runs"`, `"sizes"`,
-  `"ami"`, `"ari"`, `"nmi"`, or (IRMM fits only) `"weights"`. The three
-  similarity tables have one row per distinct pair of runs (`run_a`,
-  `run_b`, and the similarity), without the diagonal.
+  `"ami"`, `"ari"`, `"nmi"`, or (IRMM fits only) `"weights"`.
+  `"partitions"` has one row per node and run (`node`, `community`,
+  `run`, `seed`), `"runs"` one row per run (for Infomap `run`, `seed`,
+  `n_communities` and `codelength`), and `"sizes"` one row per community
+  of the medoid (`community`, `n_nodes`). The three similarity tables
+  have one row per distinct pair of runs (`run_a`, `run_b`, and the
+  similarity), without the diagonal.
 
 - converged:
 
@@ -73,8 +77,11 @@ plot(x, ...)
 a base data.frame. Raises `hypergraphs_bad_input` for `converged` or
 `sort_by` with a table other than `"runs"`, or `converged` with an
 Infomap fit. [`print()`](https://rdrr.io/r/base/print.html): `x`,
-invisibly. [`plot()`](https://rdrr.io/r/graphics/plot.default.html): the
-cograph plot of the projection, coloured by the medoid communities.
+invisibly. [`plot()`](https://rdrr.io/r/graphics/plot.default.html):
+`x`, invisibly, after plotting the projection in the style of
+[`plot.net_hg_pairwise()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg_pairwise.md)
+with each medoid community drawn as a shaded region around its nodes and
+a key below.
 
 ## Examples
 
@@ -83,12 +90,12 @@ dat <- data.frame(
   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
   edge = rep(paste0("e", 1:4), each = 3)
 )
-h <- group_hypergraph(dat, "member", "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 if (requireNamespace("igraph", quietly = TRUE)) {
   fit <- hg_communities(h, n_runs = 2, trials = 2, seeds = 1:2)
   hg_get(fit, what = "runs")
   hg_get(fit, what = "runs", sort_by = "n_communities", top = 1)
 }
 #>   run seed n_communities codelength
-#> 1   1    1             2   2.052397
+#> 1   1    1             2   1.584963
 ```

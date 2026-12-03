@@ -4,7 +4,7 @@ One verb, two estimators, chosen by the class of `x`:
 
 - a hypergraph (`net_hg`, e.g. from
   [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md)):
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)):
 
   eigenvector-style hypergraph centralities – clique-motif, Z- and
   H-eigenvector, EDVW PageRank, subhypergraph and Katz; see

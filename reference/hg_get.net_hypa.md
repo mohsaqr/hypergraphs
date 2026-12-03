@@ -46,7 +46,8 @@ hg_get(
   For `"anomalies"` and `"pathways"`: `"all"`, `"over"` or `"under"`.
   Default: the `type` given to
   [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
-  else `"all"`.
+  else `"all"`. Given with another table it raises
+  `hypergraphs_bad_input`.
 
 - order_by:
 
@@ -58,7 +59,8 @@ hg_get(
   [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
   else `"sig"`. For `"scores"`, `"sig"` sorts by the smaller of the two
   raw tails, `p_under` and `p_over`, so the paths that depart most from
-  the null in either direction come first.
+  the null in either direction come first. Given with
+  `what = "pathways"` it raises `hypergraphs_bad_input`.
 
 - top:
 

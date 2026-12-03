@@ -36,20 +36,23 @@ hg_get(
 - ...:
 
   For `what = "pathways"`: `min_count`, `min_prob` (drop rules below
-  this count or probability) and `order` (keep one context order).
-  Otherwise unused.
+  this count or probability) and `order` (keep one context order). Any
+  other argument, and any argument with another `what`, raises
+  `hypergraphs_bad_input`.
 
 - order_min:
 
   Integer or `NULL`. Keep only rules whose source context is at least
   this order (e.g. `2` for the genuinely higher-order rules). Only for
-  `what = "rules"`.
+  `what = "rules"`; with another `what` it raises
+  `hypergraphs_bad_input`.
 
 - sort_by:
 
   `NULL` (construction order, default), `"count"` or `"probability"` -
   sort largest first, ties broken by `from`/`to` so the order is
-  deterministic. Only for `what = "rules"`.
+  deterministic. Only for `what = "rules"`; with another `what` it
+  raises `hypergraphs_bad_input`.
 
 - top:
 

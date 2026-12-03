@@ -78,12 +78,14 @@ A base `data.frame`. For `what = "summary"`: one row with columns `n`
 (nodes compared), `agreement` (share of equal labels), `aligned` (nodes
 that stay with the majority of their `x` label in `y` – the sum of
 `overlap` over `what = "mapping"`, so a label-name-free count of how
-many nodes a re-fit keeps together) and the requested measure columns.
-For `what = "table"`: one row per label pair with columns `label_x`,
-`label_y` and `n`. For `what = "mapping"`: one row per label of `x` with
-columns `label_x`, `n` (its nodes), `label_y` (the label of `y` holding
-most of them), `overlap` (how many) and `share` (`overlap / n`), in the
-natural order of `label_x`.
+many nodes a re-fit keeps together) and the requested measure columns
+(`NA`, with a `hypergraphs_undefined_statistic` warning, when the
+labelings share a single node, since the measures compare pairs of
+nodes). For `what = "table"`: one row per label pair with columns
+`label_x`, `label_y` and `n`. For `what = "mapping"`: one row per label
+of `x` with columns `label_x`, `n` (its nodes), `label_y` (the label of
+`y` holding most of them), `overlap` (how many) and `share`
+(`overlap / n`), in the natural order of `label_x`.
 
 ## References
 

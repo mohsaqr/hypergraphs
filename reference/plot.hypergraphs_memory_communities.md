@@ -22,7 +22,7 @@
 
 - `type = "states"`:
 
-  the network of memory nodes drawn in the same way, laid out by the
+  the network of memory nodes plotted in the same way, laid out by the
   walk's transitions between them so that the nodes of a community sit
   together. Memory nodes with no flow are left out unless
   `show_zero_flow = TRUE`, and the title says how many. With more than
@@ -30,8 +30,8 @@
 
 Memory nodes with no flow (reached only by random jumps, see
 [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md))
-carry no flow of their states and are never drawn in the physical view.
-The tables returned by
+carry no flow of their states and are never plotted in the physical
+view. The tables returned by
 [`hg_get.hypergraphs_memory_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_communities.md)
 are unaffected.
 
@@ -72,7 +72,7 @@ plot(x, type = c("physical", "network", "states"), show_zero_flow = FALSE, ...)
 ## Value
 
 For `"physical"`, a ggplot object (print it to draw). For `"network"`
-and `"states"`, `x`, invisibly (cograph draws with base graphics).
+and `"states"`, `x`, invisibly (cograph plots with base graphics).
 
 ## Conditions
 

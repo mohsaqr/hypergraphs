@@ -51,7 +51,7 @@ hg_get(fit)
 #>   order log_likelihood      aic      bic df       g2   p_value p_asymptotic
 #> 1     0      -8.317766 20.63553 20.79442 NA       NA        NA           NA
 #> 2     1      -3.988984 13.97797 14.21629  4 8.317766 0.3333333   0.08060755
-#> 3     2      -3.178054 12.35611 12.59443  0 0.000000        NA           NA
+#> 3     2      -3.178054 16.35611 16.75332  0 0.000000        NA           NA
 #>   significant
 #> 1          NA
 #> 2       FALSE

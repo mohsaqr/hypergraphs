@@ -95,8 +95,9 @@ cluster of the full partition, with `k`, `cluster`, `size` (its nodes),
 labels included) and `ari` (their adjusted Rand index).
 
 Raises `hypergraphs_bad_input` for a `fraction` outside (0, 1), a
-subsample too small to hold `k` clusters, a non-positive `n_boot`, or
-`what = "clusters"` with `resample = "seeds"`.
+subsample too small to hold `k` clusters, a non-positive `n_boot`,
+`seeds` that are not two distinct finite numbers, or `what = "clusters"`
+with `resample = "seeds"`.
 
 ## Details
 
@@ -124,7 +125,12 @@ of documents may not be drawn);
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
 cannot cut a disconnected hypergraph, so that run is not scored, is
 counted in `n_failed`, and a warning of class
-`hypergraphs_hypergraph_disconnected` reports the count.
+`hypergraphs_hypergraph_disconnected` reports the count. A run whose
+Laplacian spectrum ties at `k` (see
+[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md))
+is scored, and one warning of class `hypergraphs_tied_spectrum` names
+the values of `k` and the number of runs at which the full hypergraph or
+a subsample tied.
 
 The `eigengap` column is the gap \\\lambda\_{k+1} - \lambda_k\\ between
 consecutive eigenvalues of the full hypergraph's Laplacian (the `gap`

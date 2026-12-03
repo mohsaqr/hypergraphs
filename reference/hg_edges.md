@@ -36,7 +36,7 @@ hg_edges(
   [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
   [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md),
   any hypergraphs `net_hg`, or a
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md).
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 - what:
 
@@ -83,12 +83,12 @@ other hyperedges sharing at least `s` vertices) and `n_neighbors`
 per distinct observed value of `measure`, ascending, with columns
 `value`, `n`, `proportion` and `ccdf` — the complementary cumulative
 distribution \\P(X \ge value)\\, so the first row's `ccdf` is always 1;
-its [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+its [`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
 CCDF. With `what = "summary"`, one row with `n_edges`, `mean`, `sd`,
 `min`, `q25`, `median`, `q75` and `max`. Several `s` values add an `s`
 column; temporal input adds a leading `time` column, and the summary is
 then a `hypergraphs_series` whose
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws each
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots each
 statistic against time.
 
 ## References

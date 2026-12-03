@@ -47,7 +47,8 @@ hg_community_quality(
 
 ## Value
 
-A one-row data frame.
+A one-row data frame with `coverage`, `weighted_coverage`,
+`performance`, `modularity`, `conductance` and `n_communities`.
 
 ## References
 
@@ -71,7 +72,7 @@ meetings <- data.frame(
   meeting = c("m1", "m1", "m1", "m2", "m2", "m2", "m3", "m3", "m3",
               "m4", "m4")
 )
-hg <- group_hypergraph(meetings, node = "member", hyperedge = "meeting")
+hg <- hypergraph_membership(meetings, node = "member", hyperedge = "meeting")
 groups <- c(a = "A", b = "A", c = "A", x = "B", y = "B", z = "B")
 hg_community_quality(hg, groups)
 #>    coverage weighted_coverage performance modularity conductance n_communities

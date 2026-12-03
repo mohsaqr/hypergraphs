@@ -22,7 +22,8 @@ A numeric matrix with 165 rows (rownames = `covid_abstracts$doc`) and
 
 Computed from
 [covid_abstracts](https://pak.dynasite.org/hypergraphs/reference/covid_abstracts.md)
-with `sbert::encode()`.
+with
+[`sbert::encode()`](https://sonsoles.me/sbert/reference/encode.html).
 
 ## Examples
 

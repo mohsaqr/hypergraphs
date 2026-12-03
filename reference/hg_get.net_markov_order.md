@@ -27,9 +27,8 @@ hg_get(x, what = c("orders", "null"), ..., top = NULL)
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer or `NULL`. Return only the first `top` rows. Default `NULL`
+  returns every row.
 
 ## Value
 
@@ -50,7 +49,7 @@ hg_get(fit)
 #>   order log_likelihood      aic      bic df        g2    p_value p_asymptotic
 #> 1     0     -12.136851 28.27370 29.24352 NA        NA         NA           NA
 #> 2     1      -5.156818 16.31364 17.76836  4 13.862944 0.04761905  0.007745578
-#> 3     2      -2.302585 10.60517 12.05989  1  5.545177 0.52380952  0.018531678
+#> 3     2      -2.302585 14.60517 17.02970  1  5.545177 0.52380952  0.018531678
 #>   significant
 #> 1          NA
 #> 2        TRUE

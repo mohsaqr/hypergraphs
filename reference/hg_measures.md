@@ -1,16 +1,12 @@
 # Structural measures for a hypergraph
 
-Computes a comprehensive structural-statistics suite for a
-[net_hg](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md):
-node-level, hyperedge-level, and global measures. All measures are
-derived in a few BLAS calls on the incidence matrix.
+Node, hyperedge and whole-hypergraph measures of a
+[net_hg](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md),
+read from its incidence matrix. `what` selects the table.
 
 ## Usage
 
 ``` r
-# S3 method for class 'net_hg_measures'
-print(x, ...)
-
 hg_measures(
   hg,
   what = c("nodes", "edges", "overlap", "summary", "distribution", "components"),
@@ -19,14 +15,6 @@ hg_measures(
 ```
 
 ## Arguments
-
-- x:
-
-  A `hg_measures` object.
-
-- ...:
-
-  Additional arguments (ignored).
 
 - hg:
 
@@ -39,14 +27,16 @@ hg_measures(
   Which table: `"nodes"` (default; one row per node with `hyperdegree`,
   `strength`, `max_edge_size` and `n_neighbors`, the distinct nodes it
   shares a hyperedge with), `"edges"` (one row per hyperedge with its
-  `size`), `"overlap"` (one row per hyperedge pair with `overlap`,
-  `overlap_coefficient`, `jaccard`), `"summary"` (one row per scalar
-  measure), `"distribution"` (the empirical distribution of `measure`,
-  as a `hypergraphs_distribution` table whose
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
-  CCDF), or `"components"` (one row per connected component through
-  shared hyperedges, with its `n_nodes`, `n_edges`, `share` of nodes and
-  `diameter`).
+  `size`), `"overlap"` (one row per pair of hyperedges, `edge_1` and
+  `edge_2`, with `overlap`, `overlap_coefficient` and `jaccard`),
+  `"summary"` (one row per scalar `measure` with its `value`: `n_nodes`,
+  `n_hyperedges`, `density`, `avg_edge_size` and
+  `pairwise_participation`), `"distribution"` (the empirical
+  distribution of `measure`, as a `hypergraphs_distribution` table whose
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows the
+  complementary cumulative distribution), or `"components"` (one row per
+  connected component through shared hyperedges, with its `n_nodes`,
+  `n_edges`, `share` of nodes and `diameter`).
 
 - measure:
 
@@ -55,31 +45,20 @@ hg_measures(
 
 ## Value
 
-The input `x` invisibly.
-
 A base `data.frame`, one row per node, edge, edge pair, measure,
 distinct value, or component according to `what`.
 
 ## Details
 
-`what =` selects which table is returned, as a tidy data.frame.
+Let \\B = (b\_{ij})\\ be the binary incidence matrix, with \\b\_{ij} =
+1\\ when node \\i\\ is in hyperedge \\j\\. The hyperdegree of a node is
+its row sum, and the size of a hyperedge is its column sum. The overlap
+of hyperedges \\i\\ and \\j\\ is the \\(i, j)\\ entry of \\B^\top B\\;
+the overlap coefficient divides it by the smaller of the two sizes, and
+the Jaccard index by the size of their union.
 
-All measures are computed via standard matrix operations on the binary
-incidence \\B = (b\_{ij})\\ where \\b\_{ij} = 1\\ iff node \\i\\ is in
-hyperedge \\j\\:
-
-- `hyperdegree = rowSums(B)`, `edge_sizes = colSums(B)`
-
-- `co_degree = tcrossprod(B)` (with zero diagonal)
-
-- `edge_pairwise_overlap = crossprod(B)` (with zero diagonal)
-
-- `overlap_coefficient[i, j] = overlap[i, j] / min(edge_sizes[i], edge_sizes[j])`
-
-- `jaccard[i, j] = overlap[i, j] / (edge_sizes[i] + edge_sizes[j] - overlap[i, j])`
-
-Empty hypergraph (`n_hyperedges == 0`) returns trivial zeros and empty
-matrices.
+A hypergraph with no hyperedges gives zero measures and tables with no
+rows.
 
 ## References
 
@@ -93,8 +72,8 @@ and generative models of real-world hypergraphs. arXiv:2006.07060.
 
 ## See also
 
-[`network_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md),
-[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md),
+[`hypergraph_cliques()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md),
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
 [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
 
 ## Examples

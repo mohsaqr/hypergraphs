@@ -1,29 +1,35 @@
 # Hypergraphs
 
-Higher-order network models extend pairwise networks in two directions.
-One represents interactions among groups of nodes with hypergraphs and
-simplicial complexes; the other represents memory in paths. This
-document covers hypergraphs. A hypergraph consists of a set of nodes and
-a set of hyperedges, and a hyperedge is a subset of the nodes of any
-size. An edge of a network is the special case of a hyperedge with two
-nodes. A hypergraph is represented by its incidence matrix, which has
-one row per node, one column per hyperedge, and an entry of one where
-the node belongs to the hyperedge. The projection of a hypergraph to a
-network replaces each hyperedge by the pairs of its nodes, and different
-hypergraphs can have the same projection. Measures computed from the
-incidence matrix keep the information that the projection loses.
+Hypergraphs extend ordinary networks by allowing edges to connect more
+than two nodes. These edges, called hyperedges, can represent
+interactions or associations involving an entire group. Hyperedges can
+differ in size, allowing pairs and larger groups to be represented
+within the same hypergraph.
+
+For example, consider a scientific article written by three researchers.
+A coauthorship network represents the article by connecting each pair of
+authors, producing three edges. A hypergraph represents the article by
+one hyperedge containing all three authors. An article with four authors
+forms a hyperedge containing four nodes. Each hyperedge therefore
+identifies the complete authorship group associated with an article.
+
+This tutorial uses an event log from an AI tutoring system. Event types
+are nodes, and each trial forms a hyperedge containing the distinct
+event types recorded within it. The analysis examines which events occur
+together within trials, how frequently they participate, and how they
+form communities. The examples introduce hypergraph construction,
+structural measures, centrality, clustering, and comparison with
+randomised hypergraphs using the `hypergraphs` R package.
 
 ## Data
 
-The examples use `tutoring_events`, a data frame in long format with one
-row per event, from 13,309 problem steps that learners worked through
-with an AI tutor. A step begins with the task, the learner attempts an
-answer, and the answer is correct or incorrect. After an incorrect
-answer the tutor responds with guidance, a question, an order, a
-refutation, a prompt to reflect or comfort, and the learner reattempts
-or gives up. A step ends with `Completed` after a correct answer and
-with `Stopped` when it ends without one. A trial is the part of a step
-between two answers.
+The examples use `tutoring_events`, an event log containing 13,309
+problem steps completed or discontinued by learners working with an AI
+tutor. Each row records one event. A step begins with a task and can
+include an initial answer, tutor feedback, and further attempts. The
+events `Completed` and `Stopped` identify the recorded outcomes. A trial
+is one attempt and its associated events within a step; the supplied
+`trial` identifier defines its boundaries.
 
 ``` r
 
@@ -44,16 +50,20 @@ head(tutoring_events, 12)
 #> 12    2 00002.2        7 Reattempt   stopped
 ```
 
-The data contain 20,626 trials and 15 distinct events.
+There are 20,626 trials and 15 event types. The event types, rather than
+individual event occurrences, will be the nodes of the hypergraph.
 
 ## Hypergraphs from observed groups
 
-When group membership is observed, each group is a hyperedge. In an
-event log, the events of a session form such a group, and a trial is a
-session in this sense. In
+Begin by specifying the observational unit. Here, each trial is an
+observed group, and its distinct event types form a hyperedge. In
 [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md),
-`action` names the column of the events and `session` the column of the
-trials, and the events of each trial become one hyperedge.
+`action = "event"` identifies the event-type column and
+`session = "trial"` identifies the grouping column. The resulting object
+retains one hyperedge per trial, including trials with identical
+membership. This representation records which event types occurred
+together; it does not retain their order or repeated occurrences within
+a trial.
 
 ``` r
 
@@ -75,23 +85,37 @@ trial_hg
 #> ... 20616 more rows
 ```
 
-Most trials contain 4 events, and the largest contain 6. Many trials
-contain the same events: the 20,626 trials hold 56 distinct sets. A
-hypergraph whose hyperedges repeat is plotted as its distinct sets.
+The most common hyperedge size is 4 distinct event types, and the
+largest is 6. The 20,626 trials contain 56 distinct member sets. The
+argument `top` controls how many sets are displayed: a whole number,
+such as `top = 4`, selects that many most frequent sets; a fraction,
+such as `top = 0.95`, selects the most frequent sets whose cumulative
+counts cover at least 95% of trials. The set that crosses the threshold
+is included in full, so coverage can exceed the requested share. Use
+`top = Inf` to retain every set. The object `trial_hg` retains every
+trial for the subsequent analyses.
 
 ``` r
 
-plot(trial_hg)
+trial_preview <- hypergraph(tutoring_events, action = "event",
+                            session = "trial", top = 0.95)
+plot(trial_preview) +
+  ggplot2::guides(size = ggplot2::guide_legend(nrow = 2))
 ```
 
-![](hypergraphs_files/figure-html/trials-plot-1.png)
+![The most frequent event sets covering at least 95 percent of trials,
+with shared events appearing in overlapping
+regions](hypergraphs_files/figure-html/trials-plot-1.png)
 
-Each set is plotted as a hull coloured by its number of trials, and each
-event as a circle whose area is the number of trials that contain it.
-Most of the sets are rare and overlap the frequent ones. The minimum
-support of frequent-set mining keeps the sets that occur in at least a
-given share of the trials. With `min_share = 0.01`, the sets of at least
-1% of the trials are kept.
+The 16 retained sets account for 95.17% of trials. Each enclosed region
+contains the event types in one set, and overlapping regions indicate
+shared event types. Colour indicates set frequency, and node size
+summarises event participation.
+
+A minimum support threshold selects sets by their individual
+frequencies. Here, support is the proportion of trials with exactly the
+same event set. With `min_share = 0.01`, a set is retained when it
+accounts for at least 1% of trials.
 
 ``` r
 
@@ -132,11 +156,16 @@ plot(common_trials)
 
 ![](hypergraphs_files/figure-html/common-trials-plot-1.png)
 
-The 14 sets cover 93% of the trials. The sets of a stopped step, with
-`Comfort`, `GiveUp` and `Stopped`, lie apart from the sets of the first
-trial and the reattempts.
+The 14 retained sets account for 93% of trials. The set containing
+`Comfort`, `GiveUp`, and `Stopped` describes a recorded termination
+pattern. Its position in the figure summarises shared membership;
+distances between plotted regions are not estimates of differences in
+learning outcomes.
 
-The degree of an event is the number of hyperedges that contain it.
+Read the node table with
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
+In this trial-level representation, the degree of an event type is the
+number of trials containing it.
 
 ``` r
 
@@ -162,10 +191,10 @@ trial_nodes
 
 ## Frequent sets
 
-Most trials fall into a few of the 56 sets. Counting the sets and
-keeping the most frequent ones as hyperedges summarises the data by its
-common combinations. With `top = 8`, the eight most frequent sets are
-kept.
+An alternative summary retains a fixed number of frequent event sets.
+The following call selects the eight sets with the largest counts. This
+changes the unit represented by a hyperedge from an individual trial to
+a distinct event set, with its frequency stored as an attribute.
 
 ``` r
 
@@ -193,11 +222,12 @@ trial_set_table
 #> 8 Completed + Correct + Guidance + Question + Reattempt    5   638 0.03093183
 ```
 
-The eight sets account for 81% of the trials. The most frequent set,
-Attempt + Completed + Correct + Task, is a step completed on its first
-trial. The next are a first trial with an incorrect answer, a correct
-first trial that opens with `Begin`, and reattempts after guidance or a
-question, which are correct or incorrect.
+These eight sets account for 81% of trials. The most frequent set is
+Attempt + Completed + Correct + Task, which contains the events
+associated with a correct initial response. Other retained sets include
+incorrect responses and reattempts following tutor feedback. These
+labels describe co-occurrence within trials; the event order must be
+examined in the original log.
 
 ``` r
 
@@ -206,9 +236,11 @@ plot(trial_sets)
 
 ![](hypergraphs_files/figure-html/sets-plot-1.png)
 
-With `group`, the sets are counted separately within each value of a
-comparison variable. The `outcome` column records whether a step is
-completed with a correct answer or stopped without one.
+To compare outcomes, count sets separately within each value of
+`outcome`. The argument `group = "outcome"` performs this comparison,
+and `top = 6` retains the six most frequent sets in each group. The
+outcome is defined for the complete problem step, so trials preceding
+its termination are grouped by that final outcome.
 
 ``` r
 
@@ -258,22 +290,22 @@ plot(outcome_sets, group = "stopped")
 
 ![](hypergraphs_files/figure-html/sets-stopped-plot-1.png)
 
-The frequent trials of completed steps are correct first trials,
-incorrect first trials and correct reattempts after guidance or a
-question. The frequent trials of stopped steps are incorrect first
-trials and incorrect reattempts after a question, guidance or an order.
-In the set `Comfort + GiveUp + Stopped` the tutor comforts the learner,
-the learner gives up and the step ends without a correct answer.
+Compare the two tables and plots to identify event combinations that are
+frequent within completed and stopped steps. The set
+`Comfort + GiveUp + Stopped`, for example, occurs in stopped steps and
+contains a tutor response, learner withdrawal, and termination.
+Differences between the groups are descriptive associations. They do not
+establish an effect of a particular tutor response on completion.
 
 ## Hypergraphs from sequences
 
-When only the order of events is recorded, hyperedges are formed from
-windows of consecutive events in the sequence of events of each step.
-Each window of `window` events is reduced to the set of its distinct
-events, and identical sets are merged into one hyperedge whose weight is
-the number of windows that produced it. The argument `action` names the
-column of the events, `actor` the column of the steps and `time` the
-column that orders the events.
+A window-based representation uses local sequence positions as its
+observational units. The following call forms overlapping windows of
+three events within each problem step. `action` identifies event types,
+`actor` identifies the independent sequences, and `time` specifies their
+ordering. Each window contributes its distinct event types. Windows with
+identical membership are combined, and their count is retained as a
+hyperedge weight.
 
 ``` r
 
@@ -314,13 +346,11 @@ plot(window_hg)
 
 ![](hypergraphs_files/figure-html/window-plot-1.png)
 
-The 57,738 windows give 103 distinct hyperedges. A window with a
-repeated event contains fewer distinct events than its length, so some
-hyperedges have two nodes or one. With `min_weight`, only hyperedges
-produced by at least that many windows are kept, and
-[`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md)
-with `size = 3` keeps the windows of three distinct events and drops the
-events left in none.
+The 57,738 windows produce 103 distinct member sets. A three-position
+window can contain fewer than three event types when an event repeats.
+The next example uses `min_weight = 2000` to retain recurrent sets and
+`hg_subset(size = 3)` to select sets with three distinct event types.
+Nodes without a retained membership are removed by the subset operation.
 
 ``` r
 
@@ -349,16 +379,19 @@ plot(frequent_windows)
 
 ![](hypergraphs_files/figure-html/window-frequent-plot-1.png)
 
-Each hull is a window of three events, coloured by the number of windows
-that contain exactly these events. Windows span the boundaries between
-trials, and the window length is set by the analyst. The remaining
-sections use the trials, which the data record.
+The regions now represent recurring sets of three distinct events.
+Window boundaries are determined by the chosen length and sequence unit.
+Because the sequence unit is a problem step, a window can cross a trial
+boundary within that step. The remaining sections use observed trials so
+that their measures refer to the same grouping throughout.
 
 ## Projection to a network
 
-The projection of a hypergraph is the network in which two nodes are
-joined when they belong to a common hyperedge, with a weight equal to
-the number of such hyperedges.
+The clique projection connects two event types when they occur in at
+least one common trial. For the binary incidence used here, the
+projected edge weight equals the number of shared trials. Weighted
+incidence has a different interpretation, so the weighting convention
+should always be specified when reporting a projection.
 
 ``` r
 
@@ -383,18 +416,18 @@ plot(trial_network)
 
 ![](hypergraphs_files/figure-html/project-plot-1.png)
 
-Each edge joins two events with a width that grows with the number of
-trials that contain both. The widest edges join `Task`, `Attempt`,
-`Correct` and `Completed`, which occur together in most first trials,
-and the edges of `Comfort`, `GiveUp` and `Stopped` are thin. The network
-records how often two events occur in the same trial and leaves out
-which other events occur with them.
+Edge width increases with the number of trials containing both events.
+The strong connections among `Task`, `Attempt`, `Correct`, and
+`Completed` reflect their frequent joint occurrence. The projection
+summarises pairwise counts, but it cannot identify which additional
+event types accompanied each pair in a particular trial.
 
-A hypergraph can also be inferred from a network by taking every clique,
-a set of nodes that are all joined to each other, as a hyperedge. With
-`include_pairwise = FALSE` the cliques of three or more nodes are kept,
-and `max_size` is the size of the largest clique kept, here the size of
-the largest trial.
+A network can also generate a hypergraph through its cliques. A clique
+is a set of nodes in which every pair is connected. The next call
+promotes cliques of three to six nodes to hyperedges. These are
+candidate groups defined by pairwise connectivity; they need not
+correspond to observed trials. `include_pairwise = FALSE` excludes
+size-two hyperedges.
 
 ``` r
 
@@ -423,21 +456,26 @@ plot(clique_hg)
 
 ![](hypergraphs_files/figure-html/project-back-plot-1.png)
 
-The network has 68 pairs, and its cliques of three to 6 events give 401
-hyperedges. The trials contain 54 distinct sets of three or more events,
-and 54 of them are among the cliques. The other 347 cliques are sets
-whose pairs each occur in some trial while the whole set occurs in none.
-Identifying the observed groups among the cliques requires the
-hypergraph. The cliques cover the events so densely that their hulls
-hide one another in the plot.
+The projected network has 68 connected pairs and 401 cliques of sizes
+three to 6. The trial data contain 54 distinct sets of at least three
+event types, of which 54 are recovered among these cliques. A further
+347 cliques have no matching observed set. A clique without an exact
+observed match can be contained in a larger observed set or can combine
+pairwise connections from different trials. Pairwise connectivity
+therefore does not establish that a clique occurred as a complete trial
+event set. The dense overlap of regions also limits the value of this
+plot as a display of individual cliques.
 
 ## Node measures
 
-Node measures of a hypergraph are computed from its incidence matrix.
-The hyperdegree of a node is the number of hyperedges that contain it,
-its strength is the sum of the sizes of those hyperedges, and its number
-of neighbours is the number of other nodes that share a hyperedge with
-it.
+The incidence matrix has one row per event type and one column per
+trial. A cell is one when the event type occurs in the trial and zero
+otherwise. From this matrix,
+[`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
+reports the hyperdegree (number of incident trials), strength (sum of
+the sizes of incident trials), and number of neighbours (distinct other
+event types sharing a trial). The strength definition is specific to
+this structural summary and should not be confused with event frequency.
 
 ``` r
 
@@ -469,61 +507,61 @@ trial_summary
 #> 5 pairwise_participation 6.476190e-01
 ```
 
-`Attempt` belongs to the first trial of every step, `Task` to that trial
-and to some reattempts, and `Correct` and `Completed` to the trial that
-ends every completed step, so these events have the highest hyperdegree.
-Hyperdegree and the number of neighbours describe different aspects of
-position. `Attempt` belongs to 13,309 trials and shares them with 5
-other events, and `Task` shares a trial with every other event. The
-pairwise participation is the share of pairs of nodes that belong to at
-least one common hyperedge. It is 0.65, so 35% of the pairs of events
-never occur in the same trial.
+`Attempt` occurs in 13,309 trials and shares those trials with 5 other
+event types. Hyperdegree measures participation across trials, whereas
+neighbour count measures the range of co-occurring events. Pairwise
+participation is the proportion of all event-type pairs observed
+together at least once. Its value is 0.65, meaning that 35% of possible
+pairs never share a trial.
 
 ## Centrality
 
-An eigenvector centrality gives a node a score that depends on the
-scores of the nodes it shares hyperedges with. The clique centrality is
-the eigenvector centrality of the projection. The Z and H centralities
-score a node by the product of the scores of the other members of each
-of its hyperedges. In the H centrality the score of the node itself is
-raised to the power k - 1, where k is the size of the largest hyperedge,
-and the scores are more even.
+Clique-motif eigenvector centrality assigns larger scores to event types
+connected to other high-scoring event types. It is computed from the
+binary-membership clique projection, whose weights count shared
+hyperedges (Benson 2019). Use `sort_by = "clique"` to inspect the
+ranking.
 
 ``` r
 
-event_centrality <- hg_centrality(trial_hg, sort_by = "H")
-#> Warning: Z-eigenvector centrality did not converge in 1000 iterations (L1
-#> change > 1e-08); returning the last iterate.
+event_centrality <- hg_centrality(trial_hg, sort_by = "clique")
 event_centrality
-#>         node       clique            Z         H
-#> 1       Task 0.4894640054 5.449472e-01 0.3479110
-#> 2    Attempt 0.4836827761 5.465657e-01 0.3474610
-#> 3  Incorrect 0.1376653411 3.935385e-01 0.3400583
-#> 4    Correct 0.4779506444 3.473878e-01 0.3071417
-#> 5  Completed 0.4772478186 3.480787e-01 0.3068320
-#> 6  Reattempt 0.1246067692 4.254999e-03 0.2921017
-#> 7   Guidance 0.0750977253 1.026613e-03 0.2579205
-#> 8   Question 0.0717345377 8.695176e-04 0.2544459
-#> 9      Begin 0.1555411439 8.699988e-02 0.2194756
-#> 10     Order 0.0267973779 1.707115e-04 0.1979402
-#> 11    GiveUp 0.0006139705 0.000000e+00 0.1875582
-#> 12   Stopped 0.0001368497 0.000000e+00 0.1865088
-#> 13   Comfort 0.0005712919 0.000000e+00 0.1783542
-#> 14   Reflect 0.0050667426 1.637261e-04 0.1764803
-#> 15    Refute 0.0084861320 3.265331e-06 0.1313363
+#>         node       clique
+#> 1       Task 0.4894640054
+#> 2    Attempt 0.4836827761
+#> 3    Correct 0.4779506444
+#> 4  Completed 0.4772478186
+#> 5      Begin 0.1555411439
+#> 6  Incorrect 0.1376653411
+#> 7  Reattempt 0.1246067692
+#> 8   Guidance 0.0750977253
+#> 9   Question 0.0717345377
+#> 10     Order 0.0267973779
+#> 11    Refute 0.0084861320
+#> 12   Reflect 0.0050667426
+#> 13    GiveUp 0.0006139705
+#> 14   Comfort 0.0005712919
+#> 15   Stopped 0.0001368497
 ```
 
-The clique centrality is highest for the events of a correct first
-trial, `Task`, `Attempt`, `Correct` and `Completed`, which occur
-together in most steps. The Z and H centralities rank `Incorrect` third.
-An incorrect first trial contains `Incorrect` with `Task` and `Attempt`,
-the two highest-scoring events, and the product of their scores raises
-the score of `Incorrect`.
+The high-ranking event types include `Task`, `Attempt`, `Correct`, and
+`Completed`. Their scores reflect both frequent participation and their
+connections to other high-scoring events. Centrality describes
+structural position in this representation; it is not a measure of
+instructional effectiveness.
 
-PageRank on a hypergraph is the stationary distribution of a random walk
-that moves from a node to a hyperedge that contains it and from the
-hyperedge to one of its members, with a fixed probability of restarting
-at a random node.
+Benson’s (2019) Z and H centralities use products of the scores of other
+members of a hyperedge. Their definitions require a uniform hypergraph,
+with a common size for all non-singleton hyperedges. The trial
+hypergraph has mixed sizes, so these two methods cannot be applied to it
+directly. Clique centrality and PageRank accept mixed hyperedge sizes.
+
+Hypergraph PageRank describes a random walk with two stages: choose an
+incident hyperedge, then choose a node within it. Edge and incidence
+weights determine these probabilities. With the default damping factor
+of 0.85, the walker follows this transition with probability 0.85 and
+restarts uniformly with probability 0.15. The stationary probabilities
+form a ranking of the nodes (Chitra and Raphael 2019).
 
 ``` r
 
@@ -547,18 +585,22 @@ event_pagerank
 #> 15    Refute 0.01561799
 ```
 
-`Comfort`, `GiveUp` and `Stopped` occur mostly together in the last
-trial of a stopped step, so a walk that reaches one of them moves among
-the three for several moves before it leaves. They rank seventh to ninth
-by PageRank and close to zero by the clique and Z centralities.
+Compare the PageRank and clique rankings for `Comfort`, `GiveUp`, and
+`Stopped`. Their close co-occurrence creates a small region in which the
+random walk can remain for several transitions. PageRank and clique
+centrality weight this structure differently, so agreement between their
+rankings should be examined rather than assumed.
 
 ## Communities and clusters
 
-A community is a set of nodes that share more hyperedges with each other
-than with the rest of the hypergraph. The communities of the events are
-found with the map equation from 20 random starts, and the partition
-reported is the medoid, the partition that agrees most with the other
-19.
+Community detection partitions nodes according to an optimisation
+criterion. The default
+[`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+applies Infomap to the association projection and minimises the
+description length of a random walk. The following call uses 20 seeds
+and reports the medoid partition: the run with the greatest total
+adjusted mutual information with the other runs. This selects a
+representative result from the ensemble.
 
 ``` r
 
@@ -579,9 +621,11 @@ event_communities
 #> ... 5 more rows
 ```
 
-Spectral clustering divides the nodes into `k` clusters by the
-eigenvectors of the hypergraph Laplacian. Its final k-means step starts
-from random centres, which `seed` fixes.
+Spectral clustering instead embeds nodes in eigenvectors of the
+normalised hypergraph Laplacian and partitions the embedding by k-means.
+The analyst specifies `k`, here three clusters. The seed makes the
+random initialisation of k-means reproducible; it does not establish
+that three clusters are the appropriate resolution.
 
 ``` r
 
@@ -605,13 +649,13 @@ event_clusters
 #> 15      Task Cluster 1
 ```
 
-The clusters are the end of a stopped step (Comfort, GiveUp and
-Stopped), the events of a correct first trial (Attempt, Begin,
-Completed, Correct and Task), and the incorrect answers, the reattempts
-and the moves of the tutor (Guidance, Incorrect, Order, Question,
-Reattempt, Reflect and Refute). The adjusted Rand index measures the
-agreement between two partitions of the same nodes, corrected for
-chance.
+The three clusters group the events associated with termination
+(Comfort, GiveUp and Stopped), completion (Attempt, Begin, Completed,
+Correct and Task), and tutor feedback or reattempts (Guidance,
+Incorrect, Order, Question, Reattempt, Reflect and Refute). Compare
+these groups with the Infomap partition using the adjusted Rand index.
+This index equals one for identical partitions and has an expected value
+near zero under its chance model; it can also be negative.
 
 ``` r
 
@@ -628,19 +672,19 @@ partition_table
 #> 3       2 Cluster 2 3
 ```
 
-The map equation separates the end of a stopped step from the other
-events. Spectral clustering divides the other events into those of a
-correct first trial and those of the reattempts. The adjusted Rand index
-between the two partitions is 0.40.
+The adjusted Rand index between the two fitted partitions is 0.40. Use
+the cross-tabulation to identify event groups that remain together or
+are divided differently under the two objectives.
 
 ## Null models
 
-A structural pattern is assessed against random hypergraphs that keep
-the size of every hyperedge and the degree of every node. Such
-hypergraphs are generated by repeated swaps of members between pairs of
-hyperedges, and the observed value of a statistic is compared with its
-distribution over the random hypergraphs. The comparison is made on the
-trials of the stopped steps.
+To assess a structural statistic, specify a reference distribution. The
+swap null model used here preserves each node’s hyperdegree and each
+hyperedge’s size while changing their memberships. It generates
+successive randomised incidence matrices through checkerboard swaps. The
+example uses trials from stopped steps and compares their pairwise
+participation, mean Jaccard overlap, and number of repeated event sets
+with this null distribution.
 
 ``` r
 
@@ -653,41 +697,63 @@ plot(stopped_hg)
 
 ``` r
 
-stopped_null <- hg_null_test(stopped_hg, n = 99, seed = 1,
+stopped_null <- hg_null_test(stopped_hg, n = 19, seed = 1,
                           statistic = c("pairwise_participation",
                                         "avg_jaccard", "repeated_edges"))
 stopped_null
 #>                statistic     observed    null_mean      null_lo      null_hi
-#> 1 pairwise_participation    0.5824176    0.9661450    0.9450549    0.9890110
-#> 2            avg_jaccard    0.3553698    0.3094343    0.3089911    0.3099125
-#> 3         repeated_edges 3398.0000000 3003.7575758 2992.4500000 3015.0000000
+#> 1 pairwise_participation    0.5824176    0.9624060    0.9450549    0.9780220
+#> 2            avg_jaccard    0.3553698    0.3093801    0.3091157    0.3097607
+#> 3         repeated_edges 3398.0000000 3002.1052632 2989.4500000 3013.0000000
 #>           z p_value  n method
-#> 1 -32.46831    0.01 99   swap
-#> 2 186.22152    0.01 99   swap
-#> 3  63.61230    0.01 99   swap
+#> 1 -32.29846    0.05 19   swap
+#> 2 236.11857    0.05 19   swap
+#> 3  61.01571    0.05 19   swap
 ```
 
-In the random hypergraphs 96.6% of the pairs of events occur together in
-some trial, against 58% in the data. About 3,004 trials repeat the set
-of an earlier trial, against 3,398 in the data, and the mean Jaccard
-index between two trials is 0.31, against 0.36. The trials of stopped
-steps repeat a small number of sets, and each set keeps together events
-that the random hypergraphs spread over many trials. The p-value of 0.01
-is the smallest attainable with 99 random hypergraphs. The observed
-pairwise participation lies 32 standard deviations below the mean of the
-random hypergraphs, and the number of repeated trials 64 standard
-deviations above it.
+Observed pairwise participation is 58%, compared with a null mean of
+96.2%. There are 3,398 repeated trial sets, compared with a null mean of
+3,002. Mean Jaccard overlap is 0.36 in the data and 0.31 under the null.
+These comparisons quantify structure beyond the preserved degrees and
+hyperedge sizes. They remain conditional on this particular
+randomisation model.
+
+Only 19 draws are used to keep this example short. The smallest
+attainable Monte Carlo p-value is 1/20 = 0.05; the reported value for
+pairwise participation is 0.05. A larger number of draws, such as 999 or
+more, is needed to estimate smaller tail probabilities. The standardised
+deviations are -32.3 for pairwise participation and 61 for repeated
+sets. These z-scores summarise distance from the null mean and do not
+assume that the null distribution is normal.
 
 ## Other higher-order structures
 
-A corpus of documents forms a hypergraph in which each document is a
-hyperedge over its words, built with
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md).
-Memory networks are estimated from paths with
-[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md), and
-simplicial complexes, in which every subset of a relation is also a
-relation, are built with
-[`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md).
-The help page
+The package also supports related representations.
+[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
+constructs relations between documents and words.
+[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)
+estimates memory networks in which transition probabilities can depend
+on previous states.
+[`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
+constructs complexes that include every subset of each simplex. These
+representations encode different assumptions about the observations. See
 [`?hypergraphs`](https://pak.dynasite.org/hypergraphs/reference/hypergraphs-package.md)
-lists the functions of each family.
+for their definitions and entry points.
+
+## References
+
+Benson, A. R. (2019). Three hypergraph eigenvector centralities. *SIAM
+Journal on Mathematics of Data Science*, 1(2), 293–312.
+<https://doi.org/10.1137/18M1203031>
+
+Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
+edge-dependent vertex weights. *Proceedings of ICML*, PMLR 97,
+1172–1181. <https://proceedings.mlr.press/v97/chitra19a.html>
+
+Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
+random walks, Laplacians, and clustering. *Proceedings of CIKM*,
+495–504. <https://doi.org/10.1145/3340531.3412034>
+
+Zhou, D., Huang, J., & Schölkopf, B. (2006). Learning with hypergraphs:
+Clustering, classification, and embedding. *Advances in Neural
+Information Processing Systems*, 19, 1601–1608.

@@ -63,7 +63,8 @@ hg_get(
 
 - ...:
 
-  Ignored.
+  Must be empty: an argument this method does not take raises
+  `hypergraphs_bad_input`.
 
 - community:
 

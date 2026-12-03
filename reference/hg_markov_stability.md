@@ -41,11 +41,13 @@ hg_markov_stability(
 
 ## Value
 
-A `net_markov_stability` object. Read it with
+A `net_markov_stability` object (a `net_markov_stability_group` for a
+`netobject_group`, one analysis per group). Read it with
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
 one row per state (`what = "states"`, the default), the mean
 first-passage times (`"passage_time"`) or the stationary distribution
-(`"stationary"`).
+(`"stationary"`); for a group, the same tables stacked with a `group`
+column first.
 
 ## Conditions
 
@@ -53,7 +55,8 @@ The quantities are defined only for an irreducible chain, one in which
 every state can reach every other. A chain that is not irreducible (a
 transient or absorbing state, or several closed classes, as a pruned
 higher-order network can have) raises `hypergraphs_not_ergodic`, a
-`hypergraphs_bad_input`, naming those states.
+`hypergraphs_bad_input`, naming those states (and, for a
+`netobject_group`, the group).
 
 ## References
 

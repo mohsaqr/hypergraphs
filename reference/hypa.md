@@ -37,7 +37,15 @@ hypa(x, ...)
 
 ## Value
 
-See the methods.
+For a `net_hg`, a base `data.frame` with one row per scored node pair,
+its observed and expected co-occurrence and the over- and
+under-representation p-values (see
+[`hypa.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/hypa.net_hg.md)).
+For sequences, a `net_hypa` object whose tables, the anomalous paths and
+every scored path, are read with
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+(see
+[`hypa.default()`](https://pak.dynasite.org/hypergraphs/reference/hypa.default.md)).
 
 ## References
 

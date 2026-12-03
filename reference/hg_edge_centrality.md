@@ -29,7 +29,7 @@ hg_edge_centrality(
 - hg:
 
   A static `net_hg` or a
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md).
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 - s:
 
@@ -79,10 +79,10 @@ Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
 ## Examples
 
 ``` r
-h <- group_hypergraph(
+h <- hypergraph_membership(
   data.frame(member = c("a", "b", "c", "b", "c", "d"),
              event = rep(c("e1", "e2"), each = 3)),
-  "member", "event"
+  node = "member", hyperedge = "event"
 )
 hg_edge_centrality(h, s = 1)
 #>   edge s     measure value

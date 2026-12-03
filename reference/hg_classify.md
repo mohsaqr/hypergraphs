@@ -1,14 +1,13 @@
 # Transductive label spreading on a hypergraph
 
 Semi-supervised classification of hypergraph nodes by the regularization
-framework of Zhou et al. (2006): given labels for a subset of nodes, the
+framework of Zhou et al. (2007): given labels for a subset of nodes, the
 scores `F = (1 - xi) * (I - xi * S)^{-1} Y` spread the labels over the
 hypergraph, where `S = I - L` is the normalized similarity operator of
 the chosen Laplacian and `Y` is the label indicator matrix. Each node is
-assigned the class with the highest score. This is the non-neural
-ancestor of hypergraph-attention text classifiers: with documents as
-hyperedges over words (or vice versa) it classifies unlabeled nodes from
-a handful of labeled ones.
+assigned the class with the highest score. With documents as hyperedges
+over words, or words as hyperedges over documents, it classifies
+unlabeled nodes from a few labeled ones.
 
 ## Usage
 
@@ -57,7 +56,7 @@ hg_classify(
 - normalization:
 
   Decision rule for turning spread scores into predictions: `"none"`
-  (default, the raw Zhou 2006 argmax) or `"class_mass"` (class-mass
+  (default, the raw Zhou 2007 argmax) or `"class_mass"` (class-mass
   normalization, Zhu et al. 2003). Use `"class_mass"` when the labeled
   seeds are class-imbalanced – the raw rule can collapse every
   prediction onto the majority class.
@@ -91,7 +90,7 @@ The result is one row per node with its given and predicted label.
 
 ## References
 
-Zhou, D., Huang, J., & Scholkopf, B. (2006). Learning with hypergraphs:
+Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
 Clustering, classification, and embedding. *NeurIPS 19*.
 [doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)
 

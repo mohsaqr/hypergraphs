@@ -45,7 +45,7 @@ hg_modularity(
 
   Positive hyperedge weights (one per hyperedge, or one value recycled).
   `NULL` uses the window counts of a
-  [`window_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/window_hypergraph.md),
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
   else unit weights.
 
 - what:
@@ -63,9 +63,9 @@ For `what = "communities"`: one row per community with `community`,
 `n_nodes`, `volume` (summed weighted degree), `edge_contribution`,
 `degree_tax` and `modularity`, sorted by decreasing `modularity`. Raises
 `hypergraphs_bad_input` for a non-`net_hg` input, a partition that
-misses a node, has `NA` labels or conflicting repeated nodes, or a
-hypergraph with no non-empty hyperedge; invalid `edge_weights` fail the
-shared weight check.
+misses a node, has `NA` labels or conflicting repeated nodes, a
+hypergraph with no non-empty hyperedge, or `edge_weights` that are not
+positive finite numbers of length one or one per hyperedge.
 
 ## Details
 
@@ -106,7 +106,7 @@ dat <- data.frame(
              "c", "x"),
   edge = c(rep(paste0("e", 1:4), each = 3), "e5", "e5")
 )
-h <- group_hypergraph(dat, "member", "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 split <- data.frame(node = c("a", "b", "c", "x", "y", "z"),
                     community = c(1, 1, 1, 2, 2, 2))
 hg_modularity(h, split)

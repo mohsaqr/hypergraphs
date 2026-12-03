@@ -8,9 +8,10 @@ the multiplicative updates that minimise the generalised
 Kullback-Leibler divergence (Lee & Seung 1999, 2001). With this
 divergence the fit is the maximum-likelihood solution of probabilistic
 latent semantic analysis (Hofmann 1999; Gaussier & Goutte 2005): the
-normalised rows of \\W\\ are the documents' topic shares \\P(z \mid d)\\
-and the normalised rows of \\H\\ the topics' word probabilities \\P(w
-\mid z)\\. LDA is the same model with Dirichlet priors on these
+rows of \\W\\, multiplied by each topic's total word mass \\\sum_w
+H\_{zw}\\ and then normalised, are the documents' topic shares \\P(z
+\mid d)\\. The normalised rows of \\H\\ are the topics' word
+probabilities \\P(w \mid z)\\. LDA adds Dirichlet priors on these
 distributions.
 
 ## Usage
@@ -113,8 +114,9 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 
 - topic:
 
-  For `what = "shares"` and `"words"`: keep only these topics (labels
-  such as `"Topic 3"`).
+  For `what = "shares"`, `"words"` and `"prevalence"`: keep only these
+  topics (labels such as `"Topic 3"`); any other `what` raises
+  `hypergraphs_bad_input`.
 
 - group:
 
@@ -183,9 +185,12 @@ a high `agreement`.
 
 A text hypergraph from
 [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-is factorized on its word counts, whatever its node orientation and
-incidence weighting; any other hypergraph on its incidence, with its
-nodes as documents and its hyperedges as words.
+is factorized on its document-word counts, whatever its node orientation
+and incidence weighting; a sentence hypergraph's sentence counts are
+summed to its documents. Window and kNN text hypergraphs keep no
+document-word counts and raise `hypergraphs_bad_input`. Any other
+hypergraph is factorized on its incidence, with its nodes as documents
+and its hyperedges as words.
 
 ## Conditions
 

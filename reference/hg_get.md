@@ -1,12 +1,10 @@
 # Read a table from any hypergraphs object
 
-`hg_get()` is the single reader of the package. Every object a
-constructor or a verb returns – a hypergraph, a memory network, a
-simplicial complex, an inference or a community result – hands over its
-tables through `hg_get()`, never through `$`. `what =` selects the
-table; `what = NULL` (the default) returns the object's primary table.
-Filters, orderings and `top =` are named arguments of the method for
-that class.
+`hg_get()` reads the tables of every object the package returns: a
+hypergraph, a memory network, a simplicial complex, an inference result
+or a community result. `what` selects the table, and `what = NULL` (the
+default) returns the object's primary table. Filters, orderings and
+`top` are named arguments of the method for the object's class.
 
 ## Usage
 
@@ -54,48 +52,88 @@ naming the class.
 
 ## Tables by class
 
+The first table listed is the default.
+
 - `net_hg` (hypergraphs):
 
-  `"edges"` (default), `"nodes"`, `"memberships"`, `"sets"`,
-  `"state_counts"`, `"edge_data"`; see
+  `"edges"`, `"nodes"`, `"memberships"`, `"sets"`, `"state_counts"`,
+  `"edge_data"`; see
   [`hg_get.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_hg.md).
 
 - `text_hypergraph`:
 
-  `"weights"` (default), `"documents"`, `"vocabulary"`, `"sentences"`;
-  see
+  `"weights"`, `"documents"`, `"vocabulary"`, `"sentences"`; see
   [`hg_get.text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.text_hypergraph.md).
 
 - `net_temporal_hypergraph`:
 
-  `"memberships"` (default), `"edges"`, `"nodes"`.
+  `"memberships"`, `"edges"`, `"nodes"`.
+
+- `net_hg_pairwise`
+  ([`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)):
+
+  `"edges"`, `"nodes"`.
+
+- `net_hg_topics`
+  ([`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)):
+
+  `"topics"`, `"shares"`, `"words"`, `"documents"`, `"restarts"`,
+  `"prevalence"`.
+
+- `net_hg_mmsbm`
+  ([`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)):
+
+  `"membership"`, `"nodes"`, `"affinity"`, `"restarts"`.
+
+- `hg_classification`
+  ([`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
+  with `holdout`):
+
+  `"predictions"`, `"accuracy"`, `"classes"`, `"confusion"`.
+
+- `hg_communities`
+  ([`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+  on a hypergraph):
+
+  `"medoid"`, `"partitions"`, `"runs"`, `"sizes"`, `"ami"`, `"ari"`,
+  `"nmi"`, `"weights"`; see
+  [`hg_get.hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hg_communities.md).
+
+- `hypergraphs_community_comparison`
+  ([`hg_compare_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)):
+
+  `"summary"`, `"similarity"`, `"sizes"`, `"quality"`.
+
+- `hypergraphs_motifs`
+  ([`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)):
+
+  `"test"`, `"draws"`.
 
 - `net_hon`
   ([`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)):
 
-  `"rules"` (default), `"nodes"`, `"pathways"`.
+  `"rules"`, `"nodes"`, `"pathways"`.
 
 - `net_honem`
   ([`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md)):
 
-  `"embeddings"` (default), `"variance"`.
+  `"embeddings"`, `"variance"`.
 
 - `net_hypa`
   ([`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
   sequences):
 
-  `"anomalies"` (default), `"scores"`, `"over"`, `"under"`,
-  `"pathways"`.
+  `"anomalies"`, `"scores"`, `"over"`, `"under"`, `"pathways"`.
 
 - `net_mogen`
   ([`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)):
 
-  `"orders"` (default), `"transitions"`, `"paths"`, `"pathways"`.
+  `"orders"`, `"transitions"`, `"paths"`, `"pathways"`.
 
-- `net_markov_order`
+- `net_markov_order` and `net_markov_order_group`
   ([`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md)):
 
-  `"orders"` (default), `"null"`.
+  `"orders"`, `"null"`.
 
 - `net_path_dependence`
   ([`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md)):
@@ -105,7 +143,7 @@ naming the class.
 - `net_markov_stability`
   ([`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md)):
 
-  `"states"` (default), `"passage_time"`, `"stationary"`.
+  `"states"`, `"passage_time"`, `"stationary"`.
 
 - `hypergraphs_bootstrap`
   ([`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)):
@@ -115,51 +153,44 @@ naming the class.
 - `hypergraphs_comparison`
   ([`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)):
 
-  `"edges"`.
+  `"edges"`, `"global"`.
 
 - `hypergraphs_memory_communities`
   ([`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
   on a memory network):
 
-  `"states"` (default), `"physical"`, `"modules"`, `"codelength"`,
-  `"trials"`.
+  `"states"`, `"physical"`, `"modules"`, `"trials"`, `"first_order"`,
+  `"codelength"`.
+
+- `hypergraphs_summary`
+  ([`summary()`](https://rdrr.io/r/base/summary.html) of a result):
+
+  one table per part of the summary, named as printed.
 
 - `simplicial_complex`
   ([`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)):
 
-  `"simplices"` (default), `"f_vector"`, `"degree"`.
+  `"simplices"`, `"f_vector"`, `"betti"`, `"degree"`, `"validation"`.
 
 - `q_analysis`
   ([`hg_qanalysis()`](https://pak.dynasite.org/hypergraphs/reference/hg_qanalysis.md)):
 
-  `"q_levels"` (default), `"nodes"`.
+  `"q_levels"`, `"nodes"`.
 
 - `persistent_homology`
   ([`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)):
 
-  `"persistence"` (default), `"betti"`.
+  `"persistence"`, `"betti"`.
 
 - `persistence_landscape`
   ([`hg_landscape()`](https://pak.dynasite.org/hypergraphs/reference/hg_landscape.md)):
 
   `"landscape"`.
 
-- `hg_communities`
-  ([`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  on a hypergraph):
-
-  see
-  [`hg_get.hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hg_communities.md).
-
-- `hypergraphs_community_comparison`, `hypergraphs_motifs`,
-  `net_hg_mmsbm`:
-
-  see their methods.
-
 ## Examples
 
 ``` r
-hg <- window_hypergraph(list(s1 = c("a", "b", "a", "c")), window = 2L)
+hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 hg_get(hg)
 #>   hyperedge size members weight
 #> 1        h1    2    a, b      2

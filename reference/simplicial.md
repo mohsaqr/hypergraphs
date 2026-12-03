@@ -1,6 +1,7 @@
-# Simplicial complex from sequences, a network or a memory network
+# Simplicial complex from a hypergraph, sequences, a network or a memory network
 
-Builds a simplicial complex: the sets of actions that occur together in
+Builds a simplicial complex: the hyperedges of a hypergraph
+(`type = "hypergraph"`), the sets of actions that occur together in
 windows of consecutive actions (`type = "window"`), every clique of a
 thresholded weighted network (`type = "clique"`), every higher-order
 pathway of a memory network (`type = "pathway"`), or the Vietoris-Rips
@@ -57,7 +58,10 @@ print(x, n = 10L, ...)
 
 - x:
 
-  Sequences for `type = "window"`, in any form described in
+  A hypergraph from
+  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+  for `type = "hypergraph"`; sequences for `type = "window"`, in any
+  form described in
   [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md);
   a square weighted matrix, a network object carrying one (`netobject`,
   `tna`) or sequences for `type = "clique"`; a memory network
@@ -75,7 +79,7 @@ print(x, n = 10L, ...)
 - type:
 
   For [`plot()`](https://rdrr.io/r/graphics/plot.default.html):
-  `"simplices"` (default) draws the maximal simplices; `"summary"` draws
+  `"simplices"` (default) plots the maximal simplices; `"summary"` plots
   the face counts, the Betti numbers and the simplicial degree.
   `dismantled` and `top` apply to `"simplices"` only.
 
@@ -105,8 +109,9 @@ print(x, n = 10L, ...)
 
 - verify:
 
-  Logical. Check a clique complex on construction (see Details). Default
-  `TRUE`; set `FALSE` to skip the check on very large complexes.
+  Logical. Check a clique complex on construction (see Details); for a
+  hypergraph closure only the Euler-Poincare identity is checked.
+  Default `TRUE`; set `FALSE` to skip the check on very large complexes.
 
 - direction:
 
@@ -122,8 +127,9 @@ print(x, n = 10L, ...)
 - min_count:
 
   For `type = "window"`: the number of windows in which a set of actions
-  must occur to become a simplex. Default `1`. Not used with
-  `validate = TRUE`.
+  must occur to become a simplex. Not used with `validate = TRUE`. For
+  `type = "hypergraph"`: the number of hyperedges that must hold a set
+  of nodes for it to become a simplex. Default `1`.
 
 - validate:
 
@@ -164,7 +170,11 @@ print(x, n = 10L, ...)
 - ...:
 
   For `type = "pathway"` on a network object: arguments passed to the
-  memory-network builder.
+  memory-network builder. An argument the chosen `type` does not read
+  (for example `validate` for a clique complex, `threshold` for a window
+  complex, or `alpha` without `validate = TRUE`) raises
+  `hypergraphs_bad_input` rather than being ignored. A weight or
+  distance matrix with missing values is refused the same way.
 
 - y:
 
@@ -173,14 +183,14 @@ print(x, n = 10L, ...)
 - dismantled:
 
   For [`plot()`](https://rdrr.io/r/graphics/plot.default.html): `TRUE`
-  draws each maximal simplex in its own panel; `FALSE` (default) draws
+  plots each maximal simplex in its own panel; `FALSE` (default) plots
   them together on one layout.
 
 - top:
 
   For [`plot()`](https://rdrr.io/r/graphics/plot.default.html): the
   number of maximal simplices to draw, in the order described under
-  Value. `NULL` (default) draws all of them.
+  Value. `NULL` (default) plots all of them.
 
 - n:
 
@@ -196,7 +206,7 @@ validated window complex, one row per tested set of actions
 (`"validation"`), and the Betti numbers (`"betti"`, with rational
 coefficients as in
 [`hg_betti()`](https://pak.dynasite.org/hypergraphs/reference/hg_betti.md)).
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
 maximal simplices, those no larger simplex contains, as regions around
 their nodes
 ([`cograph::plot_simplicial()`](https://sonsoles.me/cograph/reference/plot_simplicial.html);
@@ -205,7 +215,7 @@ among simplices of one size, the largest validation z-score first for a
 validated window complex, the most frequent first for a window complex,
 the closest first for a Vietoris-Rips complex, and by node names
 otherwise. With `type = "summary"`,
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
 summary of the complex instead: the face counts by dimension, the Betti
 numbers, the simplicial degree of each node and its degree by dimension.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns the
@@ -220,6 +230,21 @@ in a sequence (Ding et al. 2020). The distinct actions of each window
 form a set; a set observed in at least `min_count` windows becomes a
 simplex, together with all its subsets. A window of `window` actions
 yields simplices of dimension at most `window - 1`.
+
+`type = "hypergraph"`, the default for a hypergraph, is the simplicial
+closure of its hyperedges (Battiston et al. 2020): each distinct set of
+nodes held by a hyperedge becomes a simplex together with all its
+subsets, so the complex contains a set of nodes only when some hyperedge
+holds it. A clique complex of the pairwise network of the same
+hypergraph also fills in sets whose pairs all occur but which no
+hyperedge holds. The count of a set is the number of hyperedges holding
+exactly that set (for a
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
+its number of windows), and a set is kept when its count reaches
+`min_count`. As for a window complex, the count of a simplex is the
+largest count of a kept set that contains it, and
+[`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
+reads the count filtration of these values.
 
 With `validate = TRUE` a window complex needs no count threshold. A set
 of actions becomes a simplex when it occurs in more windows than a null

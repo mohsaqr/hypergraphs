@@ -2,7 +2,9 @@
 
 Fits Markov chains of every order from 0 to `max_order` as layers of one
 multi-order model (higher-order De Bruijn graphs) and selects the order
-that best balances fit and parsimony.
+that best balances fit and parsimony. This is the multi-order model of
+Scholtes (2017), pathpy's `MultiOrderModel`; the generative model of
+Gote et al. (2023) also adds start and end states, which this does not.
 
 ## Usage
 
@@ -41,7 +43,8 @@ mogen(
 
 - lrt_alpha:
 
-  Significance level of the likelihood-ratio test. Default `0.01`.
+  Significance level of the likelihood-ratio test, strictly between 0
+  and 1. Default `0.01`.
 
 - action, actor, time, session, time_threshold, timezone:
 
@@ -81,10 +84,10 @@ seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 mg <- mogen(seqs, max_order = 2)
 hg_get(mg)
-#>   order log_likelihood      aic      bic df layer_df optimal
-#> 1     0     -37.457050 82.91410 87.62631  4        4   FALSE
-#> 2     1     -12.712215 35.42443 41.31470  5        1   FALSE
-#> 3     2      -7.167038 24.33408 30.22434  5        0    TRUE
+#>   order log_likelihood      aic      bic df layer_df    p_value optimal
+#> 1     0     -37.457050 82.91410 87.62631  4        4         NA   FALSE
+#> 2     1     -12.712215 35.42443 41.31470  5        1         NA   FALSE
+#> 3     2      -7.167038 28.33408 36.58045  7        2 0.00390625    TRUE
 hg_get(mg, what = "paths", k = 3)
 #>   k        path count proportion
 #> 1 3 a -> b -> c     4      0.250

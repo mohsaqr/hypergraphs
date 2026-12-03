@@ -2,7 +2,7 @@
 
 Computes one or more published local clustering coefficients for every
 node of a
-[net_hg](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md).
+[net_hg](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md).
 Each variant is named after its definition:
 
 ## Usage
@@ -22,8 +22,8 @@ hg_transitivity(
 - hg:
 
   A hypergraphs `net_hg`
-  ([`network_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/network_hypergraph.md),
-  [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/group_hypergraph.md),
+  ([`hypergraph_cliques()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md),
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
   [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
   ...), dense or sparse.
 
@@ -156,7 +156,7 @@ groups <- data.frame(
   member = c("a", "b", "c", "a", "d", "b", "d", "c", "d", "e"),
   group  = c("g1", "g1", "g1", "g2", "g2", "g3", "g3", "g4", "g4", "g4")
 )
-hg <- group_hypergraph(groups, node = "member", hyperedge = "group")
+hg <- hypergraph_membership(groups, node = "member", hyperedge = "group")
 hg_transitivity(hg, type = c("projection", "extra_overlap"))
 #>   node projection extra_overlap
 #> 1    a  1.0000000     1.0000000

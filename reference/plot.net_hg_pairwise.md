@@ -3,17 +3,21 @@
 Plots the network returned by
 [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
 with
-[`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html):
-a circle layout, which keeps every label apart however strongly the
-events are tied, edges whose width grows with the square root of their
-weight, and nodes whose area grows with their strength, the sum of the
-weights of their edges.
+[`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
+in the hypergraphs theme for pairwise networks: the nodes on an oval,
+opaque pale blue (Okabe-Ito sky blue mixed with white) with a faint
+border and their names inside with a white halo, and grey edges whose
+width grows with the square root of their weight. The nodes are ordered
+around the oval by their angle in a two-dimensional classical scaling
+(Gower 1966) of the distances \\1 / \sqrt{w / \max w}\\, so nodes that
+share many hyperedges sit close together and few thick edges cross the
+oval.
 
 ## Usage
 
 ``` r
 # S3 method for class 'net_hg_pairwise'
-plot(x, ...)
+plot(x, overlay = FALSE, top = 4L, ...)
 ```
 
 ## Arguments
@@ -23,16 +27,38 @@ plot(x, ...)
   A `net_hg_pairwise` from
   [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
 
+- overlay:
+
+  Logical. Draw the most frequent sets of the hypergraph over the
+  network. Default `FALSE`.
+
+- top:
+
+  With `overlay = TRUE`, the number of sets drawn, most frequent first.
+  Default `4`.
+
 - ...:
 
   Arguments passed to
   [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
-  (e.g. `layout`, `seed`, `minimum`, `node_fill`); they override the
-  defaults set here.
+  (e.g. `layout`, `node_fill`, `edge_color`); they override the theme.
 
 ## Value
 
 `x`, invisibly. cograph plots with base graphics.
+
+## Details
+
+With `overlay = TRUE` the most frequent sets of nodes of the hypergraph
+are drawn over the network as shaded regions
+([`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html)),
+with a key giving the number of hyperedges that hold exactly each set.
+
+## References
+
+Gower, J. C. (1966). Some distance properties of latent root and vector
+methods used in multivariate analysis. *Biometrika*, 53(3-4), 325-338.
+[doi:10.1093/biomet/53.3-4.325](https://doi.org/10.1093/biomet/53.3-4.325)
 
 ## Examples
 

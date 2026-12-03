@@ -9,7 +9,10 @@ confidence interval for its conditional probability and a *support* -
 the fraction of replicates in which the rule's context is extracted as a
 rule at all. Support close to 1 for a higher-order context means the
 order elevation is stable under resampling, not an artifact of the
-particular sample; first-order contexts have support 1 by construction.
+particular sample. A first-order context is a rule in every replicate
+that observes it, so its support falls below 1 only when some replicates
+draw no sequence that reaches it (the same replicates are missing from
+its `n_boot_used`).
 
 ## Usage
 
@@ -47,7 +50,9 @@ hg_bootstrap(
   result is a `hypergraphs_bootstrap_group` (one bootstrap per group;
   [`summary()`](https://rdrr.io/r/base/summary.html) and
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  stack them with a `group` column).
+  stack them with a `group` column). The estimation and long-format
+  arguments are then the model's, and passing any of them raises
+  `hypergraphs_bad_input`.
 
 - n_boot:
 
@@ -81,18 +86,18 @@ hg_bootstrap(
 
 - seed:
 
-  Optional integer seed.
+  Optional integer seed. The caller's random-number stream is restored
+  on exit.
 
 ## Value
 
-An object of class `hypergraphs_bootstrap`: a list with `edges` (the
-tidy inference table, one row per rule edge of the observed network:
-`from`, `to`, `order`, `count`, `probability`, `ci_lower`, `ci_upper`,
-`support`, `n_boot_used`), `n_boot`, `level`, `max_order`, `min_freq`,
-`n_trajectories`, and `seed`. Has `print`, `summary` and `plot` methods;
+An object of class `hypergraphs_bootstrap` with `print`, `summary` and
+`plot` methods.
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns the inference table (optionally filtered with `min_support =` or
-restricted with `order_min =`).
+returns its inference table, one row per rule edge of the observed
+network, with `from`, `to`, `order`, `count`, `probability`, `ci_lower`,
+`ci_upper`, `support` and `n_boot_used`; `min_support =` filters it and
+`order_min =` restricts it to higher orders.
 
 ## Details
 

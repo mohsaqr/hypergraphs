@@ -29,6 +29,9 @@ hg_motifs(
 hg_get(x, what = c("test", "draws"), ...)
 
 # S3 method for class 'hypergraphs_motifs'
+print(x, n = 10L, ...)
+
+# S3 method for class 'hypergraphs_motifs'
 plot(x, motif = c("Y", "T", "O"), ...)
 ```
 
@@ -37,16 +40,20 @@ plot(x, motif = c("Y", "T", "O"), ...)
 - hg:
 
   A 3-uniform `net_hg` or a
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md).
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 - n:
 
-  Number of configuration-model draws. The paper uses 1000.
+  Number of configuration-model draws. The paper uses 1000. For
+  [`print()`](https://rdrr.io/r/base/print.html): the number of rows of
+  the test table shown (default `10`).
 
 - seed:
 
-  Optional reproducibility seed; the caller's RNG state is restored on
-  exit.
+  `NULL` (default: the current random stream) or one whole number for
+  the null draws; the caller's RNG state is restored on exit. A temporal
+  input seeds snapshot `i` with `seed + i - 1`. Any other value raises
+  `hypergraphs_bad_input`.
 
 - what:
 
@@ -55,7 +62,8 @@ plot(x, motif = c("Y", "T", "O"), ...)
 
 - alternative:
 
-  Empirical permutation-test direction.
+  Direction of the empirical permutation test: `"two_sided"` (default),
+  `"greater"` or `"less"`.
 
 - start, end, step, window, at:
 
@@ -98,6 +106,8 @@ For
 the test table (`what = "test"`) or every null count (`what = "draws"`,
 columns `run`, `motif`, `count`) as a plain data.frame.
 
+For [`print()`](https://rdrr.io/r/base/print.html), `x`, invisibly.
+
 For `plot`, a ggplot object: the null distribution of the motif count as
 a histogram with the observed count as a vertical line and the z-score
 annotated (the paper's Figure 7).
@@ -115,7 +125,7 @@ Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
 dat <- data.frame(
   member = c(1, 2, 3, 1, 2, 4), edge = rep(c("e1", "e2"), each = 3)
 )
-h <- group_hypergraph(dat, "member", "edge")
+h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 hg_motifs(h, what = "counts")
 #>   motif count
 #> 1     Y     1

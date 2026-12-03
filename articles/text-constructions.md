@@ -1,26 +1,26 @@
 # Constructions of a text hypergraph
 
-A text hypergraph relates the words and the documents of a corpus. Its
-construction decides what a hyperedge is. A hyperedge can be a document,
-which binds the words it contains, or a word, which binds the documents
-that contain it. It can be a sentence, which binds the words used
-together in one statement, or a short window of consecutive words, which
-binds words that stand next to each other. It can also be a
-neighbourhood in a space of sentence embeddings, which binds documents
-of similar meaning whatever their words. Each construction relates
-different units, so the central words and the groups of documents found
-in a corpus depend on it.
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-builds all of them with `construction = "bag"`, `"window"`, `"sentence"`
-or `"knn"`. This document builds each construction first on three short
-documents, where every hyperedge can be seen, and then on a corpus of
-165 abstracts, where the constructions give different results.
+A text hypergraph is defined by both its node types and the relation
+represented by a hyperedge. A document can link its words, a word can
+link the documents containing it, and a sentence or token window can
+link words within a smaller textual unit. An alternative uses document
+embeddings to define groups of nearby documents. These constructions
+encode different relations and can therefore produce different measures
+and partitions.
+
+This tutorial compares the four constructions available through
+[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md):
+`"bag"`, `"window"`, `"sentence"`, and `"knn"`. Three short documents
+first illustrate their memberships. A corpus of 165 abstracts then shows
+how the representation affects word centrality and document clustering.
 
 ## Three documents
 
-The three documents below share some of their words. Stop words such as
-“the” and “of” are removed with
-[`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md).
+The three documents share several terms. Removing the common words
+listed by
+[`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md)
+makes their retained memberships easier to inspect. This preprocessing
+is applied before the hyperedges are formed.
 
 ``` r
 
@@ -34,11 +34,11 @@ stops <- stop_words_en()
 
 ### Bag of words
 
-The bag construction relates each document to the words it contains, and
-it ignores their order. With `nodes = "word"`, the words are the nodes
-and each document is a hyperedge over its words. The orientation follows
-the setting of Ding et al. (2020), in which a hyperedge holds the words
-of a text.
+The bag-of-words construction discards word order and records word
+counts within documents. With `nodes = "word"`, words are nodes and each
+document is a hyperedge containing its retained words. This orientation
+is used for document-level word hypergraphs such as those considered by
+Ding et al. (2020).
 
 ``` r
 
@@ -60,7 +60,7 @@ bag_word
 #> ... 9 more rows
 ```
 
-The figure plots each document as a region around its words.
+Each enclosed region represents the retained words of one document.
 
 ``` r
 
@@ -70,18 +70,18 @@ plot(bag_word)
 ![Three documents plotted as hyperedges over their
 words](text-constructions_files/figure-html/bag-word-plot-1.png)
 
-The three regions overlap where documents share words. students lies in
-all three documents, and feedback, needs, online and teachers lie in
-two. The other words belong to one document each.
+The regions overlap at shared words. students occurs in all three
+documents, and feedback, needs, online and teachers occurs in two. Each
+remaining word belongs to one document. The figure displays membership,
+while the incidence weights retain repeated word counts.
 
-With `nodes = "doc"`, the default, the orientation reverses. The
-documents are the nodes, and each word is a hyperedge over the documents
-that contain it. This orientation suits the clustering and
-classification of documents (Hayashi et al. 2020). Its incidence matrix
-is the transpose of the incidence matrix above, so the two hypergraphs
-are duals of each other (Berge 1989), and
+With `nodes = "doc"`, documents become nodes and each word becomes a
+hyperedge containing its documents. This orientation is used for
+document clustering and classification (Hayashi et al. 2020). Its
+weighted incidence matrix is the transpose of the word-oriented matrix.
+The two hypergraphs are therefore dual representations (Berge 1989), and
 [`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md)
-turns one into the other.
+converts between them.
 
 ``` r
 
@@ -103,16 +103,16 @@ dual_hypergraph(bag_doc)
 #> ... 9 more rows
 ```
 
-The dual of the document-oriented hypergraph has the 13 words as nodes
-and the 3 documents as hyperedges, the same hypergraph as `bag_word`.
+The dual has 13 word nodes and 3 document hyperedges. Its incidence
+matches `bag_word`, which was constructed directly in that orientation.
 
-The incidence weight of a word in a document is its count by default.
-With `weight = "tfidf"`, the count is multiplied by the inverse document
-frequency `log((1 + N) / (1 + df)) + 1`, where N is the number of
-documents and df the number that contain the word (Manning et al. 2008).
-A word in every document keeps its count, and a word in fewer documents
-gains weight. The vocabulary table holds the count, the document
-frequency and the inverse document frequency of each word.
+The default incidence weight is a within-document count. With
+`weight = "tfidf"`, that count is multiplied by the smoothed inverse
+document frequency `log((1 + N) / (1 + df)) + 1`, where `N` is the
+number of retained documents and `df` is the number containing the word.
+A word in every document has multiplier one; less widely distributed
+words have larger multipliers. This convention should be stated when
+comparing tf-idf representations across software.
 
 ``` r
 
@@ -135,19 +135,21 @@ hg_get(bag_tfidf, what = "vocabulary")
 #> 13      value     1        1 1.693147
 ```
 
-A word in all three documents has an inverse document frequency of 1,
-and a word in one document has 1.69.
+For this corpus, the inverse-document-frequency multiplier is 1 for a
+word in all three documents and 1.69 for a word in one document. The
+vocabulary table reports the counts, document frequencies, and
+multipliers used in the construction.
 
 ### Windows of words
 
-The window construction keeps the order of the words. It slides a window
-of `window` tokens over each document and makes a hyperedge of the
-distinct words in each window (Ding et al. 2020). A window never crosses
-from one document into the next, and windows with the same words form
-one hyperedge whose weight is the number of such windows. With
-`window_mode = "sliding"`, the default, the window moves one token at a
-time. With `window_mode = "tumbling"`, it moves a whole window at a
-time, so the windows do not overlap.
+The window construction forms a hyperedge from the distinct words in
+each run of consecutive retained tokens. Window positions remain within
+individual documents. Sliding windows advance by one token; tumbling
+windows advance by the window length and can include a shorter final
+segment. Identical member sets are combined. Their incidence weights
+summarise how often the retained set occurs across windows. This defines
+local co-occurrence after preprocessing, rather than preserving the
+complete sequence within a hyperedge.
 
 ``` r
 
@@ -170,7 +172,8 @@ tumbling
 #> ... 10 more rows
 ```
 
-The figure plots each window as a region with its words and its count.
+The plot displays each distinct window set as an enclosed region and
+shows its frequency.
 
 ``` r
 
@@ -180,21 +183,22 @@ plot(tumbling)
 ![Tumbling windows of three words plotted as
 hyperedges](text-constructions_files/figure-html/window-plot-1.png)
 
-Each document has seven tokens after the stop words are removed, so it
-gives two windows of three tokens and a last window of one. The last
-windows of the second and third documents hold only `feedback`, so they
-form one hyperedge with a count of 2. Words that stand far apart in a
-document share no window, so `lessons` is linked to no other word. The
-sliding windows of the same size give 13 distinct hyperedges against 8
-tumbling ones, because every run of three consecutive words becomes a
-window.
+After stop-word removal, each document contains seven tokens. With
+tumbling windows of length three, it contributes two full windows and
+one single-token segment. The last segments of the second and third
+documents both contain `feedback` and are combined with count two. The
+word `lessons` has no other word in its segment. Sliding windows produce
+13 distinct sets, compared with 8 for tumbling windows. The difference
+reflects the change in window positions.
 
 ### Sentences
 
-The sentence construction makes a hyperedge of each sentence, the
-construction of HyperGAT (Ding et al. 2020). A document is split at `.`,
-`!`, `?` and `;`, and the weight of a word in a sentence is its count
-there. Two words are related when they occur in the same sentence.
+The sentence construction creates one hyperedge per nonempty sentence
+segment. This implementation splits text at `.`, `!`, `?`, and `;`, then
+records within-segment word counts. It is a punctuation-based
+approximation to sentence boundaries, so abbreviations and other special
+cases may require preprocessing. Sentence hypergraphs are one of the
+constructions used by Ding et al. (2020).
 
 ``` r
 
@@ -210,8 +214,9 @@ hg_get(sentences, what = "sentences")
 #> 6 distance#2 distance        2        3
 ```
 
-The table has one row for each sentence, with its document, its position
-in the document and its number of tokens.
+The sentence table identifies each segment’s document, position, and
+retained token count. Inspecting it helps verify that the segmentation
+matches the intended textual units.
 
 ``` r
 
@@ -221,37 +226,36 @@ plot(sentences)
 ![Six sentences plotted as hyperedges over their
 words](text-constructions_files/figure-html/sentence-plot-1.png)
 
-The six sentences split each document in two. `teachers` and `prepare`
-share a sentence, and `teachers` and `feedback` share a document without
-sharing a sentence. The bag construction relates the second pair and the
-sentence construction does not.
+The example produces six sentence segments. `teachers` and `prepare`
+share a segment, whereas `teachers` and `feedback` share a document but
+not a segment. The sentence construction therefore imposes a more local
+co-occurrence relation than the bag-of-words construction.
 
-### Neighbourhoods of meaning
+### Nearest neighbours in an embedding space
 
-The kNN construction uses no words. It places each document at a point
-in the space of a sentence embedding, where documents with similar
-meaning lie close together, and makes one hyperedge for each document
-from the document and its `k` nearest neighbours by cosine similarity.
-Hypergraph neural networks build hyperedges from feature space in this
-way (Feng et al. 2019). The construction needs embeddings, which the
-corpus below provides.
+The k-nearest-neighbour construction uses document embeddings as its
+input. It forms one hyperedge per document, containing that document and
+its `k` nearest neighbours by cosine similarity. The resulting relations
+depend on the encoder and neighbourhood size; cosine proximity is an
+operational measure of similarity, not a direct measurement of meaning.
+Feature-based hyperedge construction is also used in hypergraph neural
+networks (Feng et al. 2019). The corpus below provides precomputed
+embeddings.
 
 ## The corpus
 
-`covid_abstracts` holds 165 abstracts of research on education during
-COVID-19, and `covid_embeddings` their embeddings from the
-`all-MiniLM-L6-v2` model, 384 numbers for each abstract.
+`covid_abstracts` contains 165 research abstracts about COVID-19 and
+education. `covid_embeddings` contains their aligned `all-MiniLM-L6-v2`
+embeddings, with 384 coordinates per abstract. The document identifiers
+must align when embeddings are supplied to the constructor.
 
-The vocabulary of a corpus has a long tail of rare words. `stop_words`
-removes a list of words, `min_count` removes the words that occur fewer
-times in the corpus, and `min_chars` removes words shorter than a number
-of characters. `max_words` and `coverage` cap the vocabulary at a number
-of words or at the most frequent words that cover a share of the tokens.
-Here the stop words are those of
-[`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md)
-with words common to research abstracts, `min_count = 3` keeps words
-that occur at least three times, and `min_chars = 3` drops shorter
-fragments.
+Vocabulary filtering changes both membership and incidence weights.
+`stop_words` removes specified terms, `min_count` sets a
+corpus-frequency threshold, and `min_chars` sets a minimum token length.
+`max_words` caps vocabulary size; `coverage` selects frequent words
+until a specified share of tokens is represented. The following example
+uses a common stop list, `min_count = 3`, and `min_chars = 3` for the
+token-based constructions.
 
 ``` r
 
@@ -274,9 +278,10 @@ head(hg_get(corpus_doc, what = "vocabulary"), 8)
 #> 8    accordance     3        3 4.725693
 ```
 
-The filters reduce the vocabulary from 4,114 words to 1,426. The same
-filters apply to every token construction below, so the constructions
-differ only in what a hyperedge is.
+There are 4,114 distinct tokens before these filters and 4,032 after
+stop-word removal. The combined count and length thresholds retain
+1,426. Keeping the vocabulary filters fixed helps isolate differences
+arising from the textual unit used for hyperedge construction.
 
 ``` r
 
@@ -300,27 +305,27 @@ corpus_knn <- text_hypergraph(covid_abstracts, column = "abstract",
                               embeddings = covid_embeddings)
 ```
 
-The constructions give hypergraphs of different shapes from the same
-text. The document-oriented bag has 165 documents as nodes and 1,426
-words as hyperedges, each word in 7.2 documents on average. The
-word-oriented bag is its dual, with 165 hyperedges of 61.8 words. The
-window construction gives 13,120 distinct windows of up to three words,
-and the sentence construction 1,456 sentences of 9.4 words on average.
-The kNN construction has one hyperedge of 11 documents for each
-abstract. In the bag, two words share a hyperedge when they occur in the
-same abstract, which holds for 22% of the pairs of words. In the
-sentence construction they must share a sentence, which holds for 6%,
-and in the window construction they must stand within three words of
-each other, which holds for 2.1%.
+The summary table records the different dimensions of the five
+representations. The document-oriented bag has 165 nodes and 1,426 word
+hyperedges, with mean size 7.2. Its dual has 165 document hyperedges,
+with mean size 61.8. The window construction has 13,120 distinct sets,
+and the sentence construction has 1,456 segments, with mean size 9.4.
+Each kNN hyperedge has 11 documents.
+
+Among word pairs, pairwise participation is 22% for document
+co-occurrence, 6% for sentence co-occurrence, and 2.1% for token-window
+co-occurrence. These proportions have different relational definitions
+despite sharing the same word nodes.
 
 ## Central words under three constructions
 
-The bag, window and sentence constructions have the words as nodes. The
-clique-motif eigenvector centrality of a word is its eigenvector
-centrality in the clique expansion of the hypergraph, in which two words
-are linked with a weight that grows with the hyperedges they share
-(Benson 2019). With `sort_by = "clique"` and `n = 10`, each table shows
-the ten most central words.
+For each word-oriented construction, compute clique-motif eigenvector
+centrality (Benson 2019). Its adjacency weight is the number of
+hyperedges shared by two words. It uses binary membership rather than
+the numerical incidence weights. The next tables rank the first ten
+words under this definition. In the window representation, identical
+sets have already been collapsed, which also affects the interpretation
+of shared-edge counts.
 
 ``` r
 
@@ -370,31 +375,27 @@ hg_centrality(corpus_sentence, type = "clique", sort_by = "clique", n = 10)
 #> 10     higher 0.1067574
 ```
 
-The three constructions share 8 of their ten words, covid, pandemic,
-education, students, learning, online, teaching and teachers. These
-words occur throughout the corpus, so every construction places them at
-the centre. The constructions differ at the end of the lists. Only the
-window construction ranks distance among its ten, and only the bag ranks
-educational. `distance` is 10th in the window ranking, 16th in the
-sentence ranking and 146th in the bag ranking. Of its 53 occurrences, 50
-are followed by `education` or `learning`, and the window construction
-links `distance` to these words at every occurrence. The bag links
-`distance` to every word of the abstracts that contain it and treats the
-phrase like any other pair of words. The window construction thus raises
-the words of frequent phrases, and the sentence construction, whose
-hyperedges are wider than a window and narrower than an abstract, places
-`distance` between the two.
+The three top-ten lists share 8 words: covid, pandemic, education,
+students, learning, online, teaching and teachers. Terms appearing only
+in the window list include distance, while terms appearing only in the
+bag list include educational.
+
+The word `distance` ranks 10th under the window construction, 16th under
+the sentence construction, and 146th under the bag construction. Of its
+53 occurrences, 50 are followed by `education` or `learning` in the
+processed token sequences. This provides a concrete example of local
+co-occurrence that can affect a window-based ranking. It does not
+establish that window centrality is a general measure of phrase
+importance.
 
 ## Groups of documents under two constructions
 
-The bag and kNN constructions have the documents as nodes.
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-with `type = "random_walk"` partitions the documents by spectral
-clustering on the Laplacian of the random walk on the hypergraph
-(Hayashi et al. 2020), here into `k = 4` groups, and `seed = 1` fixes
-the random starts of its k-means step.
+For document clustering, compare the document-oriented bag with the
+embedding kNN hypergraph. Both have documents as nodes. The example uses
+the random-walk Laplacian of Hayashi et al. (2020) and requests four
+clusters. `seed = 1` makes the k-means initialisation reproducible.
 [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
-counts the documents in each group.
+then reports each cluster’s document count.
 
 ``` r
 
@@ -414,18 +415,17 @@ hg_topic_sizes(corpus_knn, knn_groups)
 #> 4 Cluster 4 46 0.2787879
 ```
 
-The bag groups hold between 16 and 76 documents, and the kNN groups
-between 37 and 46. A kNN hyperedge holds the same number of documents
-for every abstract, which spreads the documents evenly. A bag hyperedge
-holds every document that uses a word, so common words bind many
-documents together.
+Cluster sizes range from 16 to 76 for the bag representation and from 37
+to 46 for kNN. Fixed kNN hyperedge size does not impose equal cluster
+sizes. The observed difference in balance is a property of these fitted
+partitions, not a general guarantee of either construction.
 
-The kNN hypergraph holds no words, so the words of its groups are read
-from the bag.
+The kNN object contains document similarities but no word counts. To
+describe its clusters, use the same partition with the bag-of-words
+hypergraph. Here,
 [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
-ranks the words of each group by their mass, the summed tf-idf weight
-that the documents of the group place on the word. The figure plots the
-eight words of largest mass in each group.
+ranks words by the sum of their tf-idf weights across a cluster’s
+documents. The figure shows eight terms per cluster under this score.
 
 ``` r
 
@@ -436,14 +436,17 @@ plot(knn_keywords)
 ![The eight words with the largest tf-idf mass in each kNN
 group](text-constructions_files/figure-html/knn-keywords-1.png)
 
-The groups lead with Cluster 1 (students, clinical, teaching, online);
-Cluster 2 (school, teachers, children, parents); Cluster 3 (social,
-education, learning, global); Cluster 4 (online, learning, distance,
-students). Each group is a theme of research on education in the
-pandemic, and the kNN construction finds the themes from the meaning of
-the abstracts alone.
+The leading term in each kNN cluster is Cluster 1 (students, clinical,
+teaching, online); Cluster 2 (school, teachers, children, parents);
+Cluster 3 (social, education, learning, global); Cluster 4 (online,
+learning, distance, students). These terms suggest possible
+interpretations that should be checked against the abstracts. The
+clustering was computed from the supplied embeddings; its apparent
+thematic organisation depends on both those embeddings and the spectral
+partition.
 
-The words of the bag groups come from the same table.
+Apply the same keyword calculation to the bag-based partition so that
+the cluster descriptions use a common text representation and score.
 
 ``` r
 
@@ -456,13 +459,14 @@ hg_keywords(corpus_doc, bag_groups, n = 8)
 #> 32 rows in the returned long table (rank, score, share, n_docs)
 ```
 
-[`hg_agreement()`](https://pak.dynasite.org/hypergraphs/reference/hg_agreement.md)
-with `what = "table"` cross-tabulates the two partitions, one row for
-each pair of a kNN group and a bag group with the number of documents
-they share. Without `what`, it gives the summary. `aligned` counts the
-documents that fall in the bag group holding most of their kNN group,
-`agreement` is their share, and `ari` is the adjusted Rand index, which
-is 1 for identical partitions and near 0 for unrelated ones.
+`hg_agreement(what = "table")` cross-tabulates the two partitions by
+document identifier. The summary also reports label agreement and the
+adjusted Rand index. Direct label agreement depends on the cluster
+labels, which are arbitrary. The adjusted Rand index compares pairwise
+grouping and is invariant to label permutations. It equals one for
+identical partitions and can be negative. The `aligned` column sums the
+largest overlap with a bag cluster for each kNN cluster. Several kNN
+clusters can match the same bag cluster under this descriptive matching.
 
 ``` r
 
@@ -489,36 +493,35 @@ hg_agreement(knn_groups, bag_groups)
 #> 1 165 0.5757576     107 0.2177748
 ```
 
-The two partitions find the same themes and draw their boundaries
-differently. 107 of the 165 documents are aligned, and the adjusted Rand
-index is 0.22. The themes of school and of online learning agree. The
-kNN group on online, learning, distance has 36 of its 46 documents in
-the bag group on online, learning, teaching, and the kNN group on
-school, teachers, children has 32 of its 41 in the bag group on school,
-children, parents. The theme of clinical teaching differs. The kNN group
-on students, clinical, teaching keeps 9 of its 41 documents in the bag
-group on clinical, dental, students, which holds only 16 documents, and
-places 21 in the bag group on online, learning, teaching. The bag forms
-a small group from the abstracts whose vocabulary is clinical and
-dental, and it places most of the other abstracts of the kNN group with
-the abstracts on online learning, whose words they share. The kNN
-construction keeps these abstracts in one group because their embeddings
-lie close together.
+Under that matching, 107 of the 165 documents are aligned, and the
+adjusted Rand index is 0.22. The first two displayed matches contain 36
+of 46 documents and 32 of 41 documents, respectively. Their keyword
+summaries are online, learning, distance versus online, learning,
+teaching, and school, teachers, children versus school, children,
+parents.
+
+The kNN group described by students, clinical, teaching overlaps several
+bag clusters: 9 of its 41 documents occur in the group described by
+clinical, dental, students, while 21 occur in the group described by
+online, learning, teaching. Inspect these documents before attributing
+the difference to a particular semantic distinction. The table
+establishes different assignments, but does not identify a uniquely
+correct partition.
 
 ## Choice of construction
 
-The construction follows from the relation that the analysis is about.
-The bag relates documents through shared words. Its document orientation
-suits the clustering and classification of documents, and its word
-orientation the centrality of words across documents. The window
-construction relates words that stand next to each other, which suits
-phrases and collocations. Its number of distinct windows grows with the
-size of the corpus, which `min_count` and the other filters keep in
-check. The sentence construction relates words used in one statement, a
-narrower relation than the document and a wider one than the window. The
-kNN construction relates documents by meaning and uses no words, so its
-results depend on the encoder that produced the embeddings, and a result
-that matters is repeated with a second encoder.
+Choose a construction by defining the relation the study intends to
+measure. The bag representation measures document-level word occurrence;
+token windows measure local co-occurrence after preprocessing; sentence
+segments define an intermediate textual unit. The document orientation
+supports document-level analysis, and the word orientation supports
+word-level measures. Embedding kNN hypergraphs instead measure proximity
+under a specified encoder and neighbourhood size.
+
+Report the construction, orientation, preprocessing, incidence weights,
+and any window or neighbourhood parameters. Where the conclusions depend
+on these choices, compare alternative specifications. An embedding-based
+analysis should also consider sensitivity to the encoder.
 
 ## References
 

@@ -21,7 +21,6 @@ plot(
   top = 8L,
   start = NULL,
   end = NULL,
-  method = NULL,
   ...
 )
 ```
@@ -31,7 +30,7 @@ plot(
 - x:
 
   A
-  [`temporal_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/temporal_hypergraph.md).
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 - at:
 
@@ -42,7 +41,10 @@ plot(
 
   Snapshot mode passed to
   [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md).
-  Not used by the storyline.
+  With neither `at` nor `mode` given, the plot shows every hyperedge of
+  the observation, the cumulative snapshot at its end. With `at` given,
+  the default is `"active"`, the hyperedges active at `at`. Not used by
+  the storyline.
 
 - type:
 
@@ -53,20 +55,14 @@ plot(
 - top:
 
   For `type = "storyline"`: the number of nodes with the most hyperedges
-  to draw as lines (default `8`, one Okabe-Ito colour each; ties broken
+  to plot as lines (default `8`, one Okabe-Ito colour each; ties broken
   by name), or `NULL` for every node.
 
 - start, end:
 
-  For `type = "storyline"`: draw only the hyperedges that begin in this
+  For `type = "storyline"`: plot only the hyperedges that begin in this
   period, as dates for a calendar hypergraph or numbers on its clock.
   `NULL` (default) leaves the period open.
-
-- method:
-
-  Deprecated. The snapshot used to be projected to a pairwise network;
-  `plot(pairwise_network(hg_snapshot(x, at), type = method))` plots that
-  network.
 
 - ...:
 
@@ -80,9 +76,9 @@ plot(
   nodes share: a full row apart for none, 0.35 of a row for the largest
   number shared by any pair in the plot, and linearly in between, so
   lines that often meet run together. Spacing never changes the order of
-  the lines. `width_by = "degree"` draws each line with a width that
+  the lines. `width_by = "degree"` plots each line with a width that
   grows linearly with its node's number of hyperedges in the period, the
-  count `top` ranks by, and adds a width legend; `NULL` (default) draws
+  count `top` ranks by, and adds a width legend; `NULL` (default) plots
   every line alike.
 
 ## Value
@@ -108,14 +104,15 @@ shape.
 
 ## Conditions
 
-`hypergraphs_bad_input` when the snapshot has no active nodes, when no
-hyperedge begins between `start` and `end`, for an invalid `top`, for
-`at`, `mode` or an argument of
+`hypergraphs_bad_input` when the snapshot holds no hyperedge (for
+`"hulls"`, none of two or more members), when no hyperedge begins
+between `start` and `end`, for an invalid `top`, for `at`, `mode` or an
+argument of
 [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)
 with `type = "storyline"`, for `top`, `start` or `end` with another
 type, and as
 [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)
-raises it; `hypergraphs_deprecated` (a warning) for `method`.
+raises it.
 
 ## References
 
@@ -138,7 +135,7 @@ seats <- data.frame(
   constituted = rep(c(1, 2, 4), each = 3),
   concluded = rep(c(4, 3, 6), each = 3)
 )
-thg <- temporal_hypergraph(seats, node = "arbitrator", hyperedge = "case",
+thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 plot(thg, at = 2.5)
 

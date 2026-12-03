@@ -55,8 +55,8 @@ hg_communities(
 
 - seed:
 
-  Integer seed for the random node orders (default 1). The caller's
-  random-number stream is restored on exit.
+  One whole number, the seed for the random node orders (default 1). The
+  caller's random-number stream is restored on exit.
 
 - ...:
 

@@ -28,7 +28,9 @@ plot(x, top = 20L, ...)
 
 ## Value
 
-A ggplot object, invisibly.
+A ggplot object, invisibly. When no rule is estimated in both groups
+there is no difference to draw, and `hypergraphs_empty_result` is
+raised.
 
 ## Examples
 

@@ -54,7 +54,7 @@ Renamed by `data-raw/tutoring_events.R`.
 ## Examples
 
 ``` r
-step_sets <- group_hypergraph(tutoring_events, node = "event",
+step_sets <- hypergraph_membership(tutoring_events, node = "event",
                               hyperedge = "trial", group = "outcome", top = 4)
 step_sets
 #> Hypergraph: 12 nodes, 8 hyperedges (sizes 3: 5, 4: 2, 5: 1)

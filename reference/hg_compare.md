@@ -1,25 +1,31 @@
-# Permutation comparison of the rules of two groups
+# Permutation comparison of two groups
 
-Tests whether two groups of sequences differ in their higher-order rule
-probabilities. The rule set is extracted from the pooled data of the two
-groups; for every pooled rule the statistic is the absolute difference
-of the two groups' conditional probabilities, and its null distribution
-comes from permuting the group labels over sequences. Per-rule p-values
-are Benjamini-Hochberg adjusted; a global test aggregates the rule
-differences weighted by pooled counts.
+One verb, two comparisons, chosen by the class of `x`:
+
+- a group model of memory networks (from
+  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) with
+  `group`):
+
+  the higher-order rule probabilities of two groups of sequences; see
+  [`hg_compare.hypergraphs_memory_group()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.hypergraphs_memory_group.md).
+
+- a hypergraph (`net_hg`):
+
+  the node centralities of two groups of its hyperedges, named by a
+  hyperedge attribute, with permutation p-values and cluster-bootstrap
+  intervals; see
+  [`hg_compare.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.net_hg.md).
+
+Each method keeps its own arguments; passing an argument that only the
+other method takes raises `hypergraphs_bad_input`.
 
 ## Usage
 
 ``` r
-hg_compare(
-  x,
-  groups = NULL,
-  n_perm = 1000L,
-  alpha = 0.05,
-  parallel = FALSE,
-  n_cores = 2L,
-  seed = NULL
-)
+hg_compare(x, ...)
+
+# Default S3 method
+hg_compare(x, ...)
 ```
 
 ## Arguments
@@ -28,133 +34,50 @@ hg_compare(
 
   A group model from
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) with
-  `group`. The estimation settings (`max_order`, `min_freq`,
-  `collapse_repeats`) and the data of each group are taken from it.
+  `group`, or a `net_hg`.
 
-- groups:
+- ...:
 
-  The two groups to compare, as a character vector of length 2. May be
-  omitted when the model has exactly two groups.
-
-- n_perm:
-
-  Integer \>= 2. Label permutations. Default `1000`.
-
-- alpha:
-
-  Significance level for the `significant` flag on the adjusted
-  p-values. Default `0.05`.
-
-- parallel, n_cores, seed:
-
-  As in
-  [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md).
+  Arguments of the method for `class(x)`.
 
 ## Value
 
-An object of class `hypergraphs_comparison`: a list with `edges` (one
-row per pooled rule: `from`, `to`, `order`, `count`, the two groups'
-counts and probabilities (columns named after the groups), `diff`
-(probability difference, first minus second), `p_value`, `p_adj` (BH),
-`significant`, `n_perm_used`), `global` (`statistic`, the
-pooled-count-weighted mean absolute difference over the comparable
-rules, `p_value`, `n_comparable` and `n_rules`, the comparable and
-pooled rules, and `n_perm_used`, the permutations with a defined
-statistic), `names`, `n_perm`, `alpha`, `max_order`, `min_freq`,
-`n_trajectories` (per group) and `seed`. Has `print`, `summary` and
-`plot` methods;
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns the rule table (`significant = TRUE` restricts it).
-
-## Details
-
-A rule whose context one group never observes has no difference (`diff`
-is `NA`) and is not counted as zero. The global statistic is the
-pooled-count-weighted mean absolute difference over the comparable
-rules, those whose context both groups observe; in a permutation, a
-comparable rule whose context one permuted group lacks is left out of
-that permutation's mean. When no rule is comparable (the groups share no
-context), the statistic and its p-value are `NA` and the warning
-`hypergraphs_undefined_statistic` is raised.
-
-Per-sequence counts are precomputed once and every permutation is a
-weighted aggregation; permutations are drawn before any parallel work,
-so `parallel = TRUE` reproduces the serial result under the same `seed`.
-Rules whose context is unobserved in a group under some permutation
-contribute only their valid permutations (`n_perm_used`).
-
-## References
-
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. *Science Advances* 2(5),
-e1600028.
-[doi:10.1126/sciadv.1600028](https://doi.org/10.1126/sciadv.1600028)
-
-Good, P. (2005). *Permutation, Parametric and Bootstrap Tests of
-Hypotheses* (3rd ed.). Springer.
-
-Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
-rate. *Journal of the Royal Statistical Society B*, 57(1), 289-300.
-[doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
-
-## See also
-
-[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
-[`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md),
-[`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md)
+A result object read with
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
+a `hypergraphs_comparison` for a group model, a
+`hypergraphs_hg_comparison` for a hypergraph. Any other input raises
+`hypergraphs_bad_input`.
 
 ## Examples
 
 ``` r
-set.seed(1)
-first_order <- replicate(6, sample(c("a", "b", "c"), 12, replace = TRUE),
-                         simplify = FALSE)
-second_order <- replicate(6, rep(c("a", "b", "c", "b"), 3),
-                          simplify = FALSE)
-by_group <- hon(c(first_order, second_order),
-                group = rep(c("first", "second"), each = 6), max_order = 2)
-comparison <- hg_compare(by_group, n_perm = 99, seed = 1)
-comparison
-#> Memory-network comparison: first (6 sequences) vs second (6 sequences)
-#>   12 pooled rule edges, 99 permutations
-#>   Global weighted |diff|: 0.4814, p = 0.01 (12 of 12 rules comparable)
-#>   Significant edges (BH, alpha = 0.05): 11
-#>    from to order count count_first count_second probability_first
-#>       a  a     1     7           7            0         0.3500000
-#>       a  b     1    23           5           18         0.2500000
-#>       a  c     1     8           8            0         0.4000000
-#>       b  a     1    18           6           12         0.2307692
-#>       b  b     1    14          14            0         0.5384615
-#>       b  c     1    24           6           18         0.2307692
-#>       c  a     1     6           6            0         0.3000000
-#>       c  b     1    26           8           18         0.4000000
-#>       c  c     1     6           6            0         0.3000000
-#>  c -> b  a     2    14           2           12         0.3333333
-#>  probability_second       diff p_value      p_adj significant n_perm_used
-#>                 0.0  0.3500000    0.02 0.02400000        TRUE          99
-#>                 1.0 -0.7500000    0.01 0.01333333        TRUE          99
-#>                 0.0  0.4000000    0.01 0.01333333        TRUE          99
-#>                 0.4 -0.1692308    0.07 0.07000000       FALSE          99
-#>                 0.0  0.5384615    0.01 0.01333333        TRUE          99
-#>                 0.6 -0.3692308    0.01 0.01333333        TRUE          99
-#>                 0.0  0.3000000    0.01 0.01333333        TRUE          99
-#>                 1.0 -0.6000000    0.01 0.01333333        TRUE          99
-#>                 0.0  0.3000000    0.01 0.01333333        TRUE          99
-#>                 1.0 -0.6666667    0.01 0.01333333        TRUE          99
-#> ... 2 more rows
-hg_get(comparison, sort_by = "p_adj", top = 6)
-#>   from to order count count_first count_second probability_first
-#> 1    a  b     1    23           5           18         0.2500000
-#> 2    a  c     1     8           8            0         0.4000000
-#> 3    b  b     1    14          14            0         0.5384615
-#> 4    b  c     1    24           6           18         0.2307692
-#> 5    c  a     1     6           6            0         0.3000000
-#> 6    c  b     1    26           8           18         0.4000000
-#>   probability_second       diff p_value      p_adj significant n_perm_used
-#> 1                1.0 -0.7500000    0.01 0.01333333        TRUE          99
-#> 2                0.0  0.4000000    0.01 0.01333333        TRUE          99
-#> 3                0.0  0.5384615    0.01 0.01333333        TRUE          99
-#> 4                0.6 -0.3692308    0.01 0.01333333        TRUE          99
-#> 5                0.0  0.3000000    0.01 0.01333333        TRUE          99
-#> 6                1.0 -0.6000000    0.01 0.01333333        TRUE          99
+moves <- data.frame(
+  message = rep(paste0("m", 1:16), each = 2),
+  code = rep(c("plan", "ask", "plan", "check", "ask", "check",
+               "plan", "ask"), 4),
+  level = rep(c("high", "high", "low", "low"), 8)
+)
+messages <- hypergraph(moves, node = "code", hyperedge = "message")
+hg_get(hg_compare(messages, group = "level", n_perm = 99, n_boot = 99,
+                  seed = 1))
+#>    node  measure      high       low          diff         lower         upper
+#> 1   ask   degree 1.0000000 0.5000000  5.000000e-01  5.000000e-01  5.000000e-01
+#> 2 check   degree 0.5000000 0.5000000  0.000000e+00  0.000000e+00  0.000000e+00
+#> 3  plan   degree 0.5000000 1.0000000 -5.000000e-01 -5.000000e-01 -5.000000e-01
+#> 4   ask   clique 0.7071068 0.5000000  2.071068e-01  2.071068e-01  2.071068e-01
+#> 5 check   clique 0.5000000 0.5000000 -1.110223e-16 -1.110223e-16 -1.110223e-16
+#> 6  plan   clique 0.5000000 0.7071068 -2.071068e-01 -2.071068e-01 -2.071068e-01
+#> 7   ask pagerank 0.4750000 0.2625000  2.125000e-01  2.125000e-01  2.125000e-01
+#> 8 check pagerank 0.2625000 0.2625000  0.000000e+00  0.000000e+00  0.000000e+00
+#> 9  plan pagerank 0.2625000 0.4750000 -2.125000e-01 -2.125000e-01 -2.125000e-01
+#>   p_value  p_adj significant higher
+#> 1    0.10 0.1500       FALSE   high
+#> 2    1.00 1.0000       FALSE  equal
+#> 3    0.05 0.1125       FALSE    low
+#> 4    0.10 0.1500       FALSE   high
+#> 5    1.00 1.0000       FALSE  equal
+#> 6    0.05 0.1125       FALSE    low
+#> 7    0.01 0.0450        TRUE   high
+#> 8    1.00 1.0000       FALSE  equal
+#> 9    0.01 0.0450        TRUE    low
 ```

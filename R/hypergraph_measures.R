@@ -17,7 +17,9 @@
     k <- edge_sizes[[1L]]
     return(if (k > n) 0 else m / choose(n, k))
   }
-  sum(edge_sizes) / (n * m)
+  # n * m in double: two integer counts of a field-sized hypergraph (150,000
+  # vertices, 200,000 hyperedges) pass the integer limit and would give NA
+  sum(edge_sizes) / (as.numeric(n) * m)
 }
 
 # Share of the choose(n, 2) vertex pairs that co-occur in at least one

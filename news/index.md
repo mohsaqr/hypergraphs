@@ -1,5 +1,12 @@
 # Changelog
 
+## hypergraphs 0.7.23
+
+- `hg_measures(what = "summary")` gives the density of a hypergraph
+  whose vertex count times hyperedge count passes the integer limit
+  (such as 150,000 authors and 200,000 papers): the product is taken in
+  double. It was `NA`, with an integer-overflow warning.
+
 ## hypergraphs (development version)
 
 - [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)

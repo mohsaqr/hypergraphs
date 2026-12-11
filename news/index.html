@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.22</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.23</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,11 @@
       <small>Source: <a href="https://github.com/mohsaqr/hypergraphs/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.23" id="hypergraphs-0723">hypergraphs 0.7.23<a class="anchor" aria-label="anchor" href="#hypergraphs-0723"></a></h2>
+<ul><li>
+<code>hg_measures(what = "summary")</code> gives the density of a hypergraph whose vertex count times hyperedge count passes the integer limit (such as 150,000 authors and 200,000 papers): the product is taken in double. It was <code>NA</code>, with an integer-overflow warning.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="hypergraphs-development-version">hypergraphs (development version)<a class="anchor" aria-label="anchor" href="#hypergraphs-development-version"></a></h2>
 <ul><li><p><code><a href="../reference/hypergraph.html">hypergraph()</a></code> takes <code>type =</code>: <code>"membership"</code>, <code>"temporal"</code>, <code>"window"</code> or <code>"cliques"</code>, each with its own function and help page, <code><a href="../reference/hypergraph_membership.html">hypergraph_membership()</a></code>, <code><a href="../reference/hypergraph_temporal.html">hypergraph_temporal()</a></code>, <code><a href="../reference/hypergraph_window.html">hypergraph_window()</a></code> and <code><a href="../reference/hypergraph_cliques.html">hypergraph_cliques()</a></code>. Without <code>type</code>, the type is read from the input and the arguments, as before.</p></li>

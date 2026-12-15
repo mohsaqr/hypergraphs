@@ -23,6 +23,8 @@ rows of its default table, the table hg_get() returns."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -65,7 +67,7 @@ rows of its default table, the table <code><a href="hg_get.html">hg_get()</a></c
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, n <span class="op">=</span> <span class="fl">10L</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'hypergraphs_result'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, what <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"states"</span>, <span class="st">"passage_time"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, what <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"states"</span>, <span class="st">"passage_time"</span><span class="op">)</span>, state <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -79,7 +81,39 @@ or <code><a href="hg_qanalysis.html">hg_qanalysis()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Unused.</p></dd>
+<dd><p>Ignored by <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>. For <code><a href="hg_get.html">hg_get()</a></code>, use the table and filters
+of the underlying fit. The following options apply to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>.</p>
+<p><strong>Plots by input</strong></p><dl><dt><code>combined</code></dt>
+<dd><p>For a persistence diagram, q-analysis or two Markov
+order panels, <code>TRUE</code> (default) arranges the panels together. Use
+<code>FALSE</code> for a list of separate plots.</p></dd>
+
+<dt><code>panel</code></dt>
+<dd><p>For <code><a href="markov_order.html">markov_order()</a></code>, show <code>"both"</code> panels (default),
+the information criteria (<code>"ic"</code>) or the permutation results
+(<code>"permutation"</code>).</p></dd>
+
+<dt><code>dims</code></dt>
+<dd><p>For <code><a href="honem.html">honem()</a></code>, select two embedding dimensions (default
+<code>c(1, 2)</code>).</p></dd>
+
+<dt><code>top</code></dt>
+<dd><p>For <code><a href="memory.html">memory()</a></code>, maximum number of contexts to display
+(default <code>15</code>).</p></dd>
+
+<dt><code>title</code></dt>
+<dd><p>Optional title for <code><a href="memory.html">memory()</a></code> or the passage-time
+heatmap.</p></dd>
+
+<dt><code>value_size</code></dt>
+<dd><p>Size of numbers in a passage-time heatmap (default
+<code>2.5</code>). See <code><a href="https://sonsoles.me/cograph/reference/plot_heatmap.html" class="external-link">cograph::plot_heatmap()</a></code> for other style options. The
+method sets the colours, value precision, axis titles and legend
+title.</p></dd>
+
+
+</dl><p>Higher-order network plots, Markov state panels, barcodes and
+persistence landscapes reject additional arguments.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -95,14 +129,47 @@ or <code><a href="hg_qanalysis.html">hg_qanalysis()</a></code>.</p></dd>
 panel of bars per measure, or <code>"passage_time"</code>, the mean first-passage
 times as a heatmap (rows are the starting state).</p></dd>
 
+
+<dt id="arg-state">state<a class="anchor" aria-label="anchor" href="#arg-state"></a></dt>
+<dd><p>For a higher-order network from <code><a href="hon.html">hon()</a></code>: the states whose
+memory nodes are plotted, or <code>NULL</code> (default) for every state.</p></dd>
+
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>For persistent homology: <code>"barcode"</code> (default) or
+<code>"diagram"</code>, the Betti curve beside the persistence diagram, whose
+further arguments (such as <code>combined</code>) pass through <code>...</code>. For
+<code><a href="mogen.html">mogen()</a></code>, choose <code>"ic"</code> (default) or <code>"likelihood"</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>x</code>, invisibly.</p>
-<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns a ggplot for a persistence landscape (the
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of persistent homology returns a ggplot barcode
+(Ghrist 2008): one bar per feature from the filtration value at which it
+is born to the value at which it dies, one panel per dimension, the
+longest bars at the top. A feature alive at the end of the filtration
+reaches the end with an arrow. A filtration that runs down from the
+largest weight or count, as for a clique or count filtration, is plotted
+from left to right on a logarithmic axis when every value is positive.
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns a ggplot for a persistence landscape (the
 landscapes that are not zero everywhere, one colour and line type
-each) and for a Markov stability result; every other result is plotted
+each), for a Markov stability result, and for a higher-order network
+from <code><a href="hon.html">hon()</a></code>: a heatmap with one row per memory node, grouped by the
+state it ends in and ordered by the length of its memory, one column
+per next state, and the probability of each next state printed in its
+cell (Xu et al. 2016). Rows that differ within a state show where the
+path to the state changes the next step. Every other result is plotted
 by its estimator's method.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Xu, J., Wickramarathne, T. L., &amp; Chawla, N. V. (2016). Representing
+higher-order dependencies in networks. <em>Science Advances</em>, 2(5),
+e1600028. <a href="https://doi.org/10.1126/sciadv.1600028" class="external-link">doi:10.1126/sciadv.1600028</a></p>
+<p>Ghrist, R. (2008). Barcodes: The persistent topology of data.
+<em>Bulletin of the American Mathematical Society</em>, 45(1), 61-75.
+<a href="https://doi.org/10.1090/S0273-0979-07-01191-3" class="external-link">doi:10.1090/S0273-0979-07-01191-3</a></p>
     </div>
 
     <div class="section level2">

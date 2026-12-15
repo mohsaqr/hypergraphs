@@ -25,6 +25,8 @@ and from the other states of a first-order Markov chain."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -90,10 +92,35 @@ probabilities are estimated.</p></dd>
 <code>TRUE</code>.</p></dd>
 
 
-<dt id="arg-action-actor-time-session-time-threshold-timezone">action, actor, time, session, time_threshold, timezone<a class="anchor" aria-label="anchor" href="#arg-action-actor-time-session-time-threshold-timezone"></a></dt>
-<dd><p>Long-format
-arguments (see <a href="sequence-input.html">sequence-input</a>); leave the column names <code>NULL</code> for
-wide, list or model input.</p></dd>
+<dt id="arg-action">action<a class="anchor" aria-label="anchor" href="#arg-action"></a></dt>
+<dd><p>For a long event table, name the column of observed states.
+Leave the column arguments <code>NULL</code> for wide tables, lists or models.</p></dd>
+
+
+<dt id="arg-actor">actor<a class="anchor" aria-label="anchor" href="#arg-actor"></a></dt>
+<dd><p>Column name or names identifying an actor. With <code>NULL</code>,
+events are pooled across actors.</p></dd>
+
+
+<dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
+<dd><p>Column of timestamps, Unix times or positions. The default
+<code>NULL</code> keeps row order.</p></dd>
+
+
+<dt id="arg-session">session<a class="anchor" aria-label="anchor" href="#arg-session"></a></dt>
+<dd><p>Column name or names that separate sessions within each
+actor. The default <code>NULL</code> uses no session identifier.</p></dd>
+
+
+<dt id="arg-time-threshold">time_threshold<a class="anchor" aria-label="anchor" href="#arg-time-threshold"></a></dt>
+<dd><p>Start a sequence when a time gap exceeds this many
+seconds. The default is <code>900</code> (15 minutes). Use <code>FALSE</code> to disable gap
+splitting.</p></dd>
+
+
+<dt id="arg-timezone">timezone<a class="anchor" aria-label="anchor" href="#arg-timezone"></a></dt>
+<dd><p>Time zone for timestamps that lack one. The default is
+<code>"UTC"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

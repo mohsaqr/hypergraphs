@@ -31,7 +31,11 @@ hg_get(x, what = NULL, ...)
 
 - x:
 
-  A `net_hg_snapshots` list (for `print` and `hg_get`).
+  For `hg_snapshots()`, a temporal hypergraph from
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
+  For [`print()`](https://rdrr.io/r/base/print.html) and
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  the resulting `net_hg_snapshots` list.
 
 - start, end:
 
@@ -52,7 +56,9 @@ hg_get(x, what = NULL, ...)
 
 - mode:
 
-  `"active"` (default) or `"cumulative"`, see Description.
+  Use `"active"` for memberships active in each window or `"cumulative"`
+  to include earlier memberships. See
+  [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md).
 
 - at:
 
@@ -70,7 +76,13 @@ hg_get(x, what = NULL, ...)
 
 - ...:
 
-  Ignored.
+  Ignored by [`print()`](https://rdrr.io/r/base/print.html). Must be
+  empty for
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
+
+- what:
+
+  Leave as `NULL` for the only table of snapshot sizes.
 
 ## Value
 
@@ -98,6 +110,9 @@ seats <- data.frame(
 thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 yearly <- hg_snapshots(thg, step = 2)
-names(yearly)
-#> [1] "1" "3" "5"
+hg_get(yearly)
+#>   snapshot time n_nodes n_hyperedges n_distinct_sets
+#> 1        1    1       5            2               2
+#> 2        3    3       7            3               3
+#> 3        5    5       3            1               1
 ```

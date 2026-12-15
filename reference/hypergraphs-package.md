@@ -82,6 +82,8 @@ References.
   [`hg_degree_correlation()`](https://pak.dynasite.org/hypergraphs/reference/hg_degree_correlation.md)
   and
   [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md);
+  group comparison
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md);
   centrality
   [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md),
   [`hg_pagerank()`](https://pak.dynasite.org/hypergraphs/reference/hg_pagerank.md)
@@ -148,27 +150,31 @@ References.
 
 ## Naming
 
-Constructors are nouns:
-[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
-[`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md),
-[`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md),
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-and the `<source>_hypergraph()` functions. Where a family has several
-construction routes, `type =` selects one. All other functions begin
-with `hg_`. A measure returns a data frame with one row per node or per
-structure, and an inference function returns a result object with
-estimates, intervals and p-values.
-[`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md),
+[`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+selects a constructor such as
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+or
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+from the input or an explicit `type`. Most analysis functions begin with
+`hg_`.
+[`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
+and
 [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-and [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
-take a memory network or a hypergraph. The tables of every result object
-are read with `hg_get(x, what = )`, where `what` names a secondary table
-and the named arguments `sort_by` and `top` order and shorten it.
+take a memory network or a hypergraph.
+[`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+accepts sequences or a hypergraph.
+[`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
+compares groups of sequences or groups of hyperedges.
+
+Read a data frame directly. For a fitted object,
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+returns the primary table. Use `what` for a secondary table. Many
+methods support `sort_by` and `top` for ordering and truncation.
 
 ## Links between families
 
-A text hypergraph is a hypergraph, so every hypergraph function accepts
-it.
+A text hypergraph supports many hypergraph operations. Check each
+function's help for sparse storage and input requirements.
 [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
 with `type = "pathway"` builds a simplicial complex from a memory
 network, and

@@ -59,15 +59,53 @@ plot(x, type = c("physical", "network", "states"), show_zero_flow = FALSE, ...)
 
 - ...:
 
-  For `"physical"`, passed to
-  [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)
-  (e.g. `seed`, `label_size`, `arrow_style = "outside"`, `layout`); for
-  `"network"` and `"states"`, passed to
-  [`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html)
-  and on to
-  [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
-  (e.g. `layout`, `edge_label_style`, `threshold`, `blob_alpha`). They
-  override the defaults set here.
+  Named drawing options override the defaults for the chosen view.
+
+  **Physical states from
+  [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)**
+
+  `layout`
+
+  :   Use `"bipartite"` (default), `"circle"`, `"spring"` or `"fan"`.
+
+  `seed`
+
+  :   Integer seed for the layout (default `1`).
+
+  `label_size`
+
+  :   Node label size in millimetres. `NULL` chooses the size
+      automatically.
+
+  `arrow_style`
+
+  :   Draw the next-state triangle inside (`"inside"`, default) or
+      outside (`"outside"`) the node.
+
+  `legend_title`
+
+  :   Title for the colour key (default `"Community"`).
+
+  **Network and state views from
+  [`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html)**
+
+  `layout`
+
+  :   Replace the computed positions with a
+      [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
+      layout.
+
+  `threshold`
+
+  :   Minimum edge weight to display (default `0.05`).
+
+  `edge_label_style`
+
+  :   Show estimates (`"estimate"`) or omit edge labels (`"none"`).
+
+  `blob_alpha`
+
+  :   Opacity of the coloured community regions (default `0.15`).
 
 ## Value
 

@@ -49,6 +49,8 @@ edge-independent weights the walk collapses to a graph random walk
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -133,14 +135,12 @@ default).</p></dd>
 
 
 <dt id="arg-edge-weights">edge_weights<a class="anchor" aria-label="anchor" href="#arg-edge-weights"></a></dt>
-<dd><p>Hyperedge weights for the Laplacian: <code>NULL</code>
-(default, every hyperedge counts once), a positive numeric vector with
-one entry per hyperedge, or <code>"idf"</code> to weight each word hyperedge by
-its smoothed inverse document frequency (needs <code>weight = "tfidf"</code>), so
-a word used in most documents binds them less than a rare shared word.
-Note that the default <code>type = "zhou"</code> reads only which documents a
-hyperedge binds; the incidence cells (<code>weight =</code>) enter the
-<code>"random_walk"</code> type only.</p></dd>
+<dd><p>One positive number or one per hyperedge. With <code>NULL</code>
+(default), <code><a href="hg_laplacian.html">hg_laplacian()</a></code> uses window counts where available,
+otherwise unit weights for <code>"zhou"</code> and dispersion-based weights
+for <code>"random_walk"</code>. On a document hypergraph built with
+<code>weight = "tfidf"</code>, use <code>"idf"</code> to give less weight to words
+shared by many documents.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -158,8 +158,7 @@ reproducible partition.</p></dd>
 embedding used by k-means (<code>dim1..dimk</code> – plot these to map the
 corpus) and the stationary weight <code>pi</code>, or <code>"eigenvalues"</code> for the
 Laplacian spectrum (dense engines return all <code>n</code> values; the sparse
-engine returns the <code>k + 1</code> it computed – raise <code>k</code> for an eigengap
-scan), or, with <code>algorithm = "symnmf"</code>, <code>"membership"</code> for the graded
+engine returns the smallest <code>min(k + 1, n - 1)</code> values it computed), or, with <code>algorithm = "symnmf"</code>, <code>"membership"</code> for the graded
 membership of every node in every cluster: the node's row of the
 non-negative factor, normalised to sum to one (Kuang, Ding &amp; Park
 2012).</p></dd>

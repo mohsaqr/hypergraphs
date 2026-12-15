@@ -23,7 +23,7 @@ hg_get(x, what = c("embeddings", "variance"), ..., top = NULL)
 
 - ...:
 
-  Unused.
+  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 - top:
 

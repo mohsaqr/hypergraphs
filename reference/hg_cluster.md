@@ -57,13 +57,12 @@ hg_cluster(
 
 - edge_weights:
 
-  Hyperedge weights for the Laplacian: `NULL` (default, every hyperedge
-  counts once), a positive numeric vector with one entry per hyperedge,
-  or `"idf"` to weight each word hyperedge by its smoothed inverse
-  document frequency (needs `weight = "tfidf"`), so a word used in most
-  documents binds them less than a rare shared word. Note that the
-  default `type = "zhou"` reads only which documents a hyperedge binds;
-  the incidence cells (`weight =`) enter the `"random_walk"` type only.
+  One positive number or one per hyperedge. With `NULL` (default),
+  [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md)
+  uses window counts where available, otherwise unit weights for
+  `"zhou"` and dispersion-based weights for `"random_walk"`. On a
+  document hypergraph built with `weight = "tfidf"`, use `"idf"` to give
+  less weight to words shared by many documents.
 
 - seed:
 
@@ -81,8 +80,8 @@ hg_cluster(
   embedding used by k-means (`dim1..dimk` – plot these to map the
   corpus) and the stationary weight `pi`, or `"eigenvalues"` for the
   Laplacian spectrum (dense engines return all `n` values; the sparse
-  engine returns the `k + 1` it computed – raise `k` for an eigengap
-  scan), or, with `algorithm = "symnmf"`, `"membership"` for the graded
+  engine returns the smallest `min(k + 1, n - 1)` values it computed),
+  or, with `algorithm = "symnmf"`, `"membership"` for the graded
   membership of every node in every cluster: the node's row of the
   non-negative factor, normalised to sum to one (Kuang, Ding & Park
   2012).

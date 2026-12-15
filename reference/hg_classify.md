@@ -48,10 +48,12 @@ hg_classify(
   values weight the hypergraph structure more relative to the initial
   labels.
 
-- type, edge_weights:
+- type:
 
-  Passed to
-  [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md).
+  Character. `"zhou"` (default) for the Zhou et al. (2007) normalized
+  Laplacian on the binary incidence pattern, or `"random_walk"` for the
+  Hayashi et al. (2020) EDVW random-walk Laplacian on the weighted
+  incidence.
 
 - normalization:
 
@@ -60,6 +62,18 @@ hg_classify(
   normalization, Zhu et al. 2003). Use `"class_mass"` when the labeled
   seeds are class-imbalanced – the raw rule can collapse every
   prediction onto the majority class.
+
+- edge_weights:
+
+  A single positive number (recycled) or a numeric vector of positive
+  hyperedge weights (length `hg$n_hyperedges`), or `NULL` for the
+  default. Hypergraphs built by
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+  default to their window counts (for both types). Otherwise the default
+  is type-specific: unit weights for `"zhou"`; for `"random_walk"` the
+  Hayashi et al. heuristic - the population standard deviation of each
+  hyperedge's (non-zero) vertex weights plus one - which reduces to unit
+  weights on a binary incidence.
 
 - holdout:
 

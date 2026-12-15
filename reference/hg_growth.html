@@ -31,6 +31,8 @@ the paper's Table 2 can be read against each other over time."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -90,7 +92,9 @@ the paper's Table 2 can be read against each other over time.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A <code>hypergraphs_series</code> table (for <code>plot</code>).</p></dd>
+<dd><p>For <code>hg_growth()</code>, a temporal hypergraph from
+<code><a href="hypergraph_temporal.html">hypergraph_temporal()</a></code>. For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, the resulting
+<code>hypergraphs_series</code> table.</p></dd>
 
 
 <dt id="arg-start-end">start, end<a class="anchor" aria-label="anchor" href="#arg-start-end"></a></dt>
@@ -116,7 +120,8 @@ measures the whole period as one window.</p></dd>
 
 
 <dt id="arg-mode">mode<a class="anchor" aria-label="anchor" href="#arg-mode"></a></dt>
-<dd><p><code>"active"</code> (default) or <code>"cumulative"</code>, see Description.</p></dd>
+<dd><p>Use <code>"active"</code> for memberships active in each window or
+<code>"cumulative"</code> to include earlier memberships. See <code><a href="hg_snapshot.html">hg_snapshot()</a></code>.</p></dd>
 
 
 <dt id="arg-components">components<a class="anchor" aria-label="anchor" href="#arg-components"></a></dt>

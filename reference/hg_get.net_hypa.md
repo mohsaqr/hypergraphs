@@ -29,14 +29,18 @@ hg_get(
 
 - ...:
 
-  Unused.
+  For a result from
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
+  supply `what`, `type`, `order_by` and `top` as described here. The
+  underlying `net_hypa` method rejects any other arguments with
+  `hypergraphs_bad_input`.
 
 - what:
 
   `"anomalies"` (default) for the anomalous paths selected by `type`,
-  `"scores"` for every scored path, `"over"` or `"under"` for the
-  significantly over- or under-represented paths with all their columns,
-  or `"pathways"` for the anomalous paths written as pathways
+  `"scores"` for every scored path, `"over"` or `"under"` for the paths
+  flagged as over- or under-represented with all their columns, or
+  `"pathways"` for the anomalous paths written as pathways
   (`"a b -> c"`: the context states, then the next state), the form
   [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   turns into simplices.
@@ -51,7 +55,7 @@ hg_get(
 
 - order_by:
 
-  `"sig"` (smallest p-value of the path's own direction first),
+  `"sig"` (smallest adjusted score of the flagged direction first),
   `"ratio"` (largest deviation first: highest ratio for over-represented
   paths, lowest for under-represented ones, largest absolute log ratio
   when both directions are listed), `"freq"` (most observed first) or
@@ -70,17 +74,19 @@ hg_get(
 ## Value
 
 A data.frame. For `"anomalies"`, one row per anomalous path: `path`,
-`count`, `expected`, `ratio`, `p_adj` (the adjusted p-value of the
+`count`, `expected`, `ratio`, `p_adj` (the adjusted tail score of the
 path's own direction), `direction`, and `order` when several orders were
 scored. For `"scores"`, `"over"` and `"under"`, one row per path with
 every column of the fit: `path`, `from`, `to`, `count`, `expected`,
-`ratio`, the p-values (`p_value`, an alias of `p_under`, the lower tail
-\\P(X \le f)\\; `p_over`, the strict upper tail \\P(X \> f)\\;
+`ratio`, the tail scores (`p_value`, an alias of `p_under`, the lower
+tail \\P(X \le f)\\; `p_over`, the strict upper tail \\P(X \> f)\\;
 `p_adj_under`, `p_adj_over`), the `direction` (`"over"`, `"under"` or
 `"normal"`) and the path `order`. `"scores"` holds every possible path:
 the observed ones and the unobserved ones the observed transitions
 permit (`count` 0). For `"pathways"`, one row per anomalous path with
-the column `pathway`.
+the column `pathway`. The strict upper tail excludes the observation
+itself. Use over-representation flags for screening, as discussed in
+[`hypa.default()`](https://pak.dynasite.org/hypergraphs/reference/hypa.default.md).
 
 ## Examples
 

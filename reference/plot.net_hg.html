@@ -39,6 +39,8 @@ selector. A hyperedge with a single member is drawn as its node alone."></head><
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -201,7 +203,8 @@ given. With <code>type = "incidence"</code> it sizes the row names instead.</p><
 
 
 <dt id="arg-edge-labels">edge_labels<a class="anchor" aria-label="anchor" href="#arg-edge-labels"></a></dt>
-<dd><p>Name the hyperedges on the figure. <code>FALSE</code> (default)
+<dd><p>A storyline labels its columns by default. Pass
+<code>FALSE</code> to hide them. For the other views, <code>FALSE</code> (default)
 writes nothing, <code>TRUE</code> writes the hyperedge names, or pass a vector named
 by hyperedge to write something else. Under the bipartite layout each
 label sits at the hyperedge's own position; under the projection layouts,
@@ -210,10 +213,8 @@ overlap.</p></dd>
 
 
 <dt id="arg-edge-label-size">edge_label_size<a class="anchor" aria-label="anchor" href="#arg-edge-label-size"></a></dt>
-<dd><p>Text size for <code>edge_labels</code> (default <code>3</code>), and for
-the panel titles when <code>dismantled = TRUE</code>. A title is never cut to fit
-its panel – a clipped hyperedge name reads as a different hyperedge –
-so lower this, or <code>ncol</code>, if long names collide.</p></dd>
+<dd><p>Text size for <code>edge_labels</code> (default <code>3</code>). For
+dismantled panels, reduce <code>ncol</code> to allow more room for long titles.</p></dd>
 
 
 <dt id="arg-dismantled">dismantled<a class="anchor" aria-label="anchor" href="#arg-dismantled"></a></dt>
@@ -437,18 +438,36 @@ of a temporal hypergraph or snapshot, or a column declared as <code>time</code> 
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>For <code>type = "storyline"</code>: <code>top</code> (the number of nodes with the
-most hyperedges plotted as lines, default <code>8</code>, <code>NULL</code> for all), <code>spacing</code>
-(<code>"even"</code> or <code>"strength"</code>), <code>width_by</code> (<code>NULL</code> or <code>"degree"</code>) and
-<code>point_size</code>, as in <code><a href="plot.net_temporal_hypergraph.html">plot.net_temporal_hypergraph()</a></code>. For the other
-types it must be empty: any argument there raises
-<code>hypergraphs_bad_input</code>, so a misspelt argument is never ignored.</p></dd>
+<dd><p>These named options apply only to <code>type = "storyline"</code>. Leave
+<code>...</code> empty for hulls and incidence plots.</p>
+<p><strong>Storylines</strong></p><dl><dt><code>top</code></dt>
+<dd><p>Draw lines for the nodes in the most hyperedges (default
+<code>8</code>). Use <code>NULL</code> to include all nodes.</p></dd>
+
+<dt><code>point_size</code></dt>
+<dd><p>Size of the membership points (default <code>2.5</code>).</p></dd>
+
+<dt><code>spacing</code></dt>
+<dd><p>Keep neighbouring lines one row apart (<code>"even"</code>,
+default) or bring them closer when the nodes share more hyperedges
+(<code>"strength"</code>). The strongest overlap reduces the gap to 0.35 rows.
+The order stays fixed.</p></dd>
+
+<dt><code>width_by</code></dt>
+<dd><p>Use equal line widths (<code>NULL</code>, default) or make
+lines wider for nodes in more hyperedges and add a legend
+(<code>"degree"</code>).</p></dd>
+
+
+</dl></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A ggplot object (with <code>dismantled = TRUE</code>, one facet per
-hyperedge). With <code>node_sizes</code> and <code>direction</code> the nodes are polygon
+    <p>A ggplot object. With <code>dismantled = TRUE</code>, the plot is drawn and
+the panels are returned invisibly as a gtable with gridExtra, or as a
+list of ggplots without it. Each displayed hyperedge of size at least
+two gets a panel. With <code>node_sizes</code> and <code>direction</code> the nodes are polygon
 layers in data units and the caption names what circle area and
 triangle show; with <code>node_sizes</code> alone they are points with a size
 legend. Title boxes are the last layer.</p>

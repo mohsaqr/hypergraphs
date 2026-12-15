@@ -33,6 +33,8 @@ is included."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -125,9 +127,10 @@ is included.</p>
 sequences for <code>type = "window"</code>, in any form described in
 <a href="sequence-input.html">sequence-input</a>; a square weighted matrix, a network object carrying
 one (<code>netobject</code>, <code>tna</code>) or sequences for <code>type = "clique"</code>; a memory
-network
-(<code><a href="hon.html">hon()</a></code>, <code><a href="hypa.html">hypa()</a></code> on sequences, <code><a href="mogen.html">mogen()</a></code>) for <code>type = "pathway"</code>; or
-for <code>type = "vr"</code> a distance matrix, a <code>dist</code> object, or points: a
+network (<code><a href="hon.html">hon()</a></code>, <code><a href="hypa.html">hypa()</a></code> on sequences or <code><a href="mogen.html">mogen()</a></code>) or a <code>netobject</code>
+or <code>tna</code> with sequence data for <code>type = "pathway"</code>. Use
+a distance matrix, a <code>dist</code> object or points for <code>type = "vr"</code>. Supply
+points as a
 table or matrix with one row per point and one numeric column per
 coordinate (not square), or a data frame of numeric coordinates, whose
 one character column, if present, names the points. Points are turned
@@ -135,9 +138,14 @@ into Euclidean distances. A square numeric matrix is read as distances.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
-<dd><p>For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>: <code>"simplices"</code> (default) plots the maximal
-simplices; <code>"summary"</code> plots the face counts, the Betti numbers and the
-simplicial degree. <code>dismantled</code> and <code>top</code> apply to <code>"simplices"</code> only.</p></dd>
+<dd><p>For <code>simplicial()</code>, build a <code>"clique"</code> complex (default for
+networks and sequences), a <code>"hypergraph"</code> closure (default for a
+hypergraph), a <code>"window"</code> or <code>"pathway"</code> complex, or a Vietoris-Rips
+complex with <code>"vr"</code> or <code>"rips"</code>. Long event columns apply to <code>"window"</code>
+and to <code>"clique"</code> with sequences.
+For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code>"simplices"</code> (default) draws the maximal simplices.
+<code>"summary"</code> shows face counts, Betti numbers and simplicial degree.
+Only <code>"simplices"</code> accepts <code>dismantled</code> and <code>top</code>.</p></dd>
 
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
@@ -222,18 +230,107 @@ so the global random state is restored. <code>NULL</code> (default) uses the
 current random state.</p></dd>
 
 
-<dt id="arg-action-actor-time-session-time-threshold-timezone">action, actor, time, session, time_threshold, timezone<a class="anchor" aria-label="anchor" href="#arg-action-actor-time-session-time-threshold-timezone"></a></dt>
-<dd><p>For <code>type = "window"</code>: long-format arguments (see <a href="sequence-input.html">sequence-input</a>); leave the
-column names <code>NULL</code> for wide or list input.</p></dd>
+<dt id="arg-action">action<a class="anchor" aria-label="anchor" href="#arg-action"></a></dt>
+<dd><p>For a long event table, name the column of observed states.
+Leave the column arguments <code>NULL</code> for wide tables, lists or models.</p></dd>
+
+
+<dt id="arg-actor">actor<a class="anchor" aria-label="anchor" href="#arg-actor"></a></dt>
+<dd><p>Column name or names identifying an actor. With <code>NULL</code>,
+events are pooled across actors.</p></dd>
+
+
+<dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
+<dd><p>Column of timestamps, Unix times or positions. The default
+<code>NULL</code> keeps row order.</p></dd>
+
+
+<dt id="arg-session">session<a class="anchor" aria-label="anchor" href="#arg-session"></a></dt>
+<dd><p>Column name or names that separate sessions within each
+actor. The default <code>NULL</code> uses no session identifier.</p></dd>
+
+
+<dt id="arg-time-threshold">time_threshold<a class="anchor" aria-label="anchor" href="#arg-time-threshold"></a></dt>
+<dd><p>Start a sequence when a time gap exceeds this many
+seconds. The default is <code>900</code> (15 minutes). Use <code>FALSE</code> to disable gap
+splitting.</p></dd>
+
+
+<dt id="arg-timezone">timezone<a class="anchor" aria-label="anchor" href="#arg-timezone"></a></dt>
+<dd><p>Time zone for timestamps that lack one. The default is
+<code>"UTC"</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>For <code>type = "pathway"</code> on a network object: arguments passed
-to the memory-network builder. An argument the chosen <code>type</code> does not
-read (for example <code>validate</code> for a clique complex, <code>threshold</code> for a
-window complex, or <code>alpha</code> without <code>validate = TRUE</code>) raises
-<code>hypergraphs_bad_input</code> rather than being ignored. A weight or
-distance matrix with missing values is refused the same way.</p></dd>
+<dd><p>For <code>simplicial()</code>, extra arguments apply only to <code>type = "pathway"</code>
+on a <code>netobject</code> or <code>tna</code> containing sequences. Omit them for fitted
+models. For <code><a href="hg_get.html">hg_get()</a></code>, see <code><a href="hg_get.simplicial_complex.html">hg_get.simplicial_complex()</a></code>.</p>
+<p><strong>Pathway construction with <code><a href="https://pak.dynasite.org/Nestimate/reference/build_simplicial.html" class="external-link">Nestimate::build_simplicial()</a></code></strong></p><dl><dt><code>method</code></dt>
+<dd><p>Fit <code>"hon"</code> (default), <code>"hypa"</code> or <code>"mogen"</code> before
+extracting paths.</p></dd>
+
+<dt><code>max_order</code></dt>
+<dd><p>Highest order to consider for HON or MOGen (default
+<code>5</code>).</p></dd>
+
+<dt><code>min_freq</code></dt>
+<dd><p>Minimum transition frequency for HON (default <code>1</code>).</p></dd>
+
+<dt><code>collapse_repeats</code></dt>
+<dd><p>Combine adjacent identical states before
+fitting HON (default <code>FALSE</code>).</p></dd>
+
+<dt><code>order</code></dt>
+<dd><p>HYPA path order (default <code>2</code>). Use <code>order</code> in place of
+the deprecated <code>k</code>.</p></dd>
+
+<dt><code>p_adjust</code></dt>
+<dd><p>Multiplicity correction for HYPA (default <code>"none"</code>).
+For custom <code>alpha</code> or <code>min_count</code>, fit <code><a href="hypa.html">hypa()</a></code> first and supply the
+fit as <code>x</code>.</p></dd>
+
+<dt><code>criterion</code></dt>
+<dd><p>MOGen order selection by <code>"aic"</code> (default), <code>"bic"</code>
+or <code>"lrt"</code>.</p></dd>
+
+<dt><code>lrt_alpha</code></dt>
+<dd><p>Significance threshold for the MOGen
+likelihood-ratio test (default <code>0.01</code>).</p></dd>
+
+<dt><code>dof</code></dt>
+<dd><p>Count degrees of freedom from possible paths (<code>"paths"</code>,
+default) or observed transitions (<code>"observed"</code>).</p></dd>
+
+
+</dl><p><strong>Plotting a complex</strong></p><dl><dt><code>combined</code></dt>
+<dd><p>With <code>type = "summary"</code>, arrange panels together
+(<code>TRUE</code>, default) or return separate ggplots (<code>FALSE</code>).</p></dd>
+
+<dt><code>ncol</code></dt>
+<dd><p>Columns for dismantled simplex panels (default
+automatic).</p></dd>
+
+<dt><code>layout</code></dt>
+<dd><p>Layout for simplex nodes (default <code>"circle"</code>).</p></dd>
+
+<dt><code>node_size</code></dt>
+<dd><p>Size of simplex nodes (default <code>22</code>, or <code>12</code> above
+12 nodes).</p></dd>
+
+<dt><code>label_size</code></dt>
+<dd><p>Node label size (default <code>5</code>, or <code>3.2</code> above 12
+nodes).</p></dd>
+
+<dt><code>blob_colors</code></dt>
+<dd><p>Fill colours for the displayed simplices.</p></dd>
+
+<dt><code>title</code></dt>
+<dd><p>Replace the title showing the number of maximal
+simplices drawn. See <code><a href="https://sonsoles.me/cograph/reference/plot_simplicial.html" class="external-link">cograph::plot_simplicial()</a></code> for additional
+styling.</p></dd>
+
+
+</dl></dd>
 
 
 <dt id="arg-y">y<a class="anchor" aria-label="anchor" href="#arg-y"></a></dt>
@@ -270,8 +367,11 @@ complex, the most frequent first for a window complex, the closest
 first for a Vietoris-Rips complex, and by node names otherwise. With <code>type = "summary"</code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>
 plots the summary of the complex instead: the face counts by dimension,
 the Betti numbers, the simplicial degree of each node and its degree by
-dimension. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns the figure. For the <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method, <code>x</code> is
-the complex.</p>
+dimension. Use <code>combined = FALSE</code> with <code>type = "summary"</code> to get the
+four ggplots separately without gridExtra. The combined summary
+requires gridExtra. For dismantled simplices, the return value is
+a gtable with gridExtra and a list of ggplots without it. For the
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method, <code>x</code> is the complex.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -403,6 +503,14 @@ interactions: Structure and dynamics. <em>Physics Reports</em>, 874,
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1         0     4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2         1     5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3         2     2</span>
+<span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">sc</span>, what <span class="op">=</span> <span class="st">"simplices"</span>, dimension <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   simplex dimension size members</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       3         1    2    b, c</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       5         1    2    b, d</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       7         1    2    c, d</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       9         1    2    a, b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      11         1    2    a, c</span>
+<span class="r-in"><span><span class="va">panels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sc</span>, type <span class="op">=</span> <span class="st">"summary"</span>, combined <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

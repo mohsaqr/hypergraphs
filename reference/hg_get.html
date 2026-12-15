@@ -29,6 +29,8 @@ are named arguments of the method for the object's class."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -86,22 +88,165 @@ are named arguments of the method for the object's class.</p>
 
 <dt id="arg-what">what<a class="anchor" aria-label="anchor" href="#arg-what"></a></dt>
 <dd><p><code>NULL</code> (default) for the object's primary table, or the name
-of one of its tables (see <em>Tables by class</em>).</p></dd>
+of one of its tables (see <em>Tables by class</em>). For a pairwise network,
+choose <code>"edges"</code> (default) or <code>"nodes"</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Arguments of the method for <code>class(x)</code>: filters (<code>order_min</code>,
-<code>min_count</code>, <code>dim</code>, <code>k</code>, <code>dimension</code>, <code>significant</code>, ...), <code>sort_by</code>,
-and <code>top</code> (the first <code>top</code> rows, applied last).</p></dd>
+<dd><p>Name filters for the selected table. Omit optional filters to
+keep all rows. See <em>Tables by class</em> for the available tables.</p>
+<p><strong>Text and classification</strong></p><dl><dt><code>node</code></dt>
+<dd><p>Document IDs or a table with a <code>node</code> column for
+<code>"documents"</code> or classification <code>"predictions"</code>.</p></dd>
+
+<dt><code>split</code></dt>
+<dd><p>Keep predictions for <code>"train"</code>, <code>"test"</code> or
+<code>"unlabelled"</code> documents.</p></dd>
+
+<dt><code>correct</code></dt>
+<dd><p>Keep only correct (<code>TRUE</code>) or incorrect (<code>FALSE</code>)
+test predictions.</p></dd>
+
+<dt><code>sort_by</code></dt>
+<dd><p>Rank predictions by <code>"score"</code> or <code>"margin"</code> and
+vocabulary by <code>"count"</code> or <code>"doc_freq"</code>, largest first.</p></dd>
+
+
+</dl><p><strong>Topic models from <code><a href="hg_topics.html">hg_topics()</a></code></strong></p><dl><dt><code>n</code></dt>
+<dd><p>Number of words per topic in <code>"words"</code> (default <code>10</code>).</p></dd>
+
+<dt><code>topic</code></dt>
+<dd><p>Topic labels such as <code>"Topic 3"</code> for <code>"shares"</code>,
+<code>"words"</code> or <code>"prevalence"</code>.</p></dd>
+
+<dt><code>group</code></dt>
+<dd><p>For <code>"prevalence"</code>, identify groups with a document
+column name, a vector named by document ID, or a table of <code>node</code> and
+one of <code>label</code>, <code>cluster</code>, <code>community</code> or <code>predicted</code>.</p></dd>
+
+
+</dl><p><strong>Community fits from <code><a href="hg_communities.html">hg_communities()</a></code></strong></p><dl><dt><code>converged</code></dt>
+<dd><p>Filter IRMM <code>"runs"</code> to runs that converged
+(<code>TRUE</code>) or reached the iteration limit (<code>FALSE</code>).</p></dd>
+
+<dt><code>sort_by</code></dt>
+<dd><p>Rank <code>"runs"</code> by <code>"n_communities"</code> or, for IRMM,
+<code>"modularity"</code> or <code>"iterations"</code>.</p></dd>
+
+<dt><code>community</code></dt>
+<dd><p>Integer community IDs to keep in memory <code>"states"</code>,
+<code>"physical"</code> or <code>"modules"</code> tables.</p></dd>
+
+<dt><code>overlapping</code></dt>
+<dd><p>With <code>"physical"</code>, set <code>TRUE</code> to keep only states
+in multiple communities (default <code>FALSE</code>).</p></dd>
+
+
+</dl><p><strong>Rules, bootstrap samples and comparisons</strong></p><dl><dt><code>order_min</code></dt>
+<dd><p>Minimum context order for <code><a href="hon.html">hon()</a></code> rules or
+<code><a href="hg_bootstrap.html">hg_bootstrap()</a></code> edges. Use <code>2</code> to exclude first-order rules.</p></dd>
+
+<dt><code>min_support</code></dt>
+<dd><p>Minimum bootstrap support, from 0 to 1.</p></dd>
+
+<dt><code>measure</code></dt>
+<dd><p>One or more computed centralities for a hypergraph
+comparison.</p></dd>
+
+<dt><code>significant</code></dt>
+<dd><p>Use <code>TRUE</code> to keep only results below the
+adjusted p-value threshold in <code><a href="hg_compare.html">hg_compare()</a></code> node or edge tables
+(default <code>FALSE</code>).</p></dd>
+
+<dt><code>sort_by</code></dt>
+<dd><p>Rank rules or bootstrap edges by <code>"count"</code> or
+<code>"probability"</code>, or bootstrap edges by <code>"support"</code>. For comparisons
+use <code>"p_adj"</code> (smallest first), <code>"abs_diff"</code> (largest first) or
+<code>"count"</code> (rule edges only).</p></dd>
+
+
+</dl><p><strong>Paths and transitions</strong></p><dl><dt><code>order</code></dt>
+<dd><p>Select a context order for <code><a href="hon.html">hon()</a></code> pathways (default
+all) or a <code><a href="mogen.html">mogen()</a></code> layer for transitions or pathways (default the
+fitted order).</p></dd>
+
+<dt><code>k</code></dt>
+<dd><p>For <code><a href="mogen.html">mogen()</a></code> <code>"paths"</code>, lengths in states, from 2 through
+the highest model order plus 1 (default <code>2</code>).</p></dd>
+
+<dt><code>min_count</code></dt>
+<dd><p>Minimum count for <code><a href="hon.html">hon()</a></code> pathways, <code><a href="mogen.html">mogen()</a></code>
+transitions or pathways (default <code>1</code>), or <code><a href="memory.html">memory()</a></code> contexts
+(default no filter).</p></dd>
+
+<dt><code>min_prob</code></dt>
+<dd><p>Minimum probability for <code><a href="hon.html">hon()</a></code> or <code><a href="mogen.html">mogen()</a></code>
+pathways (default <code>0</code>).</p></dd>
+
+<dt><code>flips</code></dt>
+<dd><p>With <code><a href="memory.html">memory()</a></code>, select contexts where the most likely
+next state differs from (<code>TRUE</code>) or agrees with (<code>FALSE</code>) the
+first-order prediction. The default ranking is <code>sort_by = "kl"</code>.</p></dd>
+
+<dt><code>type</code></dt>
+<dd><p>For <code><a href="hypa.html">hypa()</a></code> anomalies and pathways, choose <code>"all"</code>,
+<code>"over"</code> or <code>"under"</code>. The default follows the fit.</p></dd>
+
+<dt><code>order_by</code></dt>
+<dd><p>Rank HYPA tables except pathways by <code>"sig"</code>,
+<code>"ratio"</code>, <code>"freq"</code> or <code>"path"</code>. The default follows the fit. See
+<code><a href="hg_get.net_hypa.html">hg_get.net_hypa()</a></code>.</p></dd>
+
+
+</dl><p><strong>Markov stability from <code><a href="hg_markov_stability.html">hg_markov_stability()</a></code></strong></p><dl><dt><code>from</code></dt>
+<dd><p>Starting states for <code>"passage_time"</code>. Omit to include
+every state.</p></dd>
+
+<dt><code>to</code></dt>
+<dd><p>Destination states for <code>"passage_time"</code>. Omit to include
+every state.</p></dd>
+
+<dt><code>decreasing</code></dt>
+<dd><p>When <code>sort_by</code> names a column, order descending
+(<code>TRUE</code>, default) or ascending (<code>FALSE</code>).</p></dd>
+
+
+</dl><p><strong>Simplicial complexes and persistence</strong></p><dl><dt><code>dimension</code></dt>
+<dd><p>Select one dimension for simplices, validation sets
+or persistent homology. Dimension 0 denotes vertices in a complex or
+components in homology.</p></dd>
+
+<dt><code>normalized</code></dt>
+<dd><p>For simplicial <code>"degree"</code>, divide each count by
+its maximum possible value (<code>TRUE</code>) or keep counts (<code>FALSE</code>,
+default).</p></dd>
+
+<dt><code>sort_by</code></dt>
+<dd><p>Use <code>"persistence"</code> on the persistence table to list
+the longest-lived features first.</p></dd>
+
+<dt><code>k</code></dt>
+<dd><p>For a persistence landscape, select one positive integer
+level. The default returns all levels.</p></dd>
+
+
+</dl></dd>
 
 
 <dt id="arg-sort-by">sort_by<a class="anchor" aria-label="anchor" href="#arg-sort-by"></a></dt>
-<dd><p>Ordering supported by the selected object's method.</p></dd>
+<dd><p>Order by a column supported by the selected table. For a
+hypergraph, use <code>"size"</code> or <code>"weight"</code> for edges, <code>"degree"</code> for nodes
+and <code>"weight"</code> for memberships. A pairwise network accepts <code>"weight"</code>
+for edges and <code>"degree"</code> or <code>"strength"</code> for nodes. These rankings
+put the largest value first. Leave <code>NULL</code> for the original order.</p></dd>
 
 
 <dt id="arg-top">top<a class="anchor" aria-label="anchor" href="#arg-top"></a></dt>
-<dd><p>Number of rows to return, applied after filters and ordering
-as described by the selected object's method.</p></dd>
+<dd><p>Positive integer limiting rows after filtering and sorting.
+The default <code>NULL</code> returns all rows. For grouped <code><a href="hon.html">hon()</a></code> and
+<code><a href="hg_bootstrap.html">hg_bootstrap()</a></code> fits, the limit applies within each group. Snapshots,
+motif tests, memory communities and comparisons of community fits
+do not accept <code>top</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -125,6 +270,10 @@ table. An object of a class without a method raises
 <dt><code>net_temporal_hypergraph</code></dt>
 <dd><p><code>"memberships"</code>, <code>"edges"</code>,
 <code>"nodes"</code>.</p></dd>
+
+<dt><code>net_hg_snapshots</code> (<code><a href="hg_snapshots.html">hg_snapshots()</a></code>)</dt>
+<dd><p>One row of sizes per
+snapshot. Leave <code>what</code> as <code>NULL</code>.</p></dd>
 
 <dt><code>net_hg_pairwise</code> (<code><a href="pairwise_network.html">pairwise_network()</a></code>)</dt>
 <dd><p><code>"edges"</code>, <code>"nodes"</code>.</p></dd>
@@ -171,12 +320,19 @@ table. An object of a class without a method raises
 <dt><code>net_path_dependence</code> (<code><a href="memory.html">memory()</a></code>)</dt>
 <dd><p><code>"contexts"</code>.</p></dd>
 
-<dt><code>net_markov_stability</code> (<code><a href="hg_markov_stability.html">hg_markov_stability()</a></code>)</dt>
+<dt><code>net_markov_stability</code> and <code>net_markov_stability_group</code>
+(<code><a href="hg_markov_stability.html">hg_markov_stability()</a></code>)</dt>
 <dd><p><code>"states"</code>,
 <code>"passage_time"</code>, <code>"stationary"</code>.</p></dd>
 
 <dt><code>hypergraphs_bootstrap</code> (<code><a href="hg_bootstrap.html">hg_bootstrap()</a></code>)</dt>
 <dd><p><code>"edges"</code>.</p></dd>
+
+<dt><code>hypergraphs_hg_comparison</code> (<code><a href="hg_compare.html">hg_compare()</a></code> on a hypergraph)</dt>
+<dd><p><code>"nodes"</code>, one row per node and measure.</p></dd>
+
+<dt><code>hypergraphs_memory_group</code> and <code>hypergraphs_bootstrap_group</code></dt>
+<dd><p>Tables of <code><a href="hon.html">hon()</a></code> and <code><a href="hg_bootstrap.html">hg_bootstrap()</a></code> respectively, stacked by group.</p></dd>
 
 <dt><code>hypergraphs_comparison</code> (<code><a href="hg_compare.html">hg_compare()</a></code>)</dt>
 <dd><p><code>"edges"</code>,
@@ -215,20 +371,36 @@ part of the summary, named as printed.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   hyperedge size members weight</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1        h1    2    a, b      2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2        h2    2    a, c      1</span>
-<span class="r-in"><span><span class="fu">hg_get</span><span class="op">(</span><span class="va">hg</span>, what <span class="op">=</span> <span class="st">"nodes"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">hg_get</span><span class="op">(</span><span class="va">hg</span>, what <span class="op">=</span> <span class="st">"nodes"</span>, sort_by <span class="op">=</span> <span class="st">"degree"</span>, top <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   node degree</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    a      2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2    b      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    c      1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">seqs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"b"</span>, <span class="st">"d"</span>, <span class="st">"x"</span>, <span class="st">"b"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">hg_get</span><span class="op">(</span><span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">seqs</span>, max_order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, what <span class="op">=</span> <span class="st">"nodes"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   id node</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  1    a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  2    b</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  3    c</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  4    d</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  5    x</span>
+<span class="r-in"><span><span class="va">net</span> <span class="op">&lt;-</span> <span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">seqs</span>, max_order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">hg_get</span><span class="op">(</span><span class="va">net</span>, what <span class="op">=</span> <span class="st">"rules"</span>, sort_by <span class="op">=</span> <span class="st">"count"</span>, top <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     path from to count probability from_order to_order</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 a -&gt; b    a  b     2         1.0          1        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 b -&gt; c    b  c     2         0.5          1        1</span>
+<span class="r-in"><span><span class="fu">hg_get</span><span class="op">(</span><span class="va">net</span>, what <span class="op">=</span> <span class="st">"pathways"</span>, min_count <span class="op">=</span> <span class="fl">1</span>, min_prob <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] pathway</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-in"><span><span class="fu">hg_get</span><span class="op">(</span><span class="fu"><a href="mogen.html">mogen</a></span><span class="op">(</span><span class="va">seqs</span>, max_order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, what <span class="op">=</span> <span class="st">"paths"</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   k   path count proportion</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2 a -&gt; b     2        0.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2 b -&gt; c     2        0.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2 b -&gt; d     2        0.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2 x -&gt; b     2        0.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 2 c -&gt; a     1        0.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 2 d -&gt; x     1        0.1</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">seqs</span>, <span class="fl">4</span><span class="op">)</span>, group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>, max_order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">test</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_compare.html">hg_compare</a></span><span class="op">(</span><span class="va">groups</span>, n_perm <span class="op">=</span> <span class="fl">19</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">hg_get</span><span class="op">(</span><span class="va">test</span>, significant <span class="op">=</span> <span class="cn">TRUE</span>, sort_by <span class="op">=</span> <span class="st">"p_adj"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] from          to            order         count         count_A      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] count_B       probability_A probability_B diff          p_value      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11] p_adj         significant   n_perm_used  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

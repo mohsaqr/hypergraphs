@@ -38,7 +38,7 @@ One reader for every object.
   [`hg_get(`*`<hypergraphs_memory_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_group.md)
   [`print(`*`<hypergraphs_bootstrap_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_group.md)
   [`hg_get(`*`<hypergraphs_bootstrap_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_group.md)
-  : Tables of a group model of memory networks
+  : Tables of grouped memory networks and bootstraps
 - [`hg_get(`*`<net_hg>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_hg.md)
   : Tables of a hypergraph
 - [`hg_get(`*`<net_hon>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_hon.md)
@@ -130,8 +130,9 @@ A node is a state plus the memory of how it was reached.
   Embedding of a higher-order network (HONEM)
 - [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md) :
   Multi-order generative model (MOGen) of sequences
-- [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) :
-  Hypergeometric anomalies of paths or of co-occurring node pairs
+- [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+  [`plot(`*`<hypergraphs_hypa>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+  : Hypergeometric anomalies of paths or of co-occurring node pairs
 - [`hypa(`*`<default>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypa.default.md)
   [`print(`*`<hypergraphs_hypa>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypa.default.md)
   : Path anomalies (HYPA) in sequences
@@ -370,7 +371,7 @@ verbs.
   [`hg_get(`*`<hypergraphs_memory_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_group.md)
   [`print(`*`<hypergraphs_bootstrap_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_group.md)
   [`hg_get(`*`<hypergraphs_bootstrap_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_group.md)
-  : Tables of a group model of memory networks
+  : Tables of grouped memory networks and bootstraps
 - [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
   [`print(`*`<hypergraphs_keywords>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
   [`plot(`*`<hypergraphs_keywords>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
@@ -459,6 +460,9 @@ verbs.
 - [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
   [`plot(`*`<hypergraphs_topic_sizes>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
   : Topic sizes
+- [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+  [`plot(`*`<hypergraphs_hypa>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+  : Hypergeometric anomalies of paths or of co-occurring node pairs
 - [`plot(`*`<hypergraphs_bootstrap>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_bootstrap.md)
   : Plot a memory-network bootstrap
 - [`plot(`*`<hypergraphs_bootstrap_group>`*`)`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_bootstrap_group.md)

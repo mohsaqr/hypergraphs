@@ -52,21 +52,46 @@ hon(
   `"hon+"` (default, parameter-free BuildHON+) or `"hon"` (the original
   eager BuildHON).
 
-- action, actor, time, session, time_threshold, timezone:
+- action:
 
-  Long-format arguments (see
-  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md));
-  leave the column names `NULL` for wide, list or model input.
+  For a long event table, name the column of observed states. Leave the
+  column arguments `NULL` for wide tables, lists or models.
+
+- actor:
+
+  Column name or names identifying an actor. With `NULL`, events are
+  pooled across actors.
+
+- time:
+
+  Column of timestamps, Unix times or positions. The default `NULL`
+  keeps row order.
+
+- session:
+
+  Column name or names that separate sessions within each actor. The
+  default `NULL` uses no session identifier.
+
+- time_threshold:
+
+  Start a sequence when a time gap exceeds this many seconds. The
+  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+
+- timezone:
+
+  Time zone for timestamps that lack one. The default is `"UTC"`.
 
 - group:
 
   `NULL` (default) for one network, or the grouping of the sequences for
   a group model: the name of a column of `data` (long or wide format),
   or a vector with one label per row of a data frame (per sequence of a
-  wide frame, per event of a long table) or per element of a list. A
-  `netobject_group` is refused: it is grouped already. A group model
-  holds one network per group and the data of each group; it is the
-  input of
+  wide frame, per event of a long table) or per element of a list. When
+  `actor`, `session` or `time` defines sequences, all events in a
+  sequence must have the same group. Give each separate session its own
+  identifier to prevent transitions across session boundaries. A
+  `netobject_group` is already grouped. A group model holds one network
+  per group and the data of each group; it is the input of
   [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
   and can be passed to
   [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)

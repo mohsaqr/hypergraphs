@@ -104,13 +104,17 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 
 - ...:
 
-  Unused.
+  For
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  leave empty. Unknown arguments raise `hypergraphs_bad_input`. Other
+  methods on this page ignore extras.
 
 - n:
 
-  For `what = "words"`: the number of words per topic (default `10`).
-  For [`print()`](https://rdrr.io/r/base/print.html): rows of the topic
-  table shown.
+  For `hg_get(what = "words")`, words per topic (default `10`). For
+  [`print()`](https://rdrr.io/r/base/print.html), rows to show (default
+  `10`). For `plot(type = "words")`, words to plot per topic (default
+  `8`).
 
 - topic:
 

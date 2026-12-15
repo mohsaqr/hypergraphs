@@ -21,6 +21,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -78,13 +80,15 @@
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Unused.</p></dd>
+<dd><p>For a result from <code><a href="hypa.html">hypa()</a></code>, supply <code>what</code>, <code>type</code>, <code>order_by</code>
+and <code>top</code> as described here. The underlying <code>net_hypa</code> method
+rejects any other arguments with <code>hypergraphs_bad_input</code>.</p></dd>
 
 
 <dt id="arg-what">what<a class="anchor" aria-label="anchor" href="#arg-what"></a></dt>
 <dd><p><code>"anomalies"</code> (default) for the anomalous paths selected by
 <code>type</code>, <code>"scores"</code> for every scored path, <code>"over"</code> or <code>"under"</code> for the
-significantly over- or under-represented paths with all their columns,
+paths flagged as over- or under-represented with all their columns,
 or <code>"pathways"</code> for the anomalous paths written as pathways
 (<code>"a b -&gt; c"</code>: the context states, then the next state), the form
 <code><a href="simplicial.html">simplicial()</a></code> turns into simplices.</p></dd>
@@ -97,7 +101,7 @@ with another table it raises <code>hypergraphs_bad_input</code>.</p></dd>
 
 
 <dt id="arg-order-by">order_by<a class="anchor" aria-label="anchor" href="#arg-order-by"></a></dt>
-<dd><p><code>"sig"</code> (smallest p-value of the path's own direction
+<dd><p><code>"sig"</code> (smallest adjusted score of the flagged direction
 first), <code>"ratio"</code> (largest deviation first: highest ratio for
 over-represented paths, lowest for under-represented ones, largest
 absolute log ratio when both directions are listed), <code>"freq"</code> (most
@@ -117,17 +121,19 @@ returns every row.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data.frame. For <code>"anomalies"</code>, one row per anomalous path:
-<code>path</code>, <code>count</code>, <code>expected</code>, <code>ratio</code>, <code>p_adj</code> (the adjusted p-value
+<code>path</code>, <code>count</code>, <code>expected</code>, <code>ratio</code>, <code>p_adj</code> (the adjusted tail score
 of the path's own direction), <code>direction</code>, and <code>order</code> when several
 orders were scored. For <code>"scores"</code>, <code>"over"</code> and <code>"under"</code>, one row per
 path with every column of the fit: <code>path</code>, <code>from</code>, <code>to</code>, <code>count</code>,
-<code>expected</code>, <code>ratio</code>, the p-values (<code>p_value</code>, an alias of <code>p_under</code>,
+<code>expected</code>, <code>ratio</code>, the tail scores (<code>p_value</code>, an alias of <code>p_under</code>,
 the lower tail \(P(X \le f)\); <code>p_over</code>, the strict upper tail
 \(P(X &gt; f)\); <code>p_adj_under</code>, <code>p_adj_over</code>), the <code>direction</code>
 (<code>"over"</code>, <code>"under"</code> or <code>"normal"</code>) and the path <code>order</code>. <code>"scores"</code>
 holds every possible path: the observed ones and the unobserved ones
 the observed transitions permit (<code>count</code> 0). For <code>"pathways"</code>, one row
-per anomalous path with the column <code>pathway</code>.</p>
+per anomalous path with the column <code>pathway</code>. The strict upper tail
+excludes the observation itself. Use over-representation flags for
+screening, as discussed in <code><a href="hypa.default.html">hypa.default()</a></code>.</p>
     </div>
 
     <div class="section level2">

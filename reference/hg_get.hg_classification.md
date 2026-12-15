@@ -82,7 +82,10 @@ plot(x, y, ...)
 
 - ...:
 
-  Unused.
+  For
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  leave empty. Unknown arguments raise `hypergraphs_bad_input`. Other
+  methods on this page ignore extras.
 
 - object:
 

@@ -151,7 +151,10 @@ plot(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
 
 - ...:
 
-  Unused; for S3 consistency.
+  For
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  leave empty. Unknown arguments raise `hypergraphs_bad_input`. Other
+  methods on this page ignore extras.
 
 - top:
 

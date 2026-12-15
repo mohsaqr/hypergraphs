@@ -27,7 +27,16 @@ plot(x, what = c("sizes", "similarity"), ...)
 
 - ...:
 
-  For `plot`, unused.
+  At least two
+  [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+  fits on the same nodes, each with a unique name, or a single named
+  list of fits. Choose the names as labels for the output tables. For
+  example, `mh = multi, bh = binary` labels two fits `mh` and `bh`.
+  Leave `...` empty for
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) ignore extra
+  arguments.
 
 - hg:
 
@@ -50,8 +59,12 @@ plot(x, what = c("sizes", "similarity"), ...)
 
 - what:
 
-  Which table: `"summary"` (default), `"similarity"`, `"sizes"` or
-  `"quality"`.
+  For
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  choose `"summary"` (default), `"similarity"`, `"sizes"` or `"quality"`
+  (requires `hg`). For
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), choose
+  `"sizes"` (default) or `"similarity"`.
 
 ## Value
 

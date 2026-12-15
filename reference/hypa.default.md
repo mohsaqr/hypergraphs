@@ -55,7 +55,8 @@ print(x, n = NULL, ...)
 
 - alpha:
 
-  Significance level of the anomaly labels, in (0, 0.5). Default `0.05`.
+  Screening threshold for the anomaly labels, in (0, 0.5). Default
+  `0.05`.
 
 - min_count:
 
@@ -69,9 +70,11 @@ print(x, n = NULL, ...)
   Multiplicity correction: any
   [stats::p.adjust](https://rdrr.io/r/stats/p.adjust.html) method or
   `"none"`. Default `"none"`: LaRock et al. (2020) classify against
-  `alpha` without correction. `"BH"` controls the false discovery rate;
-  the two tails are adjusted separately, within each order, over every
-  possible path.
+  `alpha` without correction. Adjustments apply separately to each tail
+  within each order over every possible path. The strict upper tail
+  excludes the observed count. For discrete counts this can yield too
+  many flags under the null, so `"BH"` does not guarantee false
+  discovery rate control for over-represented paths.
 
 - type:
 
@@ -81,34 +84,66 @@ print(x, n = NULL, ...)
 
 - order_by:
 
-  How the printed paths are ordered: `"sig"` (default, smallest p-value
-  of the path's own direction first), `"ratio"` (largest deviation
-  first: highest observed/expected ratio for over-represented paths,
-  lowest for under-represented ones), `"freq"` (most observed first) or
-  `"path"` (alphabetical).
+  How the printed paths are ordered: `"sig"` (default, smallest adjusted
+  tail score for the flagged direction first), `"ratio"` (largest
+  deviation first: highest observed/expected ratio for over-represented
+  paths, lowest for under-represented ones), `"freq"` (most observed
+  first) or `"path"` (alphabetical).
 
 - n:
 
-  Number of paths printed per direction. Default `10`.
+  Maximum number of rows printed for the selected view (default `10`).
+  With `type = "all"`, the limit applies across both directions.
+  `print(fit, n = NULL)` uses the limit set in
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md).
+  Set `top` in
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+  to limit the returned rows.
 
-- action, actor, time, session, time_threshold, timezone:
+- action:
 
-  Long-format arguments (see
-  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md));
-  leave the column names `NULL` for wide, list or model input.
+  For a long event table, name the column of observed states. Leave the
+  column arguments `NULL` for wide tables, lists or models.
+
+- actor:
+
+  Column name or names identifying an actor. With `NULL`, events are
+  pooled across actors.
+
+- time:
+
+  Column of timestamps, Unix times or positions. The default `NULL`
+  keeps row order.
+
+- session:
+
+  Column name or names that separate sessions within each actor. The
+  default `NULL` uses no session identifier.
+
+- time_threshold:
+
+  Start a sequence when a time gap exceeds this many seconds. The
+  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+
+- timezone:
+
+  Time zone for timestamps that lack one. The default is `"UTC"`.
 
 - ...:
 
-  Must be empty: an argument that only the hypergraph method takes
-  (`top`) raises `hypergraphs_bad_input`.
+  Leave empty for
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
+  sequences. The pair filter `top` raises `hypergraphs_bad_input` here.
+  [`print()`](https://rdrr.io/r/base/print.html) ignores extra
+  arguments.
 
 ## Value
 
 A `net_hypa` object (also a `cograph_network`) that prints the selected
-anomalous paths. `type`, `order_by` and `n` change only what is printed
-and the default of
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md);
-every path is scored. Read the tables with
+anomalous paths. `type`, `order_by` and `n` change only what is printed.
+`type` and `order_by` also set the default view for
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
+Every path is scored. Read the tables with
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
 the anomalous paths (`what = "anomalies"`, the default), every scored
 path (`"scores"`), the over- or under-represented ones (`"over"`,

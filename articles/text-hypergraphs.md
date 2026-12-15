@@ -320,22 +320,24 @@ A long-format document–term table can be passed directly to
 Specify the document identifier, term identifier, and count column
 explicitly. This permits the use of preprocessing pipelines from
 quanteda or tidytext while retaining a clear definition of incidence
-weights. The following code illustrates the required column structure.
+weights. For a quanteda document-feature matrix, `tidytext::tidy()`
+produces the same column structure as the following small count table.
 
 ``` r
 
-# quanteda: tidytext::tidy() turns a dfm into a long table with columns
-# document, term and count
-hypergraph_membership(
-  tidytext::tidy(my_dfm),
-  node = "term", hyperedge = "document", weight = "count"
+counts <- data.frame(
+  document = c("d1", "d1", "d2", "d2"),
+  term = c("graph", "theory", "graph", "learning"),
+  count = c(2, 1, 1, 3)
 )
-
-# tidytext: word counts in long format (document, word, n)
 hypergraph_membership(
-  my_word_counts,
-  node = "word", hyperedge = "document", weight = "n"
+  counts, node = "term", hyperedge = "document", weight = "count"
 )
+#> Hypergraph: 3 nodes, 2 hyperedges (sizes 2: 2)
+#> Source: group membership (node = term, hyperedge = document)
+#>  hyperedge size         members
+#>         d1    2   graph, theory
+#>         d2    2 graph, learning
 ```
 
 ## Choice of method

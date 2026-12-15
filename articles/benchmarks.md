@@ -24,12 +24,17 @@ both training and test documents; only training labels are provided to
 the spreading calculation. This is a transductive protocol, in which
 test-document features are available during construction. The sparse
 implementation solves one regularised linear system per class using
-conjugate gradients.
+conjugate gradients. The following calls illustrate the Zhou fit for a
+connected corpus. Name `docs` by document ID and `train_labels` by the
+IDs of labelled training documents. The full harness in
+`benchmarks/harness.R` also handles disconnected components.
 
 ``` r
 
-hg <- text_hypergraph(docs, weight = "tfidf", sparse = TRUE)
-fit <- hg_classify(hg, labels = train_labels, normalization = "class_mass")
+hg <- text_hypergraph(docs, weight = "tfidf", stop_words = character(),
+                      sparse = TRUE)
+fit <- hg_classify(hg, labels = train_labels, xi = 0.99, type = "zhou",
+                   normalization = "class_mass")
 ```
 
 The recorded train/test counts match the reference splits. Word

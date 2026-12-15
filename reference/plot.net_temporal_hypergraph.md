@@ -66,20 +66,52 @@ plot(
 
 - ...:
 
-  For `"hulls"` and `"incidence"`, arguments passed to
-  [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md),
-  such as `color_by` or `labels`. For `"storyline"`, `edge_labels`
-  (`TRUE` writes the hyperedge and its start under each column),
-  `point_size` (size of the points, default `2.5`) and `spacing`:
-  `"even"` (default) puts neighbouring lines one row apart, `"strength"`
-  brings two neighbouring lines closer the more plotted hyperedges their
-  nodes share: a full row apart for none, 0.35 of a row for the largest
-  number shared by any pair in the plot, and linearly in between, so
-  lines that often meet run together. Spacing never changes the order of
-  the lines. `width_by = "degree"` plots each line with a width that
-  grows linearly with its node's number of hyperedges in the period, the
-  count `top` ranks by, and adds a width legend; `NULL` (default) plots
-  every line alike.
+  For `"hulls"` or `"incidence"`, style the snapshot with the options in
+  [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md).
+  For `"storyline"`, use the four options below with `top`, `start` and
+  `end`.
+
+  **Snapshots**
+
+  `color_by`
+
+  :   Attribute or vector assigning colours to hyperedges.
+
+  `labels`
+
+  :   Show node names (`TRUE`, default), hide them (`FALSE`) or supply
+      replacement labels named by node.
+
+  `legend_title`
+
+  :   Override the colour key title.
+
+  `layout`
+
+  :   Hull layout, such as `"bipartite"` (default) or `"circle"`.
+
+  **Storylines**
+
+  `edge_labels`
+
+  :   Label each column with the hyperedge and its start time (`TRUE`,
+      default). Pass `FALSE` to hide the labels.
+
+  `point_size`
+
+  :   Size of the membership points (default `2.5`).
+
+  `spacing`
+
+  :   Keep neighbouring lines one row apart (`"even"`, default) or bring
+      them closer when the nodes share more hyperedges (`"strength"`).
+      The strongest overlap reduces the gap to 0.35 rows. The order
+      stays fixed.
+
+  `width_by`
+
+  :   Use equal line widths (`NULL`, default) or make lines wider for
+      nodes in more hyperedges and add a legend (`"degree"`).
 
 ## Value
 

@@ -39,9 +39,48 @@ plot(x, overlay = FALSE, top = 4L, ...)
 
 - ...:
 
-  Arguments passed to
+  Named options override the defaults below. See
   [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
-  (e.g. `layout`, `node_fill`, `edge_color`); they override the theme.
+  for further drawing options. With `overlay = TRUE`, the plot supplies
+  the regions, colours and outlines.
+
+  **Node and link styles**
+
+  `label_cex`
+
+  :   Size multiplier for the haloed node labels (default `0.8`).
+
+  `labels`
+
+  :   With `FALSE` (default), the package draws node names with a halo.
+      Set `TRUE` to use the labels drawn by
+      [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html).
+
+  `layout`
+
+  :   Node layout (default `"oval"`).
+
+  `node_fill`
+
+  :   Node fill colour (default `"#B3DDF5"`).
+
+  `node_size`
+
+  :   Node size (default `7.5`).
+
+  `edge_color`
+
+  :   Link colour (default `"#5A5A5A"`).
+
+  `edge_alpha`
+
+  :   Link opacity (default `0.55`).
+
+  `edge_width_range`
+
+  :   Minimum and maximum widths (default `c(0.4, 6)`). The default
+      `edge_scale_mode = "sqrt"` scales widths by the square root of the
+      weight.
 
 ## Value
 

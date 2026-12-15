@@ -1,7 +1,7 @@
-# Tables of a group model of memory networks
+# Tables of grouped memory networks and bootstraps
 
-Returns the requested table of every group's memory network, stacked,
-with a `group` column first.
+Select and rank rows within each group, then stack the results with a
+`group` column first.
 
 ## Usage
 
@@ -23,9 +23,11 @@ hg_get(x, ...)
 
 - x:
 
-  A `hypergraphs_memory_group` from
-  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) with
-  `group`.
+  A grouped
+  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) fit
+  or its grouped
+  [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
+  result.
 
 - n:
 
@@ -33,9 +35,48 @@ hg_get(x, ...)
 
 - ...:
 
-  Passed to
-  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  on each group's network (`what`, `order_min`, `sort_by`, `top`, ...).
+  Ignored by [`print()`](https://rdrr.io/r/base/print.html). For
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  each group uses the options for its own fit.
+
+  **Grouped networks and bootstraps**
+
+  `what`
+
+  :   For
+      [`hg_get.net_hon()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_hon.md),
+      choose `"rules"` (default), `"nodes"` or `"pathways"`. For
+      [`hg_get.hypergraphs_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_bootstrap.md),
+      use `"edges"` (default).
+
+  `order_min`
+
+  :   Minimum order for rules and bootstrap edges (default all).
+
+  `sort_by`
+
+  :   Rank rules or bootstrap edges by `"count"` or `"probability"`, or
+      edges by `"support"` (default original order).
+
+  `top`
+
+  :   Rows per group after filtering and sorting (default all).
+
+  `min_support`
+
+  :   Minimum bootstrap support from 0 to 1 (default all edges).
+
+  `min_count`
+
+  :   Minimum rule count for pathways (default `1`).
+
+  `min_prob`
+
+  :   Minimum rule probability for pathways (default `0`).
+
+  `order`
+
+  :   Single context order for pathways (default all).
 
 ## Value
 

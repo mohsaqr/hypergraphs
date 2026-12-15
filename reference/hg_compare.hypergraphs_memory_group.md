@@ -47,10 +47,21 @@ hg_compare(
   Significance level for the `significant` flag on the adjusted
   p-values. Default `0.05`.
 
-- parallel, n_cores, seed:
+- parallel:
 
-  As in
-  [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md).
+  Logical. Use
+  [`parallel::mclapply`](https://rdrr.io/r/parallel/mclapply.html) for
+  the replicates (not on Windows). Results are identical to the serial
+  run.
+
+- n_cores:
+
+  Integer. Cores when `parallel = TRUE`.
+
+- seed:
+
+  Optional integer seed. The caller's random-number stream is restored
+  on exit.
 
 - ...:
 
@@ -82,6 +93,11 @@ comparable rule whose context one permuted group lacks is left out of
 that permutation's mean. When no rule is comparable (the groups share no
 context), the statistic and its p-value are `NA` and the warning
 `hypergraphs_undefined_statistic` is raised.
+
+The permutation assumes exchangeable sequences. If one person
+contributes several sessions, these sessions can move to different
+groups. Use one independent sequence per person for a person-level
+comparison.
 
 Per-sequence counts are precomputed once and every permutation is a
 weighted aggregation; permutations are drawn before any parallel work,

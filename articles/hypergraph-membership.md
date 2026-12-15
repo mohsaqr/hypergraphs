@@ -291,13 +291,15 @@ plot(step_sets, type = "incidence")
 ## Pairs of states beyond chance
 
 Two states that occur in many steps occur together in many steps by
-chance alone. The hypergeometric test of LaRock et al. (2020) compares
-the number of steps that hold both states of a pair with the number
-expected when every state keeps its total co-occurrence and the states
-are paired at random. A ratio above one marks a pair that occurs
-together more often than this null predicts, and a ratio below one a
-pair that occurs together less often. The p-values are adjusted for the
-55 pairs with the method of Benjamini and Hochberg (1995).
+chance alone. This adaptation of HYPA (LaRock et al. 2020) compares the
+number of steps that hold both states of a pair with the number expected
+when every state keeps its total co-occurrence and the states are paired
+at random. A ratio above one marks a pair that occurs together more
+often than this null predicts, and a ratio below one a pair that occurs
+together less often. The Benjamini–Hochberg adjustment covers the 55
+pairs in each tail separately (Benjamini and Hochberg 1995). HYPA uses a
+strict upper tail, which can flag too many small counts. Treat these
+flags as exploratory even after adjustment.
 
 ``` r
 
@@ -508,13 +510,16 @@ sizes would.
 
 ## Comparing groups of children
 
-The column `vocabulary` marks each child’s vocabulary score as high or
-low. The comparison computes the degree, clique and PageRank centrality
-of each state in the steps of each group and tests the difference by
-permuting the groups across children, since the steps of one child are
-not independent. The intervals are percentile intervals of a bootstrap
-that resamples children, and the p-values are adjusted with the method
-of Benjamini and Hochberg (1995).
+The simulator assigned the `vocabulary` label partly from each child’s
+fraction of steps without a wrong answer. The comparison illustrates how
+to recover a built-in association. It cannot establish that vocabulary
+predicts performance in real children. The comparison computes the
+degree, clique and PageRank centrality of each state in the steps of
+each group and tests the difference by permuting the groups across
+children, since the steps of one child are not independent. The
+intervals are percentile intervals of a bootstrap that resamples
+children, and the p-values are adjusted with the method of Benjamini and
+Hochberg (1995).
 
 ``` r
 
@@ -554,10 +559,10 @@ plot(by_vocabulary)
 
 ![](hypergraph-membership_files/figure-html/compare-plot-1.png)
 
-In the steps of children with a low vocabulary score `Hint`, `Wrong` and
-`Question` occur more often, and `Right` and `Praise` less often. The
-degree of `Hint` is the share of a group’s steps that hold a hint, 16%
-for the high group against 29% for the low group.
+In the simulated low group `Hint`, `Wrong` and `Question` occur more
+often, and `Right` and `Praise` less often. The degree of `Hint` is the
+share of a group’s steps that hold a hint, 16% for the high group
+against 29% for the low group.
 
 The frequent steps of each group show the same difference in the sets
 themselves. With `group`, the sets are counted within each value of
@@ -631,7 +636,7 @@ plot(group_sets, group = "low", layout = "fan", linetype_by = "count")
 Infomap groups the nodes of a network into communities that a random
 walk tends to stay within (Rosvall and Bergstrom 2008). Here it runs on
 the pairwise network of the hypergraph, and the result is the medoid
-partition of ten runs.
+partition of ten runs. This section uses the optional `igraph` package.
 
 ``` r
 
@@ -716,7 +721,7 @@ cograph::plot_heatmap(state_network)
 In the network `Hint` is connected to both `Right` and `Quit`, and the
 1,295 steps that hold `Hint` and `Right` are most of the 1,564 steps
 with a hint. The network does not show what else those steps hold. The
-frequent sets do: a hint leads to a right answer with or without a
+frequent sets do: a hint and a right answer co-occur with or without a
 question, and the sets that hold `Quit` also hold `SkipOffer` and
 `Reassure`.
 
@@ -764,7 +769,11 @@ its partners only (Serrano and Gómez 2020).
 
 ``` r
 
-plot(state_complex, type = "summary")
+if (requireNamespace("gridExtra", quietly = TRUE)) {
+  plot(state_complex, type = "summary")
+} else {
+  invisible(lapply(plot(state_complex, type = "summary", combined = FALSE), print))
+}
 ```
 
 ![](hypergraph-membership_files/figure-html/simplicial-plot-1.png)
@@ -828,9 +837,9 @@ steps down to the sets held by one step. It records the count at which
 each component or hole appears (its birth) and the count at which it
 merges into another (its death) (Edelsbrunner et al. 2002; Zomorodian
 and Carlsson 2005). Read this way, the counts of the sets form a
-filtration of the complex (Petri et al. 2013). The Betti curve plots the
-number of components and holes at each count, and the persistence
-diagram plots the birth and death of each feature.
+filtration of the complex (Petri et al. 2013). The barcode shows the
+range of counts over which each feature survives. Counts decrease from
+left to right on a logarithmic scale.
 
 ``` r
 
@@ -860,9 +869,9 @@ Every feature is a component. At 5,230 steps the complex holds
 `Attempt`, `Right` and `Praise` together, and every other state is a
 component of its own. The other states join as the count falls: `Hint`,
 `Question` and `Wrong` at 549 steps, `Order` at 294, `Quit`, `Reassure`
-and `SkipOffer` at 114, and `Disprove` at 108. The component that never
-dies is plotted with death 0. No hole appears at any count, so the
-absence of holes holds for every choice of `min_count`.
+and `SkipOffer` at 114, and `Disprove` at 108. An arrow marks the
+component that survives to the last count. No hole appears at any count,
+so the absence of holes holds for every choice of `min_count`.
 
 ## References
 

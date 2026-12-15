@@ -32,9 +32,11 @@ hg_representations(hg, graph = c("clique", "citation"), edge_source = NULL)
 
 - edge_source:
 
-  Hyperedge sources for `graph = "citation"`, as in
-  [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md);
-  omitted when the hypergraph carries them.
+  For `graph = "citation"`, give a hyperedge attribute name, a vector of
+  source nodes in hyperedge order or named by edge, or a data frame with
+  `edge` and `source` columns. The default `NULL` reads the `source`
+  attribute. See
+  [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
 
 ## Value
 
@@ -46,6 +48,14 @@ and its `mean_degree` is the mean out-degree, which equals the mean
 in-degree. Hypergraph degree is the number of hyperedges containing a
 node; every node of the hypergraph counts, including nodes in no
 hyperedge.
+
+## Details
+
+In a citation graph, `mg` counts each cited decision once per block.
+Repeated citations within the same block share a single membership. For
+[gfcc_citations](https://pak.dynasite.org/hypergraphs/reference/gfcc_citations.md)
+this gives 77,279 edges from 77,284 citation rows. Count the original
+rows when every citation occurrence matters.
 
 ## References
 

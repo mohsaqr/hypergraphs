@@ -62,16 +62,34 @@ hg_bootstrap(
 
   Confidence level in (0, 1). Default `0.95` (percentile interval).
 
-- max_order, min_freq, collapse_repeats:
+- max_order:
 
-  As in
-  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md).
+  Integer. Highest order considered. Default `5`.
 
-- action, actor, time, session, time_threshold, timezone:
+- min_freq:
 
-  Long-format arguments (see
-  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md));
-  leave the column names `NULL` for wide or list input.
+  Integer. Transitions observed fewer times are treated as zero. Default
+  `1`.
+
+- collapse_repeats:
+
+  Logical. Collapse adjacent repeated states before extraction. Default
+  `FALSE`.
+
+- action:
+
+  For a long event table, name the column of observed states. Leave the
+  column arguments `NULL` for wide tables, lists or models.
+
+- actor:
+
+  Column name or names identifying an actor. With `NULL`, events are
+  pooled across actors.
+
+- time:
+
+  Column of timestamps, Unix times or positions. The default `NULL`
+  keeps row order.
 
 - parallel:
 
@@ -89,6 +107,20 @@ hg_bootstrap(
   Optional integer seed. The caller's random-number stream is restored
   on exit.
 
+- session:
+
+  Column name or names that separate sessions within each actor. The
+  default `NULL` uses no session identifier.
+
+- time_threshold:
+
+  Start a sequence when a time gap exceeds this many seconds. The
+  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+
+- timezone:
+
+  Time zone for timestamps that lack one. The default is `"UTC"`.
+
 ## Value
 
 An object of class `hypergraphs_bootstrap` with `print`, `summary` and
@@ -100,6 +132,10 @@ network, with `from`, `to`, `order`, `count`, `probability`, `ci_lower`,
 `order_min =` restricts it to higher orders.
 
 ## Details
+
+Each sequence is a sampling unit. With `session` specified, the
+bootstrap resamples sessions separately, even when they share an actor.
+Intervals then assume independence across sessions.
 
 Per-sequence observation counts are computed once; every replicate is a
 weighted aggregation of those counts followed by counts-based rule
@@ -118,6 +154,9 @@ Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the
 Bootstrap*. Chapman & Hall.
 
 ## See also
+
+[sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md)
+for event tables and session boundaries.
 
 [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
 [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md),

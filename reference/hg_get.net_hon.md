@@ -35,10 +35,21 @@ hg_get(
 
 - ...:
 
-  For `what = "pathways"`: `min_count`, `min_prob` (drop rules below
-  this count or probability) and `order` (keep one context order). Any
-  other argument, and any argument with another `what`, raises
-  `hypergraphs_bad_input`.
+  Additional filters for `what = "pathways"` only.
+
+  **Pathway filters**
+
+  `min_count`
+
+  :   Minimum rule count (default `1`).
+
+  `min_prob`
+
+  :   Minimum rule probability (default `0`).
+
+  `order`
+
+  :   Select a single context order. `NULL` includes all orders.
 
 - order_min:
 

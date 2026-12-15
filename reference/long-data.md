@@ -1,12 +1,11 @@
 # Human-AI Vibe Coding Interaction Data (Long Format)
 
 Coded turns from 429 human-AI pair programming sessions across 34
-projects, in long format: `human_long` holds the human turns (10,796
-rows), `ai_long` the AI turns (8,551 rows). Each session's ordered codes
-form one categorical sequence, which makes the pair a natural two-cohort
-input for the higher-order verbs – e.g.
-`hg_bootstrap(human_long, action = "code", actor = "session_id", time = "timestamp")`
-or `hg_compare(human_long, ai_long, ...)`.
+projects. `human_long` holds 10,796 human turns in all 429 sessions.
+`ai_long` holds 8,551 AI turns in 428 of those sessions. The two tables
+share sessions and use different code vocabularies. Fit the sequences
+for each role separately. An independent-group permutation test on these
+two tables would ignore the pairing and compare different states.
 
 ## Usage
 

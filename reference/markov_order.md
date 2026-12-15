@@ -2,8 +2,9 @@
 
 At each order k the likelihood-ratio statistic G2 tests whether the k-th
 state back adds information about the next state given the k - 1 most
-recent ones; its null distribution comes from an exact within-context
-permutation. The order is raised while the test rejects.
+recent ones. The test shuffles next states within each shorter context.
+Overlapping windows in a sequence can be dependent, so the permutation
+p-values are approximate. The order is raised while the test rejects.
 
 ## Usage
 
@@ -59,11 +60,34 @@ markov_order(
 
   Integer or `NULL`. Seed for the permutations.
 
-- action, actor, time, session, time_threshold, timezone:
+- action:
 
-  Long-format arguments (see
-  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md));
-  leave the column names `NULL` for wide, list or model input.
+  For a long event table, name the column of observed states. Leave the
+  column arguments `NULL` for wide tables, lists or models.
+
+- actor:
+
+  Column name or names identifying an actor. With `NULL`, events are
+  pooled across actors.
+
+- time:
+
+  Column of timestamps, Unix times or positions. The default `NULL`
+  keeps row order.
+
+- session:
+
+  Column name or names that separate sessions within each actor. The
+  default `NULL` uses no session identifier.
+
+- time_threshold:
+
+  Start a sequence when a time gap exceeds this many seconds. The
+  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+
+- timezone:
+
+  Time zone for timestamps that lack one. The default is `"UTC"`.
 
 ## Value
 

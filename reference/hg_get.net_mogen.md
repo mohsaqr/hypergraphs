@@ -36,8 +36,9 @@ hg_get(
 
 - ...:
 
-  For `what = "pathways"`, `min_prob` (drop transitions below this
-  probability). Any other argument raises `hypergraphs_bad_input`.
+  For `what = "pathways"`, `min_prob` sets the minimum transition
+  probability (default `0`). Other extra arguments raise
+  `hypergraphs_bad_input`.
 
 - order:
 

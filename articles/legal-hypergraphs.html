@@ -35,6 +35,8 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -254,8 +256,14 @@ the citing decision.</p>
 <p>The median binary out-degree is 6 cited decisions. The median
 hyperdegree is 10 citation-block memberships. There are 46,257 blocks
 and 13,539 distinct cited-decision sets, giving 3.4 blocks per distinct
-set on average. These are representation summaries corresponding to
-Table 2 of Coupette et al. (2024).</p>
+set on average.</p>
+<p>The counts differ from Table 2 of Coupette et al. (2024) in two
+places. Five citations repeat a decision within a block. Each decision
+belongs to a block only once here, so the multigraph has 77,279 edges
+for 77,284 input rows. The binary hypergraph also merges blocks that
+differ only in within-block repetition, giving 13,539 distinct sets
+compared with 13,541 in the table. Use the original citation rows to
+count every occurrence.</p>
 </div>
 <div class="section level2">
 <h2 id="one-decision-as-a-hypergraph">One decision as a hypergraph<a class="anchor" aria-label="anchor" href="#one-decision-as-a-hypergraph"></a>

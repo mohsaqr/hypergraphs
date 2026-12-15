@@ -29,6 +29,8 @@ times of the hypergraph, each looked at as a point."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -90,7 +92,9 @@ times of the hypergraph, each looked at as a point.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A <code>net_hg_snapshots</code> list (for <code>print</code> and <code>hg_get</code>).</p></dd>
+<dd><p>For <code>hg_snapshots()</code>, a temporal hypergraph from
+<code><a href="hypergraph_temporal.html">hypergraph_temporal()</a></code>. For <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="hg_get.html">hg_get()</a></code>, the resulting
+<code>net_hg_snapshots</code> list.</p></dd>
 
 
 <dt id="arg-start-end">start, end<a class="anchor" aria-label="anchor" href="#arg-start-end"></a></dt>
@@ -112,7 +116,8 @@ measures the whole period as one window.</p></dd>
 
 
 <dt id="arg-mode">mode<a class="anchor" aria-label="anchor" href="#arg-mode"></a></dt>
-<dd><p><code>"active"</code> (default) or <code>"cumulative"</code>, see Description.</p></dd>
+<dd><p>Use <code>"active"</code> for memberships active in each window or
+<code>"cumulative"</code> to include earlier memberships. See <code><a href="hg_snapshot.html">hg_snapshot()</a></code>.</p></dd>
 
 
 <dt id="arg-at">at<a class="anchor" aria-label="anchor" href="#arg-at"></a></dt>
@@ -130,7 +135,11 @@ records their counts in <code>edge_multiplicity</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Ignored.</p></dd>
+<dd><p>Ignored by <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>. Must be empty for <code><a href="hg_get.html">hg_get()</a></code>.</p></dd>
+
+
+<dt id="arg-what">what<a class="anchor" aria-label="anchor" href="#arg-what"></a></dt>
+<dd><p>Leave as <code>NULL</code> for the only table of snapshot sizes.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -156,8 +165,11 @@ hypergraph's clock), <code>datetime</code> for a calendar hypergraph, <code>n_no
 <span class="r-in"><span><span class="va">thg</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_temporal.html">hypergraph_temporal</a></span><span class="op">(</span><span class="va">seats</span>, node <span class="op">=</span> <span class="st">"arbitrator"</span>, hyperedge <span class="op">=</span> <span class="st">"case"</span>,</span></span>
 <span class="r-in"><span>                           start <span class="op">=</span> <span class="st">"constituted"</span>, end <span class="op">=</span> <span class="st">"concluded"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">yearly</span> <span class="op">&lt;-</span> <span class="fu">hg_snapshots</span><span class="op">(</span><span class="va">thg</span>, step <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">yearly</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "1" "3" "5"</span>
+<span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">yearly</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   snapshot time n_nodes n_hyperedges n_distinct_sets</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        1    1       5            2               2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        3    3       7            3               3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        5    5       3            1               1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

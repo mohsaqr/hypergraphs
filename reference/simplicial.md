@@ -67,21 +67,27 @@ print(x, n = 10L, ...)
   `tna`) or sequences for `type = "clique"`; a memory network
   ([`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
   [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
-  sequences,
+  sequences or
   [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md))
-  for `type = "pathway"`; or for `type = "vr"` a distance matrix, a
-  `dist` object, or points: a table or matrix with one row per point and
-  one numeric column per coordinate (not square), or a data frame of
-  numeric coordinates, whose one character column, if present, names the
-  points. Points are turned into Euclidean distances. A square numeric
-  matrix is read as distances.
+  or a `netobject` or `tna` with sequence data for `type = "pathway"`.
+  Use a distance matrix, a `dist` object or points for `type = "vr"`.
+  Supply points as a table or matrix with one row per point and one
+  numeric column per coordinate (not square), or a data frame of numeric
+  coordinates, whose one character column, if present, names the points.
+  Points are turned into Euclidean distances. A square numeric matrix is
+  read as distances.
 
 - type:
 
-  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html):
-  `"simplices"` (default) plots the maximal simplices; `"summary"` plots
-  the face counts, the Betti numbers and the simplicial degree.
-  `dismantled` and `top` apply to `"simplices"` only.
+  For `simplicial()`, build a `"clique"` complex (default for networks
+  and sequences), a `"hypergraph"` closure (default for a hypergraph), a
+  `"window"` or `"pathway"` complex, or a Vietoris-Rips complex with
+  `"vr"` or `"rips"`. Long event columns apply to `"window"` and to
+  `"clique"` with sequences. For
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
+  `"simplices"` (default) draws the maximal simplices. `"summary"` shows
+  face counts, Betti numbers and simplicial degree. Only `"simplices"`
+  accepts `dismantled` and `top`.
 
 - threshold:
 
@@ -161,20 +167,124 @@ print(x, n = 10L, ...)
   global random state is restored. `NULL` (default) uses the current
   random state.
 
-- action, actor, time, session, time_threshold, timezone:
+- action:
 
-  For `type = "window"`: long-format arguments (see
-  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md));
-  leave the column names `NULL` for wide or list input.
+  For a long event table, name the column of observed states. Leave the
+  column arguments `NULL` for wide tables, lists or models.
+
+- actor:
+
+  Column name or names identifying an actor. With `NULL`, events are
+  pooled across actors.
+
+- time:
+
+  Column of timestamps, Unix times or positions. The default `NULL`
+  keeps row order.
+
+- session:
+
+  Column name or names that separate sessions within each actor. The
+  default `NULL` uses no session identifier.
+
+- time_threshold:
+
+  Start a sequence when a time gap exceeds this many seconds. The
+  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+
+- timezone:
+
+  Time zone for timestamps that lack one. The default is `"UTC"`.
 
 - ...:
 
-  For `type = "pathway"` on a network object: arguments passed to the
-  memory-network builder. An argument the chosen `type` does not read
-  (for example `validate` for a clique complex, `threshold` for a window
-  complex, or `alpha` without `validate = TRUE`) raises
-  `hypergraphs_bad_input` rather than being ignored. A weight or
-  distance matrix with missing values is refused the same way.
+  For `simplicial()`, extra arguments apply only to `type = "pathway"`
+  on a `netobject` or `tna` containing sequences. Omit them for fitted
+  models. For
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  see
+  [`hg_get.simplicial_complex()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.simplicial_complex.md).
+
+  **Pathway construction with
+  [`Nestimate::build_simplicial()`](https://pak.dynasite.org/Nestimate/reference/build_simplicial.html)**
+
+  `method`
+
+  :   Fit `"hon"` (default), `"hypa"` or `"mogen"` before extracting
+      paths.
+
+  `max_order`
+
+  :   Highest order to consider for HON or MOGen (default `5`).
+
+  `min_freq`
+
+  :   Minimum transition frequency for HON (default `1`).
+
+  `collapse_repeats`
+
+  :   Combine adjacent identical states before fitting HON (default
+      `FALSE`).
+
+  `order`
+
+  :   HYPA path order (default `2`). Use `order` in place of the
+      deprecated `k`.
+
+  `p_adjust`
+
+  :   Multiplicity correction for HYPA (default `"none"`). For custom
+      `alpha` or `min_count`, fit
+      [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+      first and supply the fit as `x`.
+
+  `criterion`
+
+  :   MOGen order selection by `"aic"` (default), `"bic"` or `"lrt"`.
+
+  `lrt_alpha`
+
+  :   Significance threshold for the MOGen likelihood-ratio test
+      (default `0.01`).
+
+  `dof`
+
+  :   Count degrees of freedom from possible paths (`"paths"`, default)
+      or observed transitions (`"observed"`).
+
+  **Plotting a complex**
+
+  `combined`
+
+  :   With `type = "summary"`, arrange panels together (`TRUE`, default)
+      or return separate ggplots (`FALSE`).
+
+  `ncol`
+
+  :   Columns for dismantled simplex panels (default automatic).
+
+  `layout`
+
+  :   Layout for simplex nodes (default `"circle"`).
+
+  `node_size`
+
+  :   Size of simplex nodes (default `22`, or `12` above 12 nodes).
+
+  `label_size`
+
+  :   Node label size (default `5`, or `3.2` above 12 nodes).
+
+  `blob_colors`
+
+  :   Fill colours for the displayed simplices.
+
+  `title`
+
+  :   Replace the title showing the number of maximal simplices drawn.
+      See
+      [`cograph::plot_simplicial()`](https://sonsoles.me/cograph/reference/plot_simplicial.html)
+      for additional styling.
 
 - y:
 
@@ -218,9 +328,12 @@ otherwise. With `type = "summary"`,
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
 summary of the complex instead: the face counts by dimension, the Betti
 numbers, the simplicial degree of each node and its degree by dimension.
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns the
-figure. For the [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
-method, `x` is the complex.
+Use `combined = FALSE` with `type = "summary"` to get the four ggplots
+separately without gridExtra. The combined summary requires gridExtra.
+For dismantled simplices, the return value is a gtable with gridExtra
+and a list of ggplots without it. For the
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) method, `x` is
+the complex.
 
 ## Details
 
@@ -374,4 +487,12 @@ hg_get(sc, what = "f_vector")
 #> 1         0     4
 #> 2         1     5
 #> 3         2     2
+hg_get(sc, what = "simplices", dimension = 1)
+#>   simplex dimension size members
+#> 1       3         1    2    b, c
+#> 2       5         1    2    b, d
+#> 3       7         1    2    c, d
+#> 4       9         1    2    a, b
+#> 5      11         1    2    a, c
+panels <- plot(sc, type = "summary", combined = FALSE)
 ```

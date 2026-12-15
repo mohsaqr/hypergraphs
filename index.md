@@ -11,13 +11,13 @@ represent a corpus as a hypergraph.
 | Family | A relation is | Built from |
 |----|----|----|
 | Memory networks | a state paired with the states visited just before it | categorical sequences |
-| Simplicial complexes | a set of nodes that are all related to each other, with every subset | a network, a distance matrix or a memory network |
+| Simplicial complexes | a set of nodes that are all related to each other, with every subset | a hypergraph, sequences, a network, a distance matrix or a memory network |
 | Hypergraphs | an arbitrary set of nodes | group memberships, sliding windows over sequences, network cliques, interval or contact records, or embedding neighbours |
 | Text hypergraphs | a document and the words it contains, or a word and its documents | a corpus: bag of words, token windows, sentences or sentence embeddings |
 
-The package depends on base R, ggplot2, Matrix and cograph, with
-RSpectra for the sparse spectral computations. Sentence embeddings need
-the optional `sbert` package.
+The package requires R 4.4 or newer and uses Nestimate, ggplot2, Matrix,
+cograph and RSpectra. You can supply an embedding matrix or use the
+optional `sbert` package to compute sentence embeddings.
 
 ## Functions
 
@@ -26,10 +26,10 @@ the optional `sbert` package.
 | Function | Method | Reference |
 |----|----|----|
 | [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) | Higher-order network with rule extraction (BuildHON+) | Xu, Wickramarathne & Chawla (2016) |
-| [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md) | Higher-order network embedding | Saebi, Ciampaglia, Kaplan & Chawla (2020) |
-| [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) | Hypergeometric path anomaly detection | LaRock et al. (2020) |
+| [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md) | Approximate higher-order network embedding | Saebi, Ciampaglia, Kaplan & Chawla (2020) |
+| [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) | Hypergeometric screening for path anomalies | LaRock et al. (2020) |
 | [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md) | Multi-order generative model | Scholtes (2017) |
-| [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md) | Permutation test of the Markov order | Anderson & Goodman (1957) |
+| [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md) | Approximate permutation test of Markov order | Anderson & Goodman (1957) |
 | [`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md) | Per-context divergence of order-k from order-1 transitions | Cover & Thomas (2006) |
 | [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md) | Persistence, stationary flow and first-passage times per state | Kemeny & Snell (1976) |
 | [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md) | Bootstrap confidence intervals and support of rules | Efron & Tibshirani (1993) |
@@ -41,7 +41,7 @@ the optional `sbert` package.
 
 | Function | Method | Reference |
 |----|----|----|
-| [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md) | Clique, Vietoris-Rips or pathway complex, checked against the cliques of the graph and the Euler-Poincaré formula | Hatcher (2002) |
+| [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md) | Hyperedge closure, window, clique, Vietoris-Rips and pathway complexes | Hatcher (2002) |
 | [`hg_betti()`](https://pak.dynasite.org/hypergraphs/reference/hg_betti.md), [`hg_euler()`](https://pak.dynasite.org/hypergraphs/reference/hg_euler.md) | Betti numbers and the Euler characteristic | Hatcher (2002) |
 | [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md) | Persistence diagrams and Betti curves over a filtration | Edelsbrunner & Harer (2010) |
 | [`hg_landscape()`](https://pak.dynasite.org/hypergraphs/reference/hg_landscape.md), [`hg_bottleneck()`](https://pak.dynasite.org/hypergraphs/reference/hg_bottleneck.md), [`hg_wasserstein()`](https://pak.dynasite.org/hypergraphs/reference/hg_wasserstein.md) | Persistence landscapes and distances between persistence diagrams | Bubenik (2015); Cohen-Steiner et al. (2007); Kerber et al. (2017) |
@@ -65,6 +65,7 @@ the optional `sbert` package.
 | [`hg_transitivity()`](https://pak.dynasite.org/hypergraphs/reference/hg_transitivity.md), [`hg_assortativity()`](https://pak.dynasite.org/hypergraphs/reference/hg_assortativity.md), [`hg_degree_correlation()`](https://pak.dynasite.org/hypergraphs/reference/hg_degree_correlation.md) | Clustering coefficients, degree assortativity and degree correlation | Klimm, Deane & Reinert (2021); Chodrow (2020); Lotito et al. (2023) |
 | [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md) | Census of Y, T and O motifs of three hyperedges, against a configuration model | Coupette, Hartung & Katz (2024) |
 | [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md), [`hg_pagerank()`](https://pak.dynasite.org/hypergraphs/reference/hg_pagerank.md) | Clique, Z and H eigenvector centralities; PageRank of the random walk with edge-dependent vertex weights | Benson (2019); Chitra & Raphael (2019) |
+| [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md) | Compare node centralities between groups of hyperedges using permutations and bootstrap intervals | Good (2005), Davison & Hinkley (1997) |
 | [`hg_line_graph()`](https://pak.dynasite.org/hypergraphs/reference/hg_line_graph.md), [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md) | s-line graph and s-betweenness and s-closeness of hyperedges | Aksoy et al. (2020) |
 | [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md) | Pairwise projection with clique, association or citation weights | Coupette, Hartung & Katz (2024) |
 | [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md), [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md), [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md) | Hypergraph Laplacians, spectral and symmetric-NMF clustering, label spreading | Zhou, Huang & Schölkopf (2007); Hayashi et al. (2020) |
@@ -86,30 +87,38 @@ the optional `sbert` package.
 | [`hg_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_stability.md), [`hg_agreement()`](https://pak.dynasite.org/hypergraphs/reference/hg_agreement.md), [`hg_membership()`](https://pak.dynasite.org/hypergraphs/reference/hg_membership.md) | Subsampling stability of clusters, agreement between partitions (ARI, AMI, NMI) and soft memberships | Hennig (2007); Hubert & Arabie (1985); Vinh et al. (2010); Bezdek (1981) |
 | [`hg_cocluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cocluster.md) | Spectral co-clustering of documents and words | Dhillon (2001) |
 | [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md), [`hg_seeds()`](https://pak.dynasite.org/hypergraphs/reference/hg_seeds.md) | Transductive classification from a few labels, with class-mass normalization, and seed selection | Zhou, Huang & Schölkopf (2007); Zhu, Ghahramani & Lafferty (2003) |
-| [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md) | Network of topics that share documents | Roberts, Stewart & Tingley (2019); Cassi et al. (2017) |
+| [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md) | Network of topics linked by shared words or document memberships | Roberts, Stewart & Tingley (2019); Cassi et al. (2017) |
 | [`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md) | Per-actor sequences of clusters from a clustered corpus, for the memory family | Xu, Wickramarathne & Chawla (2016) |
 
 ## Naming
 
-Constructors are nouns:
-[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
-[`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md),
-[`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md),
-[`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md),
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-and the `<source>_hypergraph()` functions. Where a family has several
-construction routes, `type =` selects one. All other functions begin
-with `hg_`. A measure returns a data frame with one row per node or per
-structure, and an inference function returns a result object with
-estimates, intervals and p-values.
-[`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md),
-[`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-and [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
-take a memory network or a hypergraph.
+Use
+[`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+to select a construction from the input or pass `type =` explicitly. The
+direct constructors include
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+and
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md).
+The older names
+[`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+and
+[`hg_relations()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
+remain available for membership and cluster-based topic networks.
 
-The tables of every result are read with `hg_get(x, what = )`, where
-`what` names a secondary table and the named arguments `sort_by` and
-`top` order and shorten it:
+Most analysis functions begin with `hg_`. Both
+[`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
+and
+[`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+accept a memory network or a hypergraph. Use
+[`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
+sequences or a hypergraph. For group comparisons, pass a grouped
+[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) fit or
+a hypergraph with edge attributes to
+[`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md).
+
+Use `hg_get(x)` for a result object’s primary table and `what` for
+another table. Many methods also offer `sort_by` and `top`. Functions
+that return a data frame can be read directly.
 
 ``` r
 
@@ -159,8 +168,8 @@ hg_keywords(thg, topics, n = 5, collapse = TRUE)
 hg_keywords(thg, topics, n = 5, type = "ctfidf", collapse = TRUE)
 ```
 
-A text hypergraph is a hypergraph, so every hypergraph function accepts
-it.
+A text hypergraph supports many of the same operations. Check each
+function’s help for sparse storage and input requirements.
 [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
 projects a hypergraph to a pairwise network, and
 [`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md)
@@ -170,6 +179,7 @@ turns a clustered corpus into sequences for the memory family.
 
 | Dataset | Content |
 |----|----|
+| `tutor_events` | Simulated mathematics tutoring sessions for 200 children |
 | `tutoring_events` | Problem steps of learners with a tutor, one row per event |
 | `human_long`, `ai_long` | Coded actions of human-AI pair-programming sessions |
 | `covid_abstracts`, `covid_embeddings`, `covid_sample` | COVID-19 education research abstracts (165), their sentence embeddings, and a random sample of 1,000 abstracts |
@@ -180,11 +190,14 @@ turns a clustered corpus into sequences for the memory family.
 
 ## Documentation
 
-The package ships one vignette,
-[`vignette("hypergraphs")`](https://pak.dynasite.org/hypergraphs/articles/hypergraphs.md).
-The other walkthroughs are articles on the [package
-website](https://pak.dynasite.org/hypergraphs/): [hypergraph analysis of
-a text
+Start with
+[`vignette("hypergraphs", package = "hypergraphs")`](https://pak.dynasite.org/hypergraphs/articles/hypergraphs.md).
+Four more vignettes cover `hypergraph-constructions`,
+`hypergraph-membership`, `memory-networks` and `simplicial-complexes`.
+List the installed guides with `vignette(package = "hypergraphs")`.
+
+The [package website](https://pak.dynasite.org/hypergraphs/) also covers
+[hypergraph analysis of a text
 corpus](https://pak.dynasite.org/hypergraphs/articles/text-hypergraphs.html),
 the [constructions of a text
 hypergraph](https://pak.dynasite.org/hypergraphs/articles/text-constructions.html),

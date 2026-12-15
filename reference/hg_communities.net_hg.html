@@ -27,6 +27,8 @@ paper uses 50 seeds and 100 Infomap trials per seed, which are the defaults."></
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -94,7 +96,7 @@ paper uses 50 seeds and 100 Infomap trials per seed, which are the defaults.</p>
 
 
 <dt id="arg-n-runs">n_runs<a class="anchor" aria-label="anchor" href="#arg-n-runs"></a></dt>
-<dd><p>Number of independent seeded Infomap runs (default 50).</p></dd>
+<dd><p>Number of independent seeded Infomap or IRMM runs (default 50).</p></dd>
 
 
 <dt id="arg-trials">trials<a class="anchor" aria-label="anchor" href="#arg-trials"></a></dt>
@@ -113,10 +115,21 @@ representations <code>bg</code>, <code>mg</code>, and with <code>directed = FALS
 variants <code>bgu</code>, <code>mgu</code>). See <code><a href="pairwise_network.html">pairwise_network()</a></code>.</p></dd>
 
 
-<dt id="arg-duplicate-edges-self-association-edge-source">duplicate_edges, self_association, edge_source<a class="anchor" aria-label="anchor" href="#arg-duplicate-edges-self-association-edge-source"></a></dt>
-<dd><p>Projection controls
-passed to <code><a href="pairwise_network.html">pairwise_network()</a></code>. Together these reproduce the paper's
-binary/multi and self-association representations.</p></dd>
+<dt id="arg-duplicate-edges">duplicate_edges<a class="anchor" aria-label="anchor" href="#arg-duplicate-edges"></a></dt>
+<dd><p>Count repeated member sets each time (<code>"count"</code>,
+the default) or once (<code>"collapse"</code>).</p></dd>
+
+
+<dt id="arg-self-association">self_association<a class="anchor" aria-label="anchor" href="#arg-self-association"></a></dt>
+<dd><p>For <code>"association"</code>, set <code>TRUE</code> to include a
+source-to-member term. The default is <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-edge-source">edge_source<a class="anchor" aria-label="anchor" href="#arg-edge-source"></a></dt>
+<dd><p>Source node for each hyperedge, required for citation
+or self-association. <code>NULL</code> uses the <code>source</code> attribute. Supply a column
+name, a vector in edge order or named by edge, or a data frame with
+<code>edge</code> and <code>source</code> columns.</p></dd>
 
 
 <dt id="arg-directed">directed<a class="anchor" aria-label="anchor" href="#arg-directed"></a></dt>

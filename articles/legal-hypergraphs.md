@@ -200,8 +200,15 @@ hg_representations(blocks_all, graph = "citation", edge_source = "citing")
 The median binary out-degree is 6 cited decisions. The median
 hyperdegree is 10 citation-block memberships. There are 46,257 blocks
 and 13,539 distinct cited-decision sets, giving 3.4 blocks per distinct
-set on average. These are representation summaries corresponding to
-Table 2 of Coupette et al. (2024).
+set on average.
+
+The counts differ from Table 2 of Coupette et al. (2024) in two places.
+Five citations repeat a decision within a block. Each decision belongs
+to a block only once here, so the multigraph has 77,279 edges for 77,284
+input rows. The binary hypergraph also merges blocks that differ only in
+within-block repetition, giving 13,539 distinct sets compared with
+13,541 in the table. Use the original citation rows to count every
+occurrence.
 
 ## One decision as a hypergraph
 

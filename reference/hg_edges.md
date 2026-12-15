@@ -58,19 +58,40 @@ hg_edges(
   [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md).
   Several values give one block of rows each, with an `s` column.
 
-- start, end, step, window, at:
+- start, end:
 
-  Measurement grid passed to
-  [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
-  when `hg` is temporal: the bounds of the period, how often to look,
-  how much time each look covers, or the instants themselves.
+  Bounds of the measured period, as numbers on the hypergraph's clock or
+  dates for a calendar hypergraph. Default: the observation window.
 
-- snapshot_mode, multiedges:
+- step:
 
-  Snapshot `mode` (`"active"` or `"cumulative"`) and multi-edge handling
-  passed to
-  [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
-  when `hg` is temporal.
+  How often to measure, in the hypergraph's time unit. `NULL` (default)
+  measures at every event time.
+
+- window:
+
+  How much time each measurement covers. Defaults to `step` when a step
+  is given (a partition of the period) and to `0` otherwise (a point
+  sample); larger than `step` gives a rolling window; `"all"` measures
+  the whole period as one window.
+
+- at:
+
+  Instants to measure instead of a grid; may be a vector.
+
+- snapshot_mode:
+
+  For temporal input, count memberships active in each window
+  (`"active"`, default) or include earlier memberships (`"cumulative"`).
+  Use `start`, `end`, `step`, `window` and `at` as in
+  [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md).
+  Omit the time settings for a static hypergraph.
+
+- multiedges:
+
+  Keep distinct edge identities with identical member sets? `TRUE`
+  matches a multi-hypergraph; `FALSE` collapses them to one edge and
+  records their counts in `edge_multiplicity`.
 
 ## Value
 

@@ -23,7 +23,7 @@ hg_get(x, what = c("orders", "null"), ..., top = NULL)
 
 - ...:
 
-  Additional arguments (ignored).
+  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 - top:
 

@@ -147,8 +147,8 @@ permutation comparison of network centralities of van Borkulo et al.
 from a cluster bootstrap: clusters (or units, without `cluster`) are
 drawn with replacement and keep all of their hyperedges (Davison and
 Hinkley 1997, sec. 3.8). A draw that leaves one group without hyperedges
-has no difference; such draws are left out, counted in `n_boot_used`,
-and reported with the warning `hypergraphs_undefined_statistic`.
+has no difference. The warning `hypergraphs_undefined_statistic` reports
+how many draws were omitted. `n_boot_used` counts the retained draws.
 
 ## References
 

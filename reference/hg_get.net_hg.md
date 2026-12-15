@@ -37,13 +37,14 @@ hg_get(
 
 - ...:
 
-  Additional arguments (ignored).
+  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 - sort_by:
 
-  `NULL` (construction order, default), `"weight"`, or `"size"` - sort
-  the table by that column, largest first (ties broken by hyperedge id
-  so the order is deterministic).
+  Rank from largest to smallest by `"size"` or `"weight"` on `"edges"`,
+  `"degree"` on `"nodes"`, or `"weight"` on `"memberships"`. `NULL`
+  keeps construction order. The `"sets"`, `"state_counts"` and
+  `"edge_data"` tables have a fixed order.
 
 - top:
 

@@ -40,7 +40,7 @@ hg_communities(
 
 - n_runs:
 
-  Number of independent seeded Infomap runs (default 50).
+  Number of independent seeded Infomap or IRMM runs (default 50).
 
 - trials:
 
@@ -59,12 +59,22 @@ hg_communities(
   undirected variants `bgu`, `mgu`). See
   [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
 
-- duplicate_edges, self_association, edge_source:
+- duplicate_edges:
 
-  Projection controls passed to
-  [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
-  Together these reproduce the paper's binary/multi and self-association
-  representations.
+  Count repeated member sets each time (`"count"`, the default) or once
+  (`"collapse"`).
+
+- self_association:
+
+  For `"association"`, set `TRUE` to include a source-to-member term.
+  The default is `FALSE`.
+
+- edge_source:
+
+  Source node for each hyperedge, required for citation or
+  self-association. `NULL` uses the `source` attribute. Supply a column
+  name, a vector in edge order or named by edge, or a data frame with
+  `edge` and `source` columns.
 
 - directed:
 

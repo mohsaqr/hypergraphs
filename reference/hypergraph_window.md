@@ -36,11 +36,9 @@ block holding the rows that remain. `mode = "overlapping"` forms one
 window per row (step 1) and only full windows, so a sequence shorter
 than `window` contributes none.
 
-Whole-sequence hyperedges (each complete sequence as one hyperedge) are
-the special case already covered by
-[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
-on long-format data with `member = action` and `group = actor`; use this
-verb when the hyperedges should be local in time.
+For one unordered set per actor, use
+`hypergraph(events, action = "event", actor = "person")` or
+`hypergraph_membership(events, node = "event", hyperedge = "person")`.
 
 ## Usage
 
@@ -76,8 +74,8 @@ hypergraph_window(
 
 - window:
 
-  Integer \>= 2. Window size in sequence positions, or in rows when
-  `codes` is given.
+  Integer of at least 2 (default `3`). Count sequence positions, or rows
+  when `codes` is given.
 
 - step:
 
@@ -85,10 +83,36 @@ hypergraph_window(
   `window` tumbles. For sequences of states only; with `codes`, `mode`
   sets the windows and `step` raises `hypergraphs_bad_input`.
 
-- action, actor, time, session, time_threshold, timezone:
+- action:
 
-  Long-format arguments, as in
-  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md).
+  Column of observed states for a long event table. Leave `NULL` for
+  wide tables, lists or messages with separate `codes` columns. With
+  `codes`, `actor`, `session` and `time` still identify and order the
+  messages in each sequence.
+
+- actor:
+
+  Column name or names identifying an actor. With `NULL`, events are
+  pooled across actors.
+
+- time:
+
+  Column of timestamps, Unix times or positions. The default `NULL`
+  keeps row order.
+
+- session:
+
+  Column name or names that separate sessions within each actor. The
+  default `NULL` uses no session identifier.
+
+- time_threshold:
+
+  Start a sequence when a time gap exceeds this many seconds. The
+  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+
+- timezone:
+
+  Time zone for timestamps that lack one. The default is `"UTC"`.
 
 - min_size:
 

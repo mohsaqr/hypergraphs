@@ -81,6 +81,8 @@ hg_get.hypergraphs_memory_communities() are unaffected."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -166,11 +168,44 @@ the physical view. The tables returned by
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>For <code>"physical"</code>, passed to <code><a href="plot.net_hg.html">plot.net_hg()</a></code> (e.g. <code>seed</code>,
-<code>label_size</code>, <code>arrow_style = "outside"</code>, <code>layout</code>); for <code>"network"</code> and
-<code>"states"</code>, passed to <code><a href="https://sonsoles.me/cograph/reference/overlay_communities.html" class="external-link">cograph::overlay_communities()</a></code> and on to
-<code><a href="https://sonsoles.me/cograph/reference/splot.html" class="external-link">cograph::splot()</a></code> (e.g. <code>layout</code>, <code>edge_label_style</code>, <code>threshold</code>,
-<code>blob_alpha</code>). They override the defaults set here.</p></dd>
+<dd><p>Named drawing options override the defaults for the chosen view.</p>
+<p><strong>Physical states from <code><a href="plot.net_hg.html">plot.net_hg()</a></code></strong></p><dl><dt><code>layout</code></dt>
+<dd><p>Use <code>"bipartite"</code> (default), <code>"circle"</code>, <code>"spring"</code> or
+<code>"fan"</code>.</p></dd>
+
+<dt><code>seed</code></dt>
+<dd><p>Integer seed for the layout (default <code>1</code>).</p></dd>
+
+<dt><code>label_size</code></dt>
+<dd><p>Node label size in millimetres. <code>NULL</code> chooses the
+size automatically.</p></dd>
+
+<dt><code>arrow_style</code></dt>
+<dd><p>Draw the next-state triangle inside (<code>"inside"</code>,
+default) or outside (<code>"outside"</code>) the node.</p></dd>
+
+<dt><code>legend_title</code></dt>
+<dd><p>Title for the colour key (default
+<code>"Community"</code>).</p></dd>
+
+
+</dl><p><strong>Network and state views from <code><a href="https://sonsoles.me/cograph/reference/overlay_communities.html" class="external-link">cograph::overlay_communities()</a></code></strong></p><dl><dt><code>layout</code></dt>
+<dd><p>Replace the computed positions with a
+<code><a href="https://sonsoles.me/cograph/reference/splot.html" class="external-link">cograph::splot()</a></code> layout.</p></dd>
+
+<dt><code>threshold</code></dt>
+<dd><p>Minimum edge weight to display (default <code>0.05</code>).</p></dd>
+
+<dt><code>edge_label_style</code></dt>
+<dd><p>Show estimates (<code>"estimate"</code>) or omit edge
+labels (<code>"none"</code>).</p></dd>
+
+<dt><code>blob_alpha</code></dt>
+<dd><p>Opacity of the coloured community regions (default
+<code>0.15</code>).</p></dd>
+
+
+</dl></dd>
 
 </dl></div>
     <div class="section level2">

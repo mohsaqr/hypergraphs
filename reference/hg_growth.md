@@ -29,7 +29,10 @@ plot(x, columns = NULL, facets = TRUE, ...)
 
 - x:
 
-  A `hypergraphs_series` table (for `plot`).
+  For `hg_growth()`, a temporal hypergraph from
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
+  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html), the
+  resulting `hypergraphs_series` table.
 
 - start, end:
 
@@ -54,7 +57,9 @@ plot(x, columns = NULL, facets = TRUE, ...)
 
 - mode:
 
-  `"active"` (default) or `"cumulative"`, see Description.
+  Use `"active"` for memberships active in each window or `"cumulative"`
+  to include earlier memberships. See
+  [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md).
 
 - components:
 

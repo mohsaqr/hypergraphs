@@ -30,7 +30,7 @@ hg_get(
 
 - ...:
 
-  Additional arguments (ignored).
+  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 - min_count:
 

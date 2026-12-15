@@ -35,6 +35,8 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -317,13 +319,15 @@ the number of sets that hold it.</p>
 <h2 id="pairs-of-states-beyond-chance">Pairs of states beyond chance<a class="anchor" aria-label="anchor" href="#pairs-of-states-beyond-chance"></a>
 </h2>
 <p>Two states that occur in many steps occur together in many steps by
-chance alone. The hypergeometric test of LaRock et al. (2020) compares
-the number of steps that hold both states of a pair with the number
-expected when every state keeps its total co-occurrence and the states
-are paired at random. A ratio above one marks a pair that occurs
-together more often than this null predicts, and a ratio below one a
-pair that occurs together less often. The p-values are adjusted for the
-55 pairs with the method of Benjamini and Hochberg (1995).</p>
+chance alone. This adaptation of HYPA (LaRock et al. 2020) compares the
+number of steps that hold both states of a pair with the number expected
+when every state keeps its total co-occurrence and the states are paired
+at random. A ratio above one marks a pair that occurs together more
+often than this null predicts, and a ratio below one a pair that occurs
+together less often. The Benjamini–Hochberg adjustment covers the 55
+pairs in each tail separately (Benjamini and Hochberg 1995). HYPA uses a
+strict upper tail, which can flag too many small counts. Treat these
+flags as exploratory even after adjustment.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypa.html">hypa</a></span><span class="op">(</span><span class="va">steps</span>, p_adjust <span class="op">=</span> <span class="st">"BH"</span><span class="op">)</span></span>
 <span><span class="va">state_pairs</span></span>
@@ -521,13 +525,16 @@ and sizes would.</p>
 <div class="section level2">
 <h2 id="comparing-groups-of-children">Comparing groups of children<a class="anchor" aria-label="anchor" href="#comparing-groups-of-children"></a>
 </h2>
-<p>The column <code>vocabulary</code> marks each child’s vocabulary
-score as high or low. The comparison computes the degree, clique and
-PageRank centrality of each state in the steps of each group and tests
-the difference by permuting the groups across children, since the steps
-of one child are not independent. The intervals are percentile intervals
-of a bootstrap that resamples children, and the p-values are adjusted
-with the method of Benjamini and Hochberg (1995).</p>
+<p>The simulator assigned the <code>vocabulary</code> label partly from
+each child’s fraction of steps without a wrong answer. The comparison
+illustrates how to recover a built-in association. It cannot establish
+that vocabulary predicts performance in real children. The comparison
+computes the degree, clique and PageRank centrality of each state in the
+steps of each group and tests the difference by permuting the groups
+across children, since the steps of one child are not independent. The
+intervals are percentile intervals of a bootstrap that resamples
+children, and the p-values are adjusted with the method of Benjamini and
+Hochberg (1995).</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_vocabulary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_compare.html">hg_compare</a></span><span class="op">(</span><span class="va">steps</span>, group <span class="op">=</span> <span class="st">"vocabulary"</span>, cluster <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                            n_perm <span class="op">=</span> <span class="fl">199</span>, n_boot <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
@@ -559,11 +566,11 @@ with the method of Benjamini and Hochberg (1995).</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">by_vocabulary</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/compare-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>In the steps of children with a low vocabulary score
-<code>Hint</code>, <code>Wrong</code> and <code>Question</code> occur
-more often, and <code>Right</code> and <code>Praise</code> less often.
-The degree of <code>Hint</code> is the share of a group’s steps that
-hold a hint, 16% for the high group against 29% for the low group.</p>
+<p>In the simulated low group <code>Hint</code>, <code>Wrong</code> and
+<code>Question</code> occur more often, and <code>Right</code> and
+<code>Praise</code> less often. The degree of <code>Hint</code> is the
+share of a group’s steps that hold a hint, 16% for the high group
+against 29% for the low group.</p>
 <p>The frequent steps of each group show the same difference in the sets
 themselves. With <code>group</code>, the sets are counted within each
 value of <code>vocabulary</code>, and a bar above a column of the
@@ -622,7 +629,8 @@ solid, and the rarer sets are dashed, then dotted.</p>
 <p>Infomap groups the nodes of a network into communities that a random
 walk tends to stay within (Rosvall and Bergstrom 2008). Here it runs on
 the pairwise network of the hypergraph, and the result is the medoid
-partition of ten runs.</p>
+partition of ten runs. This section uses the optional
+<code>igraph</code> package.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_communities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">steps</span>, n_runs <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">state_communities</span></span>
@@ -688,7 +696,7 @@ pair of states.</p>
 <code>Right</code> and <code>Quit</code>, and the 1,295 steps that hold
 <code>Hint</code> and <code>Right</code> are most of the 1,564 steps
 with a hint. The network does not show what else those steps hold. The
-frequent sets do: a hint leads to a right answer with or without a
+frequent sets do: a hint and a right answer co-occur with or without a
 question, and the sets that hold <code>Quit</code> also hold
 <code>SkipOffer</code> and <code>Reassure</code>.</p>
 </div>
@@ -731,7 +739,11 @@ degree is a higher-order centrality: a state counts once for every group
 of states it belongs to, where the degree of the pairwise network counts
 its partners only (Serrano and Gómez 2020).</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_complex</span>, type <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"gridExtra"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_complex</span>, type <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
+<span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_complex</span>, type <span class="op">=</span> <span class="st">"summary"</span>, combined <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="va">print</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/simplicial-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The complex has four maximal simplices, each of nine states, and each
 is held by between one and five steps. Most of the simplices are faces
@@ -787,9 +799,9 @@ steps down to the sets held by one step. It records the count at which
 each component or hole appears (its birth) and the count at which it
 merges into another (its death) (Edelsbrunner et al. 2002; Zomorodian
 and Carlsson 2005). Read this way, the counts of the sets form a
-filtration of the complex (Petri et al. 2013). The Betti curve plots the
-number of components and holes at each count, and the persistence
-diagram plots the birth and death of each feature.</p>
+filtration of the complex (Petri et al. 2013). The barcode shows the
+range of counts over which each feature survives. Counts decrease from
+left to right on a logarithmic scale.</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_homology</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_homology.html">hg_homology</a></span><span class="op">(</span><span class="va">state_complex</span><span class="op">)</span></span>
 <span><span class="va">state_homology</span></span>
@@ -813,9 +825,9 @@ together, and every other state is a component of its own. The other
 states join as the count falls: <code>Hint</code>, <code>Question</code>
 and <code>Wrong</code> at 549 steps, <code>Order</code> at 294,
 <code>Quit</code>, <code>Reassure</code> and <code>SkipOffer</code> at
-114, and <code>Disprove</code> at 108. The component that never dies is
-plotted with death 0. No hole appears at any count, so the absence of
-holes holds for every choice of <code>min_count</code>.</p>
+114, and <code>Disprove</code> at 108. An arrow marks the component that
+survives to the last count. No hole appears at any count, so the absence
+of holes holds for every choice of <code>min_count</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

@@ -21,6 +21,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -83,10 +85,19 @@ first – the form <code><a href="simplicial.html">simplicial()</a></code> turns
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>For <code>what = "pathways"</code>: <code>min_count</code>, <code>min_prob</code> (drop rules
-below this count or probability) and <code>order</code> (keep one context order).
-Any other argument, and any argument with another <code>what</code>, raises
-<code>hypergraphs_bad_input</code>.</p></dd>
+<dd><p>Additional filters for <code>what = "pathways"</code> only.</p>
+<p><strong>Pathway filters</strong></p><dl><dt><code>min_count</code></dt>
+<dd><p>Minimum rule count (default <code>1</code>).</p></dd>
+
+<dt><code>min_prob</code></dt>
+<dd><p>Minimum rule probability (default <code>0</code>).</p></dd>
+
+<dt><code>order</code></dt>
+<dd><p>Select a single context order. <code>NULL</code> includes all
+orders.</p></dd>
+
+
+</dl></dd>
 
 
 <dt id="arg-order-min">order_min<a class="anchor" aria-label="anchor" href="#arg-order-min"></a></dt>

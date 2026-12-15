@@ -33,6 +33,8 @@ References."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -104,7 +106,8 @@ selects one of <code><a href="hypergraph_membership.html">hypergraph_membership(
 <code><a href="hg_subset.html">hg_subset()</a></code> build further hypergraphs. Descriptive measures
 <code><a href="hg_measures.html">hg_measures()</a></code>, <code><a href="hg_representations.html">hg_representations()</a></code>, <code><a href="hg_edges.html">hg_edges()</a></code>,
 <code><a href="hg_line_graph.html">hg_line_graph()</a></code>, <code><a href="hg_transitivity.html">hg_transitivity()</a></code>, <code><a href="hg_assortativity.html">hg_assortativity()</a></code>,
-<code><a href="hg_degree_correlation.html">hg_degree_correlation()</a></code> and <code><a href="hg_motifs.html">hg_motifs()</a></code>; centrality
+<code><a href="hg_degree_correlation.html">hg_degree_correlation()</a></code> and <code><a href="hg_motifs.html">hg_motifs()</a></code>; group comparison
+<code><a href="hg_compare.html">hg_compare()</a></code>; centrality
 <code><a href="hg_centrality.html">hg_centrality()</a></code>, <code><a href="hg_pagerank.html">hg_pagerank()</a></code> and <code><a href="hg_edge_centrality.html">hg_edge_centrality()</a></code>;
 spectral methods <code><a href="hg_laplacian.html">hg_laplacian()</a></code>, <code><a href="hg_cluster.html">hg_cluster()</a></code> and <code><a href="hg_classify.html">hg_classify()</a></code>;
 communities <code><a href="hg_communities.html">hg_communities()</a></code>, <code><a href="hg_modularity.html">hg_modularity()</a></code>, <code><a href="hg_mmsbm.html">hg_mmsbm()</a></code>,
@@ -133,24 +136,23 @@ sequences of topics <code><a href="hg_sequences.html">hg_sequences()</a></code>.
 
 
 
-<p>Constructors are nouns: <code><a href="hon.html">hon()</a></code>, <code><a href="simplicial.html">simplicial()</a></code>, <code><a href="hypergraph.html">hypergraph()</a></code>,
-<code><a href="text_hypergraph.html">text_hypergraph()</a></code> and the <code>&lt;source&gt;_hypergraph()</code> functions. Where a
-family has several construction routes, <code>type =</code> selects one. All other
-functions begin with <code>hg_</code>. A measure returns a data frame with one row
-per node or per structure, and an inference function returns a result
-object with estimates, intervals and p-values. <code><a href="hg_centrality.html">hg_centrality()</a></code>,
-<code><a href="hg_communities.html">hg_communities()</a></code> and <code><a href="hypa.html">hypa()</a></code> take a memory network or a hypergraph.
-The tables of every result object are read with
-<code>hg_get(x, what = )</code>, where <code>what</code> names a secondary table and the
-named arguments <code>sort_by</code> and <code>top</code> order and shorten it.</p>
+<p><code><a href="hypergraph.html">hypergraph()</a></code> selects a constructor such as <code><a href="hypergraph_membership.html">hypergraph_membership()</a></code>
+or <code><a href="hypergraph_window.html">hypergraph_window()</a></code> from the input or an explicit <code>type</code>. Most
+analysis functions begin with <code>hg_</code>. <code><a href="hg_centrality.html">hg_centrality()</a></code> and
+<code><a href="hg_communities.html">hg_communities()</a></code> take a memory network or a hypergraph. <code><a href="hypa.html">hypa()</a></code>
+accepts sequences or a hypergraph. <code><a href="hg_compare.html">hg_compare()</a></code> compares groups of
+sequences or groups of hyperedges.</p>
+<p>Read a data frame directly. For a fitted object, <code><a href="hg_get.html">hg_get()</a></code> returns
+the primary table. Use <code>what</code> for a secondary table. Many methods
+support <code>sort_by</code> and <code>top</code> for ordering and truncation.</p>
     </div>
     <div class="section level2">
     <h2 id="links-between-families">Links between families<a class="anchor" aria-label="anchor" href="#links-between-families"></a></h2>
 
 
 
-<p>A text hypergraph is a hypergraph, so every hypergraph function accepts
-it. <code><a href="simplicial.html">simplicial()</a></code> with <code>type = "pathway"</code> builds a simplicial complex
+<p>A text hypergraph supports many hypergraph operations. Check each
+function's help for sparse storage and input requirements. <code><a href="simplicial.html">simplicial()</a></code> with <code>type = "pathway"</code> builds a simplicial complex
 from a memory network, and <code><a href="hypergraph_window.html">hypergraph_window()</a></code> builds a hypergraph from
 the same sequences. <code><a href="pairwise_network.html">pairwise_network()</a></code> projects a hypergraph to a
 pairwise network. <code><a href="hg_sequences.html">hg_sequences()</a></code> turns a clustered corpus into

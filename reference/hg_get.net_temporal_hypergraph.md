@@ -26,7 +26,7 @@ hg_get(x, what = c("memberships", "edges", "nodes"), ..., top = NULL)
 
 - ...:
 
-  Ignored; any argument raises `hypergraphs_bad_input`.
+  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 - top:
 

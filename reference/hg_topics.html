@@ -45,6 +45,8 @@ priors on these distributions."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -179,12 +181,14 @@ within each group of documents given by <code>group</code>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Unused.</p></dd>
+<dd><p>For <code><a href="hg_get.html">hg_get()</a></code>, leave empty. Unknown arguments raise
+<code>hypergraphs_bad_input</code>. Other methods on this page ignore extras.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>For <code>what = "words"</code>: the number of words per topic (default
-<code>10</code>). For <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>: rows of the topic table shown.</p></dd>
+<dd><p>For <code>hg_get(what = "words")</code>, words per topic (default <code>10</code>).
+For <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, rows to show (default <code>10</code>). For <code>plot(type = "words")</code>,
+words to plot per topic (default <code>8</code>).</p></dd>
 
 
 <dt id="arg-topic">topic<a class="anchor" aria-label="anchor" href="#arg-topic"></a></dt>

@@ -21,6 +21,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -85,8 +87,39 @@
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, additional arguments passed to
-<code><a href="https://sonsoles.me/cograph/reference/splot.html" class="external-link">cograph::splot()</a></code>; otherwise unused.</p></dd>
+<dd><p>For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, override the network style as below. See
+<code><a href="plot.net_hg_pairwise.html">plot.net_hg_pairwise()</a></code> for other style settings. Leave <code>...</code> empty
+for <code><a href="hg_get.html">hg_get()</a></code>. Extra arguments to <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> are ignored.</p>
+<p><strong>Community plot</strong></p><dl><dt><code>label_cex</code></dt>
+<dd><p>Size multiplier for the haloed node labels (default
+<code>0.8</code>).</p></dd>
+
+<dt><code>labels</code></dt>
+<dd><p>With <code>FALSE</code> (default), the package draws node names
+with a halo. Set <code>TRUE</code> to use the labels drawn by
+<code><a href="https://sonsoles.me/cograph/reference/splot.html" class="external-link">cograph::splot()</a></code>.</p></dd>
+
+<dt><code>layout</code></dt>
+<dd><p>Node layout (default <code>"oval"</code>).</p></dd>
+
+<dt><code>node_fill</code></dt>
+<dd><p>Node fill colour (default <code>"#B3DDF5"</code>).</p></dd>
+
+<dt><code>node_size</code></dt>
+<dd><p>Node size (default <code>7.5</code>).</p></dd>
+
+<dt><code>edge_color</code></dt>
+<dd><p>Link colour (default <code>"#5A5A5A"</code>).</p></dd>
+
+<dt><code>edge_alpha</code></dt>
+<dd><p>Link opacity (default <code>0.55</code>).</p></dd>
+
+<dt><code>edge_width_range</code></dt>
+<dd><p>Minimum and maximum widths (default <code>c(0.4, 6)</code>). The default <code>edge_scale_mode = "sqrt"</code> scales widths by the
+square root of the weight.</p></dd>
+
+
+</dl></dd>
 
 
 <dt id="arg-what">what<a class="anchor" aria-label="anchor" href="#arg-what"></a></dt>

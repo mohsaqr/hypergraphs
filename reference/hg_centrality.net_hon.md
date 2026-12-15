@@ -71,9 +71,14 @@ hg_centrality(
   binary higher-order topology; `TRUE` uses the edge weights of
   `hon$matrix`.
 
-- max_iter, tol:
+- max_iter:
 
-  Power-iteration controls for PageRank.
+  Maximum PageRank iterations (default `1000`).
+
+- tol:
+
+  Stop when the sum of absolute changes in PageRank falls below this
+  positive tolerance (default `1e-12`).
 
 - max_paths:
 

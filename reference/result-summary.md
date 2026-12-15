@@ -74,7 +74,9 @@ summary(object, ...)
 
 - ...:
 
-  Unused.
+  Ignored by [`print()`](https://rdrr.io/r/base/print.html) and
+  [`summary()`](https://rdrr.io/r/base/summary.html). Leave empty for
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
 
 - top:
 

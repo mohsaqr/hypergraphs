@@ -59,7 +59,7 @@ hg_get(
 
 - ...:
 
-  Unused.
+  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 ## Value
 

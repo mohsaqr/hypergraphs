@@ -47,7 +47,7 @@ hg_get(
 
 - ...:
 
-  Ignored.
+  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 - sort_by:
 

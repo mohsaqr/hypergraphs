@@ -8,6 +8,16 @@
 - [Membership
   hypergraphs](https://pak.dynasite.org/hypergraphs/articles/hypergraph-membership.md):
 
+### Memory networks
+
+- [Memory
+  networks](https://pak.dynasite.org/hypergraphs/articles/memory-networks.md):
+
+### Simplicial complexes
+
+- [Simplicial
+  complexes](https://pak.dynasite.org/hypergraphs/articles/simplicial-complexes.md):
+
 ### Text hypergraphs
 
 - [Topic structure of the COVID-19 education literature as a

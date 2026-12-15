@@ -42,12 +42,20 @@ plot(x, ...)
   [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
   (columns `node`, `cluster`), or a named vector of cluster labels.
 
-- type, edge_weights:
+- type:
 
-  Passed to
-  [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-  to reproduce the embedding the partition was cut in (defaults as
-  there).
+  The Laplacian, as in
+  [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md):
+  `"zhou"` (Zhou et al. 2007) or `"random_walk"` (Hayashi et al. 2020).
+
+- edge_weights:
+
+  One positive number or one per hyperedge. With `NULL` (default),
+  [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md)
+  uses window counts where available, otherwise unit weights for
+  `"zhou"` and dispersion-based weights for `"random_walk"`. On a
+  document hypergraph built with `weight = "tfidf"`, use `"idf"` to give
+  less weight to words shared by many documents.
 
 - x:
 

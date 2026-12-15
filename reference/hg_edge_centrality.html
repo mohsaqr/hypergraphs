@@ -27,6 +27,8 @@ these are the paper's hyperedge 1-betweenness and 1-closeness."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -107,15 +109,39 @@ the Wasserman–Faust correction for disconnected line graphs.</p></dd>
 <code>(time, s, measure)</code> group.</p></dd>
 
 
-<dt id="arg-start-end-step-window-at">start, end, step, window, at<a class="anchor" aria-label="anchor" href="#arg-start-end-step-window-at"></a></dt>
-<dd><p>Measurement grid passed to
-<code><a href="hg_snapshots.html">hg_snapshots()</a></code> when <code>hg</code> is temporal.</p></dd>
+<dt id="arg-start-end">start, end<a class="anchor" aria-label="anchor" href="#arg-start-end"></a></dt>
+<dd><p>Bounds of the measured period, as numbers on the
+hypergraph's clock or dates for a calendar hypergraph. Default: the
+observation window.</p></dd>
 
 
-<dt id="arg-snapshot-mode-multiedges">snapshot_mode, multiedges<a class="anchor" aria-label="anchor" href="#arg-snapshot-mode-multiedges"></a></dt>
-<dd><p>Snapshot <code>mode</code> (<code>"active"</code> or
-<code>"cumulative"</code>) and multi-edge handling passed to
-<code><a href="hg_snapshots.html">hg_snapshots()</a></code> when <code>hg</code> is temporal.</p></dd>
+<dt id="arg-step">step<a class="anchor" aria-label="anchor" href="#arg-step"></a></dt>
+<dd><p>How often to measure, in the hypergraph's time unit. <code>NULL</code>
+(default) measures at every event time.</p></dd>
+
+
+<dt id="arg-window">window<a class="anchor" aria-label="anchor" href="#arg-window"></a></dt>
+<dd><p>How much time each measurement covers. Defaults to <code>step</code>
+when a step is given (a partition of the period) and to <code>0</code> otherwise
+(a point sample); larger than <code>step</code> gives a rolling window; <code>"all"</code>
+measures the whole period as one window.</p></dd>
+
+
+<dt id="arg-at">at<a class="anchor" aria-label="anchor" href="#arg-at"></a></dt>
+<dd><p>Instants to measure instead of a grid; may be a vector.</p></dd>
+
+
+<dt id="arg-snapshot-mode">snapshot_mode<a class="anchor" aria-label="anchor" href="#arg-snapshot-mode"></a></dt>
+<dd><p>For temporal input, count memberships active in
+each window (<code>"active"</code>, default) or include earlier memberships
+(<code>"cumulative"</code>). Use <code>start</code>, <code>end</code>, <code>step</code>, <code>window</code> and <code>at</code> as in
+<code><a href="hg_snapshots.html">hg_snapshots()</a></code>. Omit the time settings for a static hypergraph.</p></dd>
+
+
+<dt id="arg-multiedges">multiedges<a class="anchor" aria-label="anchor" href="#arg-multiedges"></a></dt>
+<dd><p>Keep distinct edge identities with identical member sets?
+<code>TRUE</code> matches a multi-hypergraph; <code>FALSE</code> collapses them to one edge and
+records their counts in <code>edge_multiplicity</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

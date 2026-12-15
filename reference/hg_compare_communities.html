@@ -29,6 +29,8 @@ communities, singletons, the balance between the two largest clusters)."></head>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -84,7 +86,11 @@ communities, singletons, the balance between the two largest clusters).</p>
 
 
 <dl><dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>For <code>plot</code>, unused.</p></dd>
+<dd><p>At least two <code><a href="hg_communities.html">hg_communities()</a></code> fits on the same nodes, each
+with a unique name, or a single named list of fits. Choose the names
+as labels for the output tables. For example, <code>mh = multi, bh = binary</code>
+labels two fits <code>mh</code> and <code>bh</code>. Leave <code>...</code> empty for <code><a href="hg_get.html">hg_get()</a></code>.
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> ignore extra arguments.</p></dd>
 
 
 <dt id="arg-hg">hg<a class="anchor" aria-label="anchor" href="#arg-hg"></a></dt>
@@ -107,8 +113,9 @@ is raised.</p></dd>
 
 
 <dt id="arg-what">what<a class="anchor" aria-label="anchor" href="#arg-what"></a></dt>
-<dd><p>Which table: <code>"summary"</code> (default), <code>"similarity"</code>, <code>"sizes"</code>
-or <code>"quality"</code>.</p></dd>
+<dd><p>For <code><a href="hg_get.html">hg_get()</a></code>, choose <code>"summary"</code> (default), <code>"similarity"</code>,
+<code>"sizes"</code> or <code>"quality"</code> (requires <code>hg</code>). For <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, choose
+<code>"sizes"</code> (default) or <code>"similarity"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

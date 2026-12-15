@@ -31,6 +31,8 @@ group labels, and its interval from a bootstrap."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
+    <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
     <li><a class="dropdown-item" href="../articles/topic-mixtures.html">Mixed-membership topics of the COVID-19 education literature</a></li>
     <li><a class="dropdown-item" href="../articles/text-hypergraphs.html">Hypergraph analysis of a text corpus</a></li>
@@ -197,8 +199,8 @@ network centralities of van Borkulo et al. (2023) applied to hypergraphs.</p>
 from a cluster bootstrap: clusters (or units, without <code>cluster</code>) are drawn
 with replacement and keep all of their hyperedges (Davison and Hinkley
 1997, sec. 3.8). A draw that leaves one group without hyperedges has no
-difference; such draws are left out, counted in <code>n_boot_used</code>, and
-reported with the warning <code>hypergraphs_undefined_statistic</code>.</p>
+difference. The warning <code>hypergraphs_undefined_statistic</code> reports
+how many draws were omitted. <code>n_boot_used</code> counts the retained draws.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

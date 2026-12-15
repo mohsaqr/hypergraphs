@@ -37,11 +37,8 @@ testthat::skip_on_cran()
   }, numeric(1L)))
 }
 
-test_that("default calls draw exactly what they drew before the overlays", {
+test_that("hulls, nodes and label text match the pre-overlay layouts", {
   baseline <- readRDS(test_path("fixtures", "plot_hypergraph_baseline.rds"))
-  skip_if_not(identical(baseline$ggplot2,
-                        as.character(utils::packageVersion("ggplot2"))),
-              "baseline was recorded under another ggplot2 version")
   # the force-directed layout iterates, and the floating-point libraries of
   # Linux and Windows carry it to coordinates about 1e-4 away from the macOS
   # run that recorded the baseline; no tolerance makes that a regression test
@@ -66,20 +63,24 @@ test_that("default calls draw exactly what they drew before the overlays", {
   )
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
-  now <- lapply(calls, function(f) {
-    lapply(ggplot2::ggplot_build(f())$data, as.data.frame)
-  })
-  # colour by size became discrete (one Okabe-Ito colour per size); its
-  # geometry, labels and every other call are unchanged
-  unchanged <- setdiff(names(calls), "size")
-  # coordinates are doubles: equal to a tolerance, since the last bits differ
-  # between platforms
-  expect_equal(now[unchanged], baseline$data[unchanged], tolerance = 1e-10)
-  drop_fill <- function(layers) {
-    lapply(layers, function(d) d[setdiff(names(d), c("fill", "colour"))])
+  # Dismantled plots now use cograph panels, not ggplot facets.
+  panels <- calls$dismantled()
+  .expect_hg_panels(panels, hg)
+  # The halo adds text layers. Compare the original hull and node geometry
+  # and the labels themselves, independent of halo count and palette.
+  label_text <- function(layers) {
+    unique(unlist(lapply(layers, function(layer) layer$label), use.names = FALSE))
   }
-  expect_equal(drop_fill(now$size), drop_fill(baseline$data$size),
-               tolerance = 1e-10)
+  for (style in setdiff(names(calls), "dismantled")) {
+    now <- lapply(ggplot2::ggplot_build(calls[[style]]())$data, as.data.frame)
+    old <- baseline$data[[style]]
+    for (i in 1:2) {
+      fields <- intersect(c("x", "y", "group", "PANEL", "linetype", "shape",
+                            "size", "alpha"), names(old[[i]]))
+      expect_equal(now[[i]][fields], old[[i]][fields], tolerance = 1e-10)
+    }
+    expect_identical(label_text(now), label_text(old))
+  }
 })
 
 # a direction table that draws circles; a -> b so every node has a heading

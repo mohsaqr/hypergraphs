@@ -608,8 +608,7 @@ plot.hypergraphs_topic_quality <- function(x, ...) {
 #' @param hg The document hypergraph the clustering was computed on.
 #' @param clusters The tidy table returned by [hg_cluster()] (columns
 #'   `node`, `cluster`), or a named vector of cluster labels.
-#' @param type,edge_weights Passed to [hg_cluster()] to reproduce the
-#'   embedding the partition was cut in (defaults as there).
+#' @inheritParams hg_cluster
 #' @return A base `data.frame` of class `hypergraphs_membership`, one row per
 #'   document and topic: `node`, `cluster` (the hard label), `topic`,
 #'   `membership` (rows of one document sum to one). `plot()` plots, per

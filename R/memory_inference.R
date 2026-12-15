@@ -213,6 +213,10 @@
 #' support falls below 1 only when some replicates draw no sequence that
 #' reaches it (the same replicates are missing from its `n_boot_used`).
 #'
+#' Each sequence is a sampling unit. With `session` specified, the bootstrap
+#' resamples sessions separately, even when they share an actor. Intervals
+#' then assume independence across sessions.
+#'
 #' Per-sequence observation counts are computed once; every replicate is a
 #' weighted aggregation of those counts followed by counts-based rule
 #' extraction (never a re-scan of the data). All randomness is drawn
@@ -230,10 +234,8 @@
 #' @param n_boot Integer >= 2. Bootstrap replicates. Default `500`.
 #' @param level Confidence level in (0, 1). Default `0.95` (percentile
 #'   interval).
-#' @param max_order,min_freq,collapse_repeats As in [hon()].
-#' @param action,actor,time,session,time_threshold,timezone Long-format
-#'   arguments (see [sequence-input]); leave the column names `NULL` for
-#'   wide or list input.
+#' @inheritParams hon
+#' @seealso [sequence-input] for event tables and session boundaries.
 #' @param parallel Logical. Use `parallel::mclapply` for the replicates
 #'   (not on Windows). Results are identical to the serial run.
 #' @param n_cores Integer. Cores when `parallel = TRUE`.

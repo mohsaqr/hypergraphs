@@ -12,7 +12,46 @@ hg_compare(x, ...)
 \arguments{
 \item{x}{A group model from \code{\link[=hon]{hon()}} with \code{group}, or a \code{net_hg}.}
 
-\item{...}{Arguments of the method for \code{class(x)}.}
+\item{...}{For a hypergraph, name the grouping attribute with \code{group}.
+For a memory network, fit \code{\link[=hon]{hon()}} with \code{group} first.
+
+\strong{Both inputs}
+\describe{
+\item{\code{groups}}{Two group names in subtraction order (first minus
+second). Omit when there are exactly two groups.}
+\item{\code{n_perm}}{Number of label permutations, at least 2 (default
+\code{1000}).}
+\item{\code{alpha}}{Cutoff for the \code{significant} flag on Benjamini-Hochberg
+adjusted p-values (default \code{0.05}).}
+\item{\code{seed}}{Optional integer seed (default \code{NULL}) for reproducible
+resampling.}
+}
+
+\strong{Hypergraph} (\code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}})
+\describe{
+\item{\code{group}}{Required name of the hyperedge attribute holding group
+labels. Inspect attributes with \code{hg_get(x, what = "edge_data")}.}
+\item{\code{cluster}}{Attribute identifying independent clusters, such as
+students. Leave \code{NULL} for independent units.}
+\item{\code{unit}}{Attribute identifying units that carry a single group
+label, such as prompts containing several messages. Each unit must
+belong to one cluster. \code{NULL} treats each hyperedge as a unit.}
+\item{\code{type}}{One or more of \code{"degree"}, \code{"clique"} and \code{"pagerank"}.
+The default compares all three.}
+\item{\code{n_boot}}{Number of bootstrap draws, at least 2 (default
+\code{1000}).}
+\item{\code{level}}{Confidence level for the bootstrap intervals (default
+\code{0.95}).}
+\item{\code{damping}}{PageRank link-following probability (default
+\code{0.85}).}
+}
+
+\strong{Grouped memory networks} (\code{\link[=hg_compare.hypergraphs_memory_group]{hg_compare.hypergraphs_memory_group()}})
+\describe{
+\item{\code{parallel}}{Evaluate permutations in parallel when \code{TRUE}
+(default \code{FALSE}). Windows runs serially.}
+\item{\code{n_cores}}{Workers for parallel evaluation (default \code{2}).}
+}}
 }
 \value{
 A result object read with \code{\link[=hg_get]{hg_get()}}: a \code{hypergraphs_comparison}
@@ -20,17 +59,10 @@ for a group model, a \code{hypergraphs_hg_comparison} for a hypergraph. Any
 other input raises \code{hypergraphs_bad_input}.
 }
 \description{
-One verb, two comparisons, chosen by the class of \code{x}:
-\describe{
-\item{a group model of memory networks (from \code{\link[=hon]{hon()}} with
-\code{group})}{the higher-order rule probabilities of two groups of
-sequences; see \code{\link[=hg_compare.hypergraphs_memory_group]{hg_compare.hypergraphs_memory_group()}}.}
-\item{a hypergraph (\code{net_hg})}{the node centralities of two groups of
-its hyperedges, named by a hyperedge attribute, with permutation
-p-values and cluster-bootstrap intervals; see \code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}}.}
-}
-Each method keeps its own arguments; passing an argument that only the
-other method takes raises \code{hypergraphs_bad_input}.
+Compare node centralities between groups of hyperedges or compare
+transition probabilities between groups of sequences. Permutations
+test the group differences. Hypergraph comparisons also report
+bootstrap confidence intervals.
 }
 \examples{
 moves <- data.frame(
@@ -39,7 +71,14 @@ moves <- data.frame(
                "plan", "ask"), 4),
   level = rep(c("high", "high", "low", "low"), 8)
 )
+moves$student <- rep(paste0("s", 1:8), each = 4)
 messages <- hypergraph(moves, node = "code", hyperedge = "message")
-hg_get(hg_compare(messages, group = "level", n_perm = 99, n_boot = 99,
-                  seed = 1))
+fit <- hg_compare(messages, group = "level", groups = c("high", "low"),
+                  cluster = "student", n_perm = 99, n_boot = 99, seed = 1)
+hg_get(fit, measure = "degree")
+
+paths <- c(rep(list(c("a", "b", "c", "a")), 4),
+           rep(list(c("a", "b", "d", "a")), 4))
+net <- hon(paths, group = rep(c("A", "B"), each = 4), max_order = 2)
+hg_get(hg_compare(net, n_perm = 19, seed = 1), what = "global")
 }

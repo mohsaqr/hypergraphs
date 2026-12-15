@@ -15,7 +15,7 @@ row per hyperedge with its clock and attributes (\code{edge}, \code{start}, \cod
 ...), \code{"nodes"} for the node universe with entry times (\code{node},
 \code{start}). Times are on the hypergraph's clock.}
 
-\item{...}{Ignored; any argument raises \code{hypergraphs_bad_input}.}
+\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
 \item{top}{Integer or \code{NULL}. Return only the first \code{top} rows. Default
 \code{NULL} returns every row.}

@@ -38,19 +38,34 @@ ties broken by name), or
 begin in this period, as dates for a calendar hypergraph or numbers on
 its clock. \code{NULL} (default) leaves the period open.}
 
-\item{...}{For \code{"hulls"} and \code{"incidence"}, arguments passed to
-\code{\link[=plot.net_hg]{plot.net_hg()}}, such as \code{color_by} or \code{labels}. For \code{"storyline"},
-\code{edge_labels} (\code{TRUE} writes the hyperedge and its start under each
-column), \code{point_size} (size of the points, default \code{2.5}) and
-\code{spacing}: \code{"even"} (default) puts neighbouring lines one row apart,
-\code{"strength"} brings two neighbouring lines closer the more plotted
-hyperedges their nodes share: a full row apart for none, 0.35 of a row
-for the largest number shared by any pair in the plot, and linearly in
-between, so lines that often meet run together. Spacing never changes
-the order of the lines. \code{width_by = "degree"} plots each line with a
-width that grows linearly with its node's number of hyperedges in the
-period, the count \code{top} ranks by, and adds a width legend; \code{NULL}
-(default) plots every line alike.}
+\item{...}{For \code{"hulls"} or \code{"incidence"}, style the snapshot with the
+options in \code{\link[=plot.net_hg]{plot.net_hg()}}. For \code{"storyline"}, use the four options
+below with \code{top}, \code{start} and \code{end}.
+
+\strong{Snapshots}
+\describe{
+\item{\code{color_by}}{Attribute or vector assigning colours to
+hyperedges.}
+\item{\code{labels}}{Show node names (\code{TRUE}, default), hide them (\code{FALSE})
+or supply replacement labels named by node.}
+\item{\code{legend_title}}{Override the colour key title.}
+\item{\code{layout}}{Hull layout, such as \code{"bipartite"} (default) or
+\code{"circle"}.}
+}
+
+\strong{Storylines}
+\describe{
+\item{\code{edge_labels}}{Label each column with the hyperedge and its
+start time (\code{TRUE}, default). Pass \code{FALSE} to hide the labels.}
+\item{\code{point_size}}{Size of the membership points (default \code{2.5}).}
+\item{\code{spacing}}{Keep neighbouring lines one row apart (\code{"even"},
+default) or bring them closer when the nodes share more hyperedges
+(\code{"strength"}). The strongest overlap reduces the gap to 0.35 rows.
+The order stays fixed.}
+\item{\code{width_by}}{Use equal line widths (\code{NULL}, default) or make
+lines wider for nodes in more hyperedges and add a legend
+(\code{"degree"}).}
+}}
 }
 \value{
 A ggplot object.

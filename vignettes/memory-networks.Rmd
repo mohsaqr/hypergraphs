@@ -1,0 +1,346 @@
+---
+title: "Memory networks"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Memory networks}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9,
+                      fig.height = 6, out.width = "100%", dpi = 150)
+```
+
+Higher-order network models extend pairwise networks in two directions. One
+represents interactions among groups of nodes with hypergraphs and
+simplicial complexes. The other represents memory in paths, and this
+document covers the second. A memory network is estimated from observed
+paths, sequences of states visited in order. Its nodes are states paired
+with the states visited just before them, so the probability of the next
+step can depend on the path by which the current state was reached. A
+first-order network, such as a transition network, assumes that the next
+step depends on the current state alone. A memory network tests that
+assumption and keeps the longer paths where the data contradict it.
+
+## Data
+
+The examples use `tutor_events`, a simulated event log of 200 children
+working through mathematics skills with an AI tutor, in long format with
+one row per event. A child attempts an answer, the platform marks it right
+or wrong, and the tutor responds with praise, a hint, a question, an order,
+a disproof or reassurance. The events of one sitting share a `session`
+identifier, and `order` numbers the events of a child. The sequence of
+events in each session is one path.
+
+```{r data, message = FALSE}
+library(hypergraphs)
+head(tutor_events)
+```
+
+## How much memory the paths need
+
+A Markov chain of order k predicts the next state from the last k states.
+The test of Markov order fits chains of increasing order and compares each
+with the order below by a likelihood-ratio statistic. The null distribution
+of the statistic comes from permutations that shuffle the next states
+within each context of the lower order (Anderson and Goodman 1957,
+Good 2005). Consecutive windows overlap, so the permutation p-values are
+approximate. The same child can also contribute several sessions.
+
+```{r markov-order}
+order_test <- markov_order(tutor_events, action = "event", actor = "child",
+                           session = "session", time = "order",
+                           max_order = 3, n_perm = 200, seed = 1)
+order_test
+```
+
+```{r markov-order-plot, fig.height = 6.5}
+plot(order_test)
+```
+
+For these 1,769 sessions the test selects order 3, the highest order
+tried. Each p-value is 1/201, the smallest possible with 200 permutations.
+The AIC falls from 44,512 at order 1 to 38,052 at order 3. BIC favours
+order 2. Both criteria suggest that the immediately preceding event alone
+misses some of the structure in these paths.
+
+## The higher-order network
+
+A higher-order network adds a memory node for each path whose next step
+differs from the next step of the state alone (Xu et al. 2016). The node
+`Hint -> Attempt` is the state `Attempt` reached from `Hint`, and its
+outgoing edges give the next state after that path. A path becomes a memory
+node only when its distribution of next states differs from that of the
+shorter path, and `min_freq` sets the number of times a transition must
+occur to count.
+
+```{r hon}
+memory_network <- hon(tutor_events, action = "event", actor = "child",
+                      session = "session", time = "order",
+                      max_order = 3, min_freq = 30)
+memory_network
+```
+
+The network holds the 11 states as first-order nodes, 20 memory nodes
+with one earlier state and 14 with two, and 92 rules. After
+`Disprove -> Disprove -> Hint`, only `Attempt` reaches the cutoff of 30
+observations. Its 32 occurrences receive all the probability in that row.
+
+The figure plots the probability of each next state from each memory node
+of `Attempt` and `Wrong`. Each row is one memory node, and rows that end in
+the same state differ where the path to that state changes the next step.
+
+```{r hon-plot-attempt, fig.height = 5.5}
+plot(memory_network, state = c("Attempt", "Wrong"))
+```
+
+After `Attempt` alone, the answer is right with probability 0.67. After
+`Praise -> Attempt` the probability rises to 0.77, after `Hint -> Attempt`
+it falls to 0.49 and after `Order -> Attempt` to 0.43. For attempts
+following `SkipOffer`, two questions or a question after reassurance,
+only `Wrong` survives the frequency cutoff. After `Wrong -> Order` only
+`Right` survives. A probability of one here describes the retained
+transitions. Rarer alternatives can still occur in the event log. The
+response of the tutor to a wrong answer depends on the path as well. After
+`Wrong` alone the tutor gives a hint with probability 0.41, after
+`Praise -> Attempt -> Wrong` with probability 0.65, and after
+`Hint -> Attempt -> Wrong` the tutor asks a question with probability
+0.61.
+
+The full network holds one row for each of its memory nodes.
+
+```{r hon-plot, fig.height = 10}
+plot(memory_network)
+```
+
+## Paths that occur more or less often than chance
+
+HYPA compares the number of times each path occurs with the number a random
+model expects from the transitions of the paths one step shorter (LaRock et
+al. 2020). The fitted model preserves shorter-path strengths in
+expectation. We use Benjamini–Hochberg adjustment within each tail
+because we examine many paths at once. HYPA uses the probability of
+strictly exceeding the observed count for the upper tail. This can flag too
+many paths at small counts, even with adjustment. Treat the results as
+leads for inspection.
+
+```{r hypa}
+anomalous_paths <- hypa(tutor_events, action = "event", actor = "child",
+                        session = "session", time = "order", order = 2,
+                        p_adjust = "BH")
+anomalous_paths
+```
+
+```{r hypa-plot, fig.height = 7}
+plot(anomalous_paths)
+```
+
+Of the 152 paths of three events, 62 meet the adjusted threshold,
+26 more often than expected and 36 less often. The path
+`Wrong -> Reassure -> SkipOffer` occurs twice where 189 are expected, and
+`Reassure -> Reassure -> Reassure` never occurs where 164 are expected.
+`Order -> Order -> Attempt` occurs 373 times against 157 expected. The
+path `Praise -> Attempt -> Wrong` occurs 1,558 times against 2,264
+expected, so a child who has just been praised answers wrongly less often
+than the transitions of shorter paths predict.
+
+## Where memory changes the next step
+
+The memory of a context measures how much the state before the current
+state changes the distribution of the next state. For each context of two
+states, the Kullback-Leibler divergence between the next-state distribution
+after the context and after its last state alone is the information the
+earlier state adds (Cover and Thomas 2006). A context flips when its most
+likely next state differs from that of its last state.
+
+```{r memory}
+path_memory <- memory(tutor_events, action = "event", actor = "child",
+                      session = "session", time = "order", order = 2)
+path_memory
+```
+
+```{r memory-plot}
+plot(path_memory)
+```
+
+Of the 36 contexts of two events, 11 change the most likely next state.
+After `Reassure` alone the most likely next event is `SkipOffer`, and after
+`Order -> Reassure` it is `Attempt`, a divergence of 5.91 bits from 13
+cases. After `Wrong -> Reassure`, in 410 cases, the tutor most often
+reassures again. Six contexts that end in `Attempt` turn the most likely
+answer from right to wrong, among them `Question -> Attempt` in 1,749
+cases and `Hint -> Attempt` in 1,208.
+
+## Choosing the order of a generative model
+
+A multi-order generative model combines chains of every order up to k into
+one model of the paths and selects k by an information criterion (Scholtes
+2017; Gote et al. 2023).
+
+```{r mogen}
+order_model <- mogen(tutor_events, action = "event", actor = "child",
+                     session = "session", time = "order", max_order = 3)
+order_model
+```
+
+```{r mogen-plot}
+plot(order_model)
+```
+
+The AIC selects order 3. The likelihood-ratio tests for adding layers 2
+and 3 both give p-values below 0.001. The BIC, which penalises the 467
+parameters of the third layer more heavily, is lowest at order 2. Both
+criteria place the order of the paths above one, in agreement with the
+permutation test.
+
+## Uncertainty of the rules
+
+A child can return for several sessions. To resample children, we make one
+sequence per child and insert a missing value at each session boundary.
+This keeps sessions together in each bootstrap draw and prevents transitions
+across sessions. The percentile interval describes uncertainty in a rule's
+probability. Support is the fraction of resamples in which the model
+selects its context (Efron and Tibshirani 1993).
+
+```{r bootstrap}
+by_child <- lapply(split(tutor_events, tutor_events$child), function(d) {
+  d <- d[order(d$order), ]
+  sessions <- split(as.character(d$event), d$session)
+  unlist(lapply(sessions, function(x) c(x, NA_character_)), use.names = FALSE)
+})
+rule_intervals <- hg_bootstrap(by_child, max_order = 3, min_freq = 30,
+                               n_boot = 200, seed = 1)
+rule_intervals
+rules <- hg_get(rule_intervals)
+right <- subset(rules, from == "Attempt" & to == "Right")
+rare <- subset(rules, from == "Disprove -> Disprove -> Hint" & to == "Attempt")
+```
+
+```{r bootstrap-plot, fig.height = 7}
+plot(rule_intervals)
+```
+
+For `Attempt -> Right` the fitted probability is
+`r round(right$probability, 2)` with a 95% interval from
+`r round(right$ci_lower, 2)` to `r round(right$ci_upper, 2)`. The context
+`Disprove -> Disprove -> Hint` is selected in
+`r round(100 * rare$support)`% of resamples. Its single retained transition
+has probability one in the original network, yet the context is sensitive
+to which children enter the sample.
+
+## Communities of the memory network
+
+A random walk on the memory network moves between memory nodes, and the
+map equation finds the communities that compress the description of that
+walk (Rosvall et al. 2014). A state belongs to the community of its memory
+nodes, so a state reached by different paths can belong to more than one
+community.
+
+```{r communities}
+memory_communities <- hg_communities(memory_network)
+memory_communities
+```
+
+```{r communities-plot, fig.height = 7}
+plot(memory_communities)
+```
+
+The memory network divides into three communities. The first holds
+`Attempt`, `Disprove`, `Hint`, `Wrong`, `Order` and `Question` and carries
+half of the flow (0.50). The second holds `Praise`, `Attempt` and `Right`
+(0.42), and the third holds `Quit`, `Reassure` and `SkipOffer` (0.08).
+`Attempt` belongs to the second community when it follows praise or an
+order after a wrong answer, the two paths after which the answer is most
+often right, and to the first community after every other path. The
+attempts that lead to success and the attempts that lead to further help
+form separate cycles. The memory
+network describes the walk in 2.72 bits per step, and the first-order
+network, with two communities, in 2.78.
+
+By default, PageRank divides each memory node's score equally among the
+positions in its path. Betweenness and harmonic closeness use shortest
+paths between states implied by the memory network (Scholtes et al. 2016).
+
+```{r centrality}
+hg_centrality(memory_network)
+```
+
+`Attempt` has the highest PageRank (0.17) and betweenness (77.5), and
+`Wrong` has the second highest betweenness (58.5). These scores describe
+the fitted network. They do not measure how often children used a path.
+
+## Comparing groups
+
+The simulator used wrong answers to generate the vocabulary labels in
+`tutor_events`. Comparing those groups on wrong answers would largely
+recover the simulation rule. Instead, we simulate one independent path
+per child and assign a group before generating the answer. The probability
+of a correct answer is 0.8 in group A and 0.4 in group B.
+
+```{r groups}
+set.seed(42)
+group <- rep(c("A", "B"), each = 100)
+paths <- lapply(group, function(g) {
+  probability <- if (g == "A") 0.8 else 0.4
+  success <- runif(1) < probability
+  c("Hint", "Attempt", if (success) "Right" else "Wrong")
+})
+networks <- hon(paths, group = group, max_order = 2)
+difference <- hg_compare(networks, n_perm = 499, seed = 1)
+difference
+```
+
+```{r groups-plot, fig.height = 4}
+plot(difference)
+```
+
+The test permutes labels across entire paths. The observed proportions
+of correct answers are 0.77 and 0.36. The difference of 0.41 is close
+to the 0.40 we built into the simulation. The rule for a wrong answer
+has the opposite difference because the two outcomes exhaust the
+possibilities. The table reports adjusted p-values across rules
+(Benjamini and Hochberg 1995).
+
+## References
+
+Anderson, T. W., & Goodman, L. A. (1957). Statistical inference about
+Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
+
+Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate:
+A practical and powerful approach to multiple testing. *Journal of the
+Royal Statistical Society: Series B*, 57(1), 289–300.
+
+Cover, T. M., & Thomas, J. A. (2006). *Elements of information theory*
+(2nd ed.). Wiley.
+
+Efron, B., & Tibshirani, R. J. (1993). *An introduction to the bootstrap*.
+Chapman & Hall.
+
+Good, P. (2005). *Permutation, parametric and bootstrap tests of
+hypotheses* (3rd ed.). Springer.
+
+Gote, C., Casiraghi, G., Schweitzer, F., & Scholtes, I. (2023). Predicting
+variable-length paths in networked systems using multi-order generative
+models. *Applied Network Science*, 8, 68.
+
+LaRock, T., Nanumyan, V., Scholtes, I., Casiraghi, G., Eliassi-Rad, T., &
+Schweitzer, F. (2020). HYPA: Efficient detection of path anomalies in time
+series data on networks. *Proceedings of the 2020 SIAM International
+Conference on Data Mining*, 460–468.
+
+Rosvall, M., Esquivel, A. V., Lancichinetti, A., West, J. D., & Lambiotte,
+R. (2014). Memory in network flows and its effects on spreading dynamics
+and community detection. *Nature Communications*, 5, 4630.
+
+Scholtes, I., Wider, N., & Garas, A. (2016). Higher-order aggregate
+networks in the analysis of temporal networks: path structures and
+centralities. *The European Physical Journal B*, 89, 61.
+
+Scholtes, I. (2017). When is a network a network? Multi-order graphical
+model selection in pathways and temporal networks. *Proceedings of the
+23rd ACM SIGKDD International Conference on Knowledge Discovery and Data
+Mining*, 1037–1046.
+
+Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
+higher-order dependencies in networks. *Science Advances*, 2(5), e1600028.

@@ -81,8 +81,7 @@ test_that("dismantled panels are cograph's simplicial view, one panel per hypere
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_invisible(plot(hg, dismantled = TRUE))
   panels <- plot(hg, dismantled = TRUE)
-  expect_s3_class(panels, "gtable")
-  expect_length(panels$grobs, sum(lengths(hg$hyperedges) >= 2L))
+  .expect_hg_panels(panels, hg)
   expect_error(plot(hg, dismantled = TRUE, edge_labels = TRUE),
                class = "hypergraphs_bad_input")
 })

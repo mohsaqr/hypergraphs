@@ -201,8 +201,7 @@ test_that("a disconnected hypergraph plots, dismantles and keeps its labels", {
   expect_s3_class(p, "ggplot")
   expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
   panels <- plot(hg, dismantled = TRUE, ncol = 2L)
-  expect_s3_class(panels, "gtable")
-  expect_length(panels$grobs, sum(lengths(hg$hyperedges) >= 2L))
+  .expect_hg_panels(panels, hg)
 })
 
 test_that("every hyperedge label still lands inside its own pebble", {

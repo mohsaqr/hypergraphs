@@ -92,15 +92,17 @@
 #'   number for the null draws; the caller's RNG state is restored on exit.
 #'   A temporal input seeds snapshot `i` with `seed + i - 1`. Any other
 #'   value raises `hypergraphs_bad_input`.
-#' @param what `"test"` for observed/null summaries, `"counts"` for observed
-#'   counts only, or `"draws"` for every null count.
+#' @param what For `hg_motifs()`, choose `"test"` (observed and null
+#'   summaries, the default), `"counts"` (observed counts only) or
+#'   `"draws"` (all null counts). On a fitted test, [hg_get()] accepts
+#'   `"test"` (default) or `"draws"`.
 #' @param alternative Direction of the empirical permutation test:
 #'   `"two_sided"` (default), `"greater"` or `"less"`.
-#' @param start,end,step,window,at Measurement grid passed to
-#'   [hg_snapshots()] when `hg` is temporal.
-#' @param snapshot_mode,multiedges Snapshot `mode` (`"active"` or
-#'   `"cumulative"`) and multi-edge handling passed to
-#'   [hg_snapshots()] when `hg` is temporal.
+#' @inheritParams hg_snapshots
+#' @param snapshot_mode For temporal input, count memberships active in
+#'   each window (`"active"`, default) or include earlier memberships
+#'   (`"cumulative"`). Use `start`, `end`, `step`, `window` and `at` as in
+#'   [hg_snapshots()]. Omit the time settings for a static hypergraph.
 #' @return A tidy data frame. The test table has one row per motif:
 #'   `motif`, `count` (observed), `expected` and `null_sd` (mean and
 #'   standard deviation of the null counts), `z`, `p_value` (empirical),
@@ -203,7 +205,8 @@ hg_motifs <- function(hg, n = 1000L, seed = NULL,
 
 #' @rdname hg_motifs
 #' @param x A `hypergraphs_motifs` test table.
-#' @param ... Unused; for S3 consistency.
+#' @param ... For [hg_get()], leave empty. Unknown arguments raise
+#'   `hypergraphs_bad_input`. Other methods on this page ignore extras.
 #' @return For `hg_get()`, the test table (`what = "test"`) or every null
 #'   count (`what = "draws"`, columns `run`, `motif`, `count`) as a plain
 #'   data.frame.

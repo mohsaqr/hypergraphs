@@ -199,8 +199,16 @@ hyperdegree is `r gfcc_rep("mh", "median_degree")` citation-block
 memberships. There are `r comma(gfcc_rep("mh", "n_edges"))` blocks and
 `r comma(gfcc_rep("bh", "n_edges"))` distinct cited-decision sets,
 giving `r sprintf("%.1f", gfcc_rep("mh", "n_edges") / gfcc_rep("bh", "n_edges"))`
-blocks per distinct set on average. These are representation summaries
-corresponding to Table 2 of Coupette et al. (2024).
+blocks per distinct set on average.
+
+The counts differ from Table 2 of Coupette et al. (2024) in two places.
+Five citations repeat a decision within a block. Each decision belongs
+to a block only once here, so the multigraph has
+`r comma(gfcc_rep("mg", "n_edges"))` edges for
+`r comma(nrow(gfcc_citations))` input rows. The binary hypergraph also
+merges blocks that differ only in within-block repetition, giving
+`r comma(gfcc_rep("bh", "n_edges"))` distinct sets compared with 13,541
+in the table. Use the original citation rows to count every occurrence.
 
 ## One decision as a hypergraph
 

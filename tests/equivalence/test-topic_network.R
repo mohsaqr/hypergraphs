@@ -13,6 +13,9 @@ test_that("the raw strength between two topics equals the off-diagonal of N N'",
   expected <- ref_pairs_upper(strength, name = "weight")
   names(expected) <- c("source", "target", "weight")
   # Products and sums of document counts: integers.
+  expect_reference(hg_relations(hg, topics, similarity = "none"), expected,
+                   reference = "independent: N N' of the topic-by-word document counts, base R", covers = "hg_relations()",
+                   quantity = "legacy interface, raw strength", tolerance = 0, key = c("source", "target"))
   expect_reference(topic_network(hg, topics, similarity = "none"), expected,
                    reference = "independent: N N' of the topic-by-word document counts, base R", covers = "topic_network()",
                    quantity = "five clusters, raw strength", tolerance = 0, key = c("source", "target"))

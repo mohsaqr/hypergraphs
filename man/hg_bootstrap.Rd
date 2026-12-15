@@ -37,11 +37,22 @@ model's, and passing any of them raises \code{hypergraphs_bad_input}.}
 \item{level}{Confidence level in (0, 1). Default \code{0.95} (percentile
 interval).}
 
-\item{max_order, min_freq, collapse_repeats}{As in \code{\link[=hon]{hon()}}.}
+\item{max_order}{Integer. Highest order considered. Default \code{5}.}
 
-\item{action, actor, time, session, time_threshold, timezone}{Long-format
-arguments (see \link{sequence-input}); leave the column names \code{NULL} for
-wide or list input.}
+\item{min_freq}{Integer. Transitions observed fewer times are treated as
+zero. Default \code{1}.}
+
+\item{collapse_repeats}{Logical. Collapse adjacent repeated states before
+extraction. Default \code{FALSE}.}
+
+\item{action}{For a long event table, name the column of observed states.
+Leave the column arguments \code{NULL} for wide tables, lists or models.}
+
+\item{actor}{Column name or names identifying an actor. With \code{NULL},
+events are pooled across actors.}
+
+\item{time}{Column of timestamps, Unix times or positions. The default
+\code{NULL} keeps row order.}
 
 \item{parallel}{Logical. Use \code{parallel::mclapply} for the replicates
 (not on Windows). Results are identical to the serial run.}
@@ -50,6 +61,16 @@ wide or list input.}
 
 \item{seed}{Optional integer seed. The caller's random-number stream is
 restored on exit.}
+
+\item{session}{Column name or names that separate sessions within each
+actor. The default \code{NULL} uses no session identifier.}
+
+\item{time_threshold}{Start a sequence when a time gap exceeds this many
+seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
+splitting.}
+
+\item{timezone}{Time zone for timestamps that lack one. The default is
+\code{"UTC"}.}
 }
 \value{
 An object of class \code{hypergraphs_bootstrap} with \code{print},
@@ -73,6 +94,10 @@ support falls below 1 only when some replicates draw no sequence that
 reaches it (the same replicates are missing from its \code{n_boot_used}).
 }
 \details{
+Each sequence is a sampling unit. With \code{session} specified, the bootstrap
+resamples sessions separately, even when they share an actor. Intervals
+then assume independence across sessions.
+
 Per-sequence observation counts are computed once; every replicate is a
 weighted aggregation of those counts followed by counts-based rule
 extraction (never a re-scan of the data). All randomness is drawn
@@ -100,5 +125,7 @@ Efron, B., & Tibshirani, R. J. (1993). \emph{An Introduction to the
 Bootstrap}. Chapman & Hall.
 }
 \seealso{
+\link{sequence-input} for event tables and session boundaries.
+
 \code{\link[=hon]{hon()}}, \code{\link[=hg_compare]{hg_compare()}}, \code{\link[=markov_order]{markov_order()}}
 }

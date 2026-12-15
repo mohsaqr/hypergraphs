@@ -28,7 +28,9 @@
 #' grows into a set that another hyperedge already holds.
 #'
 #' @inheritParams hg_snapshots
-#' @param x A [hypergraph_temporal()].
+#' @param x For `hg_growth()`, a temporal hypergraph from
+#'   [hypergraph_temporal()]. For `plot()`, the resulting
+#'   `hypergraphs_series` table.
 #' @param components Also report the connectivity of the measured hypergraph
 #'   at each time: the number of connected components, the share of its nodes
 #'   in the largest, and its diameter (longest shortest path between two
@@ -260,7 +262,6 @@ hg_growth <- function(x, start = NULL, end = NULL, step = NULL, window = NULL,
 }
 
 #' @rdname hg_growth
-#' @param x A `hypergraphs_series` table (for `plot`).
 #' @param columns Which numeric columns to draw; default all but `time`.
 #' @param facets Draw one panel per column (default `TRUE`, because node
 #'   and hyperedge counts live on different scales) or all columns in one

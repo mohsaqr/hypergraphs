@@ -33,7 +33,7 @@ model object carrying its sequences.}
 \item{order}{Integer (or integer vector) of De Bruijn orders. Default
 \code{2}.}
 
-\item{alpha}{Significance level of the anomaly labels, in (0, 0.5).
+\item{alpha}{Screening threshold for the anomaly labels, in (0, 0.5).
 Default \code{0.05}.}
 
 \item{min_count}{Single whole number >= 1. A path is over-represented
@@ -43,33 +43,54 @@ occurs can still be under-represented. Default \code{5}.}
 
 \item{p_adjust}{Multiplicity correction: any \link[stats:p.adjust]{stats::p.adjust} method or
 \code{"none"}. Default \code{"none"}: LaRock et al. (2020) classify against
-\code{alpha} without correction. \code{"BH"} controls the false discovery rate;
-the two tails are adjusted separately, within each order, over every
-possible path.}
+\code{alpha} without correction. Adjustments apply separately to each tail
+within each order over every possible path. The strict upper tail
+excludes the observed count. For discrete counts this can yield
+too many flags under the null, so \code{"BH"} does not guarantee false
+discovery rate control for over-represented paths.}
 
 \item{type}{Which anomalous paths the printed result lists: \code{"all"}
 (default), \code{"over"} (paths observed more often than expected) or
 \code{"under"} (less often).}
 
 \item{order_by}{How the printed paths are ordered: \code{"sig"} (default,
-smallest p-value of the path's own direction first), \code{"ratio"} (largest
+smallest adjusted tail score for the flagged direction first), \code{"ratio"} (largest
 deviation first: highest observed/expected ratio for over-represented
 paths, lowest for under-represented ones), \code{"freq"} (most observed
 first) or \code{"path"} (alphabetical).}
 
-\item{n}{Number of paths printed per direction. Default \code{10}.}
+\item{n}{Maximum number of rows printed for the selected view (default
+\code{10}). With \code{type = "all"}, the limit applies across both directions.
+\code{print(fit, n = NULL)} uses the limit set in \code{hypa()}. Set \code{top} in
+\code{\link[=hg_get]{hg_get()}} to limit the returned rows.}
 
-\item{action, actor, time, session, time_threshold, timezone}{Long-format
-arguments (see \link{sequence-input}); leave the column names \code{NULL} for
-wide, list or model input.}
+\item{action}{For a long event table, name the column of observed states.
+Leave the column arguments \code{NULL} for wide tables, lists or models.}
 
-\item{...}{Must be empty: an argument that only the hypergraph method
-takes (\code{top}) raises \code{hypergraphs_bad_input}.}
+\item{actor}{Column name or names identifying an actor. With \code{NULL},
+events are pooled across actors.}
+
+\item{time}{Column of timestamps, Unix times or positions. The default
+\code{NULL} keeps row order.}
+
+\item{session}{Column name or names that separate sessions within each
+actor. The default \code{NULL} uses no session identifier.}
+
+\item{time_threshold}{Start a sequence when a time gap exceeds this many
+seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
+splitting.}
+
+\item{timezone}{Time zone for timestamps that lack one. The default is
+\code{"UTC"}.}
+
+\item{...}{Leave empty for \code{hypa()} on sequences. The pair filter \code{top}
+raises \code{hypergraphs_bad_input} here. \code{print()} ignores extra arguments.}
 }
 \value{
 A \code{net_hypa} object (also a \code{cograph_network}) that prints the
 selected anomalous paths. \code{type}, \code{order_by} and \code{n} change only what is
-printed and the default of \code{\link[=hg_get]{hg_get()}}; every path is scored. Read the
+printed. \code{type} and \code{order_by} also set the default view for \code{\link[=hg_get]{hg_get()}}.
+Every path is scored. Read the
 tables with \code{\link[=hg_get]{hg_get()}}: the anomalous paths (\code{what = "anomalies"}, the
 default), every scored path (\code{"scores"}), the over- or under-represented
 ones (\code{"over"}, \code{"under"}), or the anomalous paths as pathways

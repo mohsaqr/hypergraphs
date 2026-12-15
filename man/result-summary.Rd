@@ -61,7 +61,7 @@
 \item{what}{For \code{\link[=hg_get]{hg_get()}} on a summary: the name of one of its tables.
 Default: the first.}
 
-\item{...}{Unused.}
+\item{...}{Ignored by \code{print()} and \code{summary()}. Leave empty for \code{\link[=hg_get]{hg_get()}}.}
 
 \item{top}{For \code{\link[=hg_get]{hg_get()}} on a summary: the first \code{top} rows of the
 table. \code{NULL} (default) returns every row.}

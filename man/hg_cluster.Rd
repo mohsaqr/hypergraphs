@@ -29,14 +29,12 @@ default).}
 \item{type}{The Laplacian, as in \code{\link[=hg_laplacian]{hg_laplacian()}}: \code{"zhou"} (Zhou et al.
 2007) or \code{"random_walk"} (Hayashi et al. 2020).}
 
-\item{edge_weights}{Hyperedge weights for the Laplacian: \code{NULL}
-(default, every hyperedge counts once), a positive numeric vector with
-one entry per hyperedge, or \code{"idf"} to weight each word hyperedge by
-its smoothed inverse document frequency (needs \code{weight = "tfidf"}), so
-a word used in most documents binds them less than a rare shared word.
-Note that the default \code{type = "zhou"} reads only which documents a
-hyperedge binds; the incidence cells (\verb{weight =}) enter the
-\code{"random_walk"} type only.}
+\item{edge_weights}{One positive number or one per hyperedge. With \code{NULL}
+(default), \code{\link[=hg_laplacian]{hg_laplacian()}} uses window counts where available,
+otherwise unit weights for \code{"zhou"} and dispersion-based weights
+for \code{"random_walk"}. On a document hypergraph built with
+\code{weight = "tfidf"}, use \code{"idf"} to give less weight to words
+shared by many documents.}
 
 \item{seed}{Random seed passed to the selected solver; set it for a
 reproducible partition.}
@@ -48,8 +46,7 @@ reproducible partition.}
 embedding used by k-means (\code{dim1..dimk} -- plot these to map the
 corpus) and the stationary weight \code{pi}, or \code{"eigenvalues"} for the
 Laplacian spectrum (dense engines return all \code{n} values; the sparse
-engine returns the \code{k + 1} it computed -- raise \code{k} for an eigengap
-scan), or, with \code{algorithm = "symnmf"}, \code{"membership"} for the graded
+engine returns the smallest \code{min(k + 1, n - 1)} values it computed), or, with \code{algorithm = "symnmf"}, \code{"membership"} for the graded
 membership of every node in every cluster: the node's row of the
 non-negative factor, normalised to sum to one (Kuang, Ding & Park
 2012).}

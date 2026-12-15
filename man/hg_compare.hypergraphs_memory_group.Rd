@@ -28,7 +28,13 @@ are taken from it.}
 \item{alpha}{Significance level for the \code{significant} flag on the
 adjusted p-values. Default \code{0.05}.}
 
-\item{parallel, n_cores, seed}{As in \code{\link[=hg_bootstrap]{hg_bootstrap()}}.}
+\item{parallel}{Logical. Use \code{parallel::mclapply} for the replicates
+(not on Windows). Results are identical to the serial run.}
+
+\item{n_cores}{Integer. Cores when \code{parallel = TRUE}.}
+
+\item{seed}{Optional integer seed. The caller's random-number stream is
+restored on exit.}
 
 \item{...}{Must be empty: an argument that only the hypergraph method
 (\code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}}) takes raises \code{hypergraphs_bad_input}.}
@@ -63,6 +69,10 @@ comparable rule whose context one permuted group lacks is left out of
 that permutation's mean. When no rule is comparable (the groups share no
 context), the statistic and its p-value are \code{NA} and the warning
 \code{hypergraphs_undefined_statistic} is raised.
+
+The permutation assumes exchangeable sequences. If one person contributes
+several sessions, these sessions can move to different groups. Use one
+independent sequence per person for a person-level comparison.
 
 Per-sequence counts are precomputed once and every permutation is a
 weighted aggregation; permutations are drawn before any parallel work, so

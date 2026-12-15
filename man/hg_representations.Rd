@@ -13,8 +13,10 @@ hg_representations(hg, graph = c("clique", "citation"), edge_source = NULL)
 \item{graph}{\code{"clique"} (default) or \code{"citation"}, the graph projection
 compared; see \code{\link[=pairwise_network]{pairwise_network()}}. \code{"citation"} needs hyperedge sources.}
 
-\item{edge_source}{Hyperedge sources for \code{graph = "citation"}, as in
-\code{\link[=pairwise_network]{pairwise_network()}}; omitted when the hypergraph carries them.}
+\item{edge_source}{For \code{graph = "citation"}, give a hyperedge attribute
+name, a vector of source nodes in hyperedge order or named by edge,
+or a data frame with \code{edge} and \code{source} columns. The default \code{NULL}
+reads the \code{source} attribute. See \code{\link[=pairwise_network]{pairwise_network()}}.}
 }
 \value{
 A base data.frame with one row per representation, in the order
@@ -36,6 +38,12 @@ multiplicities. The graph is the clique expansion for collaboration data
 for data with hyperedge sources (the citing decision is joined to every
 decision in the block). The degree statistics show how much the choice
 of representation changes what a node looks like.
+}
+\details{
+In a citation graph, \code{mg} counts each cited decision once per block.
+Repeated citations within the same block share a single membership.
+For \link{gfcc_citations} this gives 77,279 edges from 77,284 citation rows.
+Count the original rows when every citation occurrence matters.
 }
 \examples{
 tribunals <- data.frame(

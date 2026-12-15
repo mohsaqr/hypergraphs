@@ -22,10 +22,15 @@
 (\code{"a b -> c"}: the context states, then the next state), most frequent
 first -- the form \code{\link[=simplicial]{simplicial()}} turns into simplices.}
 
-\item{...}{For \code{what = "pathways"}: \code{min_count}, \code{min_prob} (drop rules
-below this count or probability) and \code{order} (keep one context order).
-Any other argument, and any argument with another \code{what}, raises
-\code{hypergraphs_bad_input}.}
+\item{...}{Additional filters for \code{what = "pathways"} only.
+
+\strong{Pathway filters}
+\describe{
+\item{\code{min_count}}{Minimum rule count (default \code{1}).}
+\item{\code{min_prob}}{Minimum rule probability (default \code{0}).}
+\item{\code{order}}{Select a single context order. \code{NULL} includes all
+orders.}
+}}
 
 \item{order_min}{Integer or \code{NULL}. Keep only rules whose source context
 is at least this order (e.g. \code{2} for the genuinely higher-order rules).

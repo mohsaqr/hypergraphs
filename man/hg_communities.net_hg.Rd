@@ -26,7 +26,7 @@
 \arguments{
 \item{x}{A static \code{net_hg}.}
 
-\item{n_runs}{Number of independent seeded Infomap runs (default 50).}
+\item{n_runs}{Number of independent seeded Infomap or IRMM runs (default 50).}
 
 \item{trials}{Infomap trials within each run (default 100).}
 
@@ -38,9 +38,16 @@
 representations \code{bg}, \code{mg}, and with \code{directed = FALSE} their undirected
 variants \code{bgu}, \code{mgu}). See \code{\link[=pairwise_network]{pairwise_network()}}.}
 
-\item{duplicate_edges, self_association, edge_source}{Projection controls
-passed to \code{\link[=pairwise_network]{pairwise_network()}}. Together these reproduce the paper's
-binary/multi and self-association representations.}
+\item{duplicate_edges}{Count repeated member sets each time (\code{"count"},
+the default) or once (\code{"collapse"}).}
+
+\item{self_association}{For \code{"association"}, set \code{TRUE} to include a
+source-to-member term. The default is \code{FALSE}.}
+
+\item{edge_source}{Source node for each hyperedge, required for citation
+or self-association. \code{NULL} uses the \code{source} attribute. Supply a column
+name, a vector in edge order or named by edge, or a data frame with
+\code{edge} and \code{source} columns.}
 
 \item{directed}{For \code{method = "citation"}: run Infomap with directed flow
 on the source-to-member graph? Default \code{FALSE}.}

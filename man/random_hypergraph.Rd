@@ -14,30 +14,47 @@ random_hypergraph(
 \item{type}{The model: \code{"uniform"} (default), \code{"regular"}, \code{"gnp"} or
 \code{"sbm"}.}
 
-\item{...}{The arguments of the model, by name:
+\item{...}{Supply arguments by name for the chosen model.
+
+\strong{Fixed hyperedge size or fixed node degree}
 \describe{
-\item{\code{n}}{Number of nodes (all types; for \code{"sbm"}, \code{NULL} uses
-\code{sum(block_sizes)}).}
-\item{\code{m}}{Number of hyperedges (\code{"uniform"}, \code{"regular"}, \code{"gnp"};
-for \code{"gnp"}, \code{NULL} draws it from a Poisson distribution).}
-\item{\code{k}}{Hyperedge size (\code{"uniform"}) or node degree
-(\code{"regular"}).}
-\item{\code{prob}}{Sampling weights, length \code{n} for \code{"uniform"} and length
-\code{m} for \code{"regular"}; \code{NULL} is equal weights.}
-\item{\code{p}}{Incidence probability in \verb{[0, 1]} (\code{"gnp"}).}
-\item{\code{lambda}}{Poisson mean of \code{m} (\code{"gnp"}).}
-\item{\code{P}}{Symmetric block-to-block pair probability matrix
-(\code{"sbm"}).}
-\item{\code{block_sizes}}{Positive integer block sizes (\code{"sbm"}).}
-\item{\code{d}}{Hyperedge size, recycled across sampled pairs; with
-\code{variable_size = TRUE}, the Poisson mean of the size minus two
-(\code{"sbm"}).}
-\item{\code{impurity}}{Number of added members replaced by nodes outside
-the blocks of the pair (\code{"sbm"}, default 0).}
-\item{\code{variable_size}}{Draw sizes as \code{2 + Poisson(d)} (\code{"sbm"},
-default \code{FALSE}).}
-\item{\code{absolute_purity}}{Replacements come only from outside the blocks
-of the pair (\code{"sbm"}, default \code{TRUE}).}
+\item{\code{n}}{Number of nodes, at least 1.}
+\item{\code{m}}{Number of hyperedges. The minimum is 0 for \code{"uniform"} and
+1 for \code{"regular"}.}
+\item{\code{k}}{For \code{"uniform"}, nodes per edge (0 to \code{n}). For
+\code{"regular"}, edges per node (0 to \code{m}).}
+\item{\code{prob}}{Nonnegative sampling weights, one per node for
+\code{"uniform"} or per edge for \code{"regular"}. At least \code{k} weights must
+be positive. Weights must have a positive sum.
+\code{NULL} gives equal weights.}
+}
+
+\strong{Independent incidences with \code{type = "gnp"}}
+\describe{
+\item{\code{n}}{Number of nodes, at least 1.}
+\item{\code{p}}{Probability of each incidence, from 0 to 1.}
+\item{\code{m}}{Fixed number of hyperedges, at least 0. With \code{NULL}
+(default), draw this count from a Poisson distribution.}
+\item{\code{lambda}}{Nonnegative Poisson mean when \code{m} is omitted. \code{NULL}
+uses \code{n * p}.}
+}
+
+\strong{Block model with \code{type = "sbm"}}
+\describe{
+\item{\code{block_sizes}}{Positive integers giving the number of nodes per
+block.}
+\item{\code{n}}{Total nodes, at least 2. Must equal \code{sum(block_sizes)},
+which is the default.}
+\item{\code{P}}{Symmetric matrix of pair probabilities between 0 and 1,
+with one row and column per block.}
+\item{\code{d}}{Hyperedge sizes of at least 2, recycled across sampled
+pairs. For variable sizes, supply nonnegative Poisson means
+instead.}
+\item{\code{variable_size}}{Keep fixed sizes (\code{FALSE}, default) or draw
+sizes as 2 plus a Poisson count with mean \code{d} (\code{TRUE}).}
+\item{\code{impurity}}{Number of added members to replace (default \code{0}).}
+\item{\code{absolute_purity}}{Restrict replacements to nodes outside the
+pair's blocks (\code{TRUE}, default).}
 }}
 
 \item{seed}{Optional seed; the random number state of the caller is

@@ -33,7 +33,8 @@
 #'     [hg_subset()] build further hypergraphs. Descriptive measures
 #'     [hg_measures()], [hg_representations()], [hg_edges()],
 #'     [hg_line_graph()], [hg_transitivity()], [hg_assortativity()],
-#'     [hg_degree_correlation()] and [hg_motifs()]; centrality
+#'     [hg_degree_correlation()] and [hg_motifs()]; group comparison
+#'     [hg_compare()]; centrality
 #'     [hg_centrality()], [hg_pagerank()] and [hg_edge_centrality()];
 #'     spectral methods [hg_laplacian()], [hg_cluster()] and [hg_classify()];
 #'     communities [hg_communities()], [hg_modularity()], [hg_mmsbm()],
@@ -56,21 +57,21 @@
 #'
 #' @section Naming:
 #'
-#' Constructors are nouns: [hon()], [simplicial()], [hypergraph()],
-#' [text_hypergraph()] and the `<source>_hypergraph()` functions. Where a
-#' family has several construction routes, `type =` selects one. All other
-#' functions begin with `hg_`. A measure returns a data frame with one row
-#' per node or per structure, and an inference function returns a result
-#' object with estimates, intervals and p-values. [hg_centrality()],
-#' [hg_communities()] and [hypa()] take a memory network or a hypergraph.
-#' The tables of every result object are read with
-#' `hg_get(x, what = )`, where `what` names a secondary table and the
-#' named arguments `sort_by` and `top` order and shorten it.
+#' [hypergraph()] selects a constructor such as [hypergraph_membership()]
+#' or [hypergraph_window()] from the input or an explicit `type`. Most
+#' analysis functions begin with `hg_`. [hg_centrality()] and
+#' [hg_communities()] take a memory network or a hypergraph. [hypa()]
+#' accepts sequences or a hypergraph. [hg_compare()] compares groups of
+#' sequences or groups of hyperedges.
+#'
+#' Read a data frame directly. For a fitted object, [hg_get()] returns
+#' the primary table. Use `what` for a secondary table. Many methods
+#' support `sort_by` and `top` for ordering and truncation.
 #'
 #' @section Links between families:
 #'
-#' A text hypergraph is a hypergraph, so every hypergraph function accepts
-#' it. [simplicial()] with `type = "pathway"` builds a simplicial complex
+#' A text hypergraph supports many hypergraph operations. Check each
+#' function's help for sparse storage and input requirements. [simplicial()] with `type = "pathway"` builds a simplicial complex
 #' from a memory network, and [hypergraph_window()] builds a hypergraph from
 #' the same sequences. [pairwise_network()] projects a hypergraph to a
 #' pairwise network. [hg_sequences()] turns a clustered corpus into

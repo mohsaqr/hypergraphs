@@ -22,11 +22,12 @@ sequences (\code{\link[=hypergraph_membership]{hypergraph_membership()}} on a cl
 \code{"sets"} and \code{"state_counts"}. \code{"edge_data"} returns the per-hyperedge
 attribute table a constructor attached.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
-\item{sort_by}{\code{NULL} (construction order, default), \code{"weight"}, or
-\code{"size"} - sort the table by that column, largest first (ties broken
-by hyperedge id so the order is deterministic).}
+\item{sort_by}{Rank from largest to smallest by \code{"size"} or \code{"weight"}
+on \code{"edges"}, \code{"degree"} on \code{"nodes"}, or \code{"weight"} on \code{"memberships"}.
+\code{NULL} keeps construction order. The \code{"sets"}, \code{"state_counts"} and
+\code{"edge_data"} tables have a fixed order.}
 
 \item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
 applied after any filter and after \code{sort_by}, so \code{sort_by} and

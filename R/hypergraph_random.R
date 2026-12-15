@@ -25,30 +25,47 @@
 #'
 #' @param type The model: `"uniform"` (default), `"regular"`, `"gnp"` or
 #'   `"sbm"`.
-#' @param ... The arguments of the model, by name:
+#' @param ... Supply arguments by name for the chosen model.
+#'
+#'   **Fixed hyperedge size or fixed node degree**
 #'   \describe{
-#'     \item{`n`}{Number of nodes (all types; for `"sbm"`, `NULL` uses
-#'       `sum(block_sizes)`).}
-#'     \item{`m`}{Number of hyperedges (`"uniform"`, `"regular"`, `"gnp"`;
-#'       for `"gnp"`, `NULL` draws it from a Poisson distribution).}
-#'     \item{`k`}{Hyperedge size (`"uniform"`) or node degree
-#'       (`"regular"`).}
-#'     \item{`prob`}{Sampling weights, length `n` for `"uniform"` and length
-#'       `m` for `"regular"`; `NULL` is equal weights.}
-#'     \item{`p`}{Incidence probability in `[0, 1]` (`"gnp"`).}
-#'     \item{`lambda`}{Poisson mean of `m` (`"gnp"`).}
-#'     \item{`P`}{Symmetric block-to-block pair probability matrix
-#'       (`"sbm"`).}
-#'     \item{`block_sizes`}{Positive integer block sizes (`"sbm"`).}
-#'     \item{`d`}{Hyperedge size, recycled across sampled pairs; with
-#'       `variable_size = TRUE`, the Poisson mean of the size minus two
-#'       (`"sbm"`).}
-#'     \item{`impurity`}{Number of added members replaced by nodes outside
-#'       the blocks of the pair (`"sbm"`, default 0).}
-#'     \item{`variable_size`}{Draw sizes as `2 + Poisson(d)` (`"sbm"`,
-#'       default `FALSE`).}
-#'     \item{`absolute_purity`}{Replacements come only from outside the blocks
-#'       of the pair (`"sbm"`, default `TRUE`).}
+#'     \item{`n`}{Number of nodes, at least 1.}
+#'     \item{`m`}{Number of hyperedges. The minimum is 0 for `"uniform"` and
+#'       1 for `"regular"`.}
+#'     \item{`k`}{For `"uniform"`, nodes per edge (0 to `n`). For
+#'       `"regular"`, edges per node (0 to `m`).}
+#'     \item{`prob`}{Nonnegative sampling weights, one per node for
+#'       `"uniform"` or per edge for `"regular"`. At least `k` weights must
+#'       be positive. Weights must have a positive sum.
+#'       `NULL` gives equal weights.}
+#'   }
+#'
+#'   **Independent incidences with `type = "gnp"`**
+#'   \describe{
+#'     \item{`n`}{Number of nodes, at least 1.}
+#'     \item{`p`}{Probability of each incidence, from 0 to 1.}
+#'     \item{`m`}{Fixed number of hyperedges, at least 0. With `NULL`
+#'       (default), draw this count from a Poisson distribution.}
+#'     \item{`lambda`}{Nonnegative Poisson mean when `m` is omitted. `NULL`
+#'       uses `n * p`.}
+#'   }
+#'
+#'   **Block model with `type = "sbm"`**
+#'   \describe{
+#'     \item{`block_sizes`}{Positive integers giving the number of nodes per
+#'       block.}
+#'     \item{`n`}{Total nodes, at least 2. Must equal `sum(block_sizes)`,
+#'       which is the default.}
+#'     \item{`P`}{Symmetric matrix of pair probabilities between 0 and 1,
+#'       with one row and column per block.}
+#'     \item{`d`}{Hyperedge sizes of at least 2, recycled across sampled
+#'       pairs. For variable sizes, supply nonnegative Poisson means
+#'       instead.}
+#'     \item{`variable_size`}{Keep fixed sizes (`FALSE`, default) or draw
+#'       sizes as 2 plus a Poisson count with mean `d` (`TRUE`).}
+#'     \item{`impurity`}{Number of added members to replace (default `0`).}
+#'     \item{`absolute_purity`}{Restrict replacements to nodes outside the
+#'       pair's blocks (`TRUE`, default).}
 #'   }
 #' @param seed Optional seed; the random number state of the caller is
 #'   restored on exit.

@@ -98,7 +98,8 @@ one stream, so the result equals the serial one.}
 
 \item{what}{Which table (see Value).}
 
-\item{...}{Unused; for S3 consistency.}
+\item{...}{For \code{\link[=hg_get]{hg_get()}}, leave empty. Unknown arguments raise
+\code{hypergraphs_bad_input}. Other methods on this page ignore extras.}
 
 \item{top}{\code{NULL} (default, every row) or the number of first rows to
 return.}

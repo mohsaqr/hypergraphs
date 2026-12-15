@@ -1001,11 +1001,31 @@ summary.hypergraphs_memory_communities <- function(object, ...) .ho_summary(obje
 #' @param type `"physical"` (default), `"network"` or `"states"`.
 #' @param show_zero_flow Draw the memory nodes with no flow in the
 #'   `type = "states"` view? Default `FALSE`.
-#' @param ... For `"physical"`, passed to [plot.net_hg()] (e.g. `seed`,
-#'   `label_size`, `arrow_style = "outside"`, `layout`); for `"network"` and
-#'   `"states"`, passed to [cograph::overlay_communities()] and on to
-#'   [cograph::splot()] (e.g. `layout`, `edge_label_style`, `threshold`,
-#'   `blob_alpha`). They override the defaults set here.
+#' @param ... Named drawing options override the defaults for the chosen view.
+#'
+#'   **Physical states from [plot.net_hg()]**
+#'   \describe{
+#'     \item{`layout`}{Use `"bipartite"` (default), `"circle"`, `"spring"` or
+#'       `"fan"`.}
+#'     \item{`seed`}{Integer seed for the layout (default `1`).}
+#'     \item{`label_size`}{Node label size in millimetres. `NULL` chooses the
+#'       size automatically.}
+#'     \item{`arrow_style`}{Draw the next-state triangle inside (`"inside"`,
+#'       default) or outside (`"outside"`) the node.}
+#'     \item{`legend_title`}{Title for the colour key (default
+#'       `"Community"`).}
+#'   }
+#'
+#'   **Network and state views from [cograph::overlay_communities()]**
+#'   \describe{
+#'     \item{`layout`}{Replace the computed positions with a
+#'       [cograph::splot()] layout.}
+#'     \item{`threshold`}{Minimum edge weight to display (default `0.05`).}
+#'     \item{`edge_label_style`}{Show estimates (`"estimate"`) or omit edge
+#'       labels (`"none"`).}
+#'     \item{`blob_alpha`}{Opacity of the coloured community regions (default
+#'       `0.15`).}
+#'   }
 #' @return For `"physical"`, a ggplot object (print it to draw). For
 #'   `"network"` and `"states"`, `x`, invisibly (cograph plots with base
 #'   graphics).

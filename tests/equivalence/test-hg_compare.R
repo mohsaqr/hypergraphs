@@ -74,3 +74,24 @@ test_that("adjusted p-values equal stats::p.adjust(BH); p-values lie where any p
                    reference = "independent: range of a permutation p-value, [1/(B+1), 1] (Phipson & Smyth 2010)",
                    covers = c("hg_compare()", "hg_compare.hypergraphs_memory_group()"), quantity = "Monte Carlo summary: global p-value within its bounds", tolerance = 0)
 })
+
+test_that("a paired hypergraph comparison reproduces hand-counted degree shares", {
+  # Each subject contributes two edges, one in each condition. All x edges
+  # hold p and q. Half the y edges hold p and r, the rest hold q and r.
+  d <- data.frame(edge = rep(letters[1:8], each = 2),
+                  node = rep(c("p","q","p","r","p","q","q","r"), 2),
+                  side = rep(c("x","x","y","y"), 4), subject = rep(1:4, each = 4))
+  fit <- hg_compare(hypergraph(d, node = "node", hyperedge = "edge"),
+                    group = "side", groups = c("x","y"), cluster = "subject",
+                    type = "degree", n_perm = 19L, n_boot = 19L, seed = 12L)
+  expected <- data.frame(node = c("p","q","r"), x = c(1,1,0), y = c(.5,.5,1), diff = c(.5,.5,-1))
+  expect_reference(hg_get(fit), expected, reference = "independent: hand-counted shares of four edges per side",
+                   covers = c("hg_compare.net_hg()", "hg_get.hypergraphs_hg_comparison()"),
+                   quantity = "group degree shares and signed difference", tolerance = 0, key = "node")
+  # With 19 permutations no adjusted p-value can be strictly below 0.05.
+  expect_reference(hg_get(summary(fit), what = "by_measure"),
+                   data.frame(measure = "degree", n_nodes = 3, n_significant = 0, max_abs_diff = 1),
+                   reference = "independent: three nodes and the attainable permutation bound of 1/20",
+                   covers = "summary.hypergraphs_hg_comparison()", quantity = "comparison summary",
+                   tolerance = 0, key = "measure")
+})

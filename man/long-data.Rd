@@ -36,11 +36,11 @@ ai_long
 }
 \description{
 Coded turns from 429 human-AI pair programming sessions across 34
-projects, in long format: \code{human_long} holds the human turns (10,796
-rows), \code{ai_long} the AI turns (8,551 rows). Each session's ordered
-codes form one categorical sequence, which makes the pair a natural
-two-cohort input for the higher-order verbs -- e.g.
-\code{hg_bootstrap(human_long, action = "code", actor = "session_id", time = "timestamp")} or \code{hg_compare(human_long, ai_long, ...)}.
+projects. \code{human_long} holds 10,796 human turns in all 429 sessions.
+\code{ai_long} holds 8,551 AI turns in 428 of those sessions. The two tables
+share sessions and use different code vocabularies. Fit the sequences
+for each role separately. An independent-group permutation test on
+these two tables would ignore the pairing and compare different states.
 }
 \details{
 The same data feed all three structure families: the ordered codes are

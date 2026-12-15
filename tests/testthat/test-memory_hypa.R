@@ -662,3 +662,13 @@ test_that("hg_get.net_hypa refuses type and order_by where they do not apply", {
   expect_s3_class(hg_get(fit, what = "over", order_by = "ratio"), "data.frame")
   expect_s3_class(hg_get(fit, what = "pathways", type = "over"), "data.frame")
 })
+
+test_that("multiple HYPA orders print the pooled counts only once", {
+  paths <- c(rep(list(c("a", "x", "c")), 20), rep(list(c("b", "x", "d")), 20))
+  fit <- hypa(paths, order = 1:2, min_count = 2)
+  headers <- grep("Path anomalies", capture.output(print(fit)), value = TRUE)
+  expect_length(headers, 1L)
+  expect_match(headers, "orders 1, 2")
+  expect_error(hypa(paths, order = c(2, 2)), class = "hypergraphs_bad_input")
+  expect_error(hypa(paths, order = 1e20), class = "hypergraphs_bad_input")
+})

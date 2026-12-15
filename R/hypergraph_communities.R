@@ -58,7 +58,7 @@
 #' paper uses 50 seeds and 100 Infomap trials per seed, which are the defaults.
 #'
 #' @param x A static `net_hg`.
-#' @param n_runs Number of independent seeded Infomap runs (default 50).
+#' @param n_runs Number of independent seeded Infomap or IRMM runs (default 50).
 #' @param trials Infomap trials within each run (default 100).
 #' @param seeds Integer seeds. `NULL` uses `seq_len(n_runs)`.
 #' @param method Which graph Infomap runs on: the `"association"` projection
@@ -66,9 +66,14 @@
 #'   `mh`, `mhs`) or the `"citation"` projection (its classic graph
 #'   representations `bg`, `mg`, and with `directed = FALSE` their undirected
 #'   variants `bgu`, `mgu`). See [pairwise_network()].
-#' @param duplicate_edges,self_association,edge_source Projection controls
-#'   passed to [pairwise_network()]. Together these reproduce the paper's
-#'   binary/multi and self-association representations.
+#' @param duplicate_edges Count repeated member sets each time (`"count"`,
+#'   the default) or once (`"collapse"`).
+#' @param self_association For `"association"`, set `TRUE` to include a
+#'   source-to-member term. The default is `FALSE`.
+#' @param edge_source Source node for each hyperedge, required for citation
+#'   or self-association. `NULL` uses the `source` attribute. Supply a column
+#'   name, a vector in edge order or named by edge, or a data frame with
+#'   `edge` and `source` columns.
 #' @param directed For `method = "citation"`: run Infomap with directed flow
 #'   on the source-to-member graph? Default `FALSE`.
 #' @param type The community algorithm: `"infomap"` (default; Infomap on the
@@ -292,8 +297,11 @@ hg_communities.net_hg <- function(x, n_runs = 50L, trials = 100L,
 #' AMI, ARI and NMI between medoids, and per-fit summaries (number of
 #' communities, singletons, the balance between the two largest clusters).
 #'
-#' @param ... Named `hg_communities` fits, or one named list of them. The
-#'   names label the representations (`bh`, `mhs`, `bgu`, ...).
+#' @param ... At least two [hg_communities()] fits on the same nodes, each
+#'   with a unique name, or a single named list of fits. Choose the names
+#'   as labels for the output tables. For example, `mh = multi, bh = binary`
+#'   labels two fits `mh` and `bh`. Leave `...` empty for [hg_get()].
+#'   `print()` and `plot()` ignore extra arguments.
 #' @param hg Optional: the static `net_hg` the fits were computed on.
 #'   When given, every medoid is scored with the measures of
 #'   [hg_community_quality()] on the projection its own fit saved (for
@@ -445,8 +453,9 @@ print.hypergraphs_community_comparison <- function(x, n = 10L, ...) {
 }
 
 #' @rdname hg_compare_communities
-#' @param what Which table: `"summary"` (default), `"similarity"`, `"sizes"`
-#'   or `"quality"`.
+#' @param what For [hg_get()], choose `"summary"` (default), `"similarity"`,
+#'   `"sizes"` or `"quality"` (requires `hg`). For `plot()`, choose
+#'   `"sizes"` (default) or `"similarity"`.
 #' @export
 hg_get.hypergraphs_community_comparison <- function(x,
                                                   what = c("summary",
@@ -475,7 +484,6 @@ summary.hypergraphs_community_comparison <- function(object, ...) {
 summary.hg_communities <- function(object, ...) .ho_summary(object)
 
 #' @rdname hg_compare_communities
-#' @param ... For `plot`, unused.
 #' @return For `plot`, a ggplot object.
 #' @export
 plot.hypergraphs_community_comparison <- function(x, what = c("sizes", "similarity"),
@@ -576,8 +584,26 @@ print.hg_communities <- function(x, n = 10L, ...) {
 #'   order.
 #' @param top `NULL` (default, every row) or the number of first rows of
 #'   any table to return, applied after `converged` and `sort_by`.
-#' @param ... For `plot()`, additional arguments passed to
-#'   [cograph::splot()]; otherwise unused.
+#' @param ... For `plot()`, override the network style as below. See
+#'   [plot.net_hg_pairwise()] for other style settings. Leave `...` empty
+#'   for [hg_get()]. Extra arguments to `print()` are ignored.
+#'
+#'   **Community plot**
+#'   \describe{
+#'     \item{`label_cex`}{Size multiplier for the haloed node labels (default
+#'       `0.8`).}
+#'     \item{`labels`}{With `FALSE` (default), the package draws node names
+#'       with a halo. Set `TRUE` to use the labels drawn by
+#'       [cograph::splot()].}
+#'     \item{`layout`}{Node layout (default `"oval"`).}
+#'     \item{`node_fill`}{Node fill colour (default `"#B3DDF5"`).}
+#'     \item{`node_size`}{Node size (default `7.5`).}
+#'     \item{`edge_color`}{Link colour (default `"#5A5A5A"`).}
+#'     \item{`edge_alpha`}{Link opacity (default `0.55`).}
+#'     \item{`edge_width_range`}{Minimum and maximum widths (default `c(0.4,
+#'       6)`). The default `edge_scale_mode = "sqrt"` scales widths by the
+#'       square root of the weight.}
+#'   }
 #' @return `hg_get()`: a base data.frame. Raises `hypergraphs_bad_input`
 #'   for `converged` or `sort_by` with a table other than `"runs"`, or
 #'   `converged` with an Infomap fit. `print()`: `x`, invisibly.

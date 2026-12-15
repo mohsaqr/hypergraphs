@@ -12,7 +12,7 @@
 \item{what}{\code{"embeddings"} (default) for the node coordinates, or
 \code{"variance"} for the per-dimension singular values.}
 
-\item{...}{Unused.}
+\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
 \item{top}{Integer or \code{NULL}. Return only the first \code{top} rows.
 Default \code{NULL} returns every row.}

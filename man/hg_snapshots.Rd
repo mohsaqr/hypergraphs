@@ -22,7 +22,9 @@ hg_snapshots(
 \method{hg_get}{net_hg_snapshots}(x, what = NULL, ...)
 }
 \arguments{
-\item{x}{A \code{net_hg_snapshots} list (for \code{print} and \code{hg_get}).}
+\item{x}{For \code{hg_snapshots()}, a temporal hypergraph from
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}}. For \code{print()} and \code{hg_get()}, the resulting
+\code{net_hg_snapshots} list.}
 
 \item{start, end}{Bounds of the measured period, as numbers on the
 hypergraph's clock or dates for a calendar hypergraph. Default: the
@@ -36,7 +38,8 @@ when a step is given (a partition of the period) and to \code{0} otherwise
 (a point sample); larger than \code{step} gives a rolling window; \code{"all"}
 measures the whole period as one window.}
 
-\item{mode}{\code{"active"} (default) or \code{"cumulative"}, see Description.}
+\item{mode}{Use \code{"active"} for memberships active in each window or
+\code{"cumulative"} to include earlier memberships. See \code{\link[=hg_snapshot]{hg_snapshot()}}.}
 
 \item{at}{Instants to measure instead of a grid; may be a vector.}
 
@@ -46,7 +49,9 @@ records their counts in \code{edge_multiplicity}.}
 
 \item{n}{Number of snapshots to print. Default \code{10}.}
 
-\item{...}{Ignored.}
+\item{...}{Ignored by \code{print()}. Must be empty for \code{hg_get()}.}
+
+\item{what}{Leave as \code{NULL} for the only table of snapshot sizes.}
 }
 \value{
 A named list of \code{net_hg} objects with class
@@ -77,5 +82,5 @@ seats <- data.frame(
 thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")
 yearly <- hg_snapshots(thg, step = 2)
-names(yearly)
+hg_get(yearly)
 }

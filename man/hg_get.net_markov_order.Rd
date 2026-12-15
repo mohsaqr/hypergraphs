@@ -12,7 +12,7 @@
 \item{what}{\code{"orders"} (default) for the per-order test table, or
 \code{"null"} for the permutation null distribution behind it.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
 \item{top}{Integer or \code{NULL}. Return only the first \code{top} rows.
 Default \code{NULL} returns every row.}

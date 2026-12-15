@@ -89,9 +89,19 @@ NULL
 #'   extraction. Default `FALSE`.
 #' @param method `"hon+"` (default, parameter-free BuildHON+) or `"hon"`
 #'   (the original eager BuildHON).
-#' @param action,actor,time,session,time_threshold,timezone Long-format
-#'   arguments (see [sequence-input]); leave the column names `NULL` for
-#'   wide, list or model input.
+#' @param action For a long event table, name the column of observed states.
+#'   Leave the column arguments `NULL` for wide tables, lists or models.
+#' @param actor Column name or names identifying an actor. With `NULL`,
+#'   events are pooled across actors.
+#' @param time Column of timestamps, Unix times or positions. The default
+#'   `NULL` keeps row order.
+#' @param session Column name or names that separate sessions within each
+#'   actor. The default `NULL` uses no session identifier.
+#' @param time_threshold Start a sequence when a time gap exceeds this many
+#'   seconds. The default is `900` (15 minutes). Use `FALSE` to disable gap
+#'   splitting.
+#' @param timezone Time zone for timestamps that lack one. The default is
+#'   `"UTC"`.
 #' @return A `net_hon` object (also a `cograph_network`, so it plots
 #'   directly). Read its tables with [hg_get()]: the rules
 #'   (`what = "rules"`, the default), the memory nodes (`"nodes"`) and the
@@ -109,7 +119,10 @@ NULL
 #'   sequences for a group model: the name of a column of `data` (long or
 #'   wide format), or a vector with one label per row of a data frame (per
 #'   sequence of a wide frame, per event of a long table) or per element of
-#'   a list. A `netobject_group` is refused: it is grouped already. A group model holds one
+#'   a list. When `actor`, `session` or `time` defines sequences, all events
+#'   in a sequence must have the same group. Give each separate session its
+#'   own identifier to prevent transitions across session boundaries.
+#'   A `netobject_group` is already grouped. A group model holds one
 #'   network per group and the data of each group; it is the input of
 #'   [hg_compare()] and can be passed to [hg_bootstrap()] and [hg_get()].
 #' @seealso [honem()], [hg_centrality()], [hg_communities()],
@@ -258,8 +271,9 @@ mogen <- function(data, max_order = 5L, criterion = c("aic", "bic", "lrt"),
 #'
 #' At each order k the likelihood-ratio statistic G2 tests whether the k-th
 #' state back adds information about the next state given the k - 1 most
-#' recent ones; its null distribution comes from an exact within-context
-#' permutation. The order is raised while the test rejects.
+#' recent ones. The test shuffles next states within each shorter context.
+#' Overlapping windows in a sequence can be dependent, so the permutation
+#' p-values are approximate. The order is raised while the test rejects.
 #'
 #' @inheritParams hon
 #' @param data Sequences in any form described in [sequence-input]; a

@@ -12,7 +12,7 @@
 #' @param x A `net_markov_stability` object from
 #'   [hg_markov_stability()], or the `net_markov_stability_group` it returns
 #'   for a `netobject_group`.
-#' @param ... Ignored.
+#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 #' @param what Which table: `"states"` (default, one row per state),
 #'   `"passage_time"` (one row per ordered pair of states) or
 #'   `"stationary"` (one row per state, distribution only).

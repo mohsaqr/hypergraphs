@@ -111,8 +111,8 @@ network centralities of van Borkulo et al. (2023) applied to hypergraphs.
 from a cluster bootstrap: clusters (or units, without \code{cluster}) are drawn
 with replacement and keep all of their hyperedges (Davison and Hinkley
 1997, sec. 3.8). A draw that leaves one group without hyperedges has no
-difference; such draws are left out, counted in \code{n_boot_used}, and
-reported with the warning \code{hypergraphs_undefined_statistic}.
+difference. The warning \code{hypergraphs_undefined_statistic} reports
+how many draws were omitted. \code{n_boot_used} counts the retained draws.
 }
 \examples{
 moves <- data.frame(

@@ -19,7 +19,9 @@ hg_growth(
 \method{plot}{hypergraphs_series}(x, columns = NULL, facets = TRUE, ...)
 }
 \arguments{
-\item{x}{A \code{hypergraphs_series} table (for \code{plot}).}
+\item{x}{For \code{hg_growth()}, a temporal hypergraph from
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}}. For \code{plot()}, the resulting
+\code{hypergraphs_series} table.}
 
 \item{start, end}{Bounds of the measured period, as numbers on the
 hypergraph's clock or dates for a calendar hypergraph. Default: the
@@ -35,7 +37,8 @@ measures the whole period as one window.}
 
 \item{at}{Instants to measure instead of a grid; may be a vector.}
 
-\item{mode}{\code{"active"} (default) or \code{"cumulative"}, see Description.}
+\item{mode}{Use \code{"active"} for memberships active in each window or
+\code{"cumulative"} to include earlier memberships. See \code{\link[=hg_snapshot]{hg_snapshot()}}.}
 
 \item{components}{Also report the connectivity of the measured hypergraph
 at each time: the number of connected components, the share of its nodes

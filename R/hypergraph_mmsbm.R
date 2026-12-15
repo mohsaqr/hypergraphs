@@ -498,7 +498,8 @@ hg_mmsbm <- function(hg, k, assortative = FALSE, nstart = 10L,
 #' @param what Which table (see Value).
 #' @param top `NULL` (default, every row) or the number of first rows to
 #'   return.
-#' @param ... Unused; for S3 consistency.
+#' @param ... For [hg_get()], leave empty. Unknown arguments raise
+#'   `hypergraphs_bad_input`. Other methods on this page ignore extras.
 #' @export
 hg_get.net_hg_mmsbm <- function(x, what = c("membership", "nodes",
                                             "affinity", "restarts"), ...,

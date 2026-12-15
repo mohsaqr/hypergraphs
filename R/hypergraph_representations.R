@@ -14,12 +14,19 @@
 #' decision in the block). The degree statistics show how much the choice
 #' of representation changes what a node looks like.
 #'
+#' In a citation graph, `mg` counts each cited decision once per block.
+#' Repeated citations within the same block share a single membership.
+#' For [gfcc_citations] this gives 77,279 edges from 77,284 citation rows.
+#' Count the original rows when every citation occurrence matters.
+#'
 #' @param hg A static `net_hg`, typically a snapshot of a
 #'   [hypergraph_temporal()].
 #' @param graph `"clique"` (default) or `"citation"`, the graph projection
 #'   compared; see [pairwise_network()]. `"citation"` needs hyperedge sources.
-#' @param edge_source Hyperedge sources for `graph = "citation"`, as in
-#'   [pairwise_network()]; omitted when the hypergraph carries them.
+#' @param edge_source For `graph = "citation"`, give a hyperedge attribute
+#'   name, a vector of source nodes in hyperedge order or named by edge,
+#'   or a data frame with `edge` and `source` columns. The default `NULL`
+#'   reads the `source` attribute. See [pairwise_network()].
 #' @return A base data.frame with one row per representation, in the order
 #'   `bg`, `mg`, `bh`, `mh`, and columns `representation`, `type` (`"graph"`
 #'   or `"hypergraph"`), `n_nodes`, `n_edges`, `mean_degree`, `median_degree`.

@@ -16,7 +16,11 @@ hg_compare_communities(..., hg = NULL)
 \method{plot}{hypergraphs_community_comparison}(x, what = c("sizes", "similarity"), ...)
 }
 \arguments{
-\item{...}{For \code{plot}, unused.}
+\item{...}{At least two \code{\link[=hg_communities]{hg_communities()}} fits on the same nodes, each
+with a unique name, or a single named list of fits. Choose the names
+as labels for the output tables. For example, \verb{mh = multi, bh = binary}
+labels two fits \code{mh} and \code{bh}. Leave \code{...} empty for \code{\link[=hg_get]{hg_get()}}.
+\code{print()} and \code{plot()} ignore extra arguments.}
 
 \item{hg}{Optional: the static \code{net_hg} the fits were computed on.
 When given, every medoid is scored with the measures of
@@ -31,8 +35,9 @@ is raised.}
 
 \item{n}{Number of rows of the default table to print. Default \code{10}.}
 
-\item{what}{Which table: \code{"summary"} (default), \code{"similarity"}, \code{"sizes"}
-or \code{"quality"}.}
+\item{what}{For \code{\link[=hg_get]{hg_get()}}, choose \code{"summary"} (default), \code{"similarity"},
+\code{"sizes"} or \code{"quality"} (requires \code{hg}). For \code{plot()}, choose
+\code{"sizes"} (default) or \code{"similarity"}.}
 }
 \value{
 A \code{hypergraphs_community_comparison} object. \code{hg_get()} returns

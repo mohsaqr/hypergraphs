@@ -273,8 +273,26 @@ print.net_hg_pairwise <- function(x, n = 10L, ...) {
 #'   over the network. Default `FALSE`.
 #' @param top With `overlay = TRUE`, the number of sets drawn, most frequent
 #'   first. Default `4`.
-#' @param ... Arguments passed to [cograph::splot()] (e.g. `layout`,
-#'   `node_fill`, `edge_color`); they override the theme.
+#' @param ... Named options override the defaults below. See [cograph::splot()]
+#'   for further drawing options. With `overlay = TRUE`, the plot supplies
+#'   the regions, colours and outlines.
+#'
+#'   **Node and link styles**
+#'   \describe{
+#'     \item{`label_cex`}{Size multiplier for the haloed node labels (default
+#'       `0.8`).}
+#'     \item{`labels`}{With `FALSE` (default), the package draws node names
+#'       with a halo. Set `TRUE` to use the labels drawn by
+#'       [cograph::splot()].}
+#'     \item{`layout`}{Node layout (default `"oval"`).}
+#'     \item{`node_fill`}{Node fill colour (default `"#B3DDF5"`).}
+#'     \item{`node_size`}{Node size (default `7.5`).}
+#'     \item{`edge_color`}{Link colour (default `"#5A5A5A"`).}
+#'     \item{`edge_alpha`}{Link opacity (default `0.55`).}
+#'     \item{`edge_width_range`}{Minimum and maximum widths (default `c(0.4,
+#'       6)`). The default `edge_scale_mode = "sqrt"` scales widths by the
+#'       square root of the weight.}
+#'   }
 #' @return `x`, invisibly. cograph plots with base graphics.
 #' @references
 #' Gower, J. C. (1966). Some distance properties of latent root and vector

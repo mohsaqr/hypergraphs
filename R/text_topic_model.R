@@ -528,8 +528,9 @@ hg_topics <- function(hg, k, nstart = 10L, max_iter = 1000L, tol = 1e-5,
 #' @param what Which table: `"topics"` (default), `"shares"`, `"words"`,
 #'   `"documents"`, `"restarts"` or `"prevalence"` (the topics' mean share
 #'   within each group of documents given by `group`).
-#' @param n For `what = "words"`: the number of words per topic (default
-#'   `10`). For `print()`: rows of the topic table shown.
+#' @param n For `hg_get(what = "words")`, words per topic (default `10`).
+#'   For `print()`, rows to show (default `10`). For `plot(type = "words")`,
+#'   words to plot per topic (default `8`).
 #' @param topic For `what = "shares"`, `"words"` and `"prevalence"`: keep
 #'   only these topics (labels such as `"Topic 3"`); any other `what`
 #'   raises `hypergraphs_bad_input`.
@@ -540,7 +541,8 @@ hg_topics <- function(hg, k, nstart = 10L, max_iter = 1000L, tol = 1e-5,
 #'   `community` or `predicted` column. Documents without a group are left
 #'   out.
 #' @param top Keep only the first `top` rows of the returned table.
-#' @param ... Unused.
+#' @param ... For [hg_get()], leave empty. Unknown arguments raise
+#'   `hypergraphs_bad_input`. Other methods on this page ignore extras.
 #' @export
 hg_get.net_hg_topics <- function(x, what = c("topics", "shares", "words",
                                              "documents", "restarts",

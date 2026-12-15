@@ -28,16 +28,34 @@ row, trailing \code{NA}s stripped), or a list of character vectors. A
 list's names, when it has them, identify its sequences and must be
 unique and non-empty (\code{hypergraphs_bad_input} otherwise).}
 
-\item{window}{Integer >= 2. Window size in sequence positions, or in rows
-when \code{codes} is given.}
+\item{window}{Integer of at least 2 (default \code{3}). Count sequence
+positions, or rows when \code{codes} is given.}
 
 \item{step}{Integer >= 1. Offset between consecutive window starts:
 \code{1} slides, \code{window} tumbles. For sequences of states only; with
 \code{codes}, \code{mode} sets the windows and \code{step} raises
 \code{hypergraphs_bad_input}.}
 
-\item{action, actor, time, session, time_threshold, timezone}{Long-format
-arguments, as in \link{sequence-input}.}
+\item{action}{Column of observed states for a long event table. Leave
+\code{NULL} for wide tables, lists or messages with separate \code{codes}
+columns. With \code{codes}, \code{actor}, \code{session} and \code{time} still identify
+and order the messages in each sequence.}
+
+\item{actor}{Column name or names identifying an actor. With \code{NULL},
+events are pooled across actors.}
+
+\item{time}{Column of timestamps, Unix times or positions. The default
+\code{NULL} keeps row order.}
+
+\item{session}{Column name or names that separate sessions within each
+actor. The default \code{NULL} uses no session identifier.}
+
+\item{time_threshold}{Start a sequence when a time gap exceeds this many
+seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
+splitting.}
+
+\item{timezone}{Time zone for timestamps that lack one. The default is
+\code{"UTC"}.}
 
 \item{min_size}{Integer >= 1. Drop hyperedges with fewer distinct states
 after collapsing. The default \code{1} keeps everything.}
@@ -108,10 +126,9 @@ block holding the rows that remain. \code{mode = "overlapping"} forms one
 window per row (step 1) and only full windows, so a sequence shorter than
 \code{window} contributes none.
 
-Whole-sequence hyperedges (each complete sequence as one hyperedge) are
-the special case already covered by \code{\link[=hypergraph_membership]{hypergraph_membership()}} on long-format
-data with \code{member = action} and \code{group = actor}; use this verb when the
-hyperedges should be local in time.
+For one unordered set per actor, use
+\code{hypergraph(events, action = "event", actor = "person")} or
+\code{hypergraph_membership(events, node = "event", hyperedge = "person")}.
 }
 \section{Conditions}{
 

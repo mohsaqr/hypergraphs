@@ -46,7 +46,10 @@ are first-order by construction.}
 PageRank on the binary higher-order topology; \code{TRUE} uses the edge
 weights of \code{hon$matrix}.}
 
-\item{max_iter, tol}{Power-iteration controls for PageRank.}
+\item{max_iter}{Maximum PageRank iterations (default \code{1000}).}
+
+\item{tol}{Stop when the sum of absolute changes in PageRank falls
+below this positive tolerance (default \code{1e-12}).}
 
 \item{max_paths}{Integer cap on the shortest paths enumerated for
 betweenness. Exceeding it raises a \code{hypergraphs_too_many_paths} error

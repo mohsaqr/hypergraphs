@@ -5,7 +5,7 @@
 \alias{hg_get.hypergraphs_memory_group}
 \alias{print.hypergraphs_bootstrap_group}
 \alias{hg_get.hypergraphs_bootstrap_group}
-\title{Tables of a group model of memory networks}
+\title{Tables of grouped memory networks and bootstraps}
 \usage{
 \method{print}{hypergraphs_memory_group}(x, n = 10L, ...)
 
@@ -16,12 +16,31 @@
 \method{hg_get}{hypergraphs_bootstrap_group}(x, ...)
 }
 \arguments{
-\item{x}{A \code{hypergraphs_memory_group} from \code{\link[=hon]{hon()}} with \code{group}.}
+\item{x}{A grouped \code{\link[=hon]{hon()}} fit or its grouped \code{\link[=hg_bootstrap]{hg_bootstrap()}} result.}
 
 \item{n}{Number of rows of the default table to print. Default \code{10}.}
 
-\item{...}{Passed to \code{\link[=hg_get]{hg_get()}} on each group's network (\code{what},
-\code{order_min}, \code{sort_by}, \code{top}, ...).}
+\item{...}{Ignored by \code{print()}. For \code{\link[=hg_get]{hg_get()}}, each group uses the
+options for its own fit.
+
+\strong{Grouped networks and bootstraps}
+\describe{
+\item{\code{what}}{For \code{\link[=hg_get.net_hon]{hg_get.net_hon()}}, choose \code{"rules"} (default),
+\code{"nodes"} or \code{"pathways"}. For \code{\link[=hg_get.hypergraphs_bootstrap]{hg_get.hypergraphs_bootstrap()}}, use
+\code{"edges"} (default).}
+\item{\code{order_min}}{Minimum order for rules and bootstrap edges
+(default all).}
+\item{\code{sort_by}}{Rank rules or bootstrap edges by \code{"count"} or
+\code{"probability"}, or edges by \code{"support"} (default original order).}
+\item{\code{top}}{Rows per group after filtering and sorting (default
+all).}
+\item{\code{min_support}}{Minimum bootstrap support from 0 to 1 (default
+all edges).}
+\item{\code{min_count}}{Minimum rule count for pathways (default \code{1}).}
+\item{\code{min_prob}}{Minimum rule probability for pathways (default
+\code{0}).}
+\item{\code{order}}{Single context order for pathways (default all).}
+}}
 }
 \value{
 \code{print()} returns \code{x} invisibly.
@@ -29,8 +48,8 @@
 A data.frame: \code{group}, then the columns of the requested table.
 }
 \description{
-Returns the requested table of every group's memory network, stacked,
-with a \code{group} column first.
+Select and rank rows within each group, then stack the results with a
+\code{group} column first.
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b"), c("a", "b", "c", "a", "b"),

@@ -36,7 +36,7 @@ for a \code{netobject_group}.}
 \code{"passage_time"} (one row per ordered pair of states) or
 \code{"stationary"} (one row per state, distribution only).}
 
-\item{...}{Ignored.}
+\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
 \item{sort_by}{\code{NULL} (construction order, the default) or a column name
 of the selected table.}

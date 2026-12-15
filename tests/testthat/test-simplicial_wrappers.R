@@ -295,14 +295,20 @@ test_that("plot(type = \"summary\") draws the plot of the simplicial_complex", {
   plain <- structure(sc, class = setdiff(class(sc), "hypergraphs_simplicial"))
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
-  summary_plot <- plot(sc, type = "summary")
-  plain_plot <- plot(plain)
-  # grob names differ between drawings, so compare the layout: the same
-  # four panels (face counts, Betti numbers, degree, degree by dimension)
-  expect_s3_class(summary_plot, "gtable")
-  expect_identical(class(summary_plot), class(plain_plot))
-  expect_length(summary_plot$grobs, 4L)
-  expect_identical(length(summary_plot$grobs), length(plain_plot$grobs))
+  if (requireNamespace("gridExtra", quietly = TRUE)) {
+    summary_plot <- plot(sc, type = "summary")
+    plain_plot <- plot(plain)
+    expect_s3_class(summary_plot, "gtable")
+    expect_identical(class(summary_plot), class(plain_plot))
+    expect_length(summary_plot$grobs, 4L)
+    expect_identical(length(summary_plot$grobs), length(plain_plot$grobs))
+  } else {
+    expect_error(plot(sc, type = "summary"), "gridExtra")
+    panels <- plot(sc, type = "summary", combined = FALSE)
+    expect_length(panels, 4L)
+    expect_identical(names(panels), names(plot(plain, combined = FALSE)))
+    expect_true(all(vapply(panels, inherits, logical(1), "ggplot")))
+  }
   # simplices stays the default
   expect_s3_class(plot(sc), "ggplot")
   expect_error(plot(sc, type = "summary", top = 3),

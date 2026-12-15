@@ -39,22 +39,41 @@ number for the null draws; the caller's RNG state is restored on exit.
 A temporal input seeds snapshot \code{i} with \code{seed + i - 1}. Any other
 value raises \code{hypergraphs_bad_input}.}
 
-\item{what}{\code{"test"} for observed/null summaries, \code{"counts"} for observed
-counts only, or \code{"draws"} for every null count.}
+\item{what}{For \code{hg_motifs()}, choose \code{"test"} (observed and null
+summaries, the default), \code{"counts"} (observed counts only) or
+\code{"draws"} (all null counts). On a fitted test, \code{\link[=hg_get]{hg_get()}} accepts
+\code{"test"} (default) or \code{"draws"}.}
 
 \item{alternative}{Direction of the empirical permutation test:
 \code{"two_sided"} (default), \code{"greater"} or \code{"less"}.}
 
-\item{start, end, step, window, at}{Measurement grid passed to
-\code{\link[=hg_snapshots]{hg_snapshots()}} when \code{hg} is temporal.}
+\item{start, end}{Bounds of the measured period, as numbers on the
+hypergraph's clock or dates for a calendar hypergraph. Default: the
+observation window.}
 
-\item{snapshot_mode, multiedges}{Snapshot \code{mode} (\code{"active"} or
-\code{"cumulative"}) and multi-edge handling passed to
-\code{\link[=hg_snapshots]{hg_snapshots()}} when \code{hg} is temporal.}
+\item{step}{How often to measure, in the hypergraph's time unit. \code{NULL}
+(default) measures at every event time.}
+
+\item{window}{How much time each measurement covers. Defaults to \code{step}
+when a step is given (a partition of the period) and to \code{0} otherwise
+(a point sample); larger than \code{step} gives a rolling window; \code{"all"}
+measures the whole period as one window.}
+
+\item{at}{Instants to measure instead of a grid; may be a vector.}
+
+\item{snapshot_mode}{For temporal input, count memberships active in
+each window (\code{"active"}, default) or include earlier memberships
+(\code{"cumulative"}). Use \code{start}, \code{end}, \code{step}, \code{window} and \code{at} as in
+\code{\link[=hg_snapshots]{hg_snapshots()}}. Omit the time settings for a static hypergraph.}
+
+\item{multiedges}{Keep distinct edge identities with identical member sets?
+\code{TRUE} matches a multi-hypergraph; \code{FALSE} collapses them to one edge and
+records their counts in \code{edge_multiplicity}.}
 
 \item{x}{A \code{hypergraphs_motifs} test table.}
 
-\item{...}{Unused; for S3 consistency.}
+\item{...}{For \code{\link[=hg_get]{hg_get()}}, leave empty. Unknown arguments raise
+\code{hypergraphs_bad_input}. Other methods on this page ignore extras.}
 
 \item{motif}{Which motif's null distribution to draw: \code{"Y"} (default),
 \code{"T"} or \code{"O"}.}

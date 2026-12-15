@@ -15,8 +15,25 @@ over the network. Default \code{FALSE}.}
 \item{top}{With \code{overlay = TRUE}, the number of sets drawn, most frequent
 first. Default \code{4}.}
 
-\item{...}{Arguments passed to \code{\link[cograph:splot]{cograph::splot()}} (e.g. \code{layout},
-\code{node_fill}, \code{edge_color}); they override the theme.}
+\item{...}{Named options override the defaults below. See \code{\link[cograph:splot]{cograph::splot()}}
+for further drawing options. With \code{overlay = TRUE}, the plot supplies
+the regions, colours and outlines.
+
+\strong{Node and link styles}
+\describe{
+\item{\code{label_cex}}{Size multiplier for the haloed node labels (default
+\code{0.8}).}
+\item{\code{labels}}{With \code{FALSE} (default), the package draws node names
+with a halo. Set \code{TRUE} to use the labels drawn by
+\code{\link[cograph:splot]{cograph::splot()}}.}
+\item{\code{layout}}{Node layout (default \code{"oval"}).}
+\item{\code{node_fill}}{Node fill colour (default \code{"#B3DDF5"}).}
+\item{\code{node_size}}{Node size (default \code{7.5}).}
+\item{\code{edge_color}}{Link colour (default \code{"#5A5A5A"}).}
+\item{\code{edge_alpha}}{Link opacity (default \code{0.55}).}
+\item{\code{edge_width_range}}{Minimum and maximum widths (default \code{c(0.4, 6)}). The default \code{edge_scale_mode = "sqrt"} scales widths by the
+square root of the weight.}
+}}
 }
 \value{
 \code{x}, invisibly. cograph plots with base graphics.

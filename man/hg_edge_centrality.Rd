@@ -33,12 +33,28 @@ the Wasserman--Faust correction for disconnected line graphs.}
 \item{top}{Optional number of highest-scoring hyperedges to retain per
 \verb{(time, s, measure)} group.}
 
-\item{start, end, step, window, at}{Measurement grid passed to
-\code{\link[=hg_snapshots]{hg_snapshots()}} when \code{hg} is temporal.}
+\item{start, end}{Bounds of the measured period, as numbers on the
+hypergraph's clock or dates for a calendar hypergraph. Default: the
+observation window.}
 
-\item{snapshot_mode, multiedges}{Snapshot \code{mode} (\code{"active"} or
-\code{"cumulative"}) and multi-edge handling passed to
-\code{\link[=hg_snapshots]{hg_snapshots()}} when \code{hg} is temporal.}
+\item{step}{How often to measure, in the hypergraph's time unit. \code{NULL}
+(default) measures at every event time.}
+
+\item{window}{How much time each measurement covers. Defaults to \code{step}
+when a step is given (a partition of the period) and to \code{0} otherwise
+(a point sample); larger than \code{step} gives a rolling window; \code{"all"}
+measures the whole period as one window.}
+
+\item{at}{Instants to measure instead of a grid; may be a vector.}
+
+\item{snapshot_mode}{For temporal input, count memberships active in
+each window (\code{"active"}, default) or include earlier memberships
+(\code{"cumulative"}). Use \code{start}, \code{end}, \code{step}, \code{window} and \code{at} as in
+\code{\link[=hg_snapshots]{hg_snapshots()}}. Omit the time settings for a static hypergraph.}
+
+\item{multiedges}{Keep distinct edge identities with identical member sets?
+\code{TRUE} matches a multi-hypergraph; \code{FALSE} collapses them to one edge and
+records their counts in \code{edge_multiplicity}.}
 }
 \value{
 A tidy data frame with \code{edge}, \code{s}, \code{measure}, and \code{value}; temporal

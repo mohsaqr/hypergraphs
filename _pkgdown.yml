@@ -151,6 +151,14 @@ articles:
   - hypergraphs
   - hypergraph-constructions
   - hypergraph-membership
+- title: Memory networks
+  navbar: ~
+  contents:
+  - memory-networks
+- title: Simplicial complexes
+  navbar: ~
+  contents:
+  - simplicial-complexes
 - title: Text hypergraphs
   navbar: ~
   contents:

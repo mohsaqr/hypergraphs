@@ -20,8 +20,15 @@ hg_membership(
 \item{clusters}{The tidy table returned by \code{\link[=hg_cluster]{hg_cluster()}} (columns
 \code{node}, \code{cluster}), or a named vector of cluster labels.}
 
-\item{type, edge_weights}{Passed to \code{\link[=hg_cluster]{hg_cluster()}} to reproduce the
-embedding the partition was cut in (defaults as there).}
+\item{type}{The Laplacian, as in \code{\link[=hg_laplacian]{hg_laplacian()}}: \code{"zhou"} (Zhou et al.
+2007) or \code{"random_walk"} (Hayashi et al. 2020).}
+
+\item{edge_weights}{One positive number or one per hyperedge. With \code{NULL}
+(default), \code{\link[=hg_laplacian]{hg_laplacian()}} uses window counts where available,
+otherwise unit weights for \code{"zhou"} and dispersion-based weights
+for \code{"random_walk"}. On a document hypergraph built with
+\code{weight = "tfidf"}, use \code{"idf"} to give less weight to words
+shared by many documents.}
 
 \item{x}{A table returned by the verb.}
 

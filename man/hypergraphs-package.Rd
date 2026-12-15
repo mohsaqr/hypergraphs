@@ -40,7 +40,8 @@ selects one of \code{\link[=hypergraph_membership]{hypergraph_membership()}}, \c
 \code{\link[=hg_subset]{hg_subset()}} build further hypergraphs. Descriptive measures
 \code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_representations]{hg_representations()}}, \code{\link[=hg_edges]{hg_edges()}},
 \code{\link[=hg_line_graph]{hg_line_graph()}}, \code{\link[=hg_transitivity]{hg_transitivity()}}, \code{\link[=hg_assortativity]{hg_assortativity()}},
-\code{\link[=hg_degree_correlation]{hg_degree_correlation()}} and \code{\link[=hg_motifs]{hg_motifs()}}; centrality
+\code{\link[=hg_degree_correlation]{hg_degree_correlation()}} and \code{\link[=hg_motifs]{hg_motifs()}}; group comparison
+\code{\link[=hg_compare]{hg_compare()}}; centrality
 \code{\link[=hg_centrality]{hg_centrality()}}, \code{\link[=hg_pagerank]{hg_pagerank()}} and \code{\link[=hg_edge_centrality]{hg_edge_centrality()}};
 spectral methods \code{\link[=hg_laplacian]{hg_laplacian()}}, \code{\link[=hg_cluster]{hg_cluster()}} and \code{\link[=hg_classify]{hg_classify()}};
 communities \code{\link[=hg_communities]{hg_communities()}}, \code{\link[=hg_modularity]{hg_modularity()}}, \code{\link[=hg_mmsbm]{hg_mmsbm()}},
@@ -65,23 +66,23 @@ sequences of topics \code{\link[=hg_sequences]{hg_sequences()}}.}
 \section{Naming}{
 
 
-Constructors are nouns: \code{\link[=hon]{hon()}}, \code{\link[=simplicial]{simplicial()}}, \code{\link[=hypergraph]{hypergraph()}},
-\code{\link[=text_hypergraph]{text_hypergraph()}} and the \verb{<source>_hypergraph()} functions. Where a
-family has several construction routes, \verb{type =} selects one. All other
-functions begin with \code{hg_}. A measure returns a data frame with one row
-per node or per structure, and an inference function returns a result
-object with estimates, intervals and p-values. \code{\link[=hg_centrality]{hg_centrality()}},
-\code{\link[=hg_communities]{hg_communities()}} and \code{\link[=hypa]{hypa()}} take a memory network or a hypergraph.
-The tables of every result object are read with
-\code{hg_get(x, what = )}, where \code{what} names a secondary table and the
-named arguments \code{sort_by} and \code{top} order and shorten it.
+\code{\link[=hypergraph]{hypergraph()}} selects a constructor such as \code{\link[=hypergraph_membership]{hypergraph_membership()}}
+or \code{\link[=hypergraph_window]{hypergraph_window()}} from the input or an explicit \code{type}. Most
+analysis functions begin with \code{hg_}. \code{\link[=hg_centrality]{hg_centrality()}} and
+\code{\link[=hg_communities]{hg_communities()}} take a memory network or a hypergraph. \code{\link[=hypa]{hypa()}}
+accepts sequences or a hypergraph. \code{\link[=hg_compare]{hg_compare()}} compares groups of
+sequences or groups of hyperedges.
+
+Read a data frame directly. For a fitted object, \code{\link[=hg_get]{hg_get()}} returns
+the primary table. Use \code{what} for a secondary table. Many methods
+support \code{sort_by} and \code{top} for ordering and truncation.
 }
 
 \section{Links between families}{
 
 
-A text hypergraph is a hypergraph, so every hypergraph function accepts
-it. \code{\link[=simplicial]{simplicial()}} with \code{type = "pathway"} builds a simplicial complex
+A text hypergraph supports many hypergraph operations. Check each
+function's help for sparse storage and input requirements. \code{\link[=simplicial]{simplicial()}} with \code{type = "pathway"} builds a simplicial complex
 from a memory network, and \code{\link[=hypergraph_window]{hypergraph_window()}} builds a hypergraph from
 the same sequences. \code{\link[=pairwise_network]{pairwise_network()}} projects a hypergraph to a
 pairwise network. \code{\link[=hg_sequences]{hg_sequences()}} turns a clustered corpus into

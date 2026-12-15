@@ -344,10 +344,11 @@ print.net_hg <- function(x, n = 10L, ...) {
 #' unweighted).
 #'
 #' @param x A `net_hg` object.
-#' @param ... Additional arguments (ignored).
-#' @param sort_by `NULL` (construction order, default), `"weight"`, or
-#'   `"size"` - sort the table by that column, largest first (ties broken
-#'   by hyperedge id so the order is deterministic).
+#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
+#' @param sort_by Rank from largest to smallest by `"size"` or `"weight"`
+#'   on `"edges"`, `"degree"` on `"nodes"`, or `"weight"` on `"memberships"`.
+#'   `NULL` keeps construction order. The `"sets"`, `"state_counts"` and
+#'   `"edge_data"` tables have a fixed order.
 #' @param what `"edges"` (default) for one row per hyperedge, `"nodes"`
 #'   for one row per node, or `"memberships"` for one row per node-in-
 #'   hyperedge cell of the incidence matrix. A hypergraph of clustered

@@ -40,8 +40,8 @@
 #' from a cluster bootstrap: clusters (or units, without `cluster`) are drawn
 #' with replacement and keep all of their hyperedges (Davison and Hinkley
 #' 1997, sec. 3.8). A draw that leaves one group without hyperedges has no
-#' difference; such draws are left out, counted in `n_boot_used`, and
-#' reported with the warning `hypergraphs_undefined_statistic`.
+#' difference. The warning `hypergraphs_undefined_statistic` reports
+#' how many draws were omitted. `n_boot_used` counts the retained draws.
 #'
 #' @param x A hypergraph (`net_hg`) whose hyperedges carry the attributes
 #'   named by `group`, `cluster` and `unit`, such as a [hypergraph()] of a
@@ -177,6 +177,8 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
     difference(.hg_cmp_shuffle(design))
   }, observed)
   tolerance <- sqrt(.Machine$double.eps)
+  # vapply and simplify2array drop the dimensions of a 1 by 1 score.
+  dim(permuted) <- c(dim(observed), n_perm)
   extreme <- rowSums(abs(permuted) >= c(abs(observed)) - tolerance, dims = 2L)
   p_value <- (1 + extreme) / (n_perm + 1)
 
@@ -198,6 +200,7 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
       sum(!used), n_boot), class = "hypergraphs_undefined_statistic", call = NULL))
   }
   boot <- simplify2array(boot[used])
+  dim(boot) <- c(dim(observed), sum(used))
   tail_prob <- (1 - level) / 2
   lower <- apply(boot, c(1L, 2L), stats::quantile, probs = tail_prob,
                  names = FALSE)
@@ -293,13 +296,16 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
   first <- match(unit_ids, units)
   unit_group <- labels[first]
   unit_cluster <- clusters[first]
+  # Without explicit clusters the permutation has one stratum, but
+  # the bootstrap must still draw the independent units separately.
+  resampling_ids <- if (is.null(cluster)) units else clusters
   # the group constant within every cluster: the clusters carry the labels
   between <- !is.null(cluster) && !spread(unit_group, unit_cluster)
   list(groups = groups, edges = edges, labels = labels,
        unit_of_edge = match(units, unit_ids), unit_ids = unit_ids,
        unit_group = unit_group, unit_cluster = unit_cluster,
-       cluster_of_edge = match(clusters, unique(clusters)),
-       n_clusters = length(unique(clusters)),
+       cluster_of_edge = match(resampling_ids, unique(resampling_ids)),
+       n_clusters = length(unique(resampling_ids)),
        permuted = if (between) "clusters" else if (is.null(cluster)) "units"
                   else "units within clusters")
 }

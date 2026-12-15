@@ -606,16 +606,15 @@
 #'   ordered by their count. `edge_labels` does not apply.
 #' @param ncol Columns in the panel grid when `dismantled = TRUE`
 #'   (default: roughly square).
-#' @param edge_labels Name the hyperedges on the figure. `FALSE` (default)
+#' @param edge_labels A storyline labels its columns by default. Pass
+#'   `FALSE` to hide them. For the other views, `FALSE` (default)
 #'   writes nothing, `TRUE` writes the hyperedge names, or pass a vector named
 #'   by hyperedge to write something else. Under the bipartite layout each
 #'   label sits at the hyperedge's own position; under the projection layouts,
 #'   just outside the member furthest from the centre, clear of the crowded
 #'   overlap.
-#' @param edge_label_size Text size for `edge_labels` (default `3`), and for
-#'   the panel titles when `dismantled = TRUE`. A title is never cut to fit
-#'   its panel -- a clipped hyperedge name reads as a different hyperedge --
-#'   so lower this, or `ncol`, if long names collide.
+#' @param edge_label_size Text size for `edge_labels` (default `3`). For
+#'   dismantled panels, reduce `ncol` to allow more room for long titles.
 #' @param labels `TRUE` (default) writes the node names, `FALSE` writes
 #'   none, and a character vector named by node replaces the names shown.
 #' @param label_size Text size of the node labels, in mm. `NULL` (default)
@@ -759,14 +758,26 @@
 #'   `end`) sort ascending. Ties fall back to the default order. For
 #'   `type = "storyline"` it is the order of the columns, always ascending;
 #'   `NULL` keeps the stored order of the hyperedges.
-#' @param ... For `type = "storyline"`: `top` (the number of nodes with the
-#'   most hyperedges plotted as lines, default `8`, `NULL` for all), `spacing`
-#'   (`"even"` or `"strength"`), `width_by` (`NULL` or `"degree"`) and
-#'   `point_size`, as in [plot.net_temporal_hypergraph()]. For the other
-#'   types it must be empty: any argument there raises
-#'   `hypergraphs_bad_input`, so a misspelt argument is never ignored.
-#' @return A ggplot object (with `dismantled = TRUE`, one facet per
-#'   hyperedge). With `node_sizes` and `direction` the nodes are polygon
+#' @param ... These named options apply only to `type = "storyline"`. Leave
+#'   `...` empty for hulls and incidence plots.
+#'
+#'   **Storylines**
+#'   \describe{
+#'     \item{`top`}{Draw lines for the nodes in the most hyperedges (default
+#'       `8`). Use `NULL` to include all nodes.}
+#'     \item{`point_size`}{Size of the membership points (default `2.5`).}
+#'     \item{`spacing`}{Keep neighbouring lines one row apart (`"even"`,
+#'       default) or bring them closer when the nodes share more hyperedges
+#'       (`"strength"`). The strongest overlap reduces the gap to 0.35 rows.
+#'       The order stays fixed.}
+#'     \item{`width_by`}{Use equal line widths (`NULL`, default) or make
+#'       lines wider for nodes in more hyperedges and add a legend
+#'       (`"degree"`).}
+#'   }
+#' @return A ggplot object. With `dismantled = TRUE`, the plot is drawn and
+#'   the panels are returned invisibly as a gtable with gridExtra, or as a
+#'   list of ggplots without it. Each displayed hyperedge of size at least
+#'   two gets a panel. With `node_sizes` and `direction` the nodes are polygon
 #'   layers in data units and the caption names what circle area and
 #'   triangle show; with `node_sizes` alone they are points with a size
 #'   legend. Title boxes are the last layer.

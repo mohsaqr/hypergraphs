@@ -837,7 +837,7 @@ print.text_hypergraph <- function(x, n = 10L, ...) {
 #'   `"doc_freq"` (documents that contain the word), from the largest, ties
 #'   by word.
 #' @param top Keep only the first `top` rows of the returned table.
-#' @param ... Unused.
+#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 #' @return A base `data.frame` as described under `what`.
 #' @examples
 #' hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"))

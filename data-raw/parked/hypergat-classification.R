@@ -1,4 +1,4 @@
-# Regenerate the reference run bundled with the HyperGAT vignette.
+# Parked with the HyperGAT implementation. Restore the model and vignette before use.
 # Run from the package root with R8_corpus.txt and R8_labels.txt in data_dir.
 # The files are distributed by the official HyperGAT implementation at commit
 # 9af29b6837b95344bbc5a567e0673b41c616c88f. Training requires installed torch.
@@ -6,7 +6,7 @@ library(hypergraphs)
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) != 1L) {
-  stop("Usage: Rscript data-raw/hypergat-classification.R <R8 data directory>")
+  stop("Usage: Rscript data-raw/parked/hypergat-classification.R <R8 data directory>")
 }
 data_dir <- args[[1L]]
 out_dir <- file.path("vignettes", "articles", "hypergat-classification")

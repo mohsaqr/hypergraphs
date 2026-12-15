@@ -365,7 +365,9 @@
 #' @param weighted Logical. `FALSE` (default, pathpy's convention) runs
 #'   PageRank on the binary higher-order topology; `TRUE` uses the edge
 #'   weights of `hon$matrix`.
-#' @param max_iter,tol Power-iteration controls for PageRank.
+#' @param max_iter Maximum PageRank iterations (default `1000`).
+#' @param tol Stop when the sum of absolute changes in PageRank falls
+#'   below this positive tolerance (default `1e-12`).
 #' @param max_paths Integer cap on the shortest paths enumerated for
 #'   betweenness. Exceeding it raises a `hypergraphs_too_many_paths` error
 #'   rather than silently truncating. Default `1e6`.

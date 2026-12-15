@@ -14,11 +14,31 @@
 \item{show_zero_flow}{Draw the memory nodes with no flow in the
 \code{type = "states"} view? Default \code{FALSE}.}
 
-\item{...}{For \code{"physical"}, passed to \code{\link[=plot.net_hg]{plot.net_hg()}} (e.g. \code{seed},
-\code{label_size}, \code{arrow_style = "outside"}, \code{layout}); for \code{"network"} and
-\code{"states"}, passed to \code{\link[cograph:overlay_communities]{cograph::overlay_communities()}} and on to
-\code{\link[cograph:splot]{cograph::splot()}} (e.g. \code{layout}, \code{edge_label_style}, \code{threshold},
-\code{blob_alpha}). They override the defaults set here.}
+\item{...}{Named drawing options override the defaults for the chosen view.
+
+\strong{Physical states from \code{\link[=plot.net_hg]{plot.net_hg()}}}
+\describe{
+\item{\code{layout}}{Use \code{"bipartite"} (default), \code{"circle"}, \code{"spring"} or
+\code{"fan"}.}
+\item{\code{seed}}{Integer seed for the layout (default \code{1}).}
+\item{\code{label_size}}{Node label size in millimetres. \code{NULL} chooses the
+size automatically.}
+\item{\code{arrow_style}}{Draw the next-state triangle inside (\code{"inside"},
+default) or outside (\code{"outside"}) the node.}
+\item{\code{legend_title}}{Title for the colour key (default
+\code{"Community"}).}
+}
+
+\strong{Network and state views from \code{\link[cograph:overlay_communities]{cograph::overlay_communities()}}}
+\describe{
+\item{\code{layout}}{Replace the computed positions with a
+\code{\link[cograph:splot]{cograph::splot()}} layout.}
+\item{\code{threshold}}{Minimum edge weight to display (default \code{0.05}).}
+\item{\code{edge_label_style}}{Show estimates (\code{"estimate"}) or omit edge
+labels (\code{"none"}).}
+\item{\code{blob_alpha}}{Opacity of the coloured community regions (default
+\code{0.15}).}
+}}
 }
 \value{
 For \code{"physical"}, a ggplot object (print it to draw). For

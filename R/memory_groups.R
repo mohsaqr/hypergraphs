@@ -50,6 +50,23 @@
                        method, action, actor, time, session, time_threshold,
                        timezone) {
   parts <- .hon_split_groups(data, group)
+  if (!is.null(action) && is.data.frame(data) &&
+      (!is.null(actor) || (!is.null(session) && !isFALSE(session)) || !is.null(time))) {
+    # Splitting rows first can connect events across an intervening group.
+    # Run the same session and time-gap logic on labels before fitting.
+    labels <- if (is.character(group) && length(group) == 1L &&
+                  group %in% names(data)) data[[group]] else group
+    .ho_check_long_columns(data, action, actor, time, if (isFALSE(session)) NULL else session)
+    tagged <- data
+    tagged[[action]] <- paste0("group", match(labels, unique(labels)))
+    paths <- suppressMessages(.ho_sequence_input(
+      tagged, action = action, actor = actor, time = time, session = session,
+      time_threshold = time_threshold, timezone = timezone))
+    if (any(apply(paths, 1L, function(path) length(unique(path[!is.na(path)])) > 1L))) {
+      .ho_bad_input(paste0("`group` must be constant within each sequence. ",
+                           "Give separate sessions distinct identifiers with `session`."))
+    }
+  }
   args <- list(max_order = max_order, min_freq = min_freq,
                collapse_repeats = collapse_repeats, method = method,
                action = action, actor = actor, time = time,
@@ -62,9 +79,8 @@
 }
 
 #' @rdname hg_get.hypergraphs_memory_group
-#' @param x A `hypergraphs_memory_group` from [hon()] with `group`.
+#' @param x A grouped [hon()] fit or its grouped [hg_bootstrap()] result.
 #' @param n Number of rows of the default table to print. Default `10`.
-#' @param ... Unused.
 #' @return `print()` returns `x` invisibly.
 #' @export
 print.hypergraphs_memory_group <- function(x, n = 10L, ...) {
@@ -78,14 +94,32 @@ print.hypergraphs_memory_group <- function(x, n = 10L, ...) {
   invisible(x)
 }
 
-#' Tables of a group model of memory networks
+#' Tables of grouped memory networks and bootstraps
 #'
-#' Returns the requested table of every group's memory network, stacked,
-#' with a `group` column first.
+#' Select and rank rows within each group, then stack the results with a
+#' `group` column first.
 #'
-#' @param x A `hypergraphs_memory_group` from [hon()] with `group`.
-#' @param ... Passed to [hg_get()] on each group's network (`what`,
-#'   `order_min`, `sort_by`, `top`, ...).
+#' @param ... Ignored by `print()`. For [hg_get()], each group uses the
+#'   options for its own fit.
+#'
+#'   **Grouped networks and bootstraps**
+#'   \describe{
+#'     \item{`what`}{For [hg_get.net_hon()], choose `"rules"` (default),
+#'       `"nodes"` or `"pathways"`. For [hg_get.hypergraphs_bootstrap()], use
+#'       `"edges"` (default).}
+#'     \item{`order_min`}{Minimum order for rules and bootstrap edges
+#'       (default all).}
+#'     \item{`sort_by`}{Rank rules or bootstrap edges by `"count"` or
+#'       `"probability"`, or edges by `"support"` (default original order).}
+#'     \item{`top`}{Rows per group after filtering and sorting (default
+#'       all).}
+#'     \item{`min_support`}{Minimum bootstrap support from 0 to 1 (default
+#'       all edges).}
+#'     \item{`min_count`}{Minimum rule count for pathways (default `1`).}
+#'     \item{`min_prob`}{Minimum rule probability for pathways (default
+#'       `0`).}
+#'     \item{`order`}{Single context order for pathways (default all).}
+#'   }
 #' @return A data.frame: `group`, then the columns of the requested table.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b"), c("a", "b", "c", "a", "b"),
@@ -124,6 +158,10 @@ hg_get.hypergraphs_memory_group <- function(x, ...) {
 #' context), the statistic and its p-value are `NA` and the warning
 #' `hypergraphs_undefined_statistic` is raised.
 #'
+#' The permutation assumes exchangeable sequences. If one person contributes
+#' several sessions, these sessions can move to different groups. Use one
+#' independent sequence per person for a person-level comparison.
+#'
 #' Per-sequence counts are precomputed once and every permutation is a
 #' weighted aggregation; permutations are drawn before any parallel work, so
 #' `parallel = TRUE` reproduces the serial result under the same `seed`.
@@ -138,7 +176,7 @@ hg_get.hypergraphs_memory_group <- function(x, ...) {
 #' @param n_perm Integer >= 2. Label permutations. Default `1000`.
 #' @param alpha Significance level for the `significant` flag on the
 #'   adjusted p-values. Default `0.05`.
-#' @param parallel,n_cores,seed As in [hg_bootstrap()].
+#' @inheritParams hg_bootstrap
 #' @param ... Must be empty: an argument that only the hypergraph method
 #'   ([hg_compare.net_hg()]) takes raises `hypergraphs_bad_input`.
 #' @return An object of class `hypergraphs_comparison` with `print`,

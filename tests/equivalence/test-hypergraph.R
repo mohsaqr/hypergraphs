@@ -31,6 +31,10 @@ test_that("a membership table gives the incidence matrix's node degrees", {
                    reference = "independent: the incidence matrix, base R",
                    covers = c("hypergraph()", "hypergraph.data.frame()", "hg_get.net_hg()"),
                    quantity = "membership table, node degree", tolerance = 0, key = "node")
+  expect_reference(hg_get(group_hypergraph(memberships, node = "node", hyperedge = "edge"), what = "nodes"),
+                   data.frame(node = rownames(incidence), degree = rowSums(incidence)),
+                   reference = "independent: the incidence matrix, base R", covers = "group_hypergraph()",
+                   quantity = "legacy constructor, node degree", tolerance = 0, key = "node")
   # summary() returns the same per-node table, invisibly, after printing
   expect_reference(summary(hypergraph_membership(memberships, node = "node", hyperedge = "edge")),
                    data.frame(node = rownames(incidence), degree = rowSums(incidence)),

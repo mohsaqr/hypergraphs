@@ -8,7 +8,7 @@
 #' @param x A `net_honem` object from [honem()].
 #' @param what `"embeddings"` (default) for the node coordinates, or
 #'   `"variance"` for the per-dimension singular values.
-#' @param ... Unused.
+#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 #' @param top Integer or `NULL`. Return only the first `top` rows.
 #'   Default `NULL` returns every row.
 #' @return A data.frame. For `what = "embeddings"`, one row per higher-order

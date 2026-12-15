@@ -17,7 +17,7 @@
 #' @param what `"orders"` (default) for one row per group and order, or
 #'   `"null"` for the permutation null draws, one row per group, order and
 #'   replicate.
-#' @param ... Unused.
+#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 #' @param top Keep only the first `top` rows, applied last.
 #' @return A base `data.frame`. For `what = "orders"`, one row per group and
 #'   order, with `group` first and then the columns of
@@ -62,7 +62,7 @@ hg_get.net_markov_order_group <- function(x, what = c("orders", "null"),
 #' Tables of a Markov order test
 #'
 #' @param x A `net_markov_order` object from [markov_order()].
-#' @param ... Additional arguments (ignored).
+#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 #' @param what `"orders"` (default) for the per-order test table, or
 #'   `"null"` for the permutation null distribution behind it.
 #' @return A data.frame. For `what = "orders"`, one row per candidate order:

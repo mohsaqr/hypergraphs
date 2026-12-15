@@ -12,7 +12,63 @@ hg_communities(x, ...)
 \arguments{
 \item{x}{A \code{net_hg} or a \code{net_hon}.}
 
-\item{...}{Arguments of the method for \code{class(x)}.}
+\item{...}{Use the options for the input network and algorithm.
+Both hypergraph algorithms require the suggested package igraph.
+
+\strong{Hypergraph runs} (\code{\link[=hg_communities.net_hg]{hg_communities.net_hg()}})
+\describe{
+\item{\code{type}}{Use \code{"infomap"} on a pairwise projection (default) or
+\code{"irmm"} to reweight hyperedges and refit Louvain.}
+\item{\code{n_runs}}{Number of independent fits (default \code{50}).}
+\item{\code{seeds}}{One integer seed per fit. \code{NULL} uses
+\code{seq_len(n_runs)}.}
+\item{\code{parallel}}{Run fits in parallel if \code{TRUE} (default \code{FALSE}).
+Windows runs serially.}
+\item{\code{n_cores}}{Workers for parallel runs (default \code{2}).}
+}
+
+\strong{Infomap on a hypergraph} (\code{\link[=pairwise_network]{pairwise_network()}})
+\describe{
+\item{\code{trials}}{Number of Infomap searches within each run (default
+\code{100}).}
+\item{\code{method}}{Project links between members (\code{"association"},
+default) or from a source to members (\code{"citation"}).}
+\item{\code{duplicate_edges}}{Count repeated member sets each time
+(\code{"count"}, the default) or once (\code{"collapse"}).}
+\item{\code{self_association}}{For \code{"association"}, set \code{TRUE} to include a
+source-to-member term. The default is \code{FALSE}.}
+\item{\code{edge_source}}{Source node for each hyperedge, required for
+citation or self-association. \code{NULL} uses the \code{source} attribute.
+Supply a column name, a vector in edge order or named by edge, or a
+data frame with \code{edge} and \code{source} columns.}
+\item{\code{directed}}{For \code{"citation"}, keep link directions (\code{TRUE}) or
+use undirected flow (\code{FALSE}, default).}
+}
+
+\strong{IRMM on a hypergraph}
+
+Omit the Infomap projection settings and \code{trials} for IRMM.
+
+\describe{
+\item{\code{edge_weights}}{Initial positive weight, or one per hyperedge.
+\code{NULL} uses window counts if available and unit weights otherwise.}
+\item{\code{delta}}{Stop when the largest absolute weight change is at most
+this value (default \code{0.01}).}
+\item{\code{max_iter}}{Maximum number of reweighting passes (default \code{50}).
+Check \code{converged} in the \code{"runs"} table if a run reaches the limit.}
+}
+
+\strong{Memory network} (\code{\link[=hg_communities.net_hon]{hg_communities.net_hon()}})
+\describe{
+\item{\code{partition}}{Search for modules (\code{NULL}, default) or evaluate a
+supplied partition. Give a vector named by state node or a data
+frame with \code{node} and \code{community} columns.}
+\item{\code{trials}}{Independent searches (default \code{10}). With a supplied
+partition only the first-order comparison uses these trials.}
+\item{\code{teleportation}}{Probability of teleportation in [0, 1), default
+\code{0.15}.}
+\item{\code{seed}}{Integer seed for random node order (default \code{1}).}
+}}
 }
 \value{
 An \code{hg_communities} object (hypergraph) or a
@@ -20,19 +76,25 @@ An \code{hg_communities} object (hypergraph) or a
 \code{\link[=hg_get]{hg_get()}}. Any other input raises \code{hypergraphs_bad_input}.
 }
 \description{
-One verb, two estimators, chosen by the class of \code{x}:
-\describe{
-\item{a hypergraph (\code{net_hg})}{an ensemble of Infomap runs on a
-projection (or IRMM with \code{type = "irmm"}), with the adjusted-mutual-
-information medoid; see \code{\link[=hg_communities.net_hg]{hg_communities.net_hg()}}.}
-\item{a memory network (\code{net_hon}, from \code{\link[=hon]{hon()}})}{the map equation for
-memory networks: overlapping modules of the physical states, compared
-with the first-order map; see \code{\link[=hg_communities.net_hon]{hg_communities.net_hon()}}.}
-}
-Each method keeps its own arguments; passing an argument that only the
-other method takes raises \code{hypergraphs_bad_input}.
+For a hypergraph, fit several partitions and select the run with the
+highest mean adjusted mutual information with the others. For a memory
+network, find modules of state nodes and see which physical states
+belong to more than one module.
 }
 \examples{
+if (requireNamespace("igraph", quietly = TRUE)) {
+  members <- data.frame(node = letters[1:6], team = rep(1:2, each = 3))
+  h <- hypergraph(members, node = "node", hyperedge = "team")
+  fit <- hg_communities(h, n_runs = 2, seeds = 1:2, trials = 2,
+                        method = "association", duplicate_edges = "collapse",
+                        self_association = TRUE, edge_source = c("a", "d"))
+  hg_get(fit, what = "runs", sort_by = "n_communities", top = 1)
+  links <- hg_communities(h, method = "citation", directed = TRUE,
+                          edge_source = c("a", "d"), n_runs = 2, trials = 2)
+  irmm <- hg_communities(h, type = "irmm", n_runs = 2, max_iter = 50)
+  hg_get(irmm, what = "runs", converged = TRUE)
+}
+
 seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
              c("c", "h", "d", "c", "h", "d", "c"))
 comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)

@@ -13,8 +13,8 @@
 #'   `"paths"` for the frequency of every observed path of `k` states, or
 #'   `"pathways"` for the layer's transitions written as pathways
 #'   (`"a b -> c"`), the form [simplicial()] turns into simplices.
-#' @param ... For `what = "pathways"`, `min_prob` (drop transitions below
-#'   this probability). Any other argument raises `hypergraphs_bad_input`.
+#' @param ... For `what = "pathways"`, `min_prob` sets the minimum transition
+#'   probability (default `0`). Other extra arguments raise `hypergraphs_bad_input`.
 #' @param order Integer or `NULL`. For `what = "transitions"` and
 #'   `"pathways"`: which layer to read, a whole number from `0` to the
 #'   model's highest order. Default `NULL` uses the selected order. The

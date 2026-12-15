@@ -16,11 +16,11 @@
 #'   the Wasserman--Faust correction for disconnected line graphs.
 #' @param top Optional number of highest-scoring hyperedges to retain per
 #'   `(time, s, measure)` group.
-#' @param start,end,step,window,at Measurement grid passed to
-#'   [hg_snapshots()] when `hg` is temporal.
-#' @param snapshot_mode,multiedges Snapshot `mode` (`"active"` or
-#'   `"cumulative"`) and multi-edge handling passed to
-#'   [hg_snapshots()] when `hg` is temporal.
+#' @inheritParams hg_snapshots
+#' @param snapshot_mode For temporal input, count memberships active in
+#'   each window (`"active"`, default) or include earlier memberships
+#'   (`"cumulative"`). Use `start`, `end`, `step`, `window` and `at` as in
+#'   [hg_snapshots()]. Omit the time settings for a static hypergraph.
 #' @return A tidy data frame with `edge`, `s`, `measure`, and `value`; temporal
 #'   input adds a leading `time` column, the snapshot time: a date for a
 #'   calendar hypergraph, the number on its clock otherwise.
@@ -86,7 +86,16 @@ hg_edge_centrality <- function(hg, s = 1L,
 # Betweenness and closeness of the hyperedges at one threshold `ss`: a list
 # of one tidy table per requested measure, each ranked by value.
 .thg_edge_centrality_one <- function(hg, ss, measure, normalized, top) {
-  line <- hg_line_graph(hg, s = ss, what = "matrix")
+  # Disjoint edges cannot have any s-neighbours. Avoid a dense cross-product
+  # and retain the same ranking, normalization and top selection below.
+  if (!any(Matrix::rowSums(hg$incidence != 0) > 1L)) {
+    ids <- colnames(hg$incidence)
+    line <- Matrix::sparseMatrix(i = integer(), j = integer(), x = numeric(),
+                                 dims = rep(length(ids), 2L),
+                                 dimnames = list(ids, ids))
+  } else {
+    line <- hg_line_graph(hg, s = ss, what = "matrix")
+  }
   line <- (line != 0) * 1
   n_line <- nrow(line)
   # HypergraphX delegates these measures to NetworkX.  In particular,

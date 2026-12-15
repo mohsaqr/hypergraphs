@@ -721,9 +721,8 @@ test_that("plot.persistent_homology produces grob", {
   net <- .make_sc_net()
   ph <- hg_homology(net, n_steps = 10)
   # Unicode β in labels may fail in non-UTF-8 locales
-  grb <- tryCatch(plot(ph), error = function(e) {
-    skip("Unicode rendering not supported in this locale")
-  })
+  skip_if(!l10n_info()[["UTF-8"]], "Unicode labels require a UTF-8 locale")
+  grb <- plot(ph, type = "diagram")
   expect_true(inherits(grb, "grob") || inherits(grb, "gtable"))
 })
 
@@ -734,9 +733,8 @@ test_that("plot.persistent_homology handles no features", {
   diag(mat) <- 0
   rownames(mat) <- colnames(mat) <- c("A", "B", "C")
   ph <- hg_homology(mat, n_steps = 5)
-  grb <- tryCatch(plot(ph), error = function(e) {
-    skip("Unicode rendering not supported in this locale")
-  })
+  skip_if(!l10n_info()[["UTF-8"]], "Unicode labels require a UTF-8 locale")
+  grb <- plot(ph, type = "diagram")
   expect_true(inherits(grb, "grob") || inherits(grb, "gtable"))
 })
 
@@ -749,12 +747,14 @@ test_that("plot.q_analysis produces grob", {
   expect_true(inherits(grb, "grob") || inherits(grb, "gtable"))
 })
 
-test_that("plot.simplicial_complex errors without gridExtra", {
+test_that("the cograph complex plot works without gridExtra", {
   skip_if(requireNamespace("gridExtra", quietly = TRUE),
           "gridExtra is installed; can't test missing")
   mat <- .make_sc_mat()
   sc <- simplicial(mat)
-  expect_error(plot(sc), "gridExtra")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_s3_class(plot(sc), "ggplot")
 })
 
 test_that("plot.persistent_homology errors without gridExtra", {
@@ -762,7 +762,9 @@ test_that("plot.persistent_homology errors without gridExtra", {
           "gridExtra is installed; can't test missing")
   net <- .make_sc_net()
   ph <- hg_homology(net, n_steps = 5)
-  expect_error(plot(ph), "gridExtra")
+  expect_error(plot(ph, type = "diagram"), "gridExtra")
+  expect_true(all(vapply(plot(ph, type = "diagram", combined = FALSE),
+                         inherits, logical(1), "ggplot")))
 })
 
 test_that("plot.q_analysis errors without gridExtra", {
@@ -772,6 +774,7 @@ test_that("plot.q_analysis errors without gridExtra", {
   sc <- simplicial(mat)
   qa <- hg_qanalysis(sc)
   expect_error(plot(qa), "gridExtra")
+  expect_true(all(vapply(plot(qa, combined = FALSE), inherits, logical(1), "ggplot")))
 })
 
 

@@ -338,7 +338,7 @@ test_that("VR persistence diagram plot retains essential classes", {
   rownames(d) <- colnames(d) <- paste0("p", 1:4)
   ph <- hg_homology(d, n_steps = 5L, max_dim = 2L,
                             type = "vr", max_scale = 2)
-  pl <- plot(ph, combined = FALSE)
+  pl <- plot(ph, type = "diagram", combined = FALSE)
   # The persistence diagram panel's underlying data must include all rows
   # with persistence > 0 — essential classes (persistence = Inf) must NOT
   # be silently dropped by ggplot's continuous size scale.
@@ -633,4 +633,60 @@ test_that("a window complex's persistence matches a hand computation", {
   expect_identical(ph$dimension, c(0L, 0L, 1L))
   expect_equal(ph$birth, c(3, 3, 1))
   expect_equal(ph$death, c(0, 1, 0))
+})
+
+test_that("plot() of persistent homology is a barcode of every feature", {
+  # count filtration by hand: the hollow triangle a-b-c (each pair in 5
+  # windows, no window holds all three) is a loop born at count 5 that
+  # never closes; d joins the component at count 2
+  seqs <- c(rep(list(c("a", "b")), 5), rep(list(c("b", "c")), 5),
+            rep(list(c("c", "a")), 5), rep(list(c("a", "d")), 2))
+  sc <- simplicial(seqs, type = "window", window = 2)
+  ph <- hg_homology(sc)
+  bars <- hg_get(ph)
+  p <- plot(ph)
+  expect_s3_class(p, "ggplot")
+  drawn <- do.call(rbind, lapply(p$layers, \(l) l$data[c("dimension", "birth", "death", "alive")]))
+  # every feature is plotted once, as a bar, an arrow or a point
+  expect_identical(nrow(drawn), nrow(bars))
+  expect_setequal(paste(drawn$dimension, drawn$birth, drawn$death),
+                  paste(bars$dimension, bars$birth, bars$death))
+  loop <- subset(drawn, dimension == 1)
+  expect_identical(nrow(loop), 1L)
+  expect_true(loop$alive)
+  expect_identical(loop$birth, 5)
+  # a count filtration runs down, on a logarithmic axis
+  expect_match(p$labels$x, "logarithmic, decreasing")
+  axis <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]$x
+  expect_gte(sum(is.finite(axis$get_breaks())), 2L)
+  expect_equal(subset(p$data, dimension == 1)$end, 2)
+  # the old figure stays reachable; unknown types and stray arguments are refused
+  expect_error(plot(ph, type = "bars"), class = "hypergraphs_bad_input")
+  expect_error(plot(ph, combined = FALSE), class = "hypergraphs_bad_input")
+  expect_error(plot(hg_landscape(ph, dimension = 0), type = "barcode"),
+               class = "hypergraphs_bad_input")
+})
+
+test_that("a distance filtration is plotted upward on a linear axis", {
+  pts <- rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 1))
+  d <- as.matrix(stats::dist(pts))
+  rownames(d) <- colnames(d) <- paste0("p", 1:4)
+  ph <- hg_homology(d, n_steps = 5L, max_dim = 2L, type = "vr", max_scale = 2)
+  p <- plot(ph)
+  expect_identical(p$labels$x, "filtration value")
+  arrows <- Filter(\(l) !is.null(l$geom_params$arrow), p$layers)[[1L]]$data
+  # the surviving component (death Inf) reaches the end of the filtration
+  expect_gt(nrow(arrows), 0L)
+  expect_true(all(!is.finite(arrows$death)))
+  expect_identical(arrows$end, rep(max(ph$thresholds), nrow(arrows)))
+})
+
+test_that("coincident points keep the direction of a distance filtration", {
+  d <- matrix(0, 2, 2, dimnames = list(c("a", "b"), c("a", "b")))
+  ph <- hg_homology(d, type = "vr", max_scale = 1)
+  p <- plot(ph)
+  expect_identical(p$labels$x, "filtration value")
+  expect_true(all(p$data$alive))
+  expect_equal(p$data$end, max(ph$thresholds))
+  expect_true(all(is.finite(p$data$to)))
 })

@@ -54,3 +54,16 @@ test_that("plot() draws one group of a grouped bootstrap", {
   expect_error(plot(boot), class = "hypergraphs_bad_input")
   expect_error(plot(boot, group = "zz"), class = "hypergraphs_bad_input")
 })
+
+test_that("grouping cannot join nonadjacent events of a sequence", {
+  d <- data.frame(id = rep(1:4, each = 4), state = rep(letters[1:4], 4),
+                  g = rep(c("x", "y"), 8), t = rep(c(1, 2, 1000, 1001), 4))
+  expect_error(hon(d, action = "state", actor = "id", group = "g"),
+               "constant within", class = "hypergraphs_bad_input")
+  expect_error(hon(d, action = "state", actor = "id", group = d$g),
+               "constant within", class = "hypergraphs_bad_input")
+  d$g <- rep(c("x", "x", "y", "y"), 4)
+  fit <- hon(d, action = "state", actor = "id", time = "t",
+             time_threshold = 900, group = "g")
+  expect_setequal(hg_get(fit)$path, c("a -> b", "c -> d"))
+})

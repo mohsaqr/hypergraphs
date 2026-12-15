@@ -35,15 +35,33 @@ extraction. Default \code{FALSE}.}
 \item{method}{\code{"hon+"} (default, parameter-free BuildHON+) or \code{"hon"}
 (the original eager BuildHON).}
 
-\item{action, actor, time, session, time_threshold, timezone}{Long-format
-arguments (see \link{sequence-input}); leave the column names \code{NULL} for
-wide, list or model input.}
+\item{action}{For a long event table, name the column of observed states.
+Leave the column arguments \code{NULL} for wide tables, lists or models.}
+
+\item{actor}{Column name or names identifying an actor. With \code{NULL},
+events are pooled across actors.}
+
+\item{time}{Column of timestamps, Unix times or positions. The default
+\code{NULL} keeps row order.}
+
+\item{session}{Column name or names that separate sessions within each
+actor. The default \code{NULL} uses no session identifier.}
+
+\item{time_threshold}{Start a sequence when a time gap exceeds this many
+seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
+splitting.}
+
+\item{timezone}{Time zone for timestamps that lack one. The default is
+\code{"UTC"}.}
 
 \item{group}{\code{NULL} (default) for one network, or the grouping of the
 sequences for a group model: the name of a column of \code{data} (long or
 wide format), or a vector with one label per row of a data frame (per
 sequence of a wide frame, per event of a long table) or per element of
-a list. A \code{netobject_group} is refused: it is grouped already. A group model holds one
+a list. When \code{actor}, \code{session} or \code{time} defines sequences, all events
+in a sequence must have the same group. Give each separate session its
+own identifier to prevent transitions across session boundaries.
+A \code{netobject_group} is already grouped. A group model holds one
 network per group and the data of each group; it is the input of
 \code{\link[=hg_compare]{hg_compare()}} and can be passed to \code{\link[=hg_bootstrap]{hg_bootstrap()}} and \code{\link[=hg_get]{hg_get()}}.}
 }

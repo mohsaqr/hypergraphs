@@ -43,6 +43,15 @@ test_that("a snapshot holds the hyperedges begun in [t, t + window)", {
 
 test_that("snapshots on a grid hold the hyperedges begun in each window", {
   snapshots <- hg_snapshots(temporal, start = 0, end = 10, step = 2, window = 2)
+  expected <- do.call(rbind, lapply(grid, function(at) {
+    members <- in_window(at, at + 2)
+    sets <- lapply(split(members$node, members$hyperedge), sort)
+    data.frame(time = at, n_nodes = length(unique(members$node)),
+               n_hyperedges = length(sets), n_distinct_sets = length(unique(sets)))
+  }))
+  expect_reference(hg_get(snapshots), expected, reference = "independent: memberships grouped by window and edge",
+                   covers = "hg_get.net_hg_snapshots()", quantity = "snapshot sizes including empty windows",
+                   tolerance = 0, key = "time")
   # the window from 6 holds no hyperedge: its empty table is left out (the growth test below counts it)
   shown <- grid[grid != 6]
   invisible(Map(\(snapshot, at) {

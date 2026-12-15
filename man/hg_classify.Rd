@@ -29,13 +29,25 @@ with the input's other columns (\code{labels = "period"}).}
 larger values weight the hypergraph structure more relative to the
 initial labels.}
 
-\item{type, edge_weights}{Passed to \code{\link[=hg_laplacian]{hg_laplacian()}}.}
+\item{type}{Character. \code{"zhou"} (default) for the Zhou et al. (2007)
+normalized Laplacian on the binary incidence pattern, or
+\code{"random_walk"} for the Hayashi et al. (2020) EDVW random-walk
+Laplacian on the weighted incidence.}
 
 \item{normalization}{Decision rule for turning spread scores into
 predictions: \code{"none"} (default, the raw Zhou 2007 argmax) or
 \code{"class_mass"} (class-mass normalization, Zhu et al. 2003). Use
 \code{"class_mass"} when the labeled seeds are class-imbalanced -- the raw
 rule can collapse every prediction onto the majority class.}
+
+\item{edge_weights}{A single positive number (recycled) or a numeric vector of positive hyperedge weights
+(length \code{hg$n_hyperedges}), or \code{NULL} for the default. Hypergraphs
+built by \code{\link[=hypergraph_window]{hypergraph_window()}} default to their window counts (for
+both types). Otherwise the default is type-specific: unit weights for
+\code{"zhou"}; for \code{"random_walk"} the Hayashi et al. heuristic - the
+population standard deviation of each hyperedge's (non-zero) vertex
+weights plus one - which reduces to unit weights on a binary
+incidence.}
 
 \item{holdout}{\code{NULL} (default) uses every given label and returns the
 predictions. A share in \verb{(0, 1)} hides that share of the labels, drawn

@@ -41,7 +41,7 @@ by word.}
 
 \item{top}{Keep only the first \code{top} rows of the returned table.}
 
-\item{...}{Unused.}
+\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 }
 \value{
 A base \code{data.frame} as described under \code{what}.

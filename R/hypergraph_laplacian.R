@@ -657,12 +657,33 @@ hg_laplacian <- function(hg,
 
 # ---- S3: net_hg_cluster ----------------------------------------
 
-#' Print method for net_hg_cluster
+#' Methods for stored hypergraph fits
 #'
-#' @param x A `net_hg_cluster` object.
-#' @param ... Additional arguments (ignored).
-#' @return The input object, invisibly.
-#' @noRd
+#' These methods read fitted objects of classes `net_hg_measures`,
+#' `net_hg_cluster` and `net_hg_transduction`. For new analyses, use
+#' [hg_measures()], [hg_cluster()] and [hg_classify()] to obtain tables.
+#'
+#' @param x,object A stored measures, clustering or label propagation fit.
+#' @param what For [hg_get()] on measures, choose `"nodes"` (default),
+#'   `"edges"` or `"global"`. A clustering fit has one table,
+#'   `"assignments"`, with cluster labels, stationary probabilities and
+#'   embedding coordinates. For label propagation, choose `"predictions"`
+#'   (default) or `"scores"` for one row per node and class.
+#'   For a clustering plot, choose `"spectrum"`, `"embedding"` or `"both"`
+#'   (default). With no spectrum, the default shows just the embedding.
+#' @param sort_by For measures, rank nodes by `"hyperdegree"`,
+#'   `"node_strength"` or `"max_edge_size"` and edges by `"size"`,
+#'   largest first. `NULL` keeps the original order.
+#' @param top Number of table rows to keep after ordering (default all).
+#' @param n_values Number of smallest eigenvalues to plot. `NULL` uses
+#'   the smaller of three times the cluster count and the node count.
+#' @param ... Leave empty for [hg_get()]. Other methods ignore extras.
+#' @return [hg_get()] returns the selected data frame. `print()` returns
+#'   the fit invisibly. `summary()` returns cluster sizes or prediction
+#'   counts by class invisibly. `plot()` shows a cluster diagnostic or a
+#'   heatmap of class scores and returns a ggplot for a single panel.
+#' @keywords internal
+#' @rdname hypergraph-fit-methods
 #' @export
 print.net_hg_cluster <- function(x, ...) {
   algorithm <- x$algorithm %||% "spectral"
@@ -685,14 +706,7 @@ print.net_hg_cluster <- function(x, ...) {
   invisible(x)
 }
 
-#' Summary method for net_hg_cluster
-#'
-#' @param object A `net_hg_cluster` object.
-#' @param ... Additional arguments (ignored).
-#' @return A data.frame, one row per cluster: `cluster`, `size`, `share`.
-#'   Returned **invisibly**: `summary(x)` prints the summary and nothing
-#'   else; assign the result to keep the table.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 summary.net_hg_cluster <- function(object, ...) {
   out <- object$sizes
@@ -700,19 +714,7 @@ summary.net_hg_cluster <- function(object, ...) {
   invisible(out)
 }
 
-#' Assignment table of a hypergraph clustering fit
-#'
-#' @param x A `net_hg_cluster` object.
-#' @param what `"assignments"`, the only table.
-#' @param ... Additional arguments (ignored).
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row.
-#' @return The tidy assignment table: one row per node, columns `node`,
-#'   `cluster`, `pi` (stationary probability of the node under the
-#'   Laplacian's random walk) and the spectral-embedding or NMF-factor coordinates
-#'   `dim1..dimk`.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 hg_get.net_hg_cluster <- function(x, what = "assignments", ..., top = NULL) {
   .ho_no_dots(..., .for = "hg_get() on a `net_hg_cluster`")
@@ -722,27 +724,7 @@ hg_get.net_hg_cluster <- function(x, what = "assignments", ..., top = NULL) {
   .ho_top(cbind(out, as.data.frame(x$embedding), row.names = NULL), top)
 }
 
-#' Plot method for net_hg_cluster
-#'
-#' Two diagnostic panels. `"spectrum"`: scree plot of the Laplacian
-#' spectrum with the k used for clustering marked - the eigengap after k
-#' supports (or questions) the choice of k. `"embedding"`: the nodes in
-#' the first two spectral-embedding dimensions, labelled, coloured and
-#' shaped by cluster, sized by stationary probability - the geometry
-#' k-means actually clustered. `"both"` (default) arranges the two side
-#' by side (via gridExtra when available, base grid viewports otherwise).
-#'
-#' @param x A `net_hg_cluster` object.
-#' @param what Character. `"both"` (default), `"spectrum"`, or
-#'   `"embedding"`.
-#' @param n_values Integer. How many smallest eigenvalues to show in the
-#'   spectrum panel (default: `min(3 * k, n_nodes)`).
-#' @param ... Additional arguments (ignored).
-#' @return For `"spectrum"`/`"embedding"`, the ggplot object. For
-#'   `"both"`, the arranged gtable when gridExtra is installed (plotted on
-#'   the current device), otherwise the two panels are plotted via grid
-#'   viewports and the list of the two ggplots is returned invisibly.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 plot.net_hg_cluster <- function(x,
                                         what = c("both", "spectrum",
@@ -847,12 +829,7 @@ plot.net_hg_cluster <- function(x,
 
 # ---- S3: net_hg_transduction -----------------------------------
 
-#' Print method for net_hg_transduction
-#'
-#' @param x A `net_hg_transduction` object.
-#' @param ... Additional arguments (ignored).
-#' @return The input object, invisibly.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 print.net_hg_transduction <- function(x, ...) {
   cat("Hypergraph transductive label spreading (", x$type,
@@ -866,16 +843,7 @@ print.net_hg_transduction <- function(x, ...) {
   invisible(x)
 }
 
-#' Summary method for net_hg_transduction
-#'
-#' @param object A `net_hg_transduction` object.
-#' @param ... Additional arguments (ignored).
-#' @return A data.frame, one row per class: `class`, `n_labeled`,
-#'   `n_predicted`, `mean_margin` (mean winning margin among the nodes
-#'   predicted into the class).
-#'   Returned **invisibly**: `summary(x)` prints the summary and nothing
-#'   else; assign the result to keep the table.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 summary.net_hg_transduction <- function(object, ...) {
   p <- object$predictions
@@ -893,18 +861,7 @@ summary.net_hg_transduction <- function(object, ...) {
   invisible(out)
 }
 
-#' Tables of a hypergraph transduction fit
-#'
-#' @param x A `net_hg_transduction` object.
-#' @param ... Additional arguments (ignored).
-#' @param what Character. `"predictions"` (default) for the one-row-per-node
-#'   table, `"scores"` for the tidy long score table (one row per node x
-#'   class: `node`, `class`, `score`).
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row.
-#' @return A data.frame as selected by `what`.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 hg_get.net_hg_transduction <- function(
     x, what = c("predictions", "scores"), ..., top = NULL) {
@@ -919,20 +876,7 @@ hg_get.net_hg_transduction <- function(
   ), top)
 }
 
-#' Plot method for net_hg_transduction
-#'
-#' Heatmap of the full node-by-class score matrix: rows are nodes (grouped
-#' by predicted class), columns are classes, tile shading and printed
-#' values are the spreading scores. Seed nodes (given labels) carry a
-#' black tile border, and each node's winning class is marked with a dot,
-#' so agreement between seeds, scores, and decisions is visible in one
-#' panel. Rows whose winning and runner-up scores are close (small
-#' `margin`) are the assignments to distrust.
-#'
-#' @param x A `net_hg_transduction` object.
-#' @param ... Additional arguments (ignored).
-#' @return A ggplot object, invisibly printable.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 plot.net_hg_transduction <- function(x, ...) {
   sc <- hg_get(x, what = "scores")

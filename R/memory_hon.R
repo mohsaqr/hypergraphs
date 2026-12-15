@@ -683,10 +683,15 @@
 #'   `"pathways"` for the genuinely higher-order rules written as pathways
 #'   (`"a b -> c"`: the context states, then the next state), most frequent
 #'   first -- the form [simplicial()] turns into simplices.
-#' @param ... For `what = "pathways"`: `min_count`, `min_prob` (drop rules
-#'   below this count or probability) and `order` (keep one context order).
-#'   Any other argument, and any argument with another `what`, raises
-#'   `hypergraphs_bad_input`.
+#' @param ... Additional filters for `what = "pathways"` only.
+#'
+#'   **Pathway filters**
+#'   \describe{
+#'     \item{`min_count`}{Minimum rule count (default `1`).}
+#'     \item{`min_prob`}{Minimum rule probability (default `0`).}
+#'     \item{`order`}{Select a single context order. `NULL` includes all
+#'       orders.}
+#'   }
 #' @param order_min Integer or `NULL`. Keep only rules whose source context
 #'   is at least this order (e.g. `2` for the genuinely higher-order rules).
 #'   Only for `what = "rules"`; with another `what` it raises

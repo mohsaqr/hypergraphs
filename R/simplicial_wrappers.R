@@ -88,15 +88,22 @@
 #'   sequences for `type = "window"`, in any form described in
 #'   [sequence-input]; a square weighted matrix, a network object carrying
 #'   one (`netobject`, `tna`) or sequences for `type = "clique"`; a memory
-#'   network
-#'   ([hon()], [hypa()] on sequences, [mogen()]) for `type = "pathway"`; or
-#'   for `type = "vr"` a distance matrix, a `dist` object, or points: a
+#'   network ([hon()], [hypa()] on sequences or [mogen()]) or a `netobject`
+#'   or `tna` with sequence data for `type = "pathway"`. Use
+#'   a distance matrix, a `dist` object or points for `type = "vr"`. Supply
+#'   points as a
 #'   table or matrix with one row per point and one numeric column per
 #'   coordinate (not square), or a data frame of numeric coordinates, whose
 #'   one character column, if present, names the points. Points are turned
 #'   into Euclidean distances. A square numeric matrix is read as distances.
-#' @param type `"clique"` (default), `"hypergraph"` (default for a
-#'   hypergraph), `"window"`, `"pathway"`, or `"vr"` (alias `"rips"`).
+#' @param type For `simplicial()`, build a `"clique"` complex (default for
+#'   networks and sequences), a `"hypergraph"` closure (default for a
+#'   hypergraph), a `"window"` or `"pathway"` complex, or a Vietoris-Rips
+#'   complex with `"vr"` or `"rips"`. Long event columns apply to `"window"`
+#'   and to `"clique"` with sequences.
+#'   For `plot()`, `"simplices"` (default) draws the maximal simplices.
+#'   `"summary"` shows face counts, Betti numbers and simplicial degree.
+#'   Only `"simplices"` accepts `dismantled` and `top`.
 #' @param window For `type = "window"`: the number of consecutive actions in
 #'   a window. Default `3`.
 #' @param min_count For `type = "window"`: the number of windows in which a
@@ -120,9 +127,7 @@
 #' @param seed For `null = "swap"`: a seed for the shuffles, applied locally
 #'   so the global random state is restored. `NULL` (default) uses the
 #'   current random state.
-#' @param action,actor,time,session,time_threshold,timezone For `type =
-#'   "window"`: long-format arguments (see [sequence-input]); leave the
-#'   column names `NULL` for wide or list input.
+#' @inheritParams hon
 #' @param threshold For `type = "clique"`: the smallest absolute edge
 #'   weight kept (default `0`, every non-zero edge).
 #' @param direction For `type = "clique"` on a directed network: `"either"`
@@ -140,12 +145,48 @@
 #'   Details); for a hypergraph closure only the Euler-Poincare identity is
 #'   checked. Default `TRUE`; set `FALSE` to skip the check on very large
 #'   complexes.
-#' @param ... For `type = "pathway"` on a network object: arguments passed
-#'   to the memory-network builder. An argument the chosen `type` does not
-#'   read (for example `validate` for a clique complex, `threshold` for a
-#'   window complex, or `alpha` without `validate = TRUE`) raises
-#'   `hypergraphs_bad_input` rather than being ignored. A weight or
-#'   distance matrix with missing values is refused the same way.
+#' @param ... For `simplicial()`, extra arguments apply only to `type = "pathway"`
+#'   on a `netobject` or `tna` containing sequences. Omit them for fitted
+#'   models. For [hg_get()], see [hg_get.simplicial_complex()].
+#'
+#'   **Pathway construction with [Nestimate::build_simplicial()]**
+#'   \describe{
+#'     \item{`method`}{Fit `"hon"` (default), `"hypa"` or `"mogen"` before
+#'       extracting paths.}
+#'     \item{`max_order`}{Highest order to consider for HON or MOGen (default
+#'       `5`).}
+#'     \item{`min_freq`}{Minimum transition frequency for HON (default `1`).}
+#'     \item{`collapse_repeats`}{Combine adjacent identical states before
+#'       fitting HON (default `FALSE`).}
+#'     \item{`order`}{HYPA path order (default `2`). Use `order` in place of
+#'       the deprecated `k`.}
+#'     \item{`p_adjust`}{Multiplicity correction for HYPA (default `"none"`).
+#'       For custom `alpha` or `min_count`, fit [hypa()] first and supply the
+#'       fit as `x`.}
+#'     \item{`criterion`}{MOGen order selection by `"aic"` (default), `"bic"`
+#'       or `"lrt"`.}
+#'     \item{`lrt_alpha`}{Significance threshold for the MOGen
+#'       likelihood-ratio test (default `0.01`).}
+#'     \item{`dof`}{Count degrees of freedom from possible paths (`"paths"`,
+#'       default) or observed transitions (`"observed"`).}
+#'   }
+#'
+#'   **Plotting a complex**
+#'   \describe{
+#'     \item{`combined`}{With `type = "summary"`, arrange panels together
+#'       (`TRUE`, default) or return separate ggplots (`FALSE`).}
+#'     \item{`ncol`}{Columns for dismantled simplex panels (default
+#'       automatic).}
+#'     \item{`layout`}{Layout for simplex nodes (default `"circle"`).}
+#'     \item{`node_size`}{Size of simplex nodes (default `22`, or `12` above
+#'       12 nodes).}
+#'     \item{`label_size`}{Node label size (default `5`, or `3.2` above 12
+#'       nodes).}
+#'     \item{`blob_colors`}{Fill colours for the displayed simplices.}
+#'     \item{`title`}{Replace the title showing the number of maximal
+#'       simplices drawn. See [cograph::plot_simplicial()] for additional
+#'       styling.}
+#'   }
 #' @return A `simplicial_complex` object. Read it with [hg_get()]: one row
 #'   per simplex (`what = "simplices"`, the default), the face counts
 #'   (`"f_vector"`), the per-node simplicial degree (`"degree"`) or, for a
@@ -160,8 +201,11 @@
 #'   first for a Vietoris-Rips complex, and by node names otherwise. With `type = "summary"`, `plot()`
 #'   plots the summary of the complex instead: the face counts by dimension,
 #'   the Betti numbers, the simplicial degree of each node and its degree by
-#'   dimension. `plot()` returns the figure. For the `plot()` method, `x` is
-#'   the complex.
+#'   dimension. Use `combined = FALSE` with `type = "summary"` to get the
+#'   four ggplots separately without gridExtra. The combined summary
+#'   requires gridExtra. For dismantled simplices, the return value is
+#'   a gtable with gridExtra and a list of ggplots without it. For the
+#'   `plot()` method, `x` is the complex.
 #' @references
 #' Hatcher, A. (2002). \emph{Algebraic Topology}. Cambridge University
 #' Press.
@@ -215,6 +259,8 @@
 #' sc <- simplicial(adj)
 #' hg_get(sc)
 #' hg_get(sc, what = "f_vector")
+#' hg_get(sc, what = "simplices", dimension = 1)
+#' panels <- plot(sc, type = "summary", combined = FALSE)
 #' @export
 simplicial <- function(x, type = "clique", threshold = 0, max_dim = 10L,
                        max_pathways = NULL,
@@ -312,9 +358,6 @@ simplicial <- function(x, type = "clique", threshold = 0, max_dim = 10L,
 #'   own panel; `FALSE` (default) plots them together on one layout.
 #' @param top For `plot()`: the number of maximal simplices to draw, in the
 #'   order described under Value. `NULL` (default) plots all of them.
-#' @param type For `plot()`: `"simplices"` (default) plots the maximal
-#'   simplices; `"summary"` plots the face counts, the Betti numbers and the
-#'   simplicial degree. `dismantled` and `top` apply to `"simplices"` only.
 #' @export
 plot.hypergraphs_simplicial <- function(x, y, dismantled = FALSE, top = NULL,
                                       type = c("simplices", "summary"),
@@ -340,7 +383,10 @@ plot.hypergraphs_simplicial <- function(x, y, dismantled = FALSE, top = NULL,
     pathways = facets, ordered = FALSE, max_pathways = NULL,
     pathway_index = seq_len(shown), dismantled = dismantled,
     title = sprintf("%d of %d maximal simplices", shown, length(facets)),
-    node_color = "#0072B2", ring_color = "#E69F00",
+    # the theme of the pairwise networks: pale nodes, a faint ring, dark
+    # labels on a white halo
+    node_color = "#B3DDF5", ring_color = "#9CCBEA", label_color = "#1A1A1A",
+    label_halo = TRUE, label_halo_color = "white",
     blob_colors = rep_len(.thg_okabe_ito, shown))
   # many nodes on one circle sit close together; smaller nodes keep the
   # neighbours apart

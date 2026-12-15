@@ -10,14 +10,38 @@
 
 \method{print}{hypergraphs_result}(x, n = 10L, ...)
 
-\method{plot}{hypergraphs_result}(x, y, what = c("states", "passage_time"), ...)
+\method{plot}{hypergraphs_result}(x, y, what = c("states", "passage_time"), state = NULL, type = NULL, ...)
 }
 \arguments{
 \item{x}{A result of \code{\link[=hon]{hon()}}, \code{\link[=honem]{honem()}}, \code{\link[=mogen]{mogen()}}, \code{\link[=markov_order]{markov_order()}},
 \code{\link[=memory]{memory()}}, \code{\link[=hg_markov_stability]{hg_markov_stability()}}, \code{\link[=hg_homology]{hg_homology()}}, \code{\link[=hg_landscape]{hg_landscape()}}
 or \code{\link[=hg_qanalysis]{hg_qanalysis()}}.}
 
-\item{...}{Unused.}
+\item{...}{Ignored by \code{print()}. For \code{\link[=hg_get]{hg_get()}}, use the table and filters
+of the underlying fit. The following options apply to \code{plot()}.
+
+\strong{Plots by input}
+\describe{
+\item{\code{combined}}{For a persistence diagram, q-analysis or two Markov
+order panels, \code{TRUE} (default) arranges the panels together. Use
+\code{FALSE} for a list of separate plots.}
+\item{\code{panel}}{For \code{\link[=markov_order]{markov_order()}}, show \code{"both"} panels (default),
+the information criteria (\code{"ic"}) or the permutation results
+(\code{"permutation"}).}
+\item{\code{dims}}{For \code{\link[=honem]{honem()}}, select two embedding dimensions (default
+\code{c(1, 2)}).}
+\item{\code{top}}{For \code{\link[=memory]{memory()}}, maximum number of contexts to display
+(default \code{15}).}
+\item{\code{title}}{Optional title for \code{\link[=memory]{memory()}} or the passage-time
+heatmap.}
+\item{\code{value_size}}{Size of numbers in a passage-time heatmap (default
+\code{2.5}). See \code{\link[cograph:plot_heatmap]{cograph::plot_heatmap()}} for other style options. The
+method sets the colours, value precision, axis titles and legend
+title.}
+}
+
+Higher-order network plots, Markov state panels, barcodes and
+persistence landscapes reject additional arguments.}
 
 \item{n}{Number of rows of the table to show. Default \code{10}.}
 
@@ -26,13 +50,33 @@ or \code{\link[=hg_qanalysis]{hg_qanalysis()}}.}
 \item{what}{For a Markov stability result: \code{"states"} (default), one
 panel of bars per measure, or \code{"passage_time"}, the mean first-passage
 times as a heatmap (rows are the starting state).}
+
+\item{state}{For a higher-order network from \code{\link[=hon]{hon()}}: the states whose
+memory nodes are plotted, or \code{NULL} (default) for every state.}
+
+\item{type}{For persistent homology: \code{"barcode"} (default) or
+\code{"diagram"}, the Betti curve beside the persistence diagram, whose
+further arguments (such as \code{combined}) pass through \code{...}. For
+\code{\link[=mogen]{mogen()}}, choose \code{"ic"} (default) or \code{"likelihood"}.}
 }
 \value{
 \code{x}, invisibly.
 
+\code{plot()} of persistent homology returns a ggplot barcode
+(Ghrist 2008): one bar per feature from the filtration value at which it
+is born to the value at which it dies, one panel per dimension, the
+longest bars at the top. A feature alive at the end of the filtration
+reaches the end with an arrow. A filtration that runs down from the
+largest weight or count, as for a clique or count filtration, is plotted
+from left to right on a logarithmic axis when every value is positive.
 \code{plot()} returns a ggplot for a persistence landscape (the
 landscapes that are not zero everywhere, one colour and line type
-each) and for a Markov stability result; every other result is plotted
+each), for a Markov stability result, and for a higher-order network
+from \code{\link[=hon]{hon()}}: a heatmap with one row per memory node, grouped by the
+state it ends in and ordered by the length of its memory, one column
+per next state, and the probability of each next state printed in its
+cell (Xu et al. 2016). Rows that differ within a state show where the
+path to the state changes the next step. Every other result is plotted
 by its estimator's method.
 }
 \description{
@@ -42,4 +86,13 @@ rows of its default table, the table \code{\link[=hg_get]{hg_get()}} returns.
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 print(hon(seqs, max_order = 2), n = 3)
+}
+\references{
+Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
+higher-order dependencies in networks. \emph{Science Advances}, 2(5),
+e1600028. \doi{10.1126/sciadv.1600028}
+
+Ghrist, R. (2008). Barcodes: The persistent topology of data.
+\emph{Bulletin of the American Mathematical Society}, 45(1), 61-75.
+\doi{10.1090/S0273-0979-07-01191-3}
 }

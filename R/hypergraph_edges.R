@@ -26,13 +26,11 @@
 #'   as incident. The default `1` is ordinary incidence; larger values match
 #'   the thresholds used by [hg_edge_centrality()]. Several values give one
 #'   block of rows each, with an `s` column.
-#' @param start,end,step,window,at Measurement grid passed to
-#'   [hg_snapshots()] when `hg` is temporal: the bounds of the
-#'   period, how often to look, how much time each look covers, or the
-#'   instants themselves.
-#' @param snapshot_mode,multiedges Snapshot `mode` (`"active"` or
-#'   `"cumulative"`) and multi-edge handling passed to
-#'   [hg_snapshots()] when `hg` is temporal.
+#' @inheritParams hg_snapshots
+#' @param snapshot_mode For temporal input, count memberships active in
+#'   each window (`"active"`, default) or include earlier memberships
+#'   (`"cumulative"`). Use `start`, `end`, `step`, `window` and `at` as in
+#'   [hg_snapshots()]. Omit the time settings for a static hypergraph.
 #' @return With `what = "edges"`, a base data.frame with one row per
 #'   hyperedge and columns `edge` (name), `size` (integer, vertices it
 #'   contains), `weight` (numeric, its incidence weights summed),

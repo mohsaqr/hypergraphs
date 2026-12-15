@@ -109,6 +109,12 @@
   },
   "exports": {
     "covered": [
+      "group_hypergraph()",
+      "hg_relations()",
+      "hg_get.net_hg_snapshots()",
+      "hg_compare.net_hg()",
+      "hg_get.hypergraphs_hg_comparison()",
+      "summary.hypergraphs_hg_comparison()",
       "dual_hypergraph()",
       "hypergraph_membership()",
       "hg_agreement()",
@@ -255,10 +261,6 @@
       "hg_get.net_hg_measures()": "not returned by any exported function: no exported function returns a net_hg_measures object (hg_measures() builds its data frames from the internal fit directly) or calls hg_get() on one, so the method cannot be reached from the exported API",
       "hg_compare.default()": "raises hypergraphs_bad_input for an input that is neither a hypergraph nor a group model of memory networks; returns nothing"
     },
-    "not_yet": {
-      "hg_compare.net_hg()": "new in 0.7.16 (hg_compare() on a hypergraph: degree share, clique and PageRank by group of hyperedges, permutation p-values, cluster bootstrap); no declared comparison with a reference yet",
-      "hg_get.hypergraphs_hg_comparison()": "new in 0.7.16 (hg_compare() on a hypergraph: degree share, clique and PageRank by group of hyperedges, permutation p-values, cluster bootstrap); no declared comparison with a reference yet",
-      "summary.hypergraphs_hg_comparison()": "new in 0.7.16 (hg_compare() on a hypergraph: degree share, clique and PageRank by group of hyperedges, permutation p-values, cluster bootstrap); no declared comparison with a reference yet"
-    }
+    "not_yet": {}
   }
 }

@@ -1,4 +1,4 @@
-# honem(): the higher-order network embedding of Saebi et al. (2020). With D the row-normalised matrix of the
+# honem(): the package adaptation of Saebi et al. (2020). With D the row-normalised matrix of the
 # higher-order network, the neighbourhood matrix is S = sum_{k = 0..L} exp(-k) D^(k + 1) / sum_k exp(-k), and the
 # embedding is U sqrt(Sigma) of its truncated singular value decomposition. Reference: the formula with base
 # svd(), the network read from the rules of hon(). The embedding is compared through its Gram matrix E E' =
@@ -34,12 +34,12 @@ test_that("singular values and the embedding's Gram matrix equal the SVD of the 
   # Dense SVD of a matrix of order about ten on both sides.
   expect_reference(subset(hg_get(fit, what = "variance"), select = c(dimension, singular_value)),
                    data.frame(dimension = seq_len(dim), singular_value = decomposition$d[seq_len(dim)]),
-                   reference = "independent: SVD of the neighbourhood matrix of Saebi et al. (2020), base R",
+                   reference = "independent: SVD of the documented weighted transition powers, base R",
                    covers = c("honem()", "hg_get.net_honem()", "hg_get.hypergraphs_result()"), quantity = "singular values",
                    tolerance = 1e-10, key = "dimension")
   coordinates <- hg_get(fit, what = "embeddings")
   ours <- tcrossprod(as.matrix(subset(coordinates, select = -node)))
   dimnames(ours) <- list(coordinates$node, coordinates$node)
-  expect_reference(ours, gram, reference = "independent: SVD of the neighbourhood matrix of Saebi et al. (2020), base R",
+  expect_reference(ours, gram, reference = "independent: SVD of the documented weighted transition powers, base R",
                    covers = c("honem()", "hg_get.net_honem()"), quantity = "Gram matrix of the embedding", tolerance = 1e-10)
 })

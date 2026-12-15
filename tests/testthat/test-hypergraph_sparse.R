@@ -259,9 +259,18 @@ test_that("REGRESSION R25: sparse hg_cluster refuses invalid k and nstart", {
     expect_error(hg_cluster(dense, k = 2, nstart = nstart),
                  class = "hypergraphs_bad_input", info = nstart)
   }
-  # the smallest valid sparse case still clusters, as the dense one does
-  expect_identical(hg_cluster(sparse, k = 2, seed = 1),
-                   hg_cluster(dense, k = 2, seed = 1))
+  # On a symmetric path a-b-c either neighbour can join b. The two
+  # solutions tie, and rounding in different eigensolvers can break the
+  # tie in either direction. Check both endpoints and the partition size.
+  for (graph in list(sparse, dense)) {
+    fit <- hg_cluster(graph, k = 2, seed = 1)
+    expect_identical(fit$node, c("a", "b", "c"))
+    expect_length(unique(fit$cluster), 2L)
+    expect_false(fit$cluster[1] == fit$cluster[3])
+  }
+  # Break the symmetry and require exact agreement on a unique optimum.
+  expect_identical(hg_cluster(sparse, k = 2, edge_weights = c(4, 1), seed = 1),
+                   hg_cluster(dense, k = 2, edge_weights = c(4, 1), seed = 1))
   expect_identical(nrow(hg_cluster(sparse, k = 2, nstart = 1, seed = 1)), 3L)
 })
 

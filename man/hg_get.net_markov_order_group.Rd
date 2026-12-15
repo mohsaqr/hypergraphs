@@ -14,7 +14,7 @@
 \code{"null"} for the permutation null draws, one row per group, order and
 replicate.}
 
-\item{...}{Unused.}
+\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
 \item{top}{Keep only the first \code{top} rows, applied last.}
 }

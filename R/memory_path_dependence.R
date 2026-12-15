@@ -7,7 +7,7 @@
 #'
 #' @param x A `net_path_dependence` object from [memory()].
 #' @param what `"contexts"`, the only table.
-#' @param ... Additional arguments (ignored).
+#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 #' @param min_count Integer or `NULL`. Keep only contexts observed at least
 #'   this many times.
 #' @param flips `NULL` (default, every context), `TRUE` for only the contexts

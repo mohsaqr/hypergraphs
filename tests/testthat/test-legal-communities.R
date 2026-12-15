@@ -23,6 +23,8 @@ test_that("Infomap ensemble returns AMI medoid and all representations", {
   expect_true(fit$medoid_run %in% 1:3)
   expect_equal(unname(diag(fit$similarity$ami)), rep(1, 3))
   medoid <- hg_get(fit)
+  expect_output(print(fit), "Infomap communities")
+  expect_equal(hg_get(summary(fit)), medoid)
   expect_equal(medoid, fit$medoid)
   ami <- hg_get(fit, what = "ami")
   # 0.6.0: one row per distinct pair of runs (3 runs -> 3 pairs), no diagonal

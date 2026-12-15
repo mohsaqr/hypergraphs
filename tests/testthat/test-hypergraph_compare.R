@@ -36,8 +36,12 @@ testthat::skip_on_cran()
 
 test_that("degree differences equal the hand values", {
   hg <- hypergraph(.cmp_small(), node = "code", hyperedge = "message")
-  cmp <- hg_compare(hg, group = "side", type = "degree", n_perm = 19,
-                    n_boot = 19, seed = 1)
+  expect_warning(
+    cmp <- hg_compare(hg, group = "side", type = "degree", n_perm = 19,
+                      n_boot = 19, seed = 1),
+    class = "hypergraphs_undefined_statistic")
+  expect_equal(cmp$n_boot_used, 18L)
+  expect_true(any(cmp$table$upper > cmp$table$lower))
   tab <- hg_get(cmp)
   expect_identical(tab$node, c("p", "q", "r"))
   # x: p and q in both messages, r in none; y: p, q in one of two, r in both
@@ -90,8 +94,10 @@ test_that("groups with the same hyperedges differ by zero with p = 1", {
   twin <- rbind(transform(d, side = "x"),
                 transform(d, side = "y", message = paste0(d$message, "'")))
   hg <- hypergraph(twin, node = "code", hyperedge = "message")
-  tab <- hg_get(hg_compare(hg, group = "side", n_perm = 19, n_boot = 19,
-                           seed = 2))
+  expect_warning(
+    tab <- hg_get(hg_compare(hg, group = "side", n_perm = 19, n_boot = 19,
+                             seed = 2)),
+    class = "hypergraphs_undefined_statistic")
   expect_equal(tab$diff, rep(0, nrow(tab)))
   expect_equal(tab$p_value, rep(1, nrow(tab)))
   expect_identical(unique(tab$higher), "equal")
@@ -238,4 +244,32 @@ test_that("hg_compare() dispatches on group models and hypergraphs", {
   hg <- hypergraph(.cmp_nested(), node = "code", hyperedge = "message")
   expect_s3_class(hg_compare(hg, group = "level", n_perm = 9, n_boot = 9,
                              seed = 1), "hypergraphs_hg_comparison")
+})
+
+test_that("unclustered intervals resample units and preserve a scalar score", {
+  d <- .cmp_nested()
+  d$message <- sprintf("m%02d", as.integer(sub("m", "", d$message)))
+  d$code[d$prompt %in% c("p1", "p4") & d$code == "check"] <- "other"
+  hg <- hypergraph(d, node = "code", hyperedge = "message")
+  fit <- hg_compare(hg, group = "level", unit = "prompt", type = "degree",
+                    n_perm = 11, n_boot = 99, seed = 25)
+  expect_equal(fit$n_clusters, 12L)
+  # Each prompt contains two messages. Recreate the draws directly from
+  # the observed share of messages with 'check' in each prompt.
+  shares <- tapply(d$code == "check", d$prompt, sum)[unique(d$prompt)] / 2
+  high <- d$level[!duplicated(d$prompt)] == "high"
+  set.seed(25)
+  for (i in 1:11) sample.int(12)
+  diff <- replicate(99, {
+    idx <- sample.int(12, replace = TRUE)
+    mean(shares[idx][high[idx]]) - mean(shares[idx][!high[idx]])
+  })
+  row <- subset(hg_get(fit), node == "check")
+  expect_equal(c(row$lower, row$upper), quantile(diff, c(.025, .975), names = FALSE, na.rm = TRUE))
+  expect_lt(row$lower, row$upper)
+
+  one <- hypergraph(transform(d, code = "one"), node = "code", hyperedge = "message")
+  tab <- hg_get(hg_compare(one, group = "level", type = "degree",
+                           n_perm = 9, n_boot = 19, seed = 1))
+  expect_equal(c(tab$diff, tab$lower, tab$upper, tab$p_value), c(0, 0, 0, 1))
 })

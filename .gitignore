@@ -43,3 +43,7 @@ MIGRATION-PLAN.md
 codexfixes
 
 # compiled objects
+
+# Local testthat failure cache
+tests/testthat/_problems/
+tests/testthat/testthat-problems.rds

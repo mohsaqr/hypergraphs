@@ -65,10 +65,12 @@ one. Default \code{FALSE}.}
 \code{"documents"}, \code{"restarts"} or \code{"prevalence"} (the topics' mean share
 within each group of documents given by \code{group}).}
 
-\item{...}{Unused.}
+\item{...}{For \code{\link[=hg_get]{hg_get()}}, leave empty. Unknown arguments raise
+\code{hypergraphs_bad_input}. Other methods on this page ignore extras.}
 
-\item{n}{For \code{what = "words"}: the number of words per topic (default
-\code{10}). For \code{print()}: rows of the topic table shown.}
+\item{n}{For \code{hg_get(what = "words")}, words per topic (default \code{10}).
+For \code{print()}, rows to show (default \code{10}). For \code{plot(type = "words")},
+words to plot per topic (default \code{8}).}
 
 \item{topic}{For \code{what = "shares"}, \code{"words"} and \code{"prevalence"}: keep
 only these topics (labels such as \code{"Topic 3"}); any other \code{what}

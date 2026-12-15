@@ -236,24 +236,26 @@
 #' window per row (step 1) and only full windows, so a sequence shorter than
 #' `window` contributes none.
 #'
-#' Whole-sequence hyperedges (each complete sequence as one hyperedge) are
-#' the special case already covered by [hypergraph_membership()] on long-format
-#' data with `member = action` and `group = actor`; use this verb when the
-#' hyperedges should be local in time.
+#' For one unordered set per actor, use
+#' `hypergraph(events, action = "event", actor = "person")` or
+#' `hypergraph_membership(events, node = "event", hyperedge = "person")`.
 #'
 #' @param data Sequences in any form described in [sequence-input]: a long
 #'   event table, a wide data.frame or character matrix (one sequence per
 #'   row, trailing `NA`s stripped), or a list of character vectors. A
 #'   list's names, when it has them, identify its sequences and must be
 #'   unique and non-empty (`hypergraphs_bad_input` otherwise).
-#' @param window Integer >= 2. Window size in sequence positions, or in rows
-#'   when `codes` is given.
+#' @param window Integer of at least 2 (default `3`). Count sequence
+#'   positions, or rows when `codes` is given.
 #' @param step Integer >= 1. Offset between consecutive window starts:
 #'   `1` slides, `window` tumbles. For sequences of states only; with
 #'   `codes`, `mode` sets the windows and `step` raises
 #'   `hypergraphs_bad_input`.
-#' @param action,actor,time,session,time_threshold,timezone Long-format
-#'   arguments, as in [sequence-input].
+#' @inheritParams hon
+#' @param action Column of observed states for a long event table. Leave
+#'   `NULL` for wide tables, lists or messages with separate `codes`
+#'   columns. With `codes`, `actor`, `session` and `time` still identify
+#'   and order the messages in each sequence.
 #' @param min_size Integer >= 1. Drop hyperedges with fewer distinct states
 #'   after collapsing. The default `1` keeps everything.
 #' @param collapse `TRUE` (default) merges windows with the same set of

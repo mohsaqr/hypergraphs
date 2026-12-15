@@ -52,17 +52,23 @@ simplicial(
 sequences for \code{type = "window"}, in any form described in
 \link{sequence-input}; a square weighted matrix, a network object carrying
 one (\code{netobject}, \code{tna}) or sequences for \code{type = "clique"}; a memory
-network
-(\code{\link[=hon]{hon()}}, \code{\link[=hypa]{hypa()}} on sequences, \code{\link[=mogen]{mogen()}}) for \code{type = "pathway"}; or
-for \code{type = "vr"} a distance matrix, a \code{dist} object, or points: a
+network (\code{\link[=hon]{hon()}}, \code{\link[=hypa]{hypa()}} on sequences or \code{\link[=mogen]{mogen()}}) or a \code{netobject}
+or \code{tna} with sequence data for \code{type = "pathway"}. Use
+a distance matrix, a \code{dist} object or points for \code{type = "vr"}. Supply
+points as a
 table or matrix with one row per point and one numeric column per
 coordinate (not square), or a data frame of numeric coordinates, whose
 one character column, if present, names the points. Points are turned
 into Euclidean distances. A square numeric matrix is read as distances.}
 
-\item{type}{For \code{plot()}: \code{"simplices"} (default) plots the maximal
-simplices; \code{"summary"} plots the face counts, the Betti numbers and the
-simplicial degree. \code{dismantled} and \code{top} apply to \code{"simplices"} only.}
+\item{type}{For \code{simplicial()}, build a \code{"clique"} complex (default for
+networks and sequences), a \code{"hypergraph"} closure (default for a
+hypergraph), a \code{"window"} or \code{"pathway"} complex, or a Vietoris-Rips
+complex with \code{"vr"} or \code{"rips"}. Long event columns apply to \code{"window"}
+and to \code{"clique"} with sequences.
+For \code{plot()}, \code{"simplices"} (default) draws the maximal simplices.
+\code{"summary"} shows face counts, Betti numbers and simplicial degree.
+Only \code{"simplices"} accepts \code{dismantled} and \code{top}.}
 
 \item{threshold}{For \code{type = "clique"}: the smallest absolute edge
 weight kept (default \code{0}, every non-zero edge).}
@@ -118,15 +124,67 @@ with the number that would.}
 so the global random state is restored. \code{NULL} (default) uses the
 current random state.}
 
-\item{action, actor, time, session, time_threshold, timezone}{For \code{type = "window"}: long-format arguments (see \link{sequence-input}); leave the
-column names \code{NULL} for wide or list input.}
+\item{action}{For a long event table, name the column of observed states.
+Leave the column arguments \code{NULL} for wide tables, lists or models.}
 
-\item{...}{For \code{type = "pathway"} on a network object: arguments passed
-to the memory-network builder. An argument the chosen \code{type} does not
-read (for example \code{validate} for a clique complex, \code{threshold} for a
-window complex, or \code{alpha} without \code{validate = TRUE}) raises
-\code{hypergraphs_bad_input} rather than being ignored. A weight or
-distance matrix with missing values is refused the same way.}
+\item{actor}{Column name or names identifying an actor. With \code{NULL},
+events are pooled across actors.}
+
+\item{time}{Column of timestamps, Unix times or positions. The default
+\code{NULL} keeps row order.}
+
+\item{session}{Column name or names that separate sessions within each
+actor. The default \code{NULL} uses no session identifier.}
+
+\item{time_threshold}{Start a sequence when a time gap exceeds this many
+seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
+splitting.}
+
+\item{timezone}{Time zone for timestamps that lack one. The default is
+\code{"UTC"}.}
+
+\item{...}{For \code{simplicial()}, extra arguments apply only to \code{type = "pathway"}
+on a \code{netobject} or \code{tna} containing sequences. Omit them for fitted
+models. For \code{\link[=hg_get]{hg_get()}}, see \code{\link[=hg_get.simplicial_complex]{hg_get.simplicial_complex()}}.
+
+\strong{Pathway construction with \code{\link[Nestimate:build_simplicial]{Nestimate::build_simplicial()}}}
+\describe{
+\item{\code{method}}{Fit \code{"hon"} (default), \code{"hypa"} or \code{"mogen"} before
+extracting paths.}
+\item{\code{max_order}}{Highest order to consider for HON or MOGen (default
+\code{5}).}
+\item{\code{min_freq}}{Minimum transition frequency for HON (default \code{1}).}
+\item{\code{collapse_repeats}}{Combine adjacent identical states before
+fitting HON (default \code{FALSE}).}
+\item{\code{order}}{HYPA path order (default \code{2}). Use \code{order} in place of
+the deprecated \code{k}.}
+\item{\code{p_adjust}}{Multiplicity correction for HYPA (default \code{"none"}).
+For custom \code{alpha} or \code{min_count}, fit \code{\link[=hypa]{hypa()}} first and supply the
+fit as \code{x}.}
+\item{\code{criterion}}{MOGen order selection by \code{"aic"} (default), \code{"bic"}
+or \code{"lrt"}.}
+\item{\code{lrt_alpha}}{Significance threshold for the MOGen
+likelihood-ratio test (default \code{0.01}).}
+\item{\code{dof}}{Count degrees of freedom from possible paths (\code{"paths"},
+default) or observed transitions (\code{"observed"}).}
+}
+
+\strong{Plotting a complex}
+\describe{
+\item{\code{combined}}{With \code{type = "summary"}, arrange panels together
+(\code{TRUE}, default) or return separate ggplots (\code{FALSE}).}
+\item{\code{ncol}}{Columns for dismantled simplex panels (default
+automatic).}
+\item{\code{layout}}{Layout for simplex nodes (default \code{"circle"}).}
+\item{\code{node_size}}{Size of simplex nodes (default \code{22}, or \code{12} above
+12 nodes).}
+\item{\code{label_size}}{Node label size (default \code{5}, or \code{3.2} above 12
+nodes).}
+\item{\code{blob_colors}}{Fill colours for the displayed simplices.}
+\item{\code{title}}{Replace the title showing the number of maximal
+simplices drawn. See \code{\link[cograph:plot_simplicial]{cograph::plot_simplicial()}} for additional
+styling.}
+}}
 
 \item{y}{Unused.}
 
@@ -153,8 +211,11 @@ complex, the most frequent first for a window complex, the closest
 first for a Vietoris-Rips complex, and by node names otherwise. With \code{type = "summary"}, \code{plot()}
 plots the summary of the complex instead: the face counts by dimension,
 the Betti numbers, the simplicial degree of each node and its degree by
-dimension. \code{plot()} returns the figure. For the \code{plot()} method, \code{x} is
-the complex.
+dimension. Use \code{combined = FALSE} with \code{type = "summary"} to get the
+four ggplots separately without gridExtra. The combined summary
+requires gridExtra. For dismantled simplices, the return value is
+a gtable with gridExtra and a list of ggplots without it. For the
+\code{plot()} method, \code{x} is the complex.
 }
 \description{
 Builds a simplicial complex: the hyperedges of a hypergraph
@@ -239,6 +300,8 @@ adj <- matrix(c(0, 1, 1, 0,
 sc <- simplicial(adj)
 hg_get(sc)
 hg_get(sc, what = "f_vector")
+hg_get(sc, what = "simplices", dimension = 1)
+panels <- plot(sc, type = "summary", combined = FALSE)
 }
 \references{
 Hatcher, A. (2002). \emph{Algebraic Topology}. Cambridge University

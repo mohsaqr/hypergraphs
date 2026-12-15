@@ -2,14 +2,75 @@
 % Please edit documentation in R/dispatch.R
 \name{hypa}
 \alias{hypa}
+\alias{plot.hypergraphs_hypa}
 \title{Hypergeometric anomalies of paths or of co-occurring node pairs}
 \usage{
 hypa(x, ...)
+
+\method{plot}{hypergraphs_hypa}(x, y, top = 20L, ...)
 }
 \arguments{
-\item{x}{A \code{net_hg}, or sequences.}
+\item{x}{A hypergraph (\code{net_hg}), a long event table, a wide table,
+a list of sequences or a model carrying sequences. See \link{sequence-input}.}
 
-\item{...}{Arguments of the method for \code{class(x)}.}
+\item{...}{Named scoring options for \code{hypa()}. The plot method accepts
+only the explicit arguments shown in Usage.
+
+\strong{Both inputs}
+\describe{
+\item{\code{min_count}}{Minimum observed count for an over-representation
+flag or expected count for an under-representation flag (positive
+integer, default \code{5}).}
+\item{\code{alpha}}{Threshold for adjusted tail scores, strictly between 0
+and 0.5 (default \code{0.05}).}
+\item{\code{p_adjust}}{A \code{\link[stats:p.adjust]{stats::p.adjust()}} method such as \code{"BH"} or
+\code{"none"} (default). Adjustment is separate for each tail and each
+path order. The strict upper tail excludes the observed count, so
+even adjusted over-representation flags are exploratory.}
+}
+
+\strong{Hypergraph pairs} (\code{\link[=hypa.net_hg]{hypa.net_hg()}})
+\describe{
+\item{\code{top}}{Number of scored pairs to keep, strongest evidence of
+over-representation first. \code{NULL} keeps every scored pair. The
+separate \code{top} argument to \code{plot()} limits the displayed paths.}
+}
+
+\strong{Sequence paths} (\code{\link[=hypa.default]{hypa.default()}})
+\describe{
+\item{\code{order}}{One or more distinct positive integers. Order \code{2}
+(default) scores paths of three states.}
+\item{\code{type}}{Show \code{"all"} anomalies (default), \code{"over"} or \code{"under"}.
+This sets the default view for \code{\link[=hg_get]{hg_get()}}.}
+\item{\code{order_by}}{Rank anomalies by adjusted tail score (\code{"sig"},
+default), deviation in observed-to-expected ratio (\code{"ratio"}),
+observed count (\code{"freq"}) or path name (\code{"path"}).}
+\item{\code{n}}{Maximum rows to print (default \code{10}). Read every
+scored path with \code{hg_get(fit, what = "scores")}.}
+}
+
+\strong{Long event tables} (\link{sequence-input})
+\describe{
+\item{\code{action}}{For a long event table, name the column of observed
+states. Leave the column arguments \code{NULL} for wide tables, lists or
+models.}
+\item{\code{actor}}{Column name or names identifying an actor. With \code{NULL},
+events are pooled across actors.}
+\item{\code{time}}{Column of timestamps, Unix times or positions. The
+default \code{NULL} keeps row order.}
+\item{\code{session}}{Column name or names that separate sessions within
+each actor. The default \code{NULL} uses no session identifier.}
+\item{\code{time_threshold}}{Start a sequence when a time gap exceeds this
+many seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to
+disable gap splitting.}
+\item{\code{timezone}}{Time zone for timestamps that lack one. The default
+is \code{"UTC"}.}
+}}
+
+\item{y}{Unused.}
+
+\item{top}{For \code{plot()}: the number of anomalous paths to plot, with the
+smallest adjusted tail scores first. Default \code{20}.}
 }
 \value{
 For a \code{net_hg}, a base \code{data.frame} with one row per scored node
@@ -17,25 +78,32 @@ pair, its observed and expected co-occurrence and the over- and
 under-representation p-values (see \code{hypa.net_hg()}). For sequences, a
 \code{net_hypa} object whose tables, the anomalous paths and every scored
 path, are read with \code{\link[=hg_get]{hg_get()}} (see \code{hypa.default()}).
+
+\code{plot()} of a HYPA on sequences returns a ggplot with one row per
+flagged path among the first \code{top}. A segment connects the count
+the null model expects (open circle) to the observed count (filled
+point), on a square-root axis, with over- and under-represented paths
+told apart by shape and colour.
 }
 \description{
-One verb, two estimators, chosen by the class of \code{x}:
-\describe{
-\item{a hypergraph (\code{net_hg})}{node pairs scored against a
-hypergeometric null fitted to every node's co-occurrence strength;
-returns a table. See \code{\link[=hypa.net_hg]{hypa.net_hg()}}.}
-\item{sequences (a long, wide or list input, or a model object carrying
-sequences; see \link{sequence-input})}{paths of a De Bruijn graph scored
-against the same null (HYPA); returns a \code{net_hypa} object. See
-\code{\link[=hypa.default]{hypa.default()}}.}
-}
-Each method keeps its own arguments; passing an argument that only the
-other method takes raises \code{hypergraphs_bad_input}.
+Find node pairs that occur together unusually often or rarely in a
+hypergraph, or paths with unusual counts in sequences. The reference
+distribution preserves node strengths in expectation.
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
-hg_get(hypa(seqs, order = 2, min_count = 1))
+fit <- hypa(seqs, order = 2, min_count = 1, p_adjust = "BH")
+hg_get(fit, what = "scores", top = 3)
+
+events <- data.frame(id = rep(1:2, each = 12), trial = rep(1:4, each = 6),
+                     step = rep(1:6, 4), state = unlist(seqs))
+fit <- hypa(events, action = "state", actor = "id", session = "trial",
+            time = "step", order = 2, min_count = 1)
+hg_get(fit, what = "scores", top = 3)
+
+h <- hypergraph_window(seqs, window = 3)
+hypa(h, min_count = 1, top = 3)
 }
 \references{
 LaRock, T., Nanumyan, V., Scholtes, I., Casiraghi, G., Eliassi-Rad, T.,

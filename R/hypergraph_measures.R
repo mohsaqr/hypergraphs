@@ -225,10 +225,7 @@
   )
 }
 
-#' @param x A `hg_measures` object.
-#' @param ... Additional arguments (ignored).
-#' @return The input `x` invisibly.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 print.net_hg_measures <- function(x, ...) {
   cat(sprintf("Hypergraph measures: %d nodes, %d hyperedges\n",
@@ -262,23 +259,7 @@ print.net_hg_measures <- function(x, ...) {
   invisible(x)
 }
 
-#' Tables of a hypergraph measures fit
-#'
-#' @param x A `net_hg_measures` object.
-#' @param ... Additional arguments (ignored).
-#' @param what `"nodes"` (default) for the per-node measures, `"edges"` for
-#'   the per-hyperedge measures, or `"global"` for the whole-hypergraph
-#'   summary.
-#' @param sort_by `NULL` (node/edge order, default), or a column name to
-#'   sort by, largest first. Ignored when `what = "global"`.
-#' @return A data.frame. For `what = "nodes"`, one row per node: `node`,
-#'   `hyperdegree`, `node_strength`, `max_edge_size`. For `what = "edges"`,
-#'   one row per hyperedge: `hyperedge`, `size`. For `what = "global"`, one
-#'   row per statistic: `measure`, `value`.
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row.
-#' @noRd
+#' @rdname hypergraph-fit-methods
 #' @export
 hg_get.net_hg_measures <- function(
     x, what = c("nodes", "edges", "global"), ..., sort_by = NULL,

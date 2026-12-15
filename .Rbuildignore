@@ -32,3 +32,6 @@ Rplots\.pdf$
 ^tests/equivalence$
 ^\.ci$
 ^laktna$
+^tests/testthat/_problems$
+^tests/testthat/testthat-problems\.rds$
+^\.mini-ci$

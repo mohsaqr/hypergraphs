@@ -130,7 +130,8 @@
 #' @param top For `"predictions"`: the first `top` rows of each true label,
 #'   so `split = "test", correct = TRUE, sort_by = "margin", top = 1` gives
 #'   the most confident correct prediction of each class.
-#' @param ... Unused.
+#' @param ... For [hg_get()], leave empty. Unknown arguments raise
+#'   `hypergraphs_bad_input`. Other methods on this page ignore extras.
 #' @return A base `data.frame` as described under `what`. `print()` shows
 #'   the held-out accuracy and the per-class table and returns `x`
 #'   invisibly; `summary()` returns the per-class table; `plot()` returns a

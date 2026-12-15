@@ -25,6 +25,18 @@ test_that("repeated tokens are counted, not deduplicated", {
   expect_identical(tab$word, c("onion", "soup"))
 })
 
+test_that("a literal separator retains whole phrases and drops empty fields", {
+  docs <- c(a = "Higher Education; Graph Theory; HIGHER  EDUCATION;;",
+            b = "Graph Theory;Learning")
+  tab <- hg_get(text_hypergraph(docs, separator = ";"))
+  expect_identical(tab$word, c("graph theory", "higher education",
+                              "graph theory", "learning"))
+  expect_identical(tab$count, c(1L, 2L, 1L, 1L))
+  expect_error(text_hypergraph(docs, separator = ""), "separator")
+  expect_error(text_hypergraph(docs, construction = "knn", separator = ";"),
+               "separator")
+})
+
 test_that("tf-idf matches the hand-computed smoothed formula", {
   hg <- text_hypergraph(tiny_corpus, weight = "tfidf")
   tab <- hg_get(hg)

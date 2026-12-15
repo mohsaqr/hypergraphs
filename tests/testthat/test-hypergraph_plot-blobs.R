@@ -196,7 +196,7 @@ test_that("a computed frequency colours and titles by itself, a data column only
   # no titles on panels that are titled already
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
-  expect_s3_class(plot(hg, dismantled = TRUE), "gtable")
+  .expect_hg_panels(plot(hg, dismantled = TRUE), hg)
 })
 
 test_that("the default look: legends below, margins, halo, alpha 0.5", {

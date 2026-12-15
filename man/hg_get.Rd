@@ -16,16 +16,119 @@ hg_get(x, what = NULL, ...)
 \item{x}{A hypergraphs object.}
 
 \item{what}{\code{NULL} (default) for the object's primary table, or the name
-of one of its tables (see \emph{Tables by class}).}
+of one of its tables (see \emph{Tables by class}). For a pairwise network,
+choose \code{"edges"} (default) or \code{"nodes"}.}
 
-\item{...}{Arguments of the method for \code{class(x)}: filters (\code{order_min},
-\code{min_count}, \code{dim}, \code{k}, \code{dimension}, \code{significant}, ...), \code{sort_by},
-and \code{top} (the first \code{top} rows, applied last).}
+\item{...}{Name filters for the selected table. Omit optional filters to
+keep all rows. See \emph{Tables by class} for the available tables.
 
-\item{sort_by}{Ordering supported by the selected object's method.}
+\strong{Text and classification}
+\describe{
+\item{\code{node}}{Document IDs or a table with a \code{node} column for
+\code{"documents"} or classification \code{"predictions"}.}
+\item{\code{split}}{Keep predictions for \code{"train"}, \code{"test"} or
+\code{"unlabelled"} documents.}
+\item{\code{correct}}{Keep only correct (\code{TRUE}) or incorrect (\code{FALSE})
+test predictions.}
+\item{\code{sort_by}}{Rank predictions by \code{"score"} or \code{"margin"} and
+vocabulary by \code{"count"} or \code{"doc_freq"}, largest first.}
+}
 
-\item{top}{Number of rows to return, applied after filters and ordering
-as described by the selected object's method.}
+\strong{Topic models from \code{\link[=hg_topics]{hg_topics()}}}
+\describe{
+\item{\code{n}}{Number of words per topic in \code{"words"} (default \code{10}).}
+\item{\code{topic}}{Topic labels such as \code{"Topic 3"} for \code{"shares"},
+\code{"words"} or \code{"prevalence"}.}
+\item{\code{group}}{For \code{"prevalence"}, identify groups with a document
+column name, a vector named by document ID, or a table of \code{node} and
+one of \code{label}, \code{cluster}, \code{community} or \code{predicted}.}
+}
+
+\strong{Community fits from \code{\link[=hg_communities]{hg_communities()}}}
+\describe{
+\item{\code{converged}}{Filter IRMM \code{"runs"} to runs that converged
+(\code{TRUE}) or reached the iteration limit (\code{FALSE}).}
+\item{\code{sort_by}}{Rank \code{"runs"} by \code{"n_communities"} or, for IRMM,
+\code{"modularity"} or \code{"iterations"}.}
+\item{\code{community}}{Integer community IDs to keep in memory \code{"states"},
+\code{"physical"} or \code{"modules"} tables.}
+\item{\code{overlapping}}{With \code{"physical"}, set \code{TRUE} to keep only states
+in multiple communities (default \code{FALSE}).}
+}
+
+\strong{Rules, bootstrap samples and comparisons}
+\describe{
+\item{\code{order_min}}{Minimum context order for \code{\link[=hon]{hon()}} rules or
+\code{\link[=hg_bootstrap]{hg_bootstrap()}} edges. Use \code{2} to exclude first-order rules.}
+\item{\code{min_support}}{Minimum bootstrap support, from 0 to 1.}
+\item{\code{measure}}{One or more computed centralities for a hypergraph
+comparison.}
+\item{\code{significant}}{Use \code{TRUE} to keep only results below the
+adjusted p-value threshold in \code{\link[=hg_compare]{hg_compare()}} node or edge tables
+(default \code{FALSE}).}
+\item{\code{sort_by}}{Rank rules or bootstrap edges by \code{"count"} or
+\code{"probability"}, or bootstrap edges by \code{"support"}. For comparisons
+use \code{"p_adj"} (smallest first), \code{"abs_diff"} (largest first) or
+\code{"count"} (rule edges only).}
+}
+
+\strong{Paths and transitions}
+\describe{
+\item{\code{order}}{Select a context order for \code{\link[=hon]{hon()}} pathways (default
+all) or a \code{\link[=mogen]{mogen()}} layer for transitions or pathways (default the
+fitted order).}
+\item{\code{k}}{For \code{\link[=mogen]{mogen()}} \code{"paths"}, lengths in states, from 2 through
+the highest model order plus 1 (default \code{2}).}
+\item{\code{min_count}}{Minimum count for \code{\link[=hon]{hon()}} pathways, \code{\link[=mogen]{mogen()}}
+transitions or pathways (default \code{1}), or \code{\link[=memory]{memory()}} contexts
+(default no filter).}
+\item{\code{min_prob}}{Minimum probability for \code{\link[=hon]{hon()}} or \code{\link[=mogen]{mogen()}}
+pathways (default \code{0}).}
+\item{\code{flips}}{With \code{\link[=memory]{memory()}}, select contexts where the most likely
+next state differs from (\code{TRUE}) or agrees with (\code{FALSE}) the
+first-order prediction. The default ranking is \code{sort_by = "kl"}.}
+\item{\code{type}}{For \code{\link[=hypa]{hypa()}} anomalies and pathways, choose \code{"all"},
+\code{"over"} or \code{"under"}. The default follows the fit.}
+\item{\code{order_by}}{Rank HYPA tables except pathways by \code{"sig"},
+\code{"ratio"}, \code{"freq"} or \code{"path"}. The default follows the fit. See
+\code{\link[=hg_get.net_hypa]{hg_get.net_hypa()}}.}
+}
+
+\strong{Markov stability from \code{\link[=hg_markov_stability]{hg_markov_stability()}}}
+\describe{
+\item{\code{from}}{Starting states for \code{"passage_time"}. Omit to include
+every state.}
+\item{\code{to}}{Destination states for \code{"passage_time"}. Omit to include
+every state.}
+\item{\code{decreasing}}{When \code{sort_by} names a column, order descending
+(\code{TRUE}, default) or ascending (\code{FALSE}).}
+}
+
+\strong{Simplicial complexes and persistence}
+\describe{
+\item{\code{dimension}}{Select one dimension for simplices, validation sets
+or persistent homology. Dimension 0 denotes vertices in a complex or
+components in homology.}
+\item{\code{normalized}}{For simplicial \code{"degree"}, divide each count by
+its maximum possible value (\code{TRUE}) or keep counts (\code{FALSE},
+default).}
+\item{\code{sort_by}}{Use \code{"persistence"} on the persistence table to list
+the longest-lived features first.}
+\item{\code{k}}{For a persistence landscape, select one positive integer
+level. The default returns all levels.}
+}}
+
+\item{sort_by}{Order by a column supported by the selected table. For a
+hypergraph, use \code{"size"} or \code{"weight"} for edges, \code{"degree"} for nodes
+and \code{"weight"} for memberships. A pairwise network accepts \code{"weight"}
+for edges and \code{"degree"} or \code{"strength"} for nodes. These rankings
+put the largest value first. Leave \code{NULL} for the original order.}
+
+\item{top}{Positive integer limiting rows after filtering and sorting.
+The default \code{NULL} returns all rows. For grouped \code{\link[=hon]{hon()}} and
+\code{\link[=hg_bootstrap]{hg_bootstrap()}} fits, the limit applies within each group. Snapshots,
+motif tests, memory communities and comparisons of community fits
+do not accept \code{top}.}
 }
 \value{
 A base \code{data.frame}, one row per observation of the selected
@@ -49,6 +152,8 @@ The first table listed is the default.
 \code{"sentences"}; see \code{\link[=hg_get.text_hypergraph]{hg_get.text_hypergraph()}}.}
 \item{\code{net_temporal_hypergraph}}{\code{"memberships"}, \code{"edges"},
 \code{"nodes"}.}
+\item{\code{net_hg_snapshots} (\code{\link[=hg_snapshots]{hg_snapshots()}})}{One row of sizes per
+snapshot. Leave \code{what} as \code{NULL}.}
 \item{\code{net_hg_pairwise} (\code{\link[=pairwise_network]{pairwise_network()}})}{\code{"edges"}, \code{"nodes"}.}
 \item{\code{net_hg_topics} (\code{\link[=hg_topics]{hg_topics()}})}{\code{"topics"}, \code{"shares"},
 \code{"words"}, \code{"documents"}, \code{"restarts"}, \code{"prevalence"}.}
@@ -71,9 +176,14 @@ The first table listed is the default.
 \item{\code{net_markov_order} and \code{net_markov_order_group}
 (\code{\link[=markov_order]{markov_order()}})}{\code{"orders"}, \code{"null"}.}
 \item{\code{net_path_dependence} (\code{\link[=memory]{memory()}})}{\code{"contexts"}.}
-\item{\code{net_markov_stability} (\code{\link[=hg_markov_stability]{hg_markov_stability()}})}{\code{"states"},
+\item{\code{net_markov_stability} and \code{net_markov_stability_group}
+(\code{\link[=hg_markov_stability]{hg_markov_stability()}})}{\code{"states"},
 \code{"passage_time"}, \code{"stationary"}.}
 \item{\code{hypergraphs_bootstrap} (\code{\link[=hg_bootstrap]{hg_bootstrap()}})}{\code{"edges"}.}
+\item{\code{hypergraphs_hg_comparison} (\code{\link[=hg_compare]{hg_compare()}} on a hypergraph)}{
+\code{"nodes"}, one row per node and measure.}
+\item{\code{hypergraphs_memory_group} and \code{hypergraphs_bootstrap_group}}{
+Tables of \code{\link[=hon]{hon()}} and \code{\link[=hg_bootstrap]{hg_bootstrap()}} respectively, stacked by group.}
 \item{\code{hypergraphs_comparison} (\code{\link[=hg_compare]{hg_compare()}})}{\code{"edges"},
 \code{"global"}.}
 \item{\code{hypergraphs_memory_communities} (\code{\link[=hg_communities]{hg_communities()}} on a memory
@@ -93,8 +203,15 @@ part of the summary, named as printed.}
 \examples{
 hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 hg_get(hg)
-hg_get(hg, what = "nodes")
+hg_get(hg, what = "nodes", sort_by = "degree", top = 2)
 
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
-hg_get(hon(seqs, max_order = 2), what = "nodes")
+net <- hon(seqs, max_order = 2)
+hg_get(net, what = "rules", sort_by = "count", top = 2)
+hg_get(net, what = "pathways", min_count = 1, min_prob = 0.1)
+hg_get(mogen(seqs, max_order = 2), what = "paths", k = 2)
+
+groups <- hon(rep(seqs, 4), group = rep(c("A", "B"), 4), max_order = 2)
+test <- hg_compare(groups, n_perm = 19, seed = 1)
+hg_get(test, significant = TRUE, sort_by = "p_adj")
 }

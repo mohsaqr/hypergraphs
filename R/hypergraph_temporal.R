@@ -1071,7 +1071,7 @@ hg_snapshot <- function(x, at = NULL, window = 0,
 #' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
 #' yearly <- hg_snapshots(thg, step = 2)
-#' names(yearly)
+#' hg_get(yearly)
 #' @export
 hg_snapshots <- function(x, start = NULL, end = NULL, step = NULL,
                                  window = NULL, mode = c("active", "cumulative"),
@@ -1105,9 +1105,14 @@ hg_snapshots <- function(x, start = NULL, end = NULL, step = NULL,
   out
 }
 
-#' @param x A `net_hg_snapshots` list (for `print` and `hg_get`).
+#' @param x For `hg_snapshots()`, a temporal hypergraph from
+#'   [hypergraph_temporal()]. For `print()` and `hg_get()`, the resulting
+#'   `net_hg_snapshots` list.
+#' @param mode Use `"active"` for memberships active in each window or
+#'   `"cumulative"` to include earlier memberships. See [hg_snapshot()].
 #' @param n Number of snapshots to print. Default `10`.
-#' @param ... Ignored.
+#' @param what Leave as `NULL` for the only table of snapshot sizes.
+#' @param ... Ignored by `print()`. Must be empty for `hg_get()`.
 #' @return `print()` returns `x` invisibly, after printing the number of
 #'   snapshots, the window and one row per snapshot for the first `n`.
 #' @rdname hg_snapshots
@@ -1214,7 +1219,7 @@ summary.net_temporal_hypergraph <- function(object, ...) {
 #'   row per hyperedge with its clock and attributes (`edge`, `start`, `end`,
 #'   ...), `"nodes"` for the node universe with entry times (`node`,
 #'   `start`). Times are on the hypergraph's clock.
-#' @param ... Ignored; any argument raises `hypergraphs_bad_input`.
+#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
 #' @param top Integer or `NULL`. Return only the first `top` rows. Default
 #'   `NULL` returns every row.
 #' @return A base `data.frame`.
@@ -1277,19 +1282,34 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 #' @param start,end For `type = "storyline"`: plot only the hyperedges that
 #'   begin in this period, as dates for a calendar hypergraph or numbers on
 #'   its clock. `NULL` (default) leaves the period open.
-#' @param ... For `"hulls"` and `"incidence"`, arguments passed to
-#'   [plot.net_hg()], such as `color_by` or `labels`. For `"storyline"`,
-#'   `edge_labels` (`TRUE` writes the hyperedge and its start under each
-#'   column), `point_size` (size of the points, default `2.5`) and
-#'   `spacing`: `"even"` (default) puts neighbouring lines one row apart,
-#'   `"strength"` brings two neighbouring lines closer the more plotted
-#'   hyperedges their nodes share: a full row apart for none, 0.35 of a row
-#'   for the largest number shared by any pair in the plot, and linearly in
-#'   between, so lines that often meet run together. Spacing never changes
-#'   the order of the lines. `width_by = "degree"` plots each line with a
-#'   width that grows linearly with its node's number of hyperedges in the
-#'   period, the count `top` ranks by, and adds a width legend; `NULL`
-#'   (default) plots every line alike.
+#' @param ... For `"hulls"` or `"incidence"`, style the snapshot with the
+#'   options in [plot.net_hg()]. For `"storyline"`, use the four options
+#'   below with `top`, `start` and `end`.
+#'
+#'   **Snapshots**
+#'   \describe{
+#'     \item{`color_by`}{Attribute or vector assigning colours to
+#'       hyperedges.}
+#'     \item{`labels`}{Show node names (`TRUE`, default), hide them (`FALSE`)
+#'       or supply replacement labels named by node.}
+#'     \item{`legend_title`}{Override the colour key title.}
+#'     \item{`layout`}{Hull layout, such as `"bipartite"` (default) or
+#'       `"circle"`.}
+#'   }
+#'
+#'   **Storylines**
+#'   \describe{
+#'     \item{`edge_labels`}{Label each column with the hyperedge and its
+#'       start time (`TRUE`, default). Pass `FALSE` to hide the labels.}
+#'     \item{`point_size`}{Size of the membership points (default `2.5`).}
+#'     \item{`spacing`}{Keep neighbouring lines one row apart (`"even"`,
+#'       default) or bring them closer when the nodes share more hyperedges
+#'       (`"strength"`). The strongest overlap reduces the gap to 0.35 rows.
+#'       The order stays fixed.}
+#'     \item{`width_by`}{Use equal line widths (`NULL`, default) or make
+#'       lines wider for nodes in more hyperedges and add a legend
+#'       (`"degree"`).}
+#'   }
 #' @return A ggplot object.
 #' @section Conditions:
 #' `hypergraphs_bad_input` when the snapshot holds no hyperedge (for

@@ -19,7 +19,7 @@
 
 \item{what}{\code{"contexts"}, the only table.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
 \item{min_count}{Integer or \code{NULL}. Keep only contexts observed at least
 this many times.}

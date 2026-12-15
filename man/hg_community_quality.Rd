@@ -23,9 +23,16 @@ node repeated with different labels raises \code{hypergraphs_bad_input}.}
 \item{method}{The projection the partition is scored on: the
 \code{"association"} graph (default) or the undirected \code{"citation"} graph.}
 
-\item{duplicate_edges, self_association, edge_source}{Projection controls
-passed to \code{\link[=pairwise_network]{pairwise_network()}}. Together these reproduce the paper's
-binary/multi and self-association representations.}
+\item{duplicate_edges}{Count repeated member sets each time (\code{"count"},
+the default) or once (\code{"collapse"}).}
+
+\item{self_association}{For \code{"association"}, set \code{TRUE} to include a
+source-to-member term. The default is \code{FALSE}.}
+
+\item{edge_source}{Source node for each hyperedge, required for citation
+or self-association. \code{NULL} uses the \code{source} attribute. Supply a column
+name, a vector in edge order or named by edge, or a data frame with
+\code{edge} and \code{source} columns.}
 }
 \value{
 A one-row data frame with \code{coverage}, \code{weighted_coverage},

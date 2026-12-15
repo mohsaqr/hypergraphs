@@ -2,67 +2,230 @@
 % Please edit documentation in R/hypergraph_main.R
 \name{hypergraph}
 \alias{hypergraph}
+\alias{hypergraph.Matrix}
+\alias{hypergraph.cograph_network}
+\alias{hypergraph.data.frame}
+\alias{hypergraph.default}
+\alias{hypergraph.list}
+\alias{hypergraph.matrix}
+\alias{hypergraph.net_clustering}
+\alias{hypergraph.net_hg_topics}
+\alias{hypergraph.net_mmm}
+\alias{hypergraph.netobject}
+\alias{hypergraph.netobject_group}
+\alias{hypergraph.tna}
 \title{Build a hypergraph}
 \usage{
 hypergraph(data, type = NULL, ...)
 }
 \arguments{
-\item{data}{The input: a data frame; a list of sequences, each a character
-vector; a network (a weight matrix, a sparse matrix, a \code{netobject}, a
-\code{cograph_network} or a \code{tna} model); a topic model from \code{\link[=hg_topics]{hg_topics()}}; or
-a clustering of sequences (\code{net_clustering}, \code{net_mmm},
-\code{netobject_group}). Any other class raises \code{hypergraphs_bad_input}.}
+\item{data}{A data frame, a list of character sequences, a matrix,
+a network (\code{netobject}, \code{cograph_network} or \code{tna}), a topic model
+from \code{\link[=hg_topics]{hg_topics()}}, or clustered sequences (\code{net_clustering},
+\code{net_mmm} or \code{netobject_group}). Give column names as strings.}
 
-\item{type}{What the hyperedges are. Each type has its own page with its
-arguments:
-\tabular{lll}{
-\code{"membership"} \tab each value of a column binds the nodes of its
-rows, such as the authors of a paper \tab see
-\code{\link[=hypergraph_membership]{hypergraph_membership()}} for details \cr
-\code{"temporal"} \tab membership with a time on each hyperedge \tab see
-\code{\link[=hypergraph_temporal]{hypergraph_temporal()}} for details \cr
-\code{"window"} \tab consecutive events, or coded messages, in windows
-\tab see \code{\link[=hypergraph_window]{hypergraph_window()}} for details \cr
-\code{"cliques"} \tab the cliques of a pairwise network \tab see
-\code{\link[=hypergraph_cliques]{hypergraph_cliques()}} for details \cr
+\item{type}{How to form hyperedges. The default \code{NULL} selects a
+construction from the input and the arguments (see Details).
+\describe{
+\item{\code{"membership"}}{One set per identifier, such as a paper or a
+trial. Supply \code{node} and \code{hyperedge}. See \code{\link[=hypergraph_membership]{hypergraph_membership()}}.}
+\item{\code{"temporal"}}{Memberships at an instant or over an interval.
+Supply \code{time} or \code{start} and \code{end}. See \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
+\item{\code{"window"}}{The distinct states or codes in consecutive events
+within a sequence. See \code{\link[=hypergraph_window]{hypergraph_window()}}.}
+\item{\code{"cliques"}}{Groups of mutually connected nodes in a pairwise
+network. See \code{\link[=hypergraph_cliques]{hypergraph_cliques()}}.}
+}}
+
+\item{...}{Named arguments for the chosen construction. For example,
+\code{top = 6} selects frequent sets, \code{window = 3} sets the number of events
+in a window, and \code{max_size = 6} limits the size of a clique.
+
+\strong{Membership and temporal tables}
+
+\describe{
+\item{\code{node}, \code{hyperedge}}{Columns naming the member and the set
+it belongs to. With \verb{node = "event", hyperedge = "step"}, each
+distinct event type is a node and each step is a hyperedge.}
+\item{\code{from}, \code{to}}{For an edge list, give the two endpoint columns
+in place of \code{node} and \code{hyperedge}. Each row defines one hyperedge.}
+\item{\code{separator}}{A literal string that separates members within
+one cell of \code{node}, such as \code{";"} in \code{"Ana; Ben"}. Surrounding
+spaces and empty entries are removed.}
+\item{\code{weight}}{Numeric column of membership weights. Static
+membership is binary by default. With \code{weight}, repeated entries
+for a node in the same hyperedge are summed.}
+\item{\code{nodes}}{Vector of all node names, including those with no
+memberships. For temporal data you can also give a data frame of
+names in the first column and entry times in a \code{start} column.}
+\item{\code{sparse}}{Set to \code{TRUE} to store the incidence matrix, or the
+incidence matrices of temporal snapshots, in sparse form.
+Default \code{FALSE}.}
 }
-Default \code{NULL} reads the type from the input and the arguments given: a
-network is \code{"cliques"} and a list of sequences \code{"window"}; a data frame
-is \code{"window"} with \code{window} or \code{codes}, \code{"temporal"} with \code{time},
-\code{start} or \code{end}, and \code{"membership"} otherwise. Event data named with
-\code{action} and \code{session} (or \code{actor}) are membership data: the states of
-each session form one hyperedge. A topic model or a clustering of sequences is
-\code{"membership"}. A type the input cannot be built as raises
-\code{hypergraphs_bad_input}.}
 
-\item{...}{The arguments of the type, by name, as listed on its page, such
-as \code{node} and \code{hyperedge}, \code{action} and \code{session}, or \code{codes} and
-\code{window}.}
+\strong{Event logs}
+
+\describe{
+\item{\code{action}}{Column holding one state per row, such as \code{"event"}.
+For one unordered set per session or actor, leave \code{type = NULL}
+and supply \code{session}, \code{actor} or both. Omit the clock and window
+arguments. You can apply the set counts below.}
+\item{\code{actor}}{Column identifying whose events belong together.
+With \code{actor = "child"} alone as the identifier, each child
+contributes one set.}
+\item{\code{session}}{Column identifying a sequence, such as \code{"trial"}.
+When both identifiers are given, the same session label for
+different actors identifies separate sequences. Windows also
+respect these boundaries.}
+}
+
+\strong{Counting repeated sets}
+
+On a membership table or unordered event log, supplying \code{top},
+\code{min_share} or \code{group} counts identical sets of distinct nodes.
+Otherwise, two trials with the same events remain separate hyperedges.
+Use \code{hg_get(x, what = "sets")} to read the counts and shares.
+
+\describe{
+\item{\code{group}}{Column for counting sets separately, such as
+\code{"outcome"}. Its value must be constant within each original
+hyperedge. With \verb{group = "outcome", top = 6} each outcome gets
+its own ranking of up to six sets.}
+\item{\code{top}}{A positive integer keeps that many of the most frequent
+sets. A fraction between zero and one keeps the shortest ranked
+list covering that fraction of eligible observations. For example,
+\code{top = 0.95} covers at least 95 percent, \code{top = 1} keeps just
+the most frequent set, and \code{top = Inf} keeps all eligible sets.
+Ties are broken by set name. The default when counting is eight
+per group unless \code{min_share} is supplied.}
+\item{\code{min_share}}{Minimum proportion of observations in the group
+with this exact set, in (0, 1]. For example, \code{min_share = 0.01}
+retains sets found in at least one percent of trials. Without
+\code{top}, all qualifying sets are kept.}
+\item{\code{states}}{Vector of state or topic names to retain before
+counting. By default all are used.}
+\item{\code{min_size}}{Minimum number of distinct nodes in a counted
+set (default \code{1}). Shares use all observations in the group as
+the denominator, even after filtering.}
+\item{\code{threshold}}{For weighted membership data, a positive minimum
+summed weight for a node to belong to a hyperedge. Applied before
+counting. For a topic model, the required minimum topic share
+in a document, in (0, 1].}
+}
+
+Counted tables accept \code{weight} only with \code{threshold} and do not accept
+a custom \code{nodes} vector or sparse storage. Topic models count sets of
+topics per document and can use \code{group} from the document table.
+Clustered sequences count sets within each cluster and accept \code{top},
+\code{min_share} and \code{states}.
+
+\strong{Windows of events or coded messages}
+
+\describe{
+\item{\code{window}}{Number of consecutive positions or message rows
+per window. An integer of at least two, default \code{3}. Repeated
+states occupy positions but appear only once in the set.}
+\item{\code{time}}{Column ordering events within each sequence, such as
+a timestamp or a position. Defaults to row order.}
+\item{\code{time_threshold}}{A gap longer than this many seconds starts a
+new sequence when \code{time} is given. Default \code{900} (15 minutes).
+Use \code{FALSE} to disable splitting at gaps.}
+\item{\code{timezone}}{Time zone for timestamps without one.
+Default \code{"UTC"}. See \link{sequence-input}.}
+\item{\code{step}}{Number of positions between starts of state windows.
+The default \code{1} slides one position at a time. Set it equal to
+\code{window} for disjoint blocks. Only full state windows count.}
+\item{\code{codes}}{Names of at least two numeric or logical code
+columns, in place of \code{action}. Positive values and \code{TRUE} mark
+active codes. Zero and \code{NA} mark inactive codes.}
+\item{\code{mode}}{For \code{codes}, use this instead of \code{step}.
+\code{"non-overlapping"} (default) includes the last partial block.
+\code{"overlapping"} slides one row at a time and keeps full windows.}
+\item{\code{collapse}}{By default (\code{TRUE}), windows with the same set
+become one hyperedge weighted by the number of such windows.
+\code{FALSE} keeps each window and records its sequence and positions.}
+\item{\code{min_size}}{Minimum number of distinct states or active codes
+in a window. Default \code{1}.}
+\item{\code{min_weight}}{Minimum number of windows containing the same
+exact set. Default \code{1}. For example, \code{min_weight = 1000} keeps
+sets observed in at least 1,000 windows. Values above one require
+\code{collapse = TRUE}.}
+}
+
+\strong{Temporal data}
+
+\describe{
+\item{\code{time}}{Column giving the instant of each contact. Members
+of the same hyperedge can have different contact times.}
+\item{\code{start}, \code{end}}{Columns giving the first and last times a
+membership is active, including both endpoints. A missing end
+value extends to the end of observation. Supplying only the
+\code{start} column gives instantaneous contacts.}
+\item{\code{time_unit}}{Unit for calendar times. Choose \code{"auto"}
+(default), \code{"seconds"}, \code{"minutes"}, \code{"hours"}, \code{"days"} or
+\code{"weeks"}. Numeric times keep their original scale.}
+\item{\code{observation_start}, \code{observation_end}}{Optional bounds on
+the observation period. Supply values on the stored time scale
+or dates for calendar data. Omitted bounds come from the data.}
+}
+
+\strong{Cliques of a pairwise network}
+
+\describe{
+\item{\code{threshold}}{Minimum absolute edge weight for two nodes to
+be connected. Default \code{0} keeps nonzero edges.}
+\item{\code{include_pairwise}}{Include qualifying pairs as hyperedges
+(default \code{TRUE}). Use \code{FALSE} to keep only cliques of size three
+or more.}
+\item{\code{max_size}}{Largest clique size to consider. An integer of
+at least two, default \code{3}. With \code{max_size = 6} and
+\code{include_pairwise = FALSE}, sizes three through six are eligible.}
+\item{\code{p}}{Probability of including each clique of size three or
+more, from zero to one. Default \code{1} keeps them all.}
+\item{\code{seed}}{Optional integer seed for sampling when \verb{0 < p < 1}.}
+}}
 }
 \value{
-A \code{net_hg} (a \code{net_temporal_hypergraph} for data with a time),
-identical to the result of the type's function, such as
-\code{\link[=hypergraph_membership]{hypergraph_membership()}}.
+A static \code{net_hg}, or a \code{net_temporal_hypergraph} for temporal
+data. Use \code{\link[=hg_snapshot]{hg_snapshot()}} to extract a static time slice. Use
+\code{\link[=hg_get]{hg_get()}} to inspect the hyperedges, nodes or memberships and
+\code{plot()} to draw the result.
 }
 \description{
-\code{hypergraph()} builds a hypergraph from a data frame, a list of sequences,
-a network or a fitted model, and returns a \code{net_hg}, the object every
-\verb{hg_*()} verb reads. A hyperedge binds any number of nodes at once: the
-authors of a paper, the codes of a chat message, the states of a window of
-a sequence. The arguments given declare what the nodes and the hyperedges
-are; column names are never read as roles.
+A hyperedge is a set of nodes that belong together. For example, each
+paper in an authorship table is one hyperedge, and its authors are the
+nodes. The same author can belong to several papers.
 
-Each type of hypergraph has its own arguments, given here by name and
-described on the page of its type, as in
-\code{hypergraph(authorships, type = "membership", node = "author", hyperedge = "paper")}. The result is that type's result. Print it for an
-overview; \code{\link[=hg_get]{hg_get()}} returns one row per hyperedge, node or membership,
-and \code{plot()} plots the hyperedges.
+In an event log, you can group events by trial or by their order.
+For example, \code{hypergraph(tutoring_events, action = "event", session = "trial")}
+groups the event types in each trial. Adding \code{window = 3} groups the
+event types in each run of three consecutive events within a trial.
+}
+\details{
+\strong{How the default type is selected}
+
+For a data frame, \code{window}, \code{step}, \code{time_threshold}, \code{min_weight},
+\code{codes} or \code{mode} selects windows first. Otherwise, \code{action} selects
+unordered event sets. Next, any of \code{time}, \code{start}, \code{end}, \code{time_unit},
+\code{observation_start} or \code{observation_end} selects temporal data. Other
+data frames use membership. Use \code{type = "window"} for a wide sequence
+table with one sequence per row.
+
+A list of sequences selects windows. A network or matrix selects
+cliques unless windows are requested. For windows, supply a character
+matrix of sequences or a model carrying sequences. Sparse matrices
+are converted to dense matrices before clique enumeration. Topic
+models and clustered sequences select membership.
+
+For unordered event sets, the \code{action} shortcut requires \code{type = NULL}.
+With explicit \code{type = "membership"}, use \code{node} and \code{hyperedge} instead.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} for an input of another class, for event data
-given \code{time} without \code{window} (the states of a session form an unordered
-set), and the conditions of the constructor called.
+Unsupported input classes and incompatible types raise
+\code{hypergraphs_bad_input}. Unordered event sets require an actor or a
+session and reject clock arguments. Each constructor also checks its
+own arguments.
 }
 
 \examples{
@@ -87,6 +250,30 @@ visits <- data.frame(
   page = c("home", "cart", "home", "help", "home", "cart"))
 hypergraph(visits, action = "page", actor = "user", session = "visit")
 
+# Count the most frequent page sets separately for each device.
+visits$device <- c("phone", "phone", "laptop", "laptop", "phone", "phone")
+sets <- hypergraph(visits, action = "page", actor = "user",
+                   session = "visit", group = "device", top = 2)
+hg_get(sets, what = "sets")
+
+# Cover at least 95 percent of trials with the most frequent event sets.
+hypergraph(tutoring_events, action = "event", session = "trial", top = 0.95)
+
+# Keep each event set that appears in at least one percent of all trials.
+hypergraph(tutoring_events, action = "event", session = "trial",
+           min_share = 0.01)
+
+# Each page is present at the position when it was visited.
+visits$position <- c(1, 2, 1, 2, 1, 2)
+visits$id <- paste(visits$user, visits$visit, sep = ".")
+timed <- hypergraph(visits, type = "temporal", node = "page",
+                    hyperedge = "id", time = "position")
+hg_snapshot(timed, at = 2, mode = "cumulative")
+
+# Retain the two-page sets that occur in at least two windows.
+hypergraph(visits, type = "window", action = "page", actor = "user",
+           session = "visit", time = "position", window = 2, min_weight = 2)
+
 # Coded messages: the codes of two consecutive messages form one hyperedge
 chat <- data.frame(
   group = c("g1", "g1", "g1", "g1", "g2", "g2"),
@@ -104,6 +291,9 @@ hypergraph(sessions, window = 2)
 weights <- matrix(c(0, 1, 1, 1, 0, 1, 1, 1, 0), 3, 3,
                   dimnames = list(c("x", "y", "z"), c("x", "y", "z")))
 hypergraph(weights)
+# Keep only the triangle.
+hypergraph(weights, type = "cliques", threshold = 0.5,
+           max_size = 3, include_pairwise = FALSE)
 }
 \references{
 Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M., Patania,

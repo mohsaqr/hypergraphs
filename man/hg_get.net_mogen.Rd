@@ -23,8 +23,8 @@
 \code{"pathways"} for the layer's transitions written as pathways
 (\code{"a b -> c"}), the form \code{\link[=simplicial]{simplicial()}} turns into simplices.}
 
-\item{...}{For \code{what = "pathways"}, \code{min_prob} (drop transitions below
-this probability). Any other argument raises \code{hypergraphs_bad_input}.}
+\item{...}{For \code{what = "pathways"}, \code{min_prob} sets the minimum transition
+probability (default \code{0}). Other extra arguments raise \code{hypergraphs_bad_input}.}
 
 \item{order}{Integer or \code{NULL}. For \code{what = "transitions"} and
 \code{"pathways"}: which layer to read, a whole number from \code{0} to the

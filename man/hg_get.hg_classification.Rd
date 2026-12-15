@@ -58,7 +58,8 @@ largest.}
 so \verb{split = "test", correct = TRUE, sort_by = "margin", top = 1} gives
 the most confident correct prediction of each class.}
 
-\item{...}{Unused.}
+\item{...}{For \code{\link[=hg_get]{hg_get()}}, leave empty. Unknown arguments raise
+\code{hypergraphs_bad_input}. Other methods on this page ignore extras.}
 
 \item{object}{An \code{hg_classification}.}
 

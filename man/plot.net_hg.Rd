@@ -101,17 +101,16 @@ then \code{3.2 * sqrt(12 / n)}, the side of the area each label can claim,
 down to a floor of \code{2.2} (reached at 25 labels). A number is used as
 given. With \code{type = "incidence"} it sizes the row names instead.}
 
-\item{edge_labels}{Name the hyperedges on the figure. \code{FALSE} (default)
+\item{edge_labels}{A storyline labels its columns by default. Pass
+\code{FALSE} to hide them. For the other views, \code{FALSE} (default)
 writes nothing, \code{TRUE} writes the hyperedge names, or pass a vector named
 by hyperedge to write something else. Under the bipartite layout each
 label sits at the hyperedge's own position; under the projection layouts,
 just outside the member furthest from the centre, clear of the crowded
 overlap.}
 
-\item{edge_label_size}{Text size for \code{edge_labels} (default \code{3}), and for
-the panel titles when \code{dismantled = TRUE}. A title is never cut to fit
-its panel -- a clipped hyperedge name reads as a different hyperedge --
-so lower this, or \code{ncol}, if long names collide.}
+\item{edge_label_size}{Text size for \code{edge_labels} (default \code{3}). For
+dismantled panels, reduce \code{ncol} to allow more room for long titles.}
 
 \item{dismantled}{Draw one panel per hyperedge instead of one figure with
 every hull overlaid (default \code{FALSE}), with
@@ -281,16 +280,28 @@ of a temporal hypergraph or snapshot, or a column declared as \code{time} or
 \code{type = "storyline"} it is the order of the columns, always ascending;
 \code{NULL} keeps the stored order of the hyperedges.}
 
-\item{...}{For \code{type = "storyline"}: \code{top} (the number of nodes with the
-most hyperedges plotted as lines, default \code{8}, \code{NULL} for all), \code{spacing}
-(\code{"even"} or \code{"strength"}), \code{width_by} (\code{NULL} or \code{"degree"}) and
-\code{point_size}, as in \code{\link[=plot.net_temporal_hypergraph]{plot.net_temporal_hypergraph()}}. For the other
-types it must be empty: any argument there raises
-\code{hypergraphs_bad_input}, so a misspelt argument is never ignored.}
+\item{...}{These named options apply only to \code{type = "storyline"}. Leave
+\code{...} empty for hulls and incidence plots.
+
+\strong{Storylines}
+\describe{
+\item{\code{top}}{Draw lines for the nodes in the most hyperedges (default
+\code{8}). Use \code{NULL} to include all nodes.}
+\item{\code{point_size}}{Size of the membership points (default \code{2.5}).}
+\item{\code{spacing}}{Keep neighbouring lines one row apart (\code{"even"},
+default) or bring them closer when the nodes share more hyperedges
+(\code{"strength"}). The strongest overlap reduces the gap to 0.35 rows.
+The order stays fixed.}
+\item{\code{width_by}}{Use equal line widths (\code{NULL}, default) or make
+lines wider for nodes in more hyperedges and add a legend
+(\code{"degree"}).}
+}}
 }
 \value{
-A ggplot object (with \code{dismantled = TRUE}, one facet per
-hyperedge). With \code{node_sizes} and \code{direction} the nodes are polygon
+A ggplot object. With \code{dismantled = TRUE}, the plot is drawn and
+the panels are returned invisibly as a gtable with gridExtra, or as a
+list of ggplots without it. Each displayed hyperedge of size at least
+two gets a panel. With \code{node_sizes} and \code{direction} the nodes are polygon
 layers in data units and the caption names what circle area and
 triangle show; with \code{node_sizes} alone they are points with a size
 legend. Title boxes are the last layer.

@@ -12,7 +12,56 @@ hg_centrality(x, ...)
 \arguments{
 \item{x}{A \code{net_hg} or a \code{net_hon}.}
 
-\item{...}{Arguments of the method for \code{class(x)}.}
+\item{...}{Choose options for the class of \code{x}. Use \code{sort_by} before
+limiting rows with \code{n} or \code{top}.
+
+\strong{Hypergraph} (\code{\link[=hg_centrality.net_hg]{hg_centrality.net_hg()}})
+\describe{
+\item{\code{type}}{One or more of \code{"clique"} (default), \code{"Z"}, \code{"H"},
+\code{"pagerank"}, \code{"subhypergraph"} and \code{"katz"}. Z and H require
+hyperedges of equal size.}
+\item{\code{sort_by}}{Rank nodes by a requested measure, largest first,
+breaking ties by node name. \code{NULL} keeps node order.}
+\item{\code{n}}{Number of rows to keep after sorting. \code{Inf} returns all
+nodes.}
+\item{\code{normalize}}{Use unit Euclidean norm by default (\code{TRUE}). With
+\code{FALSE}, clique scores have maximum 1. PageRank always sums to 1 and
+subhypergraph scores stay on the log scale.}
+\item{\code{max_iter}}{Maximum number of Z or H iterations (default
+\code{1000}).}
+\item{\code{tol}}{Stop Z or H iteration when the L1 change falls below this
+tolerance (default \code{1e-8}).}
+\item{\code{damping}}{Probability of following a link in PageRank, between
+0 and 1 (default \code{0.85}).}
+\item{\code{edge_weights}}{For PageRank, one positive weight or one per
+hyperedge. \code{NULL} uses window counts when available, otherwise
+weights based on dispersion (unit weights for binary incidence).}
+\item{\code{alpha}}{Required for Katz centrality. Choose a positive value
+below the reciprocal of the largest adjacency eigenvalue.}
+}
+
+\strong{Memory network} (\code{\link[=hg_centrality.net_hon]{hg_centrality.net_hon()}})
+\describe{
+\item{\code{type}}{One or more of \code{"pagerank"}, \code{"betweenness"} and
+\code{"closeness"}. The default computes all three.}
+\item{\code{project}}{Return a row per state (\code{TRUE}, default) or per
+higher-order node (\code{FALSE}).}
+\item{\code{projection}}{When projecting PageRank, divide each score among
+path states (\code{"scaled"}, default), give it to the \code{"last"} or
+\code{"first"} state, or give each state the full score (\code{"all"}). The
+last option can increase the total above 1.}
+\item{\code{weighted}}{Use binary links for PageRank (\code{FALSE}, default) or
+the fitted edge weights (\code{TRUE}).}
+\item{\code{damping}}{PageRank link-following probability in (0, 1),
+default \code{0.85}.}
+\item{\code{max_iter}}{Maximum PageRank iterations (default \code{1000}).}
+\item{\code{tol}}{PageRank convergence tolerance (default \code{1e-12}).}
+\item{\code{max_paths}}{Betweenness stops with an error if it must
+enumerate more than this many shortest paths (default \code{1e6}).}
+\item{\code{sort_by}}{Requested measure to rank from largest to smallest.
+\code{NULL} orders by state or node name.}
+\item{\code{top}}{Number of rows after sorting. \code{NULL} returns all rows.}
+}}
 }
 \value{
 A base \code{data.frame}, one row per node (or per state), with one
@@ -20,23 +69,15 @@ column per requested centrality. Any other input raises
 \code{hypergraphs_bad_input}.
 }
 \description{
-One verb, two estimators, chosen by the class of \code{x}:
-\describe{
-\item{a hypergraph (\code{net_hg}, e.g. from \code{\link[=text_hypergraph]{text_hypergraph()}},
-\code{\link[=hypergraph_window]{hypergraph_window()}})}{eigenvector-style hypergraph centralities --
-clique-motif, Z- and H-eigenvector, EDVW PageRank, subhypergraph and
-Katz; see \code{\link[=hg_centrality.net_hg]{hg_centrality.net_hg()}}.}
-\item{a memory network (\code{net_hon}, from \code{\link[=hon]{hon()}})}{PageRank,
-betweenness and closeness of the higher-order topology, projected
-onto the first-order states; see \code{\link[=hg_centrality.net_hon]{hg_centrality.net_hon()}}.}
-}
-Each method keeps its own arguments; passing an argument that only the
-other method takes raises \code{hypergraphs_bad_input}.
+Rank nodes in a hypergraph or states in a memory network. For example,
+\code{type = "pagerank"} scores nodes by a random walk on hyperedges or
+projects higher-order PageRank onto the states of a sequence.
 }
 \examples{
 hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"))
-hg_centrality(hg, type = "clique")
+hg_centrality(hg, type = c("clique", "pagerank"), sort_by = "pagerank", n = 2)
 
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
-hg_centrality(hon(seqs, max_order = 2), type = "pagerank")
+hg_centrality(hon(seqs, max_order = 2), type = "pagerank",
+              projection = "last", sort_by = "pagerank", top = 2)
 }

@@ -1,12 +1,8 @@
-# hypergraphs 0.7.23
+# hypergraphs 0.7.24
 
-* `hg_measures(what = "summary")` gives the density of a hypergraph whose
-  vertex count times hyperedge count passes the integer limit (such as
-  150,000 authors and 200,000 papers): the product is taken in double. It
-  was `NA`, with an integer-overflow warning.
-
-## Development changes
-
+* Help pages now list the arguments accepted through `...` by input type,
+  with defaults and runnable examples. The `hg_get()` page explains which
+  filters and sorting options each table supports.
 * Grouped memory models reject group changes within a sequence. Split
   sessions at genuine boundaries before fitting these models.
 * `hypa()` rejects duplicate orders and prints pooled results once.
@@ -17,6 +13,38 @@
   omitted. Earlier intervals in this case collapsed to the observed
   difference. Rerun those comparisons to obtain corrected intervals.
   Single-node comparisons with a single measure also work.
+
+* `plot()` of a higher-order network from `hon()` is a heatmap of the
+  probability of each next state from each memory node, grouped by state
+  (`state =` picks the states). It used to fall back to a generic network
+  plot of the memory nodes.
+* `plot()` of `hypa()` on sequences plots the most significant anomalous
+  paths, the observed against the expected count (`top =`). It used to
+  plot the De Bruijn graph with the internal path separator in its labels.
+* `plot()` of persistent homology from `hg_homology()` is a barcode, one
+  bar per feature and one panel per dimension, on a decreasing logarithmic
+  axis for a count or weight filtration, with an arrow for a feature alive
+  at the end. It used to plot the Betti curve on a linear threshold axis,
+  where short features of a count filtration were invisible.
+* `plot()` of a simplicial complex uses pale nodes with a faint ring and
+  dark haloed labels to match the pairwise network theme.
+* The new "Simplicial complexes" vignette covers the closure of problem steps,
+  q-analysis, simplicial degree, the window complex of sequences, Betti
+  numbers and the Euler characteristic, persistence over counts as a
+  barcode, landscapes, and the bottleneck and Wasserstein distances between
+  windows of three and four events.
+* The new "Memory networks" vignette covers Markov order, higher-order networks,
+  HYPA, memory, MOGen, the bootstrap, communities and a group comparison on
+  `tutor_events`, with a figure for each.
+
+# hypergraphs 0.7.23
+
+* `hg_measures(what = "summary")` gives the density of a hypergraph whose
+  vertex count times hyperedge count passes the integer limit (such as
+  150,000 authors and 200,000 papers): the product is taken in double. It
+  was `NA`, with an integer-overflow warning.
+
+## Earlier changes in 0.7.21 and 0.7.22
 
 * `hypergraph()` takes `type =`: `"membership"`, `"temporal"`, `"window"`
   or `"cliques"`, each with its own function and help page,
@@ -78,28 +106,6 @@
 * `hg_growth()` documents that, with membership times, the cumulative count
   of distinct sets can fall when a hyperedge in progress grows into a set
   another hyperedge already holds; the count agrees with `hg_snapshot()`.
-* `plot()` of a higher-order network from `hon()` is a heatmap of the
-  probability of each next state from each memory node, grouped by state
-  (`state =` picks the states). It used to fall back to a generic network
-  plot of the memory nodes.
-* `plot()` of `hypa()` on sequences plots the most significant anomalous
-  paths, the observed against the expected count (`top =`). It used to
-  plot the De Bruijn graph with the internal path separator in its labels.
-* `plot()` of persistent homology from `hg_homology()` is a barcode, one
-  bar per feature and one panel per dimension, on a decreasing logarithmic
-  axis for a count or weight filtration, with an arrow for a feature alive
-  at the end. It used to plot the Betti curve on a linear threshold axis,
-  where short features of a count filtration were invisible.
-* `plot()` of a simplicial complex uses the colours of the pairwise theme:
-  pale nodes with a faint ring and dark haloed labels.
-* New vignette, "Simplicial complexes": the simplicial closure of the problem steps,
-  q-analysis, simplicial degree, the window complex of sequences, Betti
-  numbers and the Euler characteristic, persistence over counts as a
-  barcode, landscapes, and the bottleneck and Wasserstein distances between
-  windows of three and four events.
-* New vignette, "Memory networks": Markov order, the higher-order network,
-  HYPA, memory, MOGen, the bootstrap, communities and a group comparison on
-  `tutor_events`, with a figure for each.
 * New vignette, "Constructing hypergraphs": the step, session, window,
   temporal and clique hypergraphs of one event log, compared.
 

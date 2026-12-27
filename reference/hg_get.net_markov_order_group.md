@@ -1,9 +1,11 @@
-# Tables of a grouped Markov order test
+# Extract tables from a grouped Markov order test
 
-The per-group test tables stacked into one data.frame, with a `group`
-column naming the group each row came from. This is the supported way to
-read a `net_markov_order_group`; the print method shows each group in
-turn but a comparison across groups needs one table.
+Combines the test tables from all groups into a single data frame, with
+a `group` column identifying the group to which each row belongs. This
+is the supported method for extracting results from a
+`net_markov_order_group` object. Unlike the print method, which displays
+each group separately, it provides a single table suitable for
+comparisons across groups.
 
 ## Usage
 
@@ -16,31 +18,35 @@ hg_get(x, what = c("orders", "null"), ..., top = NULL)
 
 - x:
 
-  A `net_markov_order_group`, as returned by
+  A `net_markov_order_group` object returned by
   [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md)
-  on a `netobject_group`.
+  when applied to a `netobject_group` object.
 
 - what:
 
-  `"orders"` (default) for one row per group and order, or `"null"` for
-  the permutation null draws, one row per group, order and replicate.
+  Character string specifying the table to return. `"orders"` (the
+  default) returns one row per group and order. `"null"` returns the
+  permutation null draws, with one row per group, order and replicate.
 
 - ...:
 
-  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
+  Must be empty. Unrecognised arguments raise a `hypergraphs_bad_input`
+  error.
 
 - top:
 
-  Keep only the first `top` rows, applied last.
+  Number of rows to retain from the beginning of the resulting table.
+  Applied after all other processing.
 
 ## Value
 
-A base `data.frame`. For `what = "orders"`, one row per group and order,
-with `group` first and then the columns of
+A base `data.frame`. For `what = "orders"`, the data frame contains one
+row per group and order, with `group` as the first column, followed by
+the columns described in
 [`hg_get.net_markov_order()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_markov_order.md).
-For `what = "null"`, one row per group, order and replicate with columns
-`group`, `order`, `replicate`, `g2`. Returns a zero-row frame with those
-columns when the group is empty.
+For `what = "null"`, it contains one row per group, order and replicate,
+with columns `group`, `order`, `replicate` and `g2`. If the group is
+empty, a zero-row data frame with the corresponding columns is returned.
 
 ## Examples
 

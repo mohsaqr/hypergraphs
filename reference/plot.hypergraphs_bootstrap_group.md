@@ -1,8 +1,7 @@
-# Plot one group of a grouped memory-network bootstrap
+# Plot bootstrap results for one group of a memory network
 
-Draws the forest plot of
-[`plot.hypergraphs_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_bootstrap.md)
-for one group of a bootstrap of a group model.
+Draws a forest plot of the bootstrap results for a selected group using
+[`plot.hypergraphs_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_bootstrap.md).
 
 ## Usage
 
@@ -15,30 +14,32 @@ plot(x, group = NULL, top = 20L, ...)
 
 - x:
 
-  A `hypergraphs_bootstrap_group` from
+  A `hypergraphs_bootstrap_group` object obtained by applying
   [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
-  on a group model from
+  to a grouped model created by
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) with
-  `group`.
+  the `group` argument.
 
 - group:
 
-  The name of the group to plot. May be omitted when the bootstrap has
-  one group; otherwise required. A missing or unknown group raises
-  `hypergraphs_bad_input`.
+  Name of the group to plot. May be omitted if the bootstrap object
+  contains only one group. Otherwise, a group must be specified. A
+  missing required group or an unknown group name causes a
+  `hypergraphs_bad_input` error.
 
 - top:
 
-  Integer. Number of edges to show (by descending count). Default `20`.
+  Integer specifying the number of edges to display, selected in
+  decreasing order of count. Defaults to `20`.
 
 - ...:
 
-  Passed to
+  Additional arguments passed to
   [`plot.hypergraphs_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/plot.hypergraphs_bootstrap.md).
 
 ## Value
 
-The ggplot object of that group's plot, invisibly.
+Invisibly returns the ggplot object for the selected group.
 
 ## Examples
 

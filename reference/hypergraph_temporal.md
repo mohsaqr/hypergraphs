@@ -1,91 +1,113 @@
 # Build a temporal hypergraph
 
-`hypergraph(type = "temporal")`, or for short `hypergraph_temporal()`,
-builds a hypergraph whose hyperedges carry a time, the way a temporal
-network is defined from data in this ecosystem (Dynet's `dynet()`): one
-row per relation, with the columns that name its ends and its clock. Two
-input shapes are accepted. An **edge list** names `from` and `to`, and
-every row is a hyperedge of size two, so an ordinary temporal network is
-the same object. **Membership data** name a `node` and a `hyperedge`:
-every node sharing one value of `hyperedge` (a case, a citation block, a
-seminar) belongs to one hyperedge. Two clocks are understood, and the
-one you name selects the format:
+`hypergraph(type = "temporal")` and its shorthand
+`hypergraph_temporal()` construct a hypergraph in which hyperedges and
+their memberships are associated with time. Three input formats are
+supported:
 
-- interval:
+- **Edge list:** Each row defines a pairwise relation using the columns
+  specified by `from` and `to`. Each relation forms a hyperedge of size
+  two, allowing ordinary temporal networks to be represented as temporal
+  hypergraphs.
 
-  `start` and `end`: the hyperedge is active on the closed interval
-  between them. A missing `end` means it stays active through the end of
-  observation.
+- **Membership data:** Each row associates a node with a hyperedge using
+  the columns specified by `node` and `hyperedge`. Nodes sharing the
+  same hyperedge identifier belong to the same hyperedge.
 
-- contact:
+- **Sequence data:** Each session defines a hyperedge whose members are
+  the states observed during that session.
 
-  `time`: the hyperedge is an instantaneous event, as in a contact log –
-  a citation, a message, a meeting on one day. It is present at that
-  instant only. The cumulative view in which every hyperedge stays once
-  it has appeared (the point-aggregation model of Coupette et al. 2024)
-  is a snapshot `mode`, not a property of the data: ask for it with
-  `mode = "cumulative"` in
+Relational data support two temporal formats, and the clock arguments
+given select the format:
+
+- Interval:
+
+  The `start` and `end` columns define the closed interval during which
+  a hyperedge is active. A missing `end` indicates that the hyperedge
+  remains active through the end of the observation window.
+
+- Contact:
+
+  The `time` column defines the instant at which a hyperedge occurs. A
+  contact hyperedge is active only at that instant. To retain hyperedges
+  after their first occurrence, use `mode = "cumulative"` in
   [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md),
   [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
-  and
+  or
   [`hg_edges()`](https://pak.dynasite.org/hypergraphs/reference/hg_edges.md).
+  Cumulative aggregation is a property of the snapshot rather than the
+  underlying data.
 
-A third shape is a **sequence table**: one row per session and one
-column per position holding the state at that step (the wide format of
-tna and TraMineR), a list of character vectors, or a `tna` / `netobject`
-model built from one. It is recognised when no column is named, none is
-called like a relational or clock column (`from`, `time`, `actor` with
-`group`, ...; such a table raises `hypergraphs_bad_input` so its columns
-get declared), and every column is categorical. Each session is one
-hyperedge whose members are the states it contains, and a state's
-membership is a contact at its position, `1` to the session's length, on
-a `"step"` clock: the simple co-occurrence reading in which time is
-order.
+Sequence data may be supplied as a wide table with one row per session
+and one column per state position, a list of character vectors, or a
+`tna` or `netobject` model constructed from such data. A table is
+automatically recognised as sequence data when no column roles are
+specified, all columns are categorical, and the column names do not
+suggest relational or temporal data, such as `from`, `time`, or the
+combination of `actor` and `group`. Tables with such names require
+explicit column specification; otherwise, a `hypergraphs_bad_input`
+error is raised.
 
-In any shape a membership may carry its own time, as when a log has one
-row per attendance rather than one time per group. The hyperedge then
-spans from its first to its last membership, each membership is present
-on its own spell only, and a snapshot keeps the memberships present in
-its window: `mode = "cumulative"` at step `t` is what each session had
-shown by `t`, and `window = 3` at `t` is what it showed on steps `t` to
-`t + 2`. When every membership carries its hyperedge's time, as a
-tribunal or a citation block does, nothing changes.
+Each session forms a hyperedge containing the states observed in its
+sequence. Each state occurrence defines a contact membership at its
+corresponding position, from 1 to the length of the session. Time is
+therefore measured in `"step"` units and represents sequence order.
 
-Column names give no role: the columns of a table are named in the call,
-and a name you give must exist as written. Times may be numeric, `Date`,
-`POSIXct` or character date-time strings. Numeric times are kept as they
-are and reported in `"step"` units; calendar input is converted to
-elapsed time since the earliest time in the data, in a unit chosen for
-the span (`"days"` beyond three days) or given as `time_unit`, and the
-unit and origin are stored in the object and shown by
-[`print()`](https://rdrr.io/r/base/print.html). Every time you pass
-later – `at`, `start`, `end`, the observation bounds – may be a date for
-a calendar hypergraph or a number on that clock, and every `time` column
-in a result is on that clock.
+In all input formats, individual memberships may have their own temporal
+information. For example, an attendance log may record a different time
+for each participant rather than a single time for the entire group. In
+this case, the hyperedge spans the period from its earliest to its
+latest membership, while each membership is active only during its own
+interval or at its own contact time.
 
-`observation_start` and `observation_end` declare the study window when
-it is known independently of the log, with Dynet's meaning: they bound
-the snapshot times and the measurement grid, and an open-ended hyperedge
-is active through `observation_end`, but the stored memberships are
-never rewritten and
+Snapshots retain the memberships present within the specified temporal
+window, whatever the input shape. For sequence data, for example,
+`mode = "cumulative"` at step `t` includes all states observed in each
+session up to and including that step, and `window = 3` at step `t`
+includes states observed from `t` to `t + 2`. When every membership
+carries the time of its hyperedge, as in a tribunal or a citation block,
+the snapshots are the same as with hyperedge-level times.
+
+Column roles must be specified explicitly for relational data. Supplied
+column names must match the names in `data` exactly.
+
+Times may be supplied as numeric values, `Date` or `POSIXct` objects, or
+character strings representing dates or date-times. Numeric times are
+retained unchanged and expressed in `"step"` units. Calendar times are
+converted to elapsed time relative to the earliest time in the data. The
+unit is selected automatically according to the temporal span (`"days"`
+for spans exceeding three days), or specified through `time_unit`. Both
+the time unit and the origin are stored in the object and displayed by
+[`print()`](https://rdrr.io/r/base/print.html).
+
+Subsequent temporal arguments, including `at`, `start`, `end` and the
+observation bounds, may be specified as numeric values on the stored
+time scale or, for calendar-based hypergraphs, as dates. All `time`
+columns in returned results use the stored time scale.
+
+The observation window may be specified independently of the data using
+`observation_start` and `observation_end`. These bounds determine the
+range of snapshot times and the temporal measurement grid. Open-ended
+hyperedges remain active through `observation_end`. The observation
+bounds do not modify the stored memberships, and
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns the original spells. Without them the window is the span of the
-data.
+returns the original membership spells. By default, the observation
+window extends from the earliest to the latest time in the data.
 
-A membership with a missing or empty node, hyperedge or time, or a
-missing weight, is dropped with a `hypergraphs_dropped_rows` warning
-that counts the rows of `data` it came from; a missing `end` is an open
-end, not a missing value. Time strings that cannot be read raise
-`hypergraphs_unparsed_time`.
+Memberships with missing or empty node identifiers, hyperedge
+identifiers or times, or with missing weights, are omitted. A
+`hypergraphs_dropped_rows` warning reports the number of affected input
+rows. Missing `end` values are permitted and indicate open-ended
+intervals. Temporal strings that cannot be parsed raise a
+`hypergraphs_unparsed_time` error.
 
-Every other column that is constant within a hyperedge is kept as a
-hyperedge attribute in the edge metadata, where
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) can colour by
-it and where
-[`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
-finds the source a citation block belongs to. Columns that vary within a
-hyperedge, such as the seat an arbitrator held, are not attributes of
-the hyperedge and are left out.
+Additional columns whose values are constant within each hyperedge are
+retained as hyperedge attributes in the edge metadata. These attributes
+can be used to colour hyperedges in
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) or to identify
+the source of a citation block in
+[`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
+Columns whose values vary within a hyperedge are not retained.
 
 ## Usage
 
@@ -119,83 +141,91 @@ summary(object, ...)
 
 - data:
 
-  A data frame with one row per relation, or a sequence table (a wide
-  data frame of states, a list of character vectors, or a `tna` /
-  `netobject` model); see Details.
+  A data frame with one row per relation or membership, a wide sequence
+  table, a list of character vectors, or a `tna` or `netobject` model
+  constructed from sequence data.
 
 - from, to:
 
-  Column names of a pairwise edge list. Column names give no role, so a
-  relational table names either these two or `node` and `hyperedge`;
-  otherwise it raises `hypergraphs_bad_input`.
+  Column names identifying the endpoints of pairwise relations. Both
+  must be specified when supplying an edge list. Relational data require
+  either `from` and `to` or `node` and `hyperedge`; otherwise, a
+  `hypergraphs_bad_input` error is raised.
 
 - node, hyperedge:
 
-  Column names of membership data: the node, and the grouping whose
-  shared values bind nodes into one hyperedge. Name both.
+  Column names identifying nodes and their hyperedge memberships,
+  respectively. Nodes with the same hyperedge identifier belong to the
+  same hyperedge. Both arguments must be specified when supplying
+  membership data.
 
 - time:
 
-  Column with the instant of a contact hyperedge.
+  Column name identifying the occurrence time of a contact hyperedge.
 
 - start, end:
 
-  Columns with the interval on which a hyperedge is active. `start`
-  without an `end` column is read as a contact clock.
+  Column names identifying the beginning and end of an interval. If
+  `start` is specified without `end`, the data are treated as contact
+  data.
 
 - weight:
 
-  Optional membership-weight column.
+  Optional column name identifying membership weights.
 
 - nodes:
 
-  Optional node universe: a character vector of node names, or a data
-  frame whose first column holds the names and whose `start` column, if
-  present, gives the time each node enters (on the same clock as
-  `data`). Nodes that never appear in a hyperedge are then kept as
-  zero-degree nodes of every snapshot, and
+  Optional specification of the node universe, either as a character
+  vector of node names or as a data frame whose first column contains
+  the node names. An optional `start` column specifies each node's entry
+  time on the same time scale as `data`. Nodes that never belong to a
+  hyperedge are retained as zero-degree nodes in every snapshot.
   [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
-  counts a node from its own start. Every observed node must be in the
-  universe.
+  counts each node from its specified entry time. The node universe must
+  contain all nodes observed in `data`.
 
 - time_unit:
 
-  Unit for calendar times: `"auto"` (default), `"seconds"`, `"minutes"`,
-  `"hours"`, `"days"` or `"weeks"`. Numeric times are left alone and
-  reported as `"step"`.
+  Time unit for calendar-based data. One of `"auto"` (the default),
+  `"seconds"`, `"minutes"`, `"hours"`, `"days"` or `"weeks"`. Numeric
+  times are retained unchanged and expressed in `"step"` units.
 
 - observation_start, observation_end:
 
-  Optional bounds of the observation window, as numbers on the stored
-  clock or as dates for a calendar hypergraph. Either may be omitted;
-  the corresponding limit of the data is then used.
+  Optional lower and upper bounds of the observation window,
+  respectively. Supply numeric values on the stored time scale or dates
+  for calendar-based hypergraphs. If either bound is omitted, the
+  corresponding temporal limit of the data is used.
 
 - sparse:
 
-  Store every snapshot's incidence as a sparse `Matrix`? Default
-  `FALSE`.
+  Logical. If `TRUE`, the incidence matrix of each snapshot is stored as
+  a sparse `Matrix`. Defaults to `FALSE`.
 
 - separator:
 
-  Split the `node` column on this string, one row per member, before
-  building. Bibliographic exports ship a hyperedge's members as a single
-  delimited cell – EUR-Lex `citationcelex` and `eurovoc`, Scopus and Web
-  of Science reference and keyword fields – so `separator = ";"`
-  replaces the caller's own split, trim and drop-empties. Members empty
-  after trimming are dropped, and a row left with no member contributes
-  no hyperedge.
+  Optional string used to split values in the `node` column into
+  separate membership rows before constructing the hypergraph. This is
+  useful when multiple members are stored in a single delimited cell, as
+  in the `citationcelex` and `eurovoc` fields of EUR-Lex data or the
+  reference and keyword fields of Scopus and Web of Science exports. For
+  example, `separator = ";"` splits semicolon-delimited values. Leading
+  and trailing whitespace is removed from each member, and empty values
+  are discarded. Rows with no remaining members do not contribute a
+  hyperedge.
 
 - x:
 
-  A `net_temporal_hypergraph` (for `print`).
+  A `net_temporal_hypergraph` object (for
+  [`print()`](https://rdrr.io/r/base/print.html)).
 
 - n:
 
-  Number of membership rows to print. Default `10`.
+  Number of membership rows to display. Defaults to `10`.
 
 - ...:
 
-  Ignored.
+  Additional arguments. Ignored.
 
 - object:
 
@@ -203,28 +233,70 @@ summary(object, ...)
 
 ## Value
 
-A `net_temporal_hypergraph` holding the membership table (`node`,
-`edge`, `start`, `end`, `weight`), the edge metadata (`edge`, `start`,
-`end` and the hyperedge attributes), the node universe with entry times,
-the sorted event times, `format` (`"interval"` or `"contact"`),
-`time_unit`, `origin` and the `observation` bounds.
-`hg_get(x, what = "memberships" | "edges" | "nodes")` returns the three
-tables; [`summary()`](https://rdrr.io/r/base/summary.html) the one-row
-description.
+An object of class `net_temporal_hypergraph` containing:
 
-[`print()`](https://rdrr.io/r/base/print.html) returns `x` invisibly.
+- The membership table, with columns `node`, `edge`, `start`, `end` and
+  `weight`.
+
+- The hyperedge metadata, with columns `edge`, `start`, `end` and any
+  retained hyperedge attributes.
+
+- The node universe and node entry times.
+
+- The sorted event times.
+
+- The temporal `format`, either `"interval"` or `"contact"`.
+
+- The `time_unit` and temporal `origin`.
+
+- The `observation` bounds.
+
+Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+with `what = "memberships"`, `what = "edges"` or `what = "nodes"` to
+retrieve the corresponding table.
 [`summary()`](https://rdrr.io/r/base/summary.html) returns a one-row
-data.frame: `n_nodes`, `n_hyperedges`, `n_event_times`, `first_time`,
-`last_time`, `n_memberships`, `mean_edge_size`, `median_edge_size`
-(distinct members per hyperedge), `mean_duration` (`NA` for a contact
-log), `format` and `time_unit`.
+summary of the hypergraph.
 
-## References
+The [`print()`](https://rdrr.io/r/base/print.html) method returns `x`
+invisibly. The [`summary()`](https://rdrr.io/r/base/summary.html) method
+returns a one-row `data.frame` with the following columns:
 
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-*Philosophical Transactions of the Royal Society A*, 382(2270),
-20230141.
-[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
+- `n_nodes`:
+
+  Number of nodes.
+
+- `n_hyperedges`:
+
+  Number of hyperedges.
+
+- `n_event_times`:
+
+  Number of event times.
+
+- `first_time`, `last_time`:
+
+  First and last times.
+
+- `n_memberships`:
+
+  Number of memberships.
+
+- `mean_edge_size`, `median_edge_size`:
+
+  Mean and median numbers of distinct members per hyperedge.
+
+- `mean_duration`:
+
+  Mean duration, or `NA` for a contact log.
+
+- `format`:
+
+  Temporal hypergraph format.
+
+- `time_unit`:
+
+  Time unit of the hypergraph.
 
 ## Examples
 

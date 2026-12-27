@@ -1,8 +1,8 @@
-# Markov stability of the states of a transition network
+# Markov stability of transition network states
 
-Per-state persistence (self-transition probability), stationary
-probability, return time, sojourn time and mean first-passage times to
-and from the other states of a first-order Markov chain.
+Calculates the persistence (self-transition probability), stationary
+probability, return time, sojourn time, and mean first-passage times to
+and from other states for each state of a first-order Markov chain.
 
 ## Usage
 
@@ -24,66 +24,69 @@ hg_markov_stability(
 - data:
 
   A row-stochastic transition matrix, a network object (`netobject`,
-  `tna`, `cograph_network`, `netobject_group`) whose weights are the
-  transition matrix, or sequences in any form described in
+  `tna`, `cograph_network`, or `netobject_group`) whose weights
+  represent the transition matrix, or sequences in any form described in
   [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md),
-  from which the first-order transition probabilities are estimated.
+  from which first-order transition probabilities are estimated.
 
 - normalize:
 
-  Logical. Normalise the rows to sum to one. Default `TRUE`.
+  Logical. Whether to normalize the rows of the transition matrix to sum
+  to one. Defaults to `TRUE`.
 
 - action:
 
-  For a long event table, name the column of observed states. Leave the
-  column arguments `NULL` for wide tables, lists or models.
+  Name of the column containing the observed states in a long event
+  table. Leave the column arguments at `NULL` when supplying a wide data
+  frame, a list, or a model object.
 
 - actor:
 
-  Column name or names identifying an actor. With `NULL`, events are
-  pooled across actors.
+  Column name or names identifying actors. If `NULL`, the default,
+  events are pooled across actors.
 
 - time:
 
-  Column of timestamps, Unix times or positions. The default `NULL`
-  keeps row order.
+  Name of the column containing timestamps, Unix times, or positions. If
+  `NULL`, the default, the original row order is used.
 
 - session:
 
-  Column name or names that separate sessions within each actor. The
-  default `NULL` uses no session identifier.
+  Column name or names identifying sessions within each actor. If
+  `NULL`, the default, no session identifier is used.
 
 - time_threshold:
 
-  Start a sequence when a time gap exceeds this many seconds. The
-  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+  Maximum time gap, in seconds, between consecutive events in a
+  sequence. A longer gap starts a new sequence. Defaults to `900` (15
+  minutes). Set to `FALSE` to disable splitting by time gaps.
 
 - timezone:
 
-  Time zone for timestamps that lack one. The default is `"UTC"`.
+  Time zone to use for timestamps without time zone information.
+  Defaults to `"UTC"`.
 
 ## Value
 
-A `net_markov_stability` object (a `net_markov_stability_group` for a
-`netobject_group`, one analysis per group). Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-one row per state (`what = "states"`, the default), the mean
-first-passage times (`"passage_time"`) or the stationary distribution
-(`"stationary"`); for a group, the same tables stacked with a `group`
-column first.
+A `net_markov_stability` object. For a `netobject_group`, returns a
+`net_markov_stability_group` object containing a separate analysis for
+each group. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract the results: `what = "states"` (the default) returns one row
+per state, `"passage_time"` returns the mean first-passage times, and
+`"stationary"` returns the stationary distribution. For grouped results,
+the corresponding tables are combined with `group` as the first column.
 
 ## Conditions
 
-The quantities are defined only for an irreducible chain, one in which
-every state can reach every other. A chain that is not irreducible (a
-transient or absorbing state, or several closed classes, as a pruned
-higher-order network can have) raises `hypergraphs_not_ergodic`, a
-`hypergraphs_bad_input`, naming those states (and, for a
-`netobject_group`, the group).
-
-## References
-
-Kemeny, J. G., & Snell, J. L. (1976). *Finite Markov Chains*. Springer.
+The calculations require an irreducible Markov chain, meaning that every
+state must be reachable from every other state. A reducible chain may
+contain transient states, absorbing states that cannot reach other
+states, or multiple closed communicating classes, as can occur in pruned
+higher-order networks. In these cases, an error of class
+`hypergraphs_not_ergodic`, a subclass of `hypergraphs_bad_input`, is
+raised. The error identifies the affected states and, for a
+`netobject_group`, the affected group.
 
 ## See also
 

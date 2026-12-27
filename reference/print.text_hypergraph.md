@@ -19,7 +19,7 @@ print(x, n = 10L, ...)
 
 - n:
 
-  Number of rows of the default table to print. Default `10`.
+  Number of rows to print from the default table. Defaults to `10`.
 
 - ...:
 

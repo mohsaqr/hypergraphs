@@ -5,10 +5,9 @@ The table returned by
 and
 [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
 with `what = "distribution"`: one row per distinct observed value with
-its count, proportion and complementary cumulative share, the CCDF that
-the descriptive figures of Coupette et al. (2024) draw on a logarithmic
-axis. A grouping column (`time`, `s`) present in the table gives one
-curve per group.
+its count, proportion and complementary cumulative share (the CCDF),
+which the plot draws on a logarithmic axis. A grouping column (`time`,
+`s`) present in the table gives one curve per group.
 
 ## Usage
 

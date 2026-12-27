@@ -1,11 +1,9 @@
-# Extract one snapshot from a temporal hypergraph
+# Extract a snapshot of a temporal hypergraph
 
-A snapshot is a static `net_hg` holding the hyperedges a window
-measures. `mode = "active"` follows the format: an interval hyperedge is
-active on its closed interval, a contact hyperedge at its instant.
-`mode = "cumulative"` keeps every hyperedge begun by the end of the
-window, the growing view of a contact log; with `at` unset it is the
-static aggregate of everything observed.
+A snapshot is a static `net_hg` containing the hyperedges selected
+within a given time window. With `mode = "active"`, interval hyperedges
+are active throughout their closed intervals, and contact hyperedges are
+active at their event times.
 
 ## Usage
 
@@ -23,34 +21,45 @@ hg_snapshot(
 
 - x:
 
-  A
+  A temporal hypergraph created by
   [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 - at:
 
-  One time value, as a number on the hypergraph's clock or a date for a
-  calendar hypergraph. `NULL` (default) is the end of observation.
+  A single time value, given as a number on the hypergraph's time scale
+  or as a date for a calendar hypergraph. The default, `NULL`,
+  corresponds to the end of the observation period.
 
 - window:
 
-  How much time the snapshot covers, in the hypergraph's time unit: `0`
-  (default) evaluates the instant `at`; a positive width covers
-  `[at, at + window)`; `"all"` covers the whole observation period.
+  Width of the time window, expressed in the hypergraph's time unit. The
+  default, `0`, selects the instant `at`. A positive width defines the
+  half-open interval `[at, at + window)`. Use `"all"` to cover the
+  entire observation period.
 
 - mode:
 
-  `"active"` (default) or `"cumulative"`, see Description.
+  Character string specifying which hyperedges to include: `"active"`
+  (default) or `"cumulative"`. See Description.
 
 - multiedges:
 
-  Keep distinct edge identities with identical member sets? `TRUE`
-  matches a multi-hypergraph; `FALSE` collapses them to one edge and
-  records their counts in `edge_multiplicity`.
+  Logical. If `TRUE`, retain distinct hyperedges with identical member
+  sets, as in a multi-hypergraph. If `FALSE`, collapse them into a
+  single hyperedge and record their multiplicity in `edge_multiplicity`.
 
 ## Value
 
-A static `net_hg` usable by every hypergraphs hypergraph verb; its
-`params` record `at`, `window`, `temporal_mode` and the clock.
+A static `net_hg` object compatible with all hypergraph operations in
+the hypergraphs package. Its `params` component records `at`, `window`,
+`temporal_mode`, and the hypergraph's time scale.
+
+## Details
+
+With `mode = "cumulative"`, the snapshot includes all hyperedges that
+have started by the end of the window, providing a growing view of a
+contact log. If `at` is not specified, the result is a static aggregate
+of the entire observed hypergraph.
 
 ## Examples
 

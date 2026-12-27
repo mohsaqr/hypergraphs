@@ -209,9 +209,12 @@ repeats_swap <- hg_null_test(argentina_all,
                              statistic = c("repeated_pairs", "repeated_edges"),
                              method = "swap", n = 999, seed = 1)
 repeats_swap
-#>        statistic observed null_mean null_lo null_hi        z p_value   n method
-#> 1 repeated_pairs       14 2.7977978       0       9 5.083060   0.001 999   swap
-#> 2 repeated_edges        3 0.1251251       0       2 5.554392   0.016 999   swap
+#>        statistic observed  null_mean null_lo null_hi         z p_value   n
+#> 1 repeated_pairs       14 2.58358358       0       6  7.816829   0.001 999
+#> 2 repeated_edges        3 0.01101101       0       0 28.628429   0.001 999
+#>   method
+#> 1   swap
+#> 2   swap
 repeats_assignment <- hg_null_test(argentina_all,
                                    statistic = c("repeated_pairs", "repeated_edges"),
                                    method = "assignment", n = 999, seed = 1)
@@ -235,28 +238,34 @@ repeats_icsid <- hg_null_test(icsid_all,
                               statistic = c("repeated_pairs", "repeated_edges"),
                               method = "swap", n = 999, seed = 1)
 repeats_icsid
-#>        statistic observed null_mean null_lo null_hi        z p_value   n method
-#> 1 repeated_pairs      357  337.2873     318     358 1.429588   0.098 999   swap
-#> 2 repeated_edges       20   16.0991      12      20 1.539079   0.166 999   swap
+#>        statistic observed   null_mean null_lo null_hi        z p_value   n
+#> 1 repeated_pairs      357 235.8768769     216     259 10.98105   0.001 999
+#> 2 repeated_edges       20   0.8448448       0       3 21.68183   0.001 999
+#>   method
+#> 1   swap
+#> 2   swap
 repeats_other <- hg_null_test(others_all,
                               statistic = c("repeated_pairs", "repeated_edges"),
                               method = "swap", n = 999, seed = 1)
 repeats_other
-#>        statistic observed null_mean null_lo null_hi        z p_value   n method
-#> 1 repeated_pairs      330 301.59459     281  326.05 2.006010   0.001 999   swap
-#> 2 repeated_edges       17  11.51552       9   17.00 2.634404   0.032 999   swap
+#>        statistic observed   null_mean null_lo null_hi        z p_value   n
+#> 1 repeated_pairs      330 220.2262262     200     240 10.58309   0.001 999
+#> 2 repeated_edges       17   0.7757758       0       3 18.59461   0.001 999
+#>   method
+#> 1   swap
+#> 2   swap
 ```
 
 For Argentina cases, the additional pair count is 14, with a central 95%
-swap-null interval from 0 to 9 and a standardised deviation of 5.1. The
-additional panel count is 3, with interval 0 to 2, z-score 5.6, and
-p-value 0.016.
+swap-null interval from 0 to 6 and a standardised deviation of 7.8. The
+additional panel count is 3, with interval 0 to 0, z-score 28.6, and
+p-value 0.001.
 
 Under the assignment model, the z-scores are 5.8 for pairs and 16.1 for
 panels. For all ICSID tribunals, the corresponding swap-model z-scores
-are 1.4 and 1.5. After excluding Argentina, p-values are 0.00 and 0.03.
-Interpret these results conditional on each subset’s margins and the
-chosen randomisation. A change in statistical significance across
+are 11.0 and 21.7. After excluding Argentina, p-values are 0.00 and
+0.00. Interpret these results conditional on each subset’s margins and
+the chosen randomisation. A change in statistical significance across
 subsets does not itself establish a significant difference between them.
 
 ## Motifs
@@ -652,7 +661,7 @@ for those differences.
 | share of seats held by the ten busiest arbitrators | 31% | 20% |
 | share of tribunals that repeat a panel | 6% | 2% |
 | degree assortativity | 0.25 | 0.15 |
-| repeated panels, z against the swap null | 5.6 | 2.6 |
+| repeated panels, z against the swap null | 28.6 | 18.6 |
 
 ## References
 

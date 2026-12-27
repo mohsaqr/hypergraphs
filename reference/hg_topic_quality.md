@@ -1,10 +1,11 @@
 # Topic coherence and exclusivity
 
-Scores the top words of each topic on two axes, with the published
-definitions that topic-model software reports, so hypergraph topics and
-topics from another model (LDA, STM) can be compared on the same corpus.
-The corpus is the document hypergraph: its documents are the reference
-collection and a word's documents are the documents it occurs in.
+Measures the coherence and exclusivity of the top words in each topic.
+The measures allow topics derived from a document hypergraph to be
+compared with topics from other models, such as LDA or STM, using the
+same definitions and reference corpus. The documents in the hypergraph
+form the reference corpus, and word occurrences are determined from
+these documents.
 
 ## Usage
 
@@ -30,64 +31,76 @@ plot(x, ...)
 
 - hg:
 
-  The document hypergraph the topics describe: a bag-of-words
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  with documents as nodes (the default construction).
+  A bag-of-words document hypergraph constructed with
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+  using documents as nodes (the default).
 
 - clusters:
 
-  The tidy table returned by
-  [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-  (columns `node`, `cluster`), or a named vector of cluster labels.
-  `NULL` when only `words` are scored.
+  A data frame returned by
+  [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md),
+  with columns `node` and `cluster`, or a named vector of cluster
+  labels. Set to `NULL` when scoring only supplied topic words.
 
 - words:
 
-  `NULL` (default); a data.frame of topic words with columns `word` and
-  `topic` (or `cluster`, so
-  [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
-  output is passed as it is) and optionally `rank` (the order within a
-  topic; row order otherwise); or a character matrix with one column per
-  topic and rows in rank order, as `topicmodels::terms()` returns it
-  (column names are the topic labels). Every word must be in the
-  vocabulary of `hg`. With `clusters` too, every topic must be a cluster
-  label.
+  Topic words supplied in one of two formats:
+
+  - A data frame with columns `word` and `topic` (or `cluster`, allowing
+    the output of
+    [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
+    to be used directly). An optional `rank` column specifies the order
+    of words within each topic. Otherwise, row order is used.
+
+  - A character matrix with one column per topic and words in rank order
+    within each column, as returned by `topicmodels::terms()`. Column
+    names specify the topic labels.
+
+  All supplied words must occur in the vocabulary of `hg`. If `clusters`
+  is also supplied, every topic label must be a cluster label. The
+  default is `NULL`.
 
 - n:
 
-  Top words per topic to score (default `10`).
+  Number of top words to score per topic. Defaults to `10`.
 
 - min_docs:
 
-  Support floor: with `clusters` and no `words`, keep only words found
-  in at least this many of the cluster's documents (default `1`).
+  Minimum number of documents in a cluster in which a word must occur to
+  be eligible for selection. Used only when `clusters` is supplied and
+  `words` is not. Defaults to `1`.
 
 - coherence:
 
-  `"umass"` (default), `"npmi"` or `"npmi_cluster"`; see Details.
+  Coherence measure: `"umass"` (default), `"npmi"`, or `"npmi_cluster"`.
+  See Details.
 
 - exclusivity:
 
-  `"frex"` (default), `"share"` or `"none"`; see Details.
+  Exclusivity measure: `"frex"` (default), `"share"`, or `"none"`. See
+  Details.
 
 - sort_by:
 
-  How a cluster's top words are chosen when `words` is not given:
-  `"probability"` (default) or `"share"`; see Details.
+  Ranking criterion for selecting the top words of a cluster when
+  `words` is not supplied: `"probability"` (default) or `"share"`. See
+  Details.
 
 - frexw:
 
-  Weight on exclusivity in FREX, in (0, 1) (default `0.7`, as in `stm`).
+  Weight assigned to exclusivity in the FREX calculation. Must be
+  strictly between zero and one. Defaults to `0.7`, as in `stm`.
 
 - topics:
 
   A mixed-membership topic model of `hg` fitted by
   [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md).
-  Its topics are scored on their most probable words, and FREX is
-  computed from its word distributions \\P(w \mid z)\\, as `stm`
-  computes it from an STM's. `size` is then the topic's expected number
-  of documents (its summed shares). Give `topics` instead of `clusters`
-  and `words`.
+  Each topic is scored using its most probable words. FREX is calculated
+  from the model's topic-specific word distributions, \\P(w \mid z)\\,
+  in the same way as for an STM fitted with `stm`. The returned topic
+  size is the expected number of documents in the topic, calculated as
+  the sum of its document-level topic proportions. Supply `topics`
+  instead of `clusters` and `words`.
 
 - x:
 
@@ -99,105 +112,136 @@ plot(x, ...)
 
 ## Value
 
-A base `data.frame` of class `hypergraphs_topic_quality`, one row per
-topic (cluster labels in natural order, or topics of `words` in natural
-order): `topic`, `size` (the cluster's documents; `NA` without
-`clusters`), `n_words` (top words scored), `coherence`, `exclusivity`
-(`NA` for fewer than two words, or `exclusivity = "none"`),
-`coherence_type` and `exclusivity_type`.
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots
-exclusivity against coherence with one labelled point per topic. Raises
-`hypergraphs_bad_input` for unknown node names, a malformed `words`
-table, words outside the vocabulary, topics of `words` that are not
-cluster labels, a measure that needs `clusters` without them, or a
-hypergraph whose nodes are not documents.
+A base `data.frame` of class `hypergraphs_topic_quality`, with one row
+per topic and the following columns:
+
+- `topic`: topic label. Cluster labels and supplied topic labels are
+  returned in natural order.
+
+- `size`: number of documents in the cluster, or expected number of
+  documents when `topics` is supplied. `NA` when scoring only supplied
+  topic words.
+
+- `n_words`: number of top words scored.
+
+- `coherence`: coherence score, or `NA` if fewer than two words are
+  scored.
+
+- `exclusivity`: exclusivity score, or `NA` if no word is scored or
+  `exclusivity = "none"`.
+
+- `coherence_type`: coherence measure used.
+
+- `exclusivity_type`: exclusivity measure used.
+
+The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
+plots exclusivity against coherence, with one labelled point per topic.
+
+Raises an error of class `hypergraphs_bad_input` if node names are
+unknown, `words` is malformed, supplied words are outside the hypergraph
+vocabulary, supplied topic labels do not match cluster labels when both
+`words` and `clusters` are given, a measure requiring `clusters` is
+selected without supplying them, or the hypergraph nodes are not
+documents.
 
 ## Details
 
-**Topics.** A topic is either a cluster of documents (`clusters`, from
+**Topic representation**
+
+Topics can be supplied as clusters of documents (`clusters`), ranked
+lists of words (`words`), or both. Document clusters can be obtained
+from
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-or any labelling) or a list of words (`words`, e.g. the top terms of a
-fitted LDA or STM model), or both. For a cluster, the word distribution
-is the plug-in estimate \\\beta\_{kw} = c\_{kw} / \sum_v c\_{kv}\\,
-where \\c\_{kw}\\ is the token count of word \\w\\ in the cluster's
-documents, over the words that occur in some clustered document; its top
-words are the `n` most probable (`sort_by = "probability"`, ties in
-vocabulary order, as `stm` ranks \\\beta\\) or the `n` with the largest
-share of their corpus count in the cluster (`sort_by = "share"`, the
-ranking of
-[`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
-with `sort_by = "share"`), keeping words found in at least `min_docs` of
-the cluster's documents. Given `words`, those words are scored in their
-given order.
+or supplied independently. Alternatively, topics can be supplied as a
+mixed-membership model fitted by
+[`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md).
 
-**Coherence** (`coherence =`), with \\D(v)\\ the number of documents
-containing \\v\\, \\D(v, u)\\ the number containing both, \\N\\ the
-number of documents and \\v_1, \dots, v_M\\ the top words in rank order:
+For a document cluster, the word probability distribution is estimated
+as \\\beta\_{kw} = c\_{kw} / \sum_v c\_{kv}\\, where \\c\_{kw}\\ is the
+token count of word \\w\\ in cluster \\k\\. The vocabulary consists of
+words occurring in at least one clustered document.
 
-- `"umass"` (default): the UMass coherence of Mimno et al. (2011),
-  \\\sum\_{m=2}^{M} \sum\_{l=1}^{m-1} \log\\(D(v_m, v_l) + \epsilon) /
-  (D(v_l) + \epsilon)\\\\, a sum over the \\M(M-1)/2\\ pairs that
-  conditions on the higher-ranked word, counted on the whole corpus,
-  with \\\epsilon = 0.01\\ in numerator and denominator as in
-  `stm::semanticCoherence()` (Roberts et al. 2019); Mimno et al. add 1
-  to the numerator only. At most 0; closer to 0 is more coherent.
+The top `n` words of each cluster are selected by either:
 
-- `"npmi"`: the mean normalised pointwise mutual information over the
-  word pairs (Bouma 2009; the topic-coherence measure of Lau et al.
-  2014), with document co-occurrence probabilities \\p(v) = D(v)/N\\ and
-  \\p(v, u) = D(v, u)/N\\ on the whole corpus: \\\log\\p(v,u) /
-  (p(v)p(u))\\ / -\log p(v,u)\\; -1 for a pair that never co-occurs (the
-  limit), 1 for a pair present in every document.
+- `"probability"` (default): decreasing word probability
+  \\\beta\_{kw}\\, with ties resolved in vocabulary order. This is the
+  ranking used by `stm`.
 
-- `"npmi_cluster"`: the same NPMI counted only on the cluster's own
-  documents (the definition this verb used before 0.6.0; needs
-  `clusters`). It rewards words that co-occur inside the topic whatever
-  they do elsewhere, so it is not comparable with published values.
+- `"share"`: decreasing proportion of each word's corpus count that
+  occurs in the cluster, as in
+  [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
+  with `sort_by = "share"`.
 
-**Exclusivity** (`exclusivity =`), which needs the cluster word
-distributions and so `clusters`:
+Only words occurring in at least `min_docs` documents of the cluster are
+eligible for selection. When `words` is supplied, the words are scored
+in the supplied rank order.
 
-- `"frex"` (default): the sum over the top words of FREX (Bischof &
-  Airoldi 2012), the weighted harmonic mean of a word's rank in the
-  topic's distribution and its rank in exclusivity \\\beta\_{kw} /
-  \sum_j \beta\_{jw}\\, both as empirical CDFs over the vocabulary: \\1
-  / (w / \mathrm{ex} + (1 - w) / \mathrm{fr})\\ with weight `frexw` on
-  exclusivity, exactly as `stm::exclusivity()` computes it. Between 0
-  and `n`; larger is more exclusive.
+**Coherence**
 
-- `"share"`: the mean over the top words of the share of the word's
-  corpus count that falls in the cluster, \\c\_{kw} / \sum_j c\_{jw}\\
-  (the definition used before 0.6.0); 1 when the cluster owns its words.
+Coherence measures the tendency of a topic's top words to occur together
+in documents. Let \\D(v)\\ be the number of documents containing word
+\\v\\, \\D(v,u)\\ the number containing both words, \\N\\ the total
+number of documents, and \\v_1, \dots, v_M\\ the top words in rank
+order.
 
-- `"none"`: no exclusivity (`NA`); the choice when only `words` are
-  given.
+The available coherence measures are:
 
-The measures before 0.6.0 are
-`coherence = "npmi_cluster", exclusivity = "share", sort_by = "share"`.
+- `"umass"` (default): UMass coherence, calculated as \\\sum\_{m=2}^{M}
+  \sum\_{l=1}^{m-1} \log\\(D(v_m, v_l) + \epsilon) / (D(v_l) +
+  \epsilon)\\\\. The sum is taken over all \\M(M-1)/2\\ word pairs,
+  conditioning on the higher-ranked word in each pair. Document counts
+  are calculated over the entire corpus. The smoothing constant
+  \\\epsilon = 0.01\\ is added to both the numerator and denominator,
+  matching `stm::semanticCoherence()`. The original UMass definition
+  instead adds 1 to the numerator only. Values are non-positive, with
+  values closer to zero indicating greater coherence.
 
-## References
+- `"npmi"`: mean normalised pointwise mutual information (NPMI) over all
+  word pairs. For a pair of words, NPMI is calculated as \\\log\\p(v,u)
+  / (p(v)p(u))\\ / -\log p(v,u)\\, where \\p(v) = D(v)/N\\ and \\p(v,u)
+  = D(v,u)/N\\ are document occurrence and co-occurrence probabilities
+  estimated over the entire corpus. A pair that never co-occurs is
+  assigned the limiting value of -1, and a pair occurring in every
+  document is assigned 1.
 
-Mimno, D., Wallach, H. M., Talley, E., Leenders, M., & McCallum, A.
-(2011). Optimizing semantic coherence in topic models. *Proceedings of
-the 2011 Conference on Empirical Methods in Natural Language Processing
-(EMNLP)*, 262–272. <https://aclanthology.org/D11-1024/>
+- `"npmi_cluster"`: NPMI calculated using only the documents belonging
+  to the cluster. Requires `clusters`. This measure rewards
+  co-occurrence within a cluster regardless of word occurrences
+  elsewhere in the corpus. It was the coherence measure used before
+  version 0.6.0 and is not comparable with published NPMI values, which
+  are computed over the whole corpus.
 
-Bouma, G. (2009). Normalized (pointwise) mutual information in
-collocation extraction. *Proceedings of GSCL*, 31–40.
+**Exclusivity**
 
-Lau, J. H., Newman, D., & Baldwin, T. (2014). Machine reading tea
-leaves: Automatically evaluating topic coherence and topic model
-quality. *Proceedings of the 14th Conference of the European Chapter of
-the Association for Computational Linguistics (EACL)*, 530–539.
-[doi:10.3115/v1/E14-1056](https://doi.org/10.3115/v1/E14-1056)
+Exclusivity measures how strongly a topic's top words are associated
+with that topic relative to other topics. Its calculation requires topic
+word distributions, and therefore `clusters`.
 
-Bischof, J. M., & Airoldi, E. M. (2012). Summarizing topical content
-with word frequency and exclusivity. *Proceedings of the 29th
-International Conference on Machine Learning (ICML)*. arXiv:1206.4631.
+The available exclusivity measures are:
 
-Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-for structural topic models. *Journal of Statistical Software*, 91(2),
-1–40. [doi:10.18637/jss.v091.i02](https://doi.org/10.18637/jss.v091.i02)
+- `"frex"` (default): the sum of FREX scores over the top words. FREX
+  combines a word's frequency and exclusivity ranks using a weighted
+  harmonic mean. The frequency rank is based on \\\beta\_{kw}\\ and the
+  exclusivity rank on \\\beta\_{kw} / \sum_j \beta\_{jw}\\. Both ranks
+  are calculated as empirical cumulative distribution functions over the
+  vocabulary. The FREX score is \\1 / (w / \mathrm{ex} + (1 - w) /
+  \mathrm{fr})\\, where \\w\\ is the weight on exclusivity, specified by
+  `frexw`. The calculation matches that used by `stm::exclusivity()`.
+  Topic-level scores range from zero to `n`, with larger values
+  indicating greater exclusivity.
+
+- `"share"`: the mean proportion of each top word's corpus count
+  occurring in the cluster, calculated as \\c\_{kw} / \sum_j c\_{jw}\\.
+  A value of 1 indicates that all occurrences of the top words belong to
+  the cluster. This was the exclusivity measure used before version
+  0.6.0.
+
+- `"none"`: does not calculate exclusivity and returns `NA`. Use this
+  option when supplying `words` without `clusters`.
+
+To reproduce the measures used before version 0.6.0, specify
+`coherence = "npmi_cluster"`, `exclusivity = "share"`, and
+`sort_by = "share"`.
 
 ## Examples
 

@@ -1,39 +1,39 @@
 # Plot memory-network communities
 
+Visualize communities at the level of physical states or memory nodes
+using one of three plot types:
+
 - `type = "physical"` (default):
 
-  every community as a pebble around the states it holds, through
-  [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)
-  on the community hypergraph. A state shared by several communities
-  lies inside each of their pebbles. Every state is a circle whose area
-  follows its flow, with a triangle pointing at the state the walk most
-  often moves to next, and every community has a title box with its
-  flow.
+  Plots the community hypergraph using
+  [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md).
+  Each community is represented by a pebble enclosing its physical
+  states. States belonging to multiple communities appear within each
+  corresponding pebble. Circles represent physical states, with areas
+  proportional to their flow. Each circle has a triangle pointing
+  towards the most likely next state. Community title boxes display the
+  community flow.
 
 - `type = "network"`:
 
-  the network of states as a transition network analysis plot through
-  [`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html):
-  every arrow is a transition with its probability (transitions below
-  0.05 hidden), every state a circle whose area follows its flow,
-  coloured (Okabe-Ito) by the community that holds most of its flow, and
-  every community a blob around its states, so a shared state lies in
-  two blobs.
+  Plots the physical-state transition network using
+  [`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html).
+  Directed edges represent transitions and are labelled with their
+  probabilities. By default, transitions with probabilities below 0.05
+  are omitted. Circle areas are proportional to state flow, and colours
+  from the Okabe-Ito palette identify the community containing the
+  largest share of each state's flow. Coloured regions enclose the
+  states of each community, with overlapping regions indicating shared
+  states.
 
 - `type = "states"`:
 
-  the network of memory nodes plotted in the same way, laid out by the
-  walk's transitions between them so that the nodes of a community sit
-  together. Memory nodes with no flow are left out unless
-  `show_zero_flow = TRUE`, and the title says how many. With more than
-  20 nodes the probabilities are not printed on the arrows.
-
-Memory nodes with no flow (reached only by random jumps, see
-[`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md))
-carry no flow of their states and are never plotted in the physical
-view. The tables returned by
-[`hg_get.hypergraphs_memory_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_communities.md)
-are unaffected.
+  Plots the memory-node transition network in the same manner. The
+  layout is based on transitions between memory nodes, placing nodes
+  from the same community close together. Memory nodes with zero flow
+  are omitted unless `show_zero_flow = TRUE`, and the plot title reports
+  the number omitted. Edge probability labels are suppressed when the
+  network contains more than 20 nodes.
 
 ## Usage
 
@@ -50,82 +50,88 @@ plot(x, type = c("physical", "network", "states"), show_zero_flow = FALSE, ...)
 
 - type:
 
-  `"physical"` (default), `"network"` or `"states"`.
+  Character string specifying the plot type: `"physical"` (default),
+  `"network"`, or `"states"`.
 
 - show_zero_flow:
 
-  Draw the memory nodes with no flow in the `type = "states"` view?
-  Default `FALSE`.
+  Logical. If `TRUE`, include memory nodes with zero flow when
+  `type = "states"`. Defaults to `FALSE`.
 
 - ...:
 
-  Named drawing options override the defaults for the chosen view.
+  Named graphical arguments used to override the defaults for the
+  selected plot type.
 
-  **Physical states from
-  [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)**
+  **Physical view
+  ([`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md))**
 
   `layout`
 
-  :   Use `"bipartite"` (default), `"circle"`, `"spring"` or `"fan"`.
+  :   Layout algorithm: `"bipartite"` (default), `"circle"`, `"spring"`,
+      or `"fan"`.
 
   `seed`
 
-  :   Integer seed for the layout (default `1`).
+  :   Integer random seed for the layout. Defaults to `1`.
 
   `label_size`
 
-  :   Node label size in millimetres. `NULL` chooses the size
+  :   Node label size in millimetres. Use `NULL` to select the size
       automatically.
 
   `arrow_style`
 
-  :   Draw the next-state triangle inside (`"inside"`, default) or
-      outside (`"outside"`) the node.
+  :   Position of the next-state triangle relative to the node:
+      `"inside"` (default) or `"outside"`.
 
   `legend_title`
 
-  :   Title for the colour key (default `"Community"`).
+  :   Title of the colour legend. Defaults to `"Community"`.
 
-  **Network and state views from
-  [`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html)**
+  **Network and memory-node views
+  ([`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html))**
 
   `layout`
 
-  :   Replace the computed positions with a
+  :   A
       [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
-      layout.
+      layout to use instead of the computed node positions.
 
   `threshold`
 
-  :   Minimum edge weight to display (default `0.05`).
+  :   Minimum edge weight to display. Defaults to `0.05`.
 
   `edge_label_style`
 
-  :   Show estimates (`"estimate"`) or omit edge labels (`"none"`).
+  :   Specify `"estimate"` to label edges with transition probabilities
+      or `"none"` to omit edge labels.
 
   `blob_alpha`
 
-  :   Opacity of the coloured community regions (default `0.15`).
+  :   Opacity of the coloured community regions. Defaults to `0.15`.
 
 ## Value
 
-For `"physical"`, a ggplot object (print it to draw). For `"network"`
-and `"states"`, `x`, invisibly (cograph plots with base graphics).
+For `type = "physical"`, a ggplot object that can be printed to display
+the plot. For `type = "network"` and `type = "states"`, the object `x`,
+invisibly. These two views are drawn using base graphics through
+cograph.
+
+## Details
+
+Memory nodes with zero flow are reached only through random jumps (see
+[`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)).
+They do not contribute to the flow of their physical states and are
+never shown in the physical view. Their omission from plots does not
+affect the tables returned by
+[`hg_get.hypergraphs_memory_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_communities.md).
 
 ## Conditions
 
-`hypergraphs_bad_input` from
+A `hypergraphs_bad_input` condition is raised by
 [`plot.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/plot.net_hg.md)
-for arguments passed through `...` that it rejects.
-
-## References
-
-Saqr, M., López-Pernas, S., Törmänen, T., Kaliisa, R., Misiejuk, K., &
-Tikka, S. (2025). Transition network analysis: A novel framework for
-modeling, visualizing, and identifying the temporal patterns of learners
-and learning processes. *Proceedings of the 15th International Learning
-Analytics and Knowledge Conference (LAK '25)*, 351-361.
-[doi:10.1145/3706468.3706513](https://doi.org/10.1145/3706468.3706513)
+if it rejects an argument supplied through `...`.
 
 ## Examples
 

@@ -1,6 +1,6 @@
-# Tables of a q-analysis
+# Extract tables from a q-analysis
 
-Tables of a q-analysis
+Extract tables from a q-analysis
 
 ## Usage
 
@@ -13,27 +13,30 @@ hg_get(x, what = c("q_levels", "nodes"), ..., top = NULL)
 
 - x:
 
-  A `q_analysis` object from
+  A `q_analysis` object returned by
   [`hg_qanalysis()`](https://pak.dynasite.org/hypergraphs/reference/hg_qanalysis.md).
 
 - what:
 
-  `"q_levels"` (default) for the number of q-connected components at
-  each level, or `"nodes"` for each node's highest q-level.
+  Character string specifying the table to return: `"q_levels"`
+  (default) for the number of q-connected components at each q-level, or
+  `"nodes"` for the highest q-level associated with each node.
 
 - ...:
 
-  Not used; an unknown argument is refused with `hypergraphs_bad_input`.
+  Unused. Unrecognized arguments raise an error of class
+  `hypergraphs_bad_input`.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows. Default `NULL`
-  returns every row.
+  Integer or `NULL`. Maximum number of rows to return. Defaults to
+  `NULL`, which returns all rows.
 
 ## Value
 
-A data.frame. For `what = "q_levels"`, one row per level: `q`,
-`components`. For `what = "nodes"`, one row per node: `node`, `max_q`.
+A data frame. For `what = "q_levels"`, returns one row per q-level, with
+columns `q` and `components`. For `what = "nodes"`, returns one row per
+node, with columns `node` and `max_q`.
 
 ## Examples
 

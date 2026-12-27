@@ -496,9 +496,9 @@ step_null <- hg_null_test(steps, statistic = c("avg_jaccard",
                                                "repeated_edges"),
                           n = 99, seed = 2026)
 step_null
-#>        statistic     observed    null_mean      null_lo      null_hi         z
-#> 1    avg_jaccard    0.7517189    0.7070916    0.7065789    0.7077256 152.21505
-#> 2 repeated_edges 7313.0000000 7155.6666667 7146.4500000 7166.0000000  28.36078
+#>        statistic     observed    null_mean      null_lo      null_hi        z
+#> 1    avg_jaccard    0.7517189    0.7070242    0.7065659    0.7075781 179.6288
+#> 2 repeated_edges 7313.0000000 7156.3838384 7146.4500000 7166.5500000  30.0421
 #>   p_value  n method
 #> 1    0.01 99   swap
 #> 2    0.01 99   swap
@@ -633,41 +633,59 @@ plot(group_sets, group = "low", layout = "fan", linetype_by = "count")
 
 ## Communities of states
 
-Infomap groups the nodes of a network into communities that a random
-walk tends to stay within (Rosvall and Bergstrom 2008). Here it runs on
-the pairwise network of the hypergraph, and the result is the medoid
-partition of ten runs. This section uses the optional `igraph` package.
+A community is a set of nodes that share more hyperedges with each other
+than with the other nodes. Iteratively reweighted modularity
+maximisation finds communities from the hyperedges themselves (Kumar et
+al. 2020). It gives more weight to a hyperedge whose nodes fall in one
+community and less to a hyperedge split between communities, and repeats
+until the weights settle. The result is the medoid partition of ten
+runs. This section uses the optional `igraph` package.
 
 ``` r
 
-state_communities <- hg_communities(steps, n_runs = 10)
+state_communities <- hg_communities(steps, type = "irmm", n_runs = 10)
 state_communities
-#> Hypergraph Infomap communities: 11 nodes, 1 communities (the medoid of 10 runs, run 1, seed 1)
+#> Hypergraph IRMM communities: 11 nodes, 2 communities (the medoid of 10 runs, run 1, seed 1)
 #>       node community
 #>    Attempt         1
-#>   Disprove         1
-#>       Hint         1
-#>      Order         1
+#>   Disprove         2
+#>       Hint         2
+#>      Order         2
 #>     Praise         1
-#>   Question         1
-#>       Quit         1
-#>   Reassure         1
+#>   Question         2
+#>       Quit         2
+#>   Reassure         2
 #>      Right         1
-#>  SkipOffer         1
+#>  SkipOffer         2
 #> ... 1 more row
 ```
 
-The 11 states form one community. Every state shares steps with
-`Attempt`, `Right` and `Praise`, so the random walk has no region to
-stay within. The figure plots the network the communities were found on,
-with each community drawn as a shaded region around its states.
+The 11 states form 2 communities. One holds `Attempt`, `Praise`,
+`Right`, the states of a step solved at the first attempt. The other
+holds the wrong answer and the states that follow it. Infomap on the
+pairwise network (Rosvall and Bergstrom 2008) finds 1 community for the
+same states, because almost every pair of states shares a step.
+
+The figure plots the eight most frequent sets of states as regions and
+marks each state by its community. The sets come from the table of
+frequent steps, with each set split back into its states.
 
 ``` r
 
-plot(state_communities)
+frequent_sets <- hypergraph(frequent_steps, type = "membership",
+                            node = "set", hyperedge = "hyperedge",
+                            separator = " + ")
+```
+
+``` r
+
+plot(frequent_sets, node_groups = state_communities)
 ```
 
 ![](hypergraph-membership_files/figure-html/communities-plot-1.png)
+
+The smallest region holds the first community alone. Every other region
+adds states of the second community to it.
 
 ## The pairwise network
 
@@ -899,6 +917,10 @@ persistence and simplification. *Discrete & Computational Geometry*,
 
 Gotelli, N. J. (2000). Null model analysis of species co-occurrence
 patterns. *Ecology*, 81(9), 2606–2621.
+
+Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy, S.,
+& Ravindran, B. (2020). Hypergraph clustering by iteratively reweighted
+modularity maximization. *Applied Network Science*, 5, 52.
 
 LaRock, T., Nanumyan, V., Scholtes, I., Casiraghi, G., Eliassi-Rad, T.,
 & Schweitzer, F. (2020). HYPA: Efficient detection of path anomalies in

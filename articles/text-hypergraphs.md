@@ -158,6 +158,38 @@ These means provide a descriptive check of their temporal composition.
 Similar means do not establish either thematic validity or the absence
 of temporal differences within the clusters.
 
+The clusters can be read as a hypergraph of their own. Each cluster is a
+hyperedge over its six highest-ranked words by class-based tf-idf
+(Grootendorst 2022), so a word ranked highly in several clusters lies in
+several hyperedges.
+
+``` r
+
+cluster_keywords <- hg_keywords(hg, clusters, type = "ctfidf", n = 6)
+keyword_sets <- hypergraph_membership(cluster_keywords, node = "word",
+                                      hyperedge = "cluster")
+keyword_sets
+#> Hypergraph: 15 nodes, 4 hyperedges (sizes 6: 4)
+#> Source: group membership (node = word, hyperedge = cluster)
+#>  hyperedge size                                                   members
+#>  Cluster 1    6 clinical, dental, education, learning, pandemic, students
+#>  Cluster 2    6        children, covid, health, pandemic, parents, school
+#>  Cluster 3    6     covid, education, pandemic, science, students, system
+#>  Cluster 4    6    covid, education, learning, online, students, teaching
+```
+
+``` r
+
+plot(keyword_sets)
+```
+
+![Four clusters plotted as hyperedges over their highest-ranked
+words](text-hypergraphs_files/figure-html/cluster-keywords-plot-1.png)
+
+Each region encloses the words of one cluster. Of the 15 words, 5 belong
+to more than one cluster, and they are plotted where the regions
+overlap. The words that belong to a single region separate the clusters.
+
 Cross-tabulate the four-cluster and three-cluster solutions to inspect
 which document groups remain together when the requested resolution
 changes.
@@ -298,17 +330,17 @@ null_2020 <- hg_null_test(
   seed = 1
 )
 null_2020
-#>                statistic   observed  null_mean    null_lo    null_hi         z
-#> 1 pairwise_participation 0.98846154 0.99109039 0.98647436 0.99487179 -1.045800
-#> 2            avg_jaccard 0.05659397 0.05583251 0.05519231 0.05634021  2.483364
+#>                statistic   observed  null_mean    null_lo    null_hi          z
+#> 1 pairwise_participation 0.98846154 0.99006734 0.97621795 0.99871795 -0.2918761
+#> 2            avg_jaccard 0.05659397 0.05612802 0.05555407 0.05682263  1.3513990
 #>   p_value  n method
-#> 1    0.36 99   swap
-#> 2    0.01 99   swap
+#> 1    0.87 99   swap
+#> 2    0.22 99   swap
 ```
 
 Observed pairwise participation is 0.988, with a Monte Carlo p-value of
-0.36 under the swap model. Mean Jaccard overlap between word hyperedges
-has a standardised deviation of 2.48 and a p-value of 0.01. Interpret
+0.87 under the swap model. Mean Jaccard overlap between word hyperedges
+has a standardised deviation of 1.35 and a p-value of 0.22. Interpret
 each statistic against its own null distribution. A result close to the
 null does not prove random organisation, and an overlap departure does
 not establish the substantive validity of the document clusters.

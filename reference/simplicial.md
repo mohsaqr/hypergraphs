@@ -1,11 +1,8 @@
-# Simplicial complex from a hypergraph, sequences, a network or a memory network
+# Construct a simplicial complex
 
-Builds a simplicial complex: the hyperedges of a hypergraph
-(`type = "hypergraph"`), the sets of actions that occur together in
-windows of consecutive actions (`type = "window"`), every clique of a
-thresholded weighted network (`type = "clique"`), every higher-order
-pathway of a memory network (`type = "pathway"`), or the Vietoris-Rips
-complex of a distance matrix (`type = "vr"`). Every face of every
+Constructs a simplicial complex from a hypergraph, sequences, a network,
+a memory network, distances or points. The construction method
+determines which sets of nodes form simplices. Every face of every
 simplex is included.
 
 ## Usage
@@ -58,233 +55,281 @@ print(x, n = 10L, ...)
 
 - x:
 
-  A hypergraph from
-  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-  for `type = "hypergraph"`; sequences for `type = "window"`, in any
-  form described in
-  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md);
-  a square weighted matrix, a network object carrying one (`netobject`,
-  `tna`) or sequences for `type = "clique"`; a memory network
-  ([`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
-  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
-  sequences or
-  [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md))
-  or a `netobject` or `tna` with sequence data for `type = "pathway"`.
-  Use a distance matrix, a `dist` object or points for `type = "vr"`.
-  Supply points as a table or matrix with one row per point and one
-  numeric column per coordinate (not square), or a data frame of numeric
-  coordinates, whose one character column, if present, names the points.
-  Points are turned into Euclidean distances. A square numeric matrix is
-  read as distances.
+  Input data. The supported inputs depend on `type`:
+
+  - `"hypergraph"`: a hypergraph constructed with
+    [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md).
+
+  - `"window"`: sequences in any of the formats described in
+    [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md).
+
+  - `"clique"`: a square weighted matrix, a network object containing
+    such a matrix (`netobject` or `tna`), or sequences.
+
+  - `"pathway"`: a memory network constructed with
+    [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
+    [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+    on sequences or
+    [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md),
+    or a `netobject` or `tna` object containing sequence data.
+
+  - `"vr"` or `"rips"`: a distance matrix, a `dist` object or point
+    coordinates.
+
+  Supply point coordinates as a non-square table or matrix with one row
+  per point and one numeric column per coordinate, or as a data frame of
+  numeric coordinates. The data frame may contain one character column
+  specifying the point names. Euclidean distances are calculated from
+  the coordinates. A square numeric matrix is interpreted as a distance
+  matrix.
+
+  For the [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  method, a `simplicial_complex` object.
 
 - type:
 
-  For `simplicial()`, build a `"clique"` complex (default for networks
-  and sequences), a `"hypergraph"` closure (default for a hypergraph), a
-  `"window"` or `"pathway"` complex, or a Vietoris-Rips complex with
-  `"vr"` or `"rips"`. Long event columns apply to `"window"` and to
-  `"clique"` with sequences. For
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
-  `"simplices"` (default) draws the maximal simplices. `"summary"` shows
-  face counts, Betti numbers and simplicial degree. Only `"simplices"`
-  accepts `dismantled` and `top`.
+  Character string specifying the construction or plotting method.
+
+  For `simplicial()`:
+
+  - `"clique"`: clique complex (default for networks and sequences).
+
+  - `"hypergraph"`: simplicial closure of a hypergraph (default for
+    hypergraphs).
+
+  - `"window"`: window complex.
+
+  - `"pathway"`: pathway complex.
+
+  - `"vr"` or `"rips"`: Vietoris-Rips complex.
+
+  Arguments specifying columns in long-format event data apply to
+  `"window"` and to `"clique"` when constructed from sequences.
+
+  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html):
+
+  - `"simplices"` (default): plot the maximal simplices.
+
+  - `"summary"`: plot face counts, Betti numbers and simplicial degrees.
+
+  The `dismantled` and `top` arguments apply only to
+  `type = "simplices"`.
 
 - threshold:
 
-  For `type = "clique"`: the smallest absolute edge weight kept (default
-  `0`, every non-zero edge).
+  For `type = "clique"`, the minimum absolute edge weight required to
+  retain an edge. Defaults to `0`, retaining all non-zero edges.
 
 - max_dim:
 
-  Integer. Highest simplex dimension (a k-simplex has k + 1 nodes).
-  Default `10`.
+  Integer. Maximum simplex dimension, where a k-dimensional simplex
+  contains k + 1 nodes. Defaults to `10`.
 
 - max_pathways:
 
-  For `type = "pathway"`: keep at most this many pathways, ranked by
-  count (HON) or ratio (HYPA). `NULL` keeps all.
+  For `type = "pathway"`, the maximum number of pathways to retain,
+  ranked by count for HON or by ratio for HYPA. If `NULL`, all pathways
+  are retained.
 
 - anomaly:
 
-  For a HYPA pathway complex: `"all"` (default), `"over"` or `"under"`.
+  For a HYPA pathway complex, the types of pathways to retain: `"all"`
+  (default), `"over"` or `"under"`.
 
 - max_scale:
 
-  For `type = "vr"`: the longest edge admitted. `NULL` uses the largest
-  distance.
+  For `type = "vr"`, the maximum edge length. If `NULL`, the largest
+  distance is used.
 
 - verify:
 
-  Logical. Check a clique complex on construction (see Details); for a
-  hypergraph closure only the Euler-Poincare identity is checked.
-  Default `TRUE`; set `FALSE` to skip the check on very large complexes.
+  Logical. Whether to check the resulting clique complex as described in
+  Details. For a hypergraph complex, only the Euler-Poincare identity is
+  checked. Defaults to `TRUE`. Set to `FALSE` to skip verification for
+  very large complexes.
 
 - direction:
 
-  For `type = "clique"` on a directed network: `"either"` (default, a
-  pair is joined when the larger of its two weights reaches `threshold`)
-  or `"both"` (when both weights do, as in `tna::cliques()`).
+  For `type = "clique"` with a directed network, the rule for converting
+  directed edges to undirected edges. With `"either"` (default), the
+  larger of the two edge weights must reach `threshold`. With `"both"`,
+  both edge weights must reach `threshold`, as in `tna::cliques()`.
 
 - window:
 
-  For `type = "window"`: the number of consecutive actions in a window.
-  Default `3`.
+  For `type = "window"`, the number of consecutive actions in each
+  window. Defaults to `3`.
 
 - min_count:
 
-  For `type = "window"`: the number of windows in which a set of actions
-  must occur to become a simplex. Not used with `validate = TRUE`. For
-  `type = "hypergraph"`: the number of hyperedges that must hold a set
-  of nodes for it to become a simplex. Default `1`.
+  For `type = "window"`, the minimum number of windows in which a set of
+  actions must occur to form a simplex. Ignored when `validate = TRUE`.
+  For `type = "hypergraph"`, the minimum number of hyperedges containing
+  exactly a given set of nodes for that set to form a simplex. Defaults
+  to `1`.
 
 - validate:
 
-  For `type = "window"`: `TRUE` keeps only the sets of actions that pass
-  the statistical validation described in Details. Default `FALSE`.
+  Logical. For `type = "window"`, whether to use statistical validation
+  instead of a minimum count threshold. See Details. Defaults to
+  `FALSE`.
 
 - alpha:
 
-  For `validate = TRUE`: the false discovery rate. Default `0.05`.
+  For `validate = TRUE`, the false discovery rate. Defaults to `0.05`.
 
 - null:
 
-  For `validate = TRUE`: `"swap"` (default) or `"hypergeometric"` (see
-  Details).
+  For `validate = TRUE`, the null model used for statistical validation:
+  `"swap"` (default) or `"hypergeometric"`. See Details.
 
 - n_null:
 
-  For `null = "swap"`: the number of shuffled copies. The smallest
-  possible p-value is `1 / (n_null + 1)`, and a set can pass on its own
-  only if this is at most `alpha` divided by the number of possible sets
-  of its size. `NULL` (default) takes the smallest number that meets
-  this for every size, and at least 999. A number given here that does
-  not meet it raises the warning `hypergraphs_low_resolution` with the
-  number that would.
+  For `null = "swap"`, the number of randomized datasets. The smallest
+  attainable p-value is `1 / (n_null + 1)`. For a set to be validated on
+  its own, this value must not exceed `alpha` divided by the number of
+  possible sets of the same size.
+
+  If `NULL` (default), the smallest number of randomized datasets
+  satisfying this requirement for every set size is used, with a minimum
+  of 999. If the supplied value does not satisfy this requirement, the
+  warning `hypergraphs_low_resolution` is issued, indicating the
+  required value.
 
 - seed:
 
-  For `null = "swap"`: a seed for the shuffles, applied locally so the
-  global random state is restored. `NULL` (default) uses the current
-  random state.
+  For `null = "swap"`, a random seed for the randomization. The seed is
+  applied locally, and the global random state is restored afterwards.
+  If `NULL` (default), the current random state is used.
 
 - action:
 
-  For a long event table, name the column of observed states. Leave the
-  column arguments `NULL` for wide tables, lists or models.
+  Name of the column containing the observed states in a long event
+  table. Leave the column arguments at `NULL` when supplying a wide data
+  frame, a list, or a model object.
 
 - actor:
 
-  Column name or names identifying an actor. With `NULL`, events are
-  pooled across actors.
+  Column name or names identifying actors. If `NULL`, the default,
+  events are pooled across actors.
 
 - time:
 
-  Column of timestamps, Unix times or positions. The default `NULL`
-  keeps row order.
+  Name of the column containing timestamps, Unix times, or positions. If
+  `NULL`, the default, the original row order is used.
 
 - session:
 
-  Column name or names that separate sessions within each actor. The
-  default `NULL` uses no session identifier.
+  Column name or names identifying sessions within each actor. If
+  `NULL`, the default, no session identifier is used.
 
 - time_threshold:
 
-  Start a sequence when a time gap exceeds this many seconds. The
-  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+  Maximum time gap, in seconds, between consecutive events in a
+  sequence. A longer gap starts a new sequence. Defaults to `900` (15
+  minutes). Set to `FALSE` to disable splitting by time gaps.
 
 - timezone:
 
-  Time zone for timestamps that lack one. The default is `"UTC"`.
+  Time zone to use for timestamps without time zone information.
+  Defaults to `"UTC"`.
 
 - ...:
 
-  For `simplicial()`, extra arguments apply only to `type = "pathway"`
-  on a `netobject` or `tna` containing sequences. Omit them for fitted
-  models. For
+  Additional arguments. For `simplicial()`, these arguments apply only
+  to `type = "pathway"` when `x` is a `netobject` or `tna` object
+  containing sequences. Omit these arguments when supplying an already
+  fitted memory network. For arguments to
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
   see
   [`hg_get.simplicial_complex()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.simplicial_complex.md).
 
-  **Pathway construction with
-  [`Nestimate::build_simplicial()`](https://pak.dynasite.org/Nestimate/reference/build_simplicial.html)**
+  **Pathway construction**
 
   `method`
 
-  :   Fit `"hon"` (default), `"hypa"` or `"mogen"` before extracting
-      paths.
+  :   Memory network model to fit before extracting pathways: `"hon"`
+      (default), `"hypa"` or `"mogen"`.
 
   `max_order`
 
-  :   Highest order to consider for HON or MOGen (default `5`).
+  :   Maximum order considered when fitting HON or MOGen. Defaults to
+      `5`.
 
   `min_freq`
 
-  :   Minimum transition frequency for HON (default `1`).
+  :   Minimum transition frequency for HON. Defaults to `1`.
 
   `collapse_repeats`
 
-  :   Combine adjacent identical states before fitting HON (default
-      `FALSE`).
+  :   Logical. Whether to combine consecutive identical states before
+      fitting HON. Defaults to `FALSE`.
 
   `order`
 
-  :   HYPA path order (default `2`). Use `order` in place of the
-      deprecated `k`.
+  :   Path order for HYPA. Defaults to `2`. Use this argument instead of
+      the deprecated `k`.
 
   `p_adjust`
 
-  :   Multiplicity correction for HYPA (default `"none"`). For custom
-      `alpha` or `min_count`, fit
+  :   Multiple testing correction method for HYPA. Defaults to `"none"`.
+      To specify custom values of `alpha` or `min_count`, fit the model
+      with
       [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
-      first and supply the fit as `x`.
+      first and supply the fitted model as `x`.
 
   `criterion`
 
-  :   MOGen order selection by `"aic"` (default), `"bic"` or `"lrt"`.
+  :   Order selection criterion for MOGen: `"aic"` (default), `"bic"` or
+      `"lrt"`.
 
   `lrt_alpha`
 
-  :   Significance threshold for the MOGen likelihood-ratio test
-      (default `0.01`).
+  :   Significance level for the MOGen likelihood-ratio test. Defaults
+      to `0.01`.
 
   `dof`
 
-  :   Count degrees of freedom from possible paths (`"paths"`, default)
-      or observed transitions (`"observed"`).
+  :   Method for calculating degrees of freedom: possible paths
+      (`"paths"`, default) or observed transitions (`"observed"`).
 
   **Plotting a complex**
 
   `combined`
 
-  :   With `type = "summary"`, arrange panels together (`TRUE`, default)
-      or return separate ggplots (`FALSE`).
+  :   Logical. With `type = "summary"`, whether to combine the panels
+      into a single plot (`TRUE`, default) or return separate ggplot
+      objects (`FALSE`).
 
   `ncol`
 
-  :   Columns for dismantled simplex panels (default automatic).
+  :   Number of columns when plotting dismantled simplices. Determined
+      automatically by default.
 
   `layout`
 
-  :   Layout for simplex nodes (default `"circle"`).
+  :   Node layout for plotting simplices. Defaults to `"circle"`.
 
   `node_size`
 
-  :   Size of simplex nodes (default `22`, or `12` above 12 nodes).
+  :   Node size in simplex plots. Defaults to `22`, or `12` when there
+      are more than 12 nodes.
 
   `label_size`
 
-  :   Node label size (default `5`, or `3.2` above 12 nodes).
+  :   Node label size. Defaults to `5`, or `3.2` when there are more
+      than 12 nodes.
 
   `blob_colors`
 
-  :   Fill colours for the displayed simplices.
+  :   Fill colours for the plotted simplices.
 
   `title`
 
-  :   Replace the title showing the number of maximal simplices drawn.
-      See
+  :   Custom plot title, replacing the default title indicating the
+      number of maximal simplices displayed. See
       [`cograph::plot_simplicial()`](https://sonsoles.me/cograph/reference/plot_simplicial.html)
-      for additional styling.
+      for additional styling arguments.
 
 - y:
 
@@ -308,151 +353,168 @@ print(x, n = 10L, ...)
 
 ## Value
 
-A `simplicial_complex` object. Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-one row per simplex (`what = "simplices"`, the default), the face counts
-(`"f_vector"`), the per-node simplicial degree (`"degree"`) or, for a
-validated window complex, one row per tested set of actions
-(`"validation"`), and the Betti numbers (`"betti"`, with rational
-coefficients as in
-[`hg_betti()`](https://pak.dynasite.org/hypergraphs/reference/hg_betti.md)).
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
-maximal simplices, those no larger simplex contains, as regions around
-their nodes
-([`cograph::plot_simplicial()`](https://sonsoles.me/cograph/reference/plot_simplicial.html);
-its arguments pass through `...`): the largest simplices first and,
-among simplices of one size, the largest validation z-score first for a
-validated window complex, the most frequent first for a window complex,
-the closest first for a Vietoris-Rips complex, and by node names
-otherwise. With `type = "summary"`,
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
-summary of the complex instead: the face counts by dimension, the Betti
-numbers, the simplicial degree of each node and its degree by dimension.
-Use `combined = FALSE` with `type = "summary"` to get the four ggplots
-separately without gridExtra. The combined summary requires gridExtra.
-For dismantled simplices, the return value is a gtable with gridExtra
-and a list of ggplots without it. For the
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) method, `x` is
-the complex.
+`simplicial()` returns a `simplicial_complex` object. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to retrieve its components:
+
+- `"simplices"` (default): one row per simplex.
+
+- `"f_vector"`: face counts by dimension.
+
+- `"degree"`: simplicial degree of each node.
+
+- `"validation"`: one row per tested set of actions, available for
+  statistically validated window complexes.
+
+- `"betti"`: Betti numbers calculated with rational coefficients, as in
+  [`hg_betti()`](https://pak.dynasite.org/hypergraphs/reference/hg_betti.md).
+
+With `type = "simplices"`, the
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) method displays
+the maximal simplices, that is, simplices not contained in any larger
+simplex, as regions surrounding their nodes. Plotting is performed by
+[`cograph::plot_simplicial()`](https://sonsoles.me/cograph/reference/plot_simplicial.html),
+whose additional arguments can be supplied through `...`.
+
+Simplices are displayed in decreasing order of size. Within each size,
+their order depends on the construction method:
+
+- Validated window complexes: decreasing validation z-score.
+
+- Other window complexes: decreasing frequency.
+
+- Vietoris-Rips complexes: closest simplices first.
+
+- Other complexes: by node names.
+
+When plotting dismantled simplices, the return value is a gtable object
+if gridExtra is installed and a list of ggplot objects otherwise.
+
+With `type = "summary"`, the
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) method produces
+four panels showing the face counts by dimension, Betti numbers,
+simplicial degree of each node, and simplicial degree of each node by
+dimension. The combined plot requires gridExtra. Set `combined = FALSE`
+to return the four ggplot objects separately without requiring
+gridExtra.
 
 ## Details
 
-`type = "window"` is a co-occurrence complex (Salnikov et al. 2018)
-whose unit of co-occurrence is a window of `window` consecutive actions
-in a sequence (Ding et al. 2020). The distinct actions of each window
-form a set; a set observed in at least `min_count` windows becomes a
-simplex, together with all its subsets. A window of `window` actions
-yields simplices of dimension at most `window - 1`.
+**Window complex**
 
-`type = "hypergraph"`, the default for a hypergraph, is the simplicial
-closure of its hyperedges (Battiston et al. 2020): each distinct set of
-nodes held by a hyperedge becomes a simplex together with all its
-subsets, so the complex contains a set of nodes only when some hyperedge
-holds it. A clique complex of the pairwise network of the same
-hypergraph also fills in sets whose pairs all occur but which no
-hyperedge holds. The count of a set is the number of hyperedges holding
-exactly that set (for a
+With `type = "window"`, simplices represent the co-occurrence of actions
+within windows of consecutive actions in a sequence. Each window
+contains `window` consecutive actions and is represented by the set of
+its distinct actions. A set that occurs in at least `min_count` windows
+forms a simplex together with all its subsets. The maximum possible
+simplex dimension is `window - 1`.
+
+**Hypergraph complex**
+
+With `type = "hypergraph"` (the default for hypergraphs), the simplicial
+complex is the simplicial closure of the hypergraph. Each distinct set
+of nodes contained in a hyperedge forms a simplex together with all its
+subsets. Consequently, a set of nodes can form a simplex only if some
+hyperedge contains all its nodes. In contrast, a clique complex
+constructed from the corresponding pairwise network can also include
+sets whose pairs all occur together but which are not contained in any
+single hyperedge.
+
+The count of a set is the number of hyperedges containing exactly that
+set of nodes. For a hypergraph constructed with
 [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
-its number of windows), and a set is kept when its count reaches
-`min_count`. As for a window complex, the count of a simplex is the
-largest count of a kept set that contains it, and
-[`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
-reads the count filtration of these values.
+this is the number of corresponding windows. Only sets with a count of
+at least `min_count` are retained. In both hypergraph and window
+complexes, the count assigned to a simplex is the largest count among
+the retained sets containing it. These counts define the filtration used
+by
+[`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md).
 
-With `validate = TRUE` a window complex needs no count threshold. A set
-of actions becomes a simplex when it occurs in more windows than a null
-model predicts. With `null = "swap"` (default) the null is swap
-randomization (Gionis et al. 2007): the windows and their actions are
-shuffled by checkerboard swaps (Gotelli 2000) so that every window keeps
-its number of actions and every action its number of windows, and only
-which actions share a window changes. The p-value of a set is the share
-of `n_null` shuffled copies in which the set occurs at least as often as
-observed, counting the observed data (Phipson & Smyth 2010). With
-`null = "hypergeometric"` the null is the statistically validated
-hypergraph of Musciotto, Battiston & Mantegna (2021): a set of n actions
-is tested against the windows with exactly n distinct actions, each
-action falls into these windows independently of the others, and the
-p-value is exact (their Eq. 3). That null ignores that a window holds
-exactly n actions. It suits sparse co-occurrence, where most possible
-sets of actions are rare or absent and each is expected in less than one
-window, as with many actors who meet in small groups. On dense data,
-such as a few actions that all occur together often, it expects more
-co-occurrence than the windows can hold and validates little; when the
-median tested set of a size is expected in one window or more it raises
-the warning `hypergraphs_dense_cooccurrence`. For either null the
-p-values of the sets of each size are corrected with the
-Benjamini-Hochberg false discovery rate over all possible sets of that
-size, and a set is validated when its adjusted p-value is at most
-`alpha`. Every action remains a vertex. The tests are read with
-`hg_get(x, what = "validation")`.
+**Statistical validation of window complexes**
 
-`type = "clique"` builds the clique (flag) complex of a network: every
-clique of the thresholded network becomes a simplex (Giusti, Ghrist &
-Bassett 2016). A directed network is made undirected by `direction`:
-with `"either"` (default) a pair is joined when the larger of its two
-weights reaches `threshold`, and with `"both"` when both weights do.
-`"both"` gives the cliques of `tna::cliques()` with the same threshold
-(Tikka, Lopez-Pernas & Saqr 2025): the triangles of the complex are its
-cliques of size three, and so on. Given sequences instead of a network,
-the clique complex is built on their transition network: the relative
-transition probabilities that the tna family estimates from the same
-sequences.
+With `validate = TRUE`, statistical validation replaces the minimum
+count threshold. A set of actions is retained if its observed
+co-occurrence frequency is significantly greater than expected under the
+specified null model.
 
-A clique complex is checked on construction (`verify = TRUE`): its
-simplices must be exactly the cliques igraph enumerates on the same
-thresholded graph (when igraph is installed), and its Euler
-characteristic from the face counts must equal the alternating sum of
-its Betti numbers (the Euler-Poincare identity). A failed check raises
-the warning `hypergraphs_simplicial_unverified`; the complex is returned
-either way.
+The following null models are available:
 
-## References
+- `"swap"` (default): randomizes the assignments of actions to windows
+  using checkerboard swaps. Randomization preserves the number of
+  distinct actions in each window and the number of windows containing
+  each action, but changes which actions occur together. The p-value is
+  the proportion of randomized datasets in which the set occurs at least
+  as often as observed, including the observed dataset itself in the
+  calculation. A total of `n_null` randomized datasets is generated.
 
-Hatcher, A. (2002). *Algebraic Topology*. Cambridge University Press.
+- `"hypergeometric"`: uses a statistically validated hypergraph model. A
+  set of n actions is tested using only windows containing exactly n
+  distinct actions. The model assumes that each action occurs in these
+  windows independently of the other actions and provides an exact
+  p-value.
 
-Giusti, C., Ghrist, R., & Bassett, D. S. (2016). Two's company, three
-(or more) is a simplex. *Journal of Computational Neuroscience*, 41,
-1-14.
-[doi:10.1007/s10827-016-0608-6](https://doi.org/10.1007/s10827-016-0608-6)
+The hypergeometric model does not account for the constraint that each
+window contains exactly n distinct actions. It is suitable for sparse
+co-occurrence data, where most possible sets of actions are rare or
+absent and the expected count of each set is less than one, such as data
+on many actors meeting in small groups. For dense co-occurrence data,
+such as a small number of actions that frequently occur together, the
+model expects more co-occurrence than the windows can hold and validates
+few sets. If the median expected count of the tested sets of a given
+size is at least one, the warning `hypergraphs_dense_cooccurrence` is
+issued.
 
-Tikka, S., Lopez-Pernas, S., & Saqr, M. (2025). tna: An R package for
-transition network analysis. *Applied Psychological Measurement*, 49,
-326-328.
-[doi:10.1177/01466216251348840](https://doi.org/10.1177/01466216251348840)
+For both null models, p-values are adjusted separately for each set size
+using the Benjamini-Hochberg procedure, with the number of all possible
+sets of that size used for the correction. A set is retained if its
+adjusted p-value is at most `alpha`. All faces of retained sets are
+included, and every action is retained as a vertex regardless of the
+validation results. Use `hg_get(x, what = "validation")` to retrieve the
+test results.
 
-Salnikov, V., Cassese, D., Lambiotte, R., & Jones, N. S. (2018).
-Co-occurrence simplicial complexes in mathematics: identifying the holes
-of knowledge. *Applied Network Science*, 3, 37.
-[doi:10.1007/s41109-018-0074-3](https://doi.org/10.1007/s41109-018-0074-3)
+**Clique complex**
 
-Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
-Hypergraph attention networks for inductive text classification.
-*Proceedings of EMNLP 2020*, 4927-4936.
-[doi:10.18653/v1/2020.emnlp-main.399](https://doi.org/10.18653/v1/2020.emnlp-main.399)
+With `type = "clique"`, every clique in the thresholded network forms a
+simplex. The resulting complex is also known as a flag complex.
 
-Gionis, A., Mannila, H., Mielikainen, T., & Tsaparas, P. (2007).
-Assessing data mining results via swap randomization. *ACM Transactions
-on Knowledge Discovery from Data*, 1(3), 14.
-[doi:10.1145/1297332.1297338](https://doi.org/10.1145/1297332.1297338)
+For directed networks, `direction` determines how the network is
+converted to an undirected network. With `direction = "either"`
+(default), two nodes are connected if the larger of their two edge
+weights reaches `threshold`. With `direction = "both"`, both edge
+weights must reach the threshold.
 
-Gotelli, N. J. (2000). Null model analysis of species co-occurrence
-patterns. *Ecology*, 81(9), 2606-2621.
-[doi:10.1890/0012-9658(2000)081\[2606:NMAOSC\]2.0.CO;2](https://doi.org/10.1890/0012-9658%282000%29081%5B2606%3ANMAOSC%5D2.0.CO%3B2)
+The latter rule produces the same cliques as `tna::cliques()` with the
+same threshold: cliques of size three correspond to triangles, cliques
+of size four to tetrahedra, and so on.
 
-Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
-zero. *Statistical Applications in Genetics and Molecular Biology*,
-9(1), 39.
-[doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
+When sequences are supplied instead of a network, the clique complex is
+constructed from their transition network, using the relative transition
+probabilities estimated by the tna family of functions.
 
-Musciotto, F., Battiston, F., & Mantegna, R. N. (2021). Detecting
-informative higher-order interactions in statistically validated
-hypergraphs. *Communications Physics*, 4, 218.
-[doi:10.1038/s42005-021-00710-4](https://doi.org/10.1038/s42005-021-00710-4)
+By default (`verify = TRUE`), the resulting clique complex is checked in
+two ways:
 
-Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-interactions: Structure and dynamics. *Physics Reports*, 874, 1–92.
-[doi:10.1016/j.physrep.2020.05.004](https://doi.org/10.1016/j.physrep.2020.05.004)
+- If igraph is installed, the simplices are compared with the cliques
+  enumerated by igraph for the same thresholded network.
+
+- The Euler characteristic calculated from the face counts is compared
+  with the alternating sum of the Betti numbers (the Euler-Poincare
+  identity).
+
+If either check fails, the warning `hypergraphs_simplicial_unverified`
+is issued. The complex is returned regardless of the outcome of the
+checks.
+
+**Pathway complex**
+
+With `type = "pathway"`, simplices are constructed from the higher-order
+pathways of a memory network.
+
+**Vietoris-Rips complex**
+
+With `type = "vr"` (or `"rips"`), a Vietoris-Rips complex is constructed
+from a distance matrix. Alternatively, distances can be calculated from
+the coordinates of a set of points.
 
 ## See also
 

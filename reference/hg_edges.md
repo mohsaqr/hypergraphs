@@ -1,14 +1,11 @@
-# Hyperedge-level measures, as a tidy table
+# Hyperedge-level structural measures
 
-One row per hyperedge. `hg_measures(what = "edges")` reports cardinality
-alone; this adds the incident weight, how many other hyperedges a
-hyperedge meets, and how large its vertex neighbourhood is — the
-hyperedge-side counterparts of degree and neighbourhood size, and the
-descriptive layer used to characterise higher-order structure (Coupette
-et al. 2024). A temporal hypergraph is evaluated snapshot by snapshot,
-with a leading `time` column, so the distribution of hyperedge sizes at
-several dates (the paper's Figure 4b) or the neighbourhood size of a
-tribunal over time (Figure 5c) come from one call.
+Compute structural measures for individual hyperedges or summarize their
+distributions across a hypergraph. Whereas `hg_measures(what = "edges")`
+reports only hyperedge cardinality, this function also computes the
+total incidence weight, the number of incident hyperedges and the size
+of the vertex neighbourhood. The latter two measures are the
+hyperedge-level counterparts of vertex degree and neighbourhood size.
 
 ## Usage
 
@@ -32,99 +29,126 @@ hg_edges(
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+  A `net_hg` object, including objects created by
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
+  or
   [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md),
-  any hypergraphs `net_hg`, or a
-  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
+  or a
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
+  object.
 
 - what:
 
-  `"edges"` (default) for one row per hyperedge, `"distribution"` for
-  the empirical distribution of `measure` across hyperedges, or
-  `"summary"` for its mean, standard deviation and quartiles.
+  The type of output: `"edges"` (the default) for individual hyperedge
+  measures, `"distribution"` for the empirical distribution of the
+  selected measure, or `"summary"` for descriptive statistics, including
+  the mean, standard deviation and quartiles.
 
 - measure:
 
-  Which column `what = "distribution"` and `what = "summary"` describe:
-  `"size"` (default), `"weight"`, `"n_incident_edges"` or
-  `"n_neighbors"`.
+  The measure to describe when `what = "distribution"` or
+  `what = "summary"`. One of `"size"` (the default), `"weight"`,
+  `"n_incident_edges"` or `"n_neighbors"`.
 
 - s:
 
-  Minimum number of shared vertices for another hyperedge to count as
-  incident. The default `1` is ordinary incidence; larger values match
-  the thresholds used by
+  The minimum number of shared vertices required for two hyperedges to
+  be considered incident. The default, `1`, corresponds to ordinary
+  incidence. Larger values correspond to the intersection thresholds
+  used by
   [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md).
-  Several values give one block of rows each, with an `s` column.
+  If multiple values are supplied, results are returned separately for
+  each threshold and include an `s` column.
 
 - start, end:
 
-  Bounds of the measured period, as numbers on the hypergraph's clock or
-  dates for a calendar hypergraph. Default: the observation window.
+  Start and end of the measurement period, given as numbers on the
+  hypergraph's time scale or as dates for a calendar hypergraph.
+  Defaults to the observation period.
 
 - step:
 
-  How often to measure, in the hypergraph's time unit. `NULL` (default)
-  measures at every event time.
+  Interval between consecutive measurements, expressed in the
+  hypergraph's time unit. The default, `NULL`, selects event times.
 
 - window:
 
-  How much time each measurement covers. Defaults to `step` when a step
-  is given (a partition of the period) and to `0` otherwise (a point
-  sample); larger than `step` gives a rolling window; `"all"` measures
-  the whole period as one window.
+  Width of each measurement window. Defaults to `step` when specified,
+  partitioning the measurement period into consecutive windows, and to
+  `0` otherwise, producing point-in-time snapshots. A width greater than
+  `step` produces overlapping rolling windows. Use `"all"` to measure
+  the entire period in a single window.
 
 - at:
 
-  Instants to measure instead of a grid; may be a vector.
+  A single time value or a vector of time values specifying the
+  measurement times instead of a measurement grid.
 
 - snapshot_mode:
 
-  For temporal input, count memberships active in each window
-  (`"active"`, default) or include earlier memberships (`"cumulative"`).
-  Use `start`, `end`, `step`, `window` and `at` as in
+  For temporal hypergraphs, include only memberships active within each
+  snapshot window (`"active"`, the default) or also include earlier
+  memberships (`"cumulative"`). The arguments `start`, `end`, `step`,
+  `window` and `at` are interpreted as in
   [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md).
-  Omit the time settings for a static hypergraph.
+  Omit the time arguments for static hypergraphs.
 
 - multiedges:
 
-  Keep distinct edge identities with identical member sets? `TRUE`
-  matches a multi-hypergraph; `FALSE` collapses them to one edge and
-  records their counts in `edge_multiplicity`.
+  Logical. If `TRUE`, retain distinct hyperedges with identical member
+  sets, as in a multi-hypergraph. If `FALSE`, collapse them into a
+  single hyperedge and record their multiplicity in `edge_multiplicity`.
 
 ## Value
 
-With `what = "edges"`, a base data.frame with one row per hyperedge and
-columns `edge` (name), `size` (integer, vertices it contains), `weight`
-(numeric, its incidence weights summed), `n_incident_edges` (integer,
-other hyperedges sharing at least `s` vertices) and `n_neighbors`
-(integer, vertices adjacent to a member without being one). With
-`what = "distribution"`, a `hypergraphs_distribution` table with one row
-per distinct observed value of `measure`, ascending, with columns
-`value`, `n`, `proportion` and `ccdf` — the complementary cumulative
-distribution \\P(X \ge value)\\, so the first row's `ccdf` is always 1;
-its [`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots the
-CCDF. With `what = "summary"`, one row with `n_edges`, `mean`, `sd`,
-`min`, `q25`, `median`, `q75` and `max`. Several `s` values add an `s`
-column; temporal input adds a leading `time` column, and the summary is
-then a `hypergraphs_series` whose
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots each
-statistic against time.
+The return value depends on `what`:
 
-## References
+- `"edges"`: A base `data.frame` with one row per hyperedge and the
+  following columns:
 
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-*Philosophical Transactions of the Royal Society A*, 382(2270),
-20230141.
-[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
+  - `edge`: Hyperedge name.
+
+  - `size`: Number of vertices in the hyperedge (integer).
+
+  - `weight`: Sum of the hyperedge's incidence weights (numeric).
+
+  - `n_incident_edges`: Number of other hyperedges sharing at least `s`
+    vertices with the hyperedge (integer).
+
+  - `n_neighbors`: Number of vertices adjacent to at least one member of
+    the hyperedge, excluding the members themselves (integer).
+
+- `"distribution"`: A `hypergraphs_distribution` table with one row per
+  distinct observed value of `measure`, sorted in ascending order. The
+  columns are `value`, `n` (frequency), `proportion` (relative
+  frequency) and `ccdf` (complementary cumulative distribution, \\P(X
+  \ge value)\\). The first `ccdf` value is always 1. The
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
+  displays the CCDF.
+
+- `"summary"`: A one-row table with columns `n_edges`, `mean`, `sd`,
+  `min`, `q25`, `median`, `q75` and `max`.
+
+When multiple values of `s` are supplied, the output includes an
+additional `s` column. For temporal hypergraphs, the output includes a
+leading `time` column identifying each snapshot. In this case, the
+summary is a `hypergraphs_series` object whose
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) method displays
+each statistic over time.
+
+## Details
+
+For temporal hypergraphs, measures are computed separately for each
+snapshot. This allows distributions and individual hyperedge measures to
+be examined over time.
 
 ## See also
 
 [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-for vertex-level measures,
+for vertex-level measures and
 [`hg_line_graph()`](https://pak.dynasite.org/hypergraphs/reference/hg_line_graph.md)
-for the graph whose degrees `n_incident_edges` reports.
+for the line graph whose vertex degrees correspond to
+`n_incident_edges`.
 
 ## Examples
 

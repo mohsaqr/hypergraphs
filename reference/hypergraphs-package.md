@@ -185,17 +185,6 @@ projects a hypergraph to a pairwise network.
 [`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md)
 turns a clustered corpus into sequences for the memory family.
 
-## References
-
-Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-interactions: Structure and dynamics. *Physics Reports*, 874, 1-92.
-[doi:10.1016/j.physrep.2020.05.004](https://doi.org/10.1016/j.physrep.2020.05.004)
-
-Bianconi, G. (2021). *Higher-Order Networks*. Cambridge University
-Press.
-[doi:10.1017/9781108770996](https://doi.org/10.1017/9781108770996)
-
 ## See also
 
 Useful links:

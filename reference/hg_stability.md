@@ -1,9 +1,10 @@
-# Stability of a hypergraph clustering across resolutions
+# Assess clustering stability across hypergraph resolutions
 
-Asks whether the partition
+Assess the stability of partitions obtained with
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-finds is a property of the data or of the particular sample, one
-resolution `k` at a time.
+at different numbers of clusters. Stability can be measured by
+subsampling the nodes or by repeating the clustering with different
+random seeds.
 
 ## Usage
 
@@ -26,142 +27,166 @@ hg_stability(
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  (or any hypergraphs `net_hg`).
+  A hypergraph created with
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+  or any hypergraphs `net_hg` object.
 
 - k:
 
-  Vector of cluster counts to test, each at least 2.
+  A vector of numbers of clusters to test, each at least 2.
 
 - type:
 
-  `"zhou"` or `"random_walk"`, the Laplacian of
-  [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md).
+  The Laplacian type used by
+  [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md):
+  `"zhou"` or `"random_walk"`.
 
 - resample:
 
-  `"subset"` (default) for subsampling stability, or `"seeds"` for the
-  two-seed solver check.
+  The stability assessment method: `"subset"` (default) for subsampling
+  or `"seeds"` for comparing two k-means runs.
 
 - n_boot:
 
-  Number of subsamples (default `100L`).
+  The number of subsamples (default `100L`).
 
 - fraction:
 
-  Share of the nodes in each subsample, strictly between 0 and 1
-  (default `0.5`, as in `fpc::clusterboot()`).
+  The proportion of nodes to include in each subsample, strictly between
+  0 and 1 (default `0.5`, as in `fpc::clusterboot()`).
 
 - seed:
 
-  Seed for the subsample draws and the k-means starts of every fit
-  (default `1L`).
+  The random seed used for subsampling and for the k-means starts in
+  each fit (default `1L`).
 
 - what:
 
-  For `resample = "subset"`: `"k"` (default) for one row per resolution,
-  or `"clusters"` for one row per resolution and cluster.
+  For `resample = "subset"`, the level of aggregation: `"k"` (default)
+  for one row per resolution or `"clusters"` for one row per cluster at
+  each resolution.
 
 - seeds:
 
-  For `resample = "seeds"`: two distinct k-means seeds (default
+  For `resample = "seeds"`, two distinct k-means seeds (default
   `c(1L, 99L)`).
 
 - nstart:
 
-  Number of k-means starts per fit (default `25L`).
+  The number of k-means starts per fit (default `25L`).
 
 ## Value
 
-A base `data.frame`.
+A base `data.frame` whose columns depend on `resample` and `what`.
 
-`resample = "subset"`, `what = "k"`: one row per resolution with `k`,
-`n_runs` (subsamples scored), `n_failed` (subsamples that disconnected
-the hypergraph), `mean_jaccard` and `min_jaccard` (the mean and the
-smallest of the clusters' stabilities), `n_stable` (clusters with
-stability at least 0.75), `n_dissolved` (clusters with stability 0.5 or
-below) and `eigengap`.
+For `resample = "subset"` and `what = "k"`, one row per resolution with
+the following columns:
 
-`resample = "subset"`, `what = "clusters"`: one row per resolution and
-cluster of the full partition, with `k`, `cluster`, `size` (its nodes),
-`jaccard` (its stability, `fpc::clusterboot()`'s `subsetmean`),
-`n_dissolved` (subsamples with Jaccard 0.5 or below, `subsetbrd`),
-`n_recovered` (subsamples with Jaccard above 0.75, `subsetrecover`) and
-`n_runs`.
+- `k`: Number of clusters.
 
-`resample = "seeds"`: one row per resolution with `k`,
-`identical_partition` (are the two partitions literally identical,
-labels included) and `ari` (their adjusted Rand index).
+- `n_runs`: Number of subsamples successfully scored.
 
-Raises `hypergraphs_bad_input` for a `fraction` outside (0, 1), a
-subsample too small to hold `k` clusters, a non-positive `n_boot`,
-`seeds` that are not two distinct finite numbers, or `what = "clusters"`
-with `resample = "seeds"`.
+- `n_failed`: Number of subsamples that produced disconnected
+  hypergraphs.
+
+- `mean_jaccard`: Mean stability across clusters.
+
+- `min_jaccard`: Minimum stability across clusters.
+
+- `n_stable`: Number of clusters with stability of at least 0.75.
+
+- `n_dissolved`: Number of clusters with stability of 0.5 or less.
+
+- `eigengap`: Laplacian eigengap at `k`.
+
+For `resample = "subset"` and `what = "clusters"`, one row per cluster
+in the full partition at each resolution, with the following columns:
+
+- `k`: Number of clusters.
+
+- `cluster`: Cluster label.
+
+- `size`: Number of nodes in the cluster.
+
+- `jaccard`: Cluster stability, equivalent to `subsetmean` in
+  `fpc::clusterboot()`.
+
+- `n_dissolved`: Number of subsamples with a Jaccard coefficient of 0.5
+  or less, equivalent to `subsetbrd` in `fpc::clusterboot()`.
+
+- `n_recovered`: Number of subsamples with a Jaccard coefficient greater
+  than 0.75, equivalent to `subsetrecover` in `fpc::clusterboot()`.
+
+- `n_runs`: Number of subsamples successfully scored.
+
+For `resample = "seeds"`, one row per resolution with the following
+columns:
+
+- `k`: Number of clusters.
+
+- `identical_partition`: Whether the two partitions are identical,
+  including their cluster labels.
+
+- `ari`: Adjusted Rand index between the two partitions.
+
+An error of class `hypergraphs_bad_input` is raised if `fraction` is
+outside the open interval (0, 1), a subsample is too small to contain
+`k` clusters, `n_boot` is non-positive, `seeds` does not contain two
+distinct finite numbers, or `what = "clusters"` is used with
+`resample = "seeds"`.
 
 ## Details
 
-**`resample = "subset"` (default)** is cluster-wise subsampling
-stability (Hennig 2007; the subsetting scheme of Ben-Hur et al. 2002).
-The nodes (on a document hypergraph, the documents) are clustered once
-in full. Then, `n_boot` times, a subsample of `floor(fraction * n)`
-nodes is drawn without replacement, the sub-hypergraph is formed by
-restricting every hyperedge to the drawn nodes (hyperedges left empty
-are dropped; the incidence weights are kept, so a tf-idf corpus keeps
-the full corpus's idf), and it is clustered again with the same `k`,
-`type`, `seed` and `nstart`. Each original cluster, restricted to the
-drawn nodes, is matched to its most similar subsample cluster by the
-Jaccard coefficient \\\|A \cap B\| / \|A \cup B\|\\ (0 when the cluster
-has no drawn member). A cluster's stability is its mean Jaccard over the
-subsamples. Hennig (2007) reads a mean of 0.5 or below as a dissolved
-cluster and 0.75 or above as a stable one. The subsamples are drawn
-once, up front, after `set.seed(seed)`, so they are the ones
-`fpc::clusterboot(bootmethod = "subset", subtuning = floor(fraction * n), seed = seed)`
-draws, and the same subsamples serve every `k`. The caller's random
-number stream is restored on exit.
+With `resample = "subset"` (the default), the full hypergraph is first
+clustered at each specified value of `k`. Then, `n_boot` subsamples of
+`floor(fraction * n)` nodes are drawn without replacement, where `n` is
+the total number of nodes. For a document hypergraph, the nodes are
+documents. Each sub-hypergraph is constructed by restricting the
+hyperedges to the sampled nodes and removing empty hyperedges. Incidence
+weights are retained, so that, for example, tf-idf weights retain the
+inverse document frequencies of the full corpus. Each sub-hypergraph is
+clustered using the same `k`, `type`, `seed` and `nstart` as the full
+hypergraph.
 
-A subsample can disconnect the hypergraph (a word that tied two groups
-of documents may not be drawn);
+Each cluster in the full partition is restricted to the sampled nodes
+and matched to the subsample cluster with the highest Jaccard
+coefficient, \\\|A \cap B\| / \|A \cup B\|\\. The coefficient is zero if
+none of the original cluster's nodes are sampled. The stability of a
+cluster is its mean Jaccard coefficient across subsamples. A stability
+of 0.5 or less indicates a dissolved cluster, whereas a stability of
+0.75 or greater indicates a stable cluster.
+
+Subsamples are drawn once after calling `set.seed(seed)` and are reused
+for all values of `k`. The draws are identical to those from
+`fpc::clusterboot(bootmethod = "subset", subtuning = floor(fraction * n), seed = seed)`.
+The caller's random number stream is restored on exit.
+
+Subsampling may produce a disconnected hypergraph, for example, by
+leaving out a word that tied two groups of documents. Because
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-cannot cut a disconnected hypergraph, so that run is not scored, is
-counted in `n_failed`, and a warning of class
-`hypergraphs_hypergraph_disconnected` reports the count. A run whose
-Laplacian spectrum ties at `k` (see
+cannot partition disconnected hypergraphs, these runs are excluded from
+the stability calculations and counted in `n_failed`. A warning of class
+`hypergraphs_hypergraph_disconnected` reports the number of failed runs.
+Runs with a tied Laplacian spectrum at `k` (see
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md))
-is scored, and one warning of class `hypergraphs_tied_spectrum` names
-the values of `k` and the number of runs at which the full hypergraph or
-a subsample tied.
+are included in the stability calculations. A single warning of class
+`hypergraphs_tied_spectrum` reports the affected values of `k` and the
+number of runs with ties in the full hypergraph or its subsamples.
 
-The `eigengap` column is the gap \\\lambda\_{k+1} - \lambda_k\\ between
-consecutive eigenvalues of the full hypergraph's Laplacian (the `gap`
-column of `hg_cluster(what = "eigenvalues")`); the eigengap heuristic
-(von Luxburg 2007, Sec. 8.1) prefers the `k` where it is large relative
-to the gaps before it. Read it beside the stability: a `k` with a large
-gap and stable clusters is supported twice.
+The eigengap, \\\lambda\_{k+1} - \lambda_k\\, is the difference between
+consecutive eigenvalues of the full hypergraph's Laplacian. It
+corresponds to the `gap` column returned by
+`hg_cluster(what = "eigenvalues")`. The eigengap heuristic favors values
+of `k` for which the gap is large relative to preceding gaps. A large
+eigengap together with high cluster stability provides two complementary
+indications of a suitable number of clusters.
 
-**`resample = "seeds"`** keeps the check this verb made before 0.6.0: it
-fits the full hypergraph twice per `k` with the two k-means `seeds` and
-reports whether the partitions agree. It measures whether the solver is
-deterministic on this embedding, not whether the structure survives a
-change of sample, and it never resamples the data.
-
-## References
-
-Hennig, C. (2007). Cluster-wise assessment of cluster stability.
-*Computational Statistics & Data Analysis*, 52(1), 258–271.
-[doi:10.1016/j.csda.2006.11.025](https://doi.org/10.1016/j.csda.2006.11.025)
-
-Ben-Hur, A., Elisseeff, A., & Guyon, I. (2002). A stability based method
-for discovering structure in clustered data. *Pacific Symposium on
-Biocomputing*, 7, 6–17.
-[doi:10.1142/9789812799623_0002](https://doi.org/10.1142/9789812799623_0002)
-
-von Luxburg, U. (2007). A tutorial on spectral clustering. *Statistics
-and Computing*, 17(4), 395–416.
-[doi:10.1007/s11222-007-9033-z](https://doi.org/10.1007/s11222-007-9033-z)
-
-Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of
-Classification*, 2, 193–218.
+With `resample = "seeds"`, the full hypergraph is clustered twice for
+each value of `k`, using the two k-means seeds specified in `seeds`. The
+resulting partitions are compared to assess the reproducibility of the
+clustering algorithm on the same embedding. This method reproduces the
+behavior of the function before version 0.6.0. It does not resample the
+nodes or assess sensitivity to changes in the sample.
 
 ## Examples
 

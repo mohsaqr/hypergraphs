@@ -1,9 +1,10 @@
 # Persistence landscape of a persistence diagram
 
-The persistence landscape: at every filtration value t, the k-th largest
-of the tent functions \\\max(0, \min(t - b, d - t))\\ of the diagram's
-(birth, death) pairs in one homology dimension. Essential classes, which
-never die, are left out.
+Computes the persistence landscape for a selected homology dimension.
+Each birth-death pair \\(b, d)\\ defines a tent function \\\max(0,
+\min(t - b, d - t))\\. At each filtration value \\t\\, the k-th
+landscape level is the k-th largest value of these functions. Essential
+classes (those that never die) are excluded.
 
 ## Usage
 
@@ -15,33 +16,29 @@ hg_landscape(ph, k_max = 5L, dimension = 1L, t_grid = NULL)
 
 - ph:
 
-  A
+  An object returned by
   [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
-  result, or a data.frame with columns `dimension`, `birth`, `death`.
+  or a data frame with columns `dimension`, `birth`, and `death`.
 
 - k_max:
 
-  Highest landscape level. Default `5`.
+  Maximum landscape level to compute. Defaults to `5`.
 
 - dimension:
 
-  Homology dimension. Default `1`.
+  Homology dimension to use. Defaults to `1`.
 
 - t_grid:
 
-  Evaluation points. `NULL` uses 200 points spanning the pairs.
+  Numeric vector of evaluation points. If `NULL`, a grid of 200 points
+  spanning the birth-death pairs is used.
 
 ## Value
 
-A `persistence_landscape` object. Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-one row per level and grid point (`what = "landscape"`).
-
-## References
-
-Bubenik, P. (2015). Statistical topological data analysis using
-persistence landscapes. *Journal of Machine Learning Research*, 16,
-77–102.
+A `persistence_landscape` object. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+with `what = "landscape"` to extract the landscape, with one row per
+landscape level and grid point.
 
 ## See also
 

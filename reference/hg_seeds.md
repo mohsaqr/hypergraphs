@@ -1,12 +1,9 @@
-# Seed labels from a clustering, for spreading or training
+# Select labeled seed nodes from hypergraph clusters
 
-The seeds of a cluster are its `n` nodes with the highest stationary
-probability `pi` under the hypergraph random walk (Zhou et al. 2007;
-Hayashi et al. 2020), the members the walk visits most often. Ties are
-broken alphabetically by node name. The seeds serve as the labeled
-examples that
-[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
-takes.
+Select the `n` nodes with the highest stationary probability (`pi`)
+under the hypergraph random walk in each cluster. These are the nodes
+most frequently visited by the walk at stationarity. Ties are resolved
+alphabetically by node name.
 
 ## Usage
 
@@ -18,30 +15,26 @@ hg_seeds(embedding, n = 5L)
 
 - embedding:
 
-  The data.frame from `hg_cluster(what = "embedding")`, with columns
-  `node`, `cluster` and `pi`.
+  A data frame returned by `hg_cluster(what = "embedding")`, containing
+  the columns `node`, `cluster` and `pi`.
 
 - n:
 
-  Seeds per cluster (default `5L`); clusters smaller than `n` contribute
-  all their nodes.
+  The number of seed nodes to select per cluster (default `5L`).
+  Clusters with fewer than `n` nodes contribute all their nodes.
 
 ## Value
 
-A named character vector, the cluster label of each seed named by the
-seed node, in the form the `labels` argument of
-[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
-takes.
+A named character vector of cluster labels, with the names identifying
+the selected seed nodes. The vector can be passed directly to the
+`labels` argument of
+[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md).
 
-## References
+## Details
 
-Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
-Clustering, classification, and embedding. *NeurIPS 19*.
-[doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)
-
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. *CIKM 2020*, 495-504.
-[doi:10.1145/3340531.3412034](https://doi.org/10.1145/3340531.3412034)
+The selected nodes can be used as labeled examples for label propagation
+or classifier training with
+[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md).
 
 ## Examples
 

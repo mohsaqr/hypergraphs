@@ -1,6 +1,6 @@
-# Tidy tables of a temporal hypergraph
+# Extract tidy tables from a temporal hypergraph
 
-Tidy tables of a temporal hypergraph
+Extract tidy tables from a temporal hypergraph
 
 ## Usage
 
@@ -13,29 +13,44 @@ hg_get(x, what = c("memberships", "edges", "nodes"), ..., top = NULL)
 
 - x:
 
-  A
+  A temporal hypergraph created by
   [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
 
 - what:
 
-  `"memberships"` (default) for one row per node-in-hyperedge spell
-  (`node`, `edge`, `start`, `end`, `weight`), `"edges"` for one row per
-  hyperedge with its clock and attributes (`edge`, `start`, `end`, ...),
-  `"nodes"` for the node universe with entry times (`node`, `start`).
-  Times are on the hypergraph's clock.
+  Character string specifying the table to extract:
+
+  `"memberships"`
+
+  :   One row per node membership spell in a hyperedge, with columns
+      `node`, `edge`, `start`, `end`, and `weight`. This is the default.
+
+  `"edges"`
+
+  :   One row per hyperedge, including its temporal information and
+      attributes (`edge`, `start`, `end`, and any additional attribute
+      columns).
+
+  `"nodes"`
+
+  :   One row per node in the node universe, with its entry time (`node`
+      and `start`).
+
+  All times are expressed on the hypergraph's time scale.
 
 - ...:
 
-  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
+  Must be empty. Unrecognized arguments raise a `hypergraphs_bad_input`
+  error.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows. Default `NULL`
-  returns every row.
+  Integer specifying the maximum number of rows to return. The default,
+  `NULL`, returns all rows.
 
 ## Value
 
-A base `data.frame`.
+A base R `data.frame`.
 
 ## Examples
 

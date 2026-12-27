@@ -1,17 +1,10 @@
-# Plot the pairwise network of a hypergraph
+# Plot a pairwise hypergraph network
 
-Plots the network returned by
+Plots a network created by
 [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
-with
+using
 [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
-in the hypergraphs theme for pairwise networks: the nodes on an oval,
-opaque pale blue (Okabe-Ito sky blue mixed with white) with a faint
-border and their names inside with a white halo, and grey edges whose
-width grows with the square root of their weight. The nodes are ordered
-around the oval by their angle in a two-dimensional classical scaling
-(Gower 1966) of the distances \\1 / \sqrt{w / \max w}\\, so nodes that
-share many hyperedges sit close together and few thick edges cross the
-oval.
+and the hypergraphs theme for pairwise networks.
 
 ## Usage
 
@@ -24,36 +17,36 @@ plot(x, overlay = FALSE, top = 4L, ...)
 
 - x:
 
-  A `net_hg_pairwise` from
+  An object of class `net_hg_pairwise`, created by
   [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
 
 - overlay:
 
-  Logical. Draw the most frequent sets of the hypergraph over the
-  network. Default `FALSE`.
+  Logical. Overlay the most frequent hyperedge member sets on the
+  network. Defaults to `FALSE`.
 
 - top:
 
-  With `overlay = TRUE`, the number of sets drawn, most frequent first.
-  Default `4`.
+  Number of member sets to display when `overlay = TRUE`, in decreasing
+  order of frequency. Defaults to `4`.
 
 - ...:
 
-  Named options override the defaults below. See
+  Named arguments overriding the plotting defaults described below. See
   [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
-  for further drawing options. With `overlay = TRUE`, the plot supplies
-  the regions, colours and outlines.
+  for additional plotting options. When `overlay = TRUE`, the plotting
+  method supplies the overlay regions, colours, and outlines.
 
-  **Node and link styles**
+  **Node and edge styles**
 
   `label_cex`
 
-  :   Size multiplier for the haloed node labels (default `0.8`).
+  :   Size multiplier for node labels with white halos (default `0.8`).
 
   `labels`
 
-  :   With `FALSE` (default), the package draws node names with a halo.
-      Set `TRUE` to use the labels drawn by
+  :   With `FALSE` (default), node labels are drawn by hypergraphs with
+      white halos. Set to `TRUE` to use the default labels provided by
       [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html).
 
   `layout`
@@ -70,34 +63,40 @@ plot(x, overlay = FALSE, top = 4L, ...)
 
   `edge_color`
 
-  :   Link colour (default `"#5A5A5A"`).
+  :   Edge colour (default `"#5A5A5A"`).
 
   `edge_alpha`
 
-  :   Link opacity (default `0.55`).
+  :   Edge opacity (default `0.55`).
 
   `edge_width_range`
 
-  :   Minimum and maximum widths (default `c(0.4, 6)`). The default
-      `edge_scale_mode = "sqrt"` scales widths by the square root of the
-      weight.
+  :   Minimum and maximum edge widths (default `c(0.4, 6)`). With the
+      default `edge_scale_mode = "sqrt"`, edge widths are scaled by the
+      square root of their weights.
 
 ## Value
 
-`x`, invisibly. cograph plots with base graphics.
+`x`, invisibly. The plot is drawn using base graphics via cograph.
 
 ## Details
 
-With `overlay = TRUE` the most frequent sets of nodes of the hypergraph
-are drawn over the network as shaded regions
-([`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html)),
-with a key giving the number of hyperedges that hold exactly each set.
+By default, nodes are arranged on an oval and drawn in opaque pale blue
+(Okabe-Ito sky blue mixed with white), with subtle borders and node
+names surrounded by white halos. Edges are grey, with widths scaled by
+the square root of their weights.
 
-## References
+The order of nodes around the oval is determined by their angles in a
+two-dimensional classical multidimensional scaling of the distances \\1
+/ \sqrt{w / \max w}\\, where \\w\\ denotes the edge weight. This places
+nodes that share many hyperedges close together and reduces crossings of
+high-weight edges.
 
-Gower, J. C. (1966). Some distance properties of latent root and vector
-methods used in multivariate analysis. *Biometrika*, 53(3-4), 325-338.
-[doi:10.1093/biomet/53.3-4.325](https://doi.org/10.1093/biomet/53.3-4.325)
+With `overlay = TRUE`, the most frequent hyperedge member sets are
+displayed as shaded regions using
+[`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html).
+A legend shows the number of hyperedges whose members are exactly those
+in each displayed set.
 
 ## Examples
 

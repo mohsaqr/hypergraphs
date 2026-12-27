@@ -1,18 +1,7 @@
-# Mixed-membership topic model of a hypergraph
+# Fit a mixed-membership topic model to a hypergraph
 
-Factorizes the document-word counts of a hypergraph into topics, so that
-every document is a mixture of topics and every topic a distribution
-over words. The counts \\X\\ are approximated by \\W H\\, with
-non-negative \\W\\ (documents by topics) and \\H\\ (topics by words), by
-the multiplicative updates that minimise the generalised
-Kullback-Leibler divergence (Lee & Seung 1999, 2001). With this
-divergence the fit is the maximum-likelihood solution of probabilistic
-latent semantic analysis (Hofmann 1999; Gaussier & Goutte 2005): the
-rows of \\W\\, multiplied by each topic's total word mass \\\sum_w
-H\_{zw}\\ and then normalised, are the documents' topic shares \\P(z
-\mid d)\\. The normalised rows of \\H\\ are the topics' word
-probabilities \\P(w \mid z)\\. LDA adds Dirichlet priors on these
-distributions.
+Fits a topic model in which each document is represented as a mixture of
+topics and each topic as a probability distribution over words.
 
 ## Usage
 
@@ -51,12 +40,12 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 
 - hg:
 
-  A `net_hg` or `text_hypergraph`.
+  A `net_hg` or `text_hypergraph` object.
 
 - k:
 
-  Number of topics, a whole number of at least 2 and smaller than the
-  numbers of documents and words.
+  Number of topics. A whole number of at least 2 and strictly less than
+  both the number of documents and the number of words.
 
 - nstart:
 
@@ -64,33 +53,35 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 
 - max_iter:
 
-  Maximum multiplicative updates per start (default `1000`).
+  Maximum number of multiplicative updates per start (default `1000`).
 
 - tol:
 
-  Relative change of the divergence between two checks, ten updates
-  apart, below which a start has converged (default `1e-5`); `0` runs
-  every start for `max_iter` updates.
+  Relative convergence tolerance for the divergence (default `1e-5`).
+  Convergence is reached when the relative change in divergence between
+  successive checks, performed every ten updates, falls below this
+  value. Set to `0` to run every start for `max_iter` updates.
 
 - depth:
 
-  Number of top words compared between starts (default `10`).
+  Number of top-ranked words per topic to compare across random starts
+  (default `10`).
 
 - seed:
 
-  Seed of the first start; start `r` uses `seed + r - 1`. The caller's
-  random-number stream is restored on exit. Default `1`.
+  Random seed for the first start (default `1`). Start `r` uses
+  `seed + r - 1`. The caller's random-number stream is restored on exit.
 
 - parallel:
 
-  Run the starts with
+  Logical. If `TRUE`, run the starts in parallel using
   [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html)
-  (not on Windows). Every start seeds itself, so the result equals the
-  serial one. Default `FALSE`.
+  (not available on Windows). Each start uses its own seed, so parallel
+  and serial execution give identical results. Default `FALSE`.
 
 - n_cores:
 
-  Cores when `parallel = TRUE` (default `2`).
+  Number of cores to use when `parallel = TRUE` (default `2`).
 
 - x:
 
@@ -98,42 +89,45 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 
 - what:
 
-  Which table: `"topics"` (default), `"shares"`, `"words"`,
-  `"documents"`, `"restarts"` or `"prevalence"` (the topics' mean share
-  within each group of documents given by `group`).
+  Table to return: `"topics"` (default), `"shares"`, `"words"`,
+  `"documents"`, `"restarts"` or `"prevalence"`. The prevalence table
+  gives the mean topic shares within the document groups specified by
+  `group`.
 
 - ...:
 
-  For
-  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
-  leave empty. Unknown arguments raise `hypergraphs_bad_input`. Other
-  methods on this page ignore extras.
+  Additional arguments. Must be empty for
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md);
+  unknown arguments raise `hypergraphs_bad_input`. Other methods
+  documented on this page ignore additional arguments.
 
 - n:
 
-  For `hg_get(what = "words")`, words per topic (default `10`). For
-  [`print()`](https://rdrr.io/r/base/print.html), rows to show (default
-  `10`). For `plot(type = "words")`, words to plot per topic (default
-  `8`).
+  Number of words per topic for `hg_get(what = "words")` (default `10`),
+  number of rows to display for
+  [`print()`](https://rdrr.io/r/base/print.html) (default `10`), or
+  number of words to display per topic for `plot(type = "words")`
+  (default `8`).
 
 - topic:
 
-  For `what = "shares"`, `"words"` and `"prevalence"`: keep only these
-  topics (labels such as `"Topic 3"`); any other `what` raises
-  `hypergraphs_bad_input`.
+  Topic labels to retain, such as `"Topic 3"`. Applicable only when
+  `what` is `"shares"`, `"words"` or `"prevalence"`. Using `topic` with
+  any other value of `what` raises `hypergraphs_bad_input`.
 
 - group:
 
-  For `what = "prevalence"`: the group of each document, as the name of
-  a column of the modelled text hypergraph's document table
-  (`group = "period"`), a named character vector (names are document
-  ids) or a data.frame with a `node` column and a `label`, `cluster`,
-  `community` or `predicted` column. Documents without a group are left
-  out.
+  Document grouping for `what = "prevalence"`. Specify groups as the
+  name of a column in the document table of the modelled text hypergraph
+  (e.g. `group = "period"`), a named character vector whose names are
+  document IDs, or a data frame containing a `node` column and a
+  `label`, `cluster`, `community` or `predicted` column. Documents
+  without an assigned group are excluded.
 
 - top:
 
-  Keep only the first `top` rows of the returned table.
+  Maximum number of rows to return, retaining the first `top` rows of
+  the table.
 
 - y:
 
@@ -141,105 +135,111 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 
 - type:
 
-  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html):
-  `"words"` (default), the `n` most probable words of every topic, or
-  `"prevalence"`, the mean share of every topic in each group of
-  documents given by `group`.
+  Plot type: `"words"` (default) displays the `n` most probable words of
+  each topic, and `"prevalence"` displays the mean share of each topic
+  within the document groups specified by `group`.
 
 ## Value
 
-A `net_hg_topics` object. Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-one row per topic (`what = "topics"`, the default: `topic`, `prevalence`
-(its mean share over the documents), `documents` (the summed shares, the
-expected number of documents), `agreement` (its mean matched average
-Jaccard over the other starts) and `top_words`); one row per document
-and topic (`"shares"`: `node`, `topic`, `share`, summing to one over a
-document's topics); one row per topic and word (`"words"`: `topic`,
-`rank`, `word`, `probability`, `n` words per topic); one row per
-document with its largest share (`"documents"`: `node`, `topic`,
-`share`); or one row per start (`"restarts"`: `run`, `divergence`,
-`iterations`, `converged`, `best`, `agreement`); or, with `group`, one
-row per topic and group (`"prevalence"`: `topic`, `group`, `prevalence`
-(the mean share over the group's documents), `documents` (the summed
-shares), `n` (the group's documents) and `top_words`), the topic
-prevalence by covariate of Roberts et al. (2014).
-[`print()`](https://rdrr.io/r/base/print.html) shows the topics,
-[`summary()`](https://rdrr.io/r/base/summary.html) every table, and
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) the top words
-of every topic. A start that reaches `max_iter` without converging
-raises the warning `hypergraphs_no_converge`.
+A `net_hg_topics` object. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract the following tables by specifying `what`:
 
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
-ggplot of the `n` most probable words of every topic, one panel per
-topic, or with `type = "prevalence"` of the prevalence of every topic in
-each group, one bar per topic and group, the topics labelled by their
-top words.
+- `"topics"` (default):
+
+  One row per topic, with columns `topic`, `prevalence` (mean topic
+  share across documents), `documents` (sum of topic shares,
+  representing the expected number of documents), `agreement` (mean
+  matched average Jaccard coefficient across the other starts) and
+  `top_words`.
+
+- `"shares"`:
+
+  One row per document and topic, with columns `node`, `topic` and
+  `share`. Shares sum to one within each document.
+
+- `"words"`:
+
+  One row per topic and word, with columns `topic`, `rank`, `word` and
+  `probability`. Returns the `n` highest-ranked words per topic.
+
+- `"documents"`:
+
+  One row per document, identifying the topic with the largest share.
+  Columns are `node`, `topic` and `share`.
+
+- `"restarts"`:
+
+  One row per random start, with columns `run`, `divergence`,
+  `iterations`, `converged`, `best` and `agreement`.
+
+- `"prevalence"`:
+
+  Requires `group`. Returns one row per topic and document group, with
+  columns `topic`, `group`, `prevalence` (mean topic share within the
+  group), `documents` (sum of topic shares within the group), `n`
+  (number of documents in the group) and `top_words`. This table
+  describes topic prevalence by a grouping covariate.
+
+The [`print()`](https://rdrr.io/r/base/print.html) method displays the
+topics, [`summary()`](https://rdrr.io/r/base/summary.html) displays all
+tables, and [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+displays the top words of each topic by default.
+
+A start that reaches `max_iter` without converging issues a
+`hypergraphs_no_converge` warning.
+
+The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
+returns a ggplot object. With `type = "words"`, the plot shows the `n`
+most probable words of each topic in a separate panel. With
+`type = "prevalence"`, the plot shows one bar per topic and document
+group, with topics labelled by their top words.
 
 ## Details
 
-The fit depends on its random start, so it is run from `nstart` starts
-and the start with the lowest divergence is kept. Every other start is
-compared with it by the agreement of the topics' top words (Greene,
-O'Callaghan & Cunningham 2014): the topics of the two fits are matched
-one to one by the Hungarian method (Kuhn 1955) on the average Jaccard
-coefficient of their ranked top `depth` words, and the matched
-coefficients are averaged. A topic that the other starts find again has
-a high `agreement`.
+The document-word count matrix \\X\\ is approximated by the product \\W
+H\\, where \\W\\ is a non-negative document-by-topic matrix and \\H\\ is
+a non-negative topic-by-word matrix. Multiplicative updates minimise the
+generalised Kullback-Leibler divergence between \\X\\ and \\W H\\. This
+formulation corresponds to maximum-likelihood estimation in
+probabilistic latent semantic analysis.
 
-A text hypergraph from
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-is factorized on its document-word counts, whatever its node orientation
-and incidence weighting; a sentence hypergraph's sentence counts are
-summed to its documents. Window and kNN text hypergraphs keep no
-document-word counts and raise `hypergraphs_bad_input`. Any other
-hypergraph is factorized on its incidence, with its nodes as documents
-and its hyperedges as words.
+To obtain the document-specific topic shares \\P(z \mid d)\\, each
+column of \\W\\ is multiplied by the corresponding topic's total word
+mass \\\sum_w H\_{zw}\\, and the resulting rows are normalised to sum to
+one. Normalising the rows of \\H\\ gives the topic-specific word
+probabilities \\P(w \mid z)\\. Unlike this model, latent Dirichlet
+allocation (LDA) places Dirichlet priors on these distributions.
+
+Because the fit depends on its random initialisation, the model is
+fitted from `nstart` random starts. The fit with the lowest divergence
+is retained. The topics from each remaining fit are matched one-to-one
+to those of the retained fit using the Hungarian method, with the
+average Jaccard coefficient over the ranked lists of the top `depth`
+words as the similarity measure. The coefficients of the matched topics
+are averaged to measure agreement between fits. A high topic `agreement`
+indicates that similar topics were recovered across random starts.
+
+For text hypergraphs created by
+[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+the model uses document-word counts regardless of node orientation or
+incidence weighting. For sentence hypergraphs, sentence-level counts are
+aggregated by document. Window and kNN text hypergraphs do not retain
+document-word counts and raise `hypergraphs_bad_input`. For other
+hypergraphs, the model uses the incidence matrix, treating nodes as
+documents and hyperedges as words.
 
 ## Conditions
 
-`hypergraphs_bad_input` for an input that is not a hypergraph, a `k`
-outside its range, or invalid control arguments.
-
-## References
-
-Lee, D. D., & Seung, H. S. (1999). Learning the parts of objects by
-non-negative matrix factorization. *Nature*, 401, 788-791.
-[doi:10.1038/44565](https://doi.org/10.1038/44565)
-
-Lee, D. D., & Seung, H. S. (2001). Algorithms for non-negative matrix
-factorization. *Advances in Neural Information Processing Systems*, 13,
-556-562.
-
-Hofmann, T. (1999). Probabilistic latent semantic indexing. *Proceedings
-of SIGIR 1999*, 50-57.
-[doi:10.1145/312624.312649](https://doi.org/10.1145/312624.312649)
-
-Gaussier, E., & Goutte, C. (2005). Relation between PLSA and NMF and
-implications. *Proceedings of SIGIR 2005*, 601-602.
-[doi:10.1145/1076034.1076148](https://doi.org/10.1145/1076034.1076148)
-
-Greene, D., O'Callaghan, D., & Cunningham, P. (2014). How many topics?
-Stability analysis for topic models. *Machine Learning and Knowledge
-Discovery in Databases (ECML PKDD 2014)*, 498-513.
-[doi:10.1007/978-3-662-44848-9_32](https://doi.org/10.1007/978-3-662-44848-9_32)
-
-Kuhn, H. W. (1955). The Hungarian method for the assignment problem.
-*Naval Research Logistics Quarterly*, 2, 83-97.
-[doi:10.1002/nav.3800020109](https://doi.org/10.1002/nav.3800020109)
-
-Roberts, M. E., Stewart, B. M., Tingley, D., Lucas, C., Leder-Luis, J.,
-Gadarian, S. K., Albertson, B., & Rand, D. G. (2014). Structural topic
-models for open-ended survey responses. *American Journal of Political
-Science*, 58(4), 1064-1082.
-[doi:10.1111/ajps.12103](https://doi.org/10.1111/ajps.12103)
+`hypergraphs_bad_input` is raised if `hg` is not a hypergraph, `k` is
+outside the permitted range, or any control argument is invalid.
 
 ## See also
 
 [`hg_topic_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_quality.md)
-scores the topics' words,
+for evaluating topic quality based on topic words, and
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-for a partition of the documents.
+for partitioning documents into clusters.
 
 ## Examples
 

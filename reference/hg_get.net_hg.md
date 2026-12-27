@@ -1,10 +1,8 @@
-# Tables of a hypergraph
+# Extract tables from a hypergraph
 
-One row per hyperedge: its identifier, size (number of distinct member
-states), the member states, and its weight (for hypergraphs built by
-[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
-the number of windows collapsed into the hyperedge; `NA` for the other
-constructors, whose hyperedges are unweighted).
+Extract hyperedges, nodes, memberships or other information from a
+hypergraph as a data frame. By default, returns one row per hyperedge
+with its identifier, size, member states and weight.
 
 ## Usage
 
@@ -27,55 +25,70 @@ hg_get(
 
 - what:
 
-  `"edges"` (default) for one row per hyperedge, `"nodes"` for one row
-  per node, or `"memberships"` for one row per node-in- hyperedge cell
-  of the incidence matrix. A hypergraph of clustered sequences
-  ([`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
-  on a clustering of sequences) also has `"sets"` and `"state_counts"`.
-  `"edge_data"` returns the per-hyperedge attribute table a constructor
-  attached.
+  Character string specifying the table to return: `"edges"` (default)
+  for hyperedges, `"nodes"` for nodes, or `"memberships"` for nonzero
+  entries of the incidence matrix. Hypergraphs constructed by applying
+  [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
+  to clustered sequences also provide `"sets"` and `"state_counts"`. Use
+  `"edge_data"` to retrieve hyperedge attributes supplied by the
+  constructor.
 
 - ...:
 
-  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
+  Must be empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 - sort_by:
 
-  Rank from largest to smallest by `"size"` or `"weight"` on `"edges"`,
-  `"degree"` on `"nodes"`, or `"weight"` on `"memberships"`. `NULL`
-  keeps construction order. The `"sets"`, `"state_counts"` and
-  `"edge_data"` tables have a fixed order.
+  Character string specifying the column by which to sort rows in
+  decreasing order. Valid values are `"size"`, or `"weight"` where that
+  column exists, for `"edges"`, `"degree"` for `"nodes"`, and `"weight"`
+  for `"memberships"`. The default, `NULL`, preserves the construction
+  order. The `"sets"`, `"state_counts"` and `"edge_data"` tables have a
+  fixed order.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer specifying the maximum number of rows to return, or `NULL`
+  (default) to return all rows. Applied after filtering and sorting.
+  Combine with `sort_by` to retrieve the highest-ranked rows.
 
 ## Value
 
-A data.frame. For `what = "edges"`, one row per hyperedge with columns
-`hyperedge` (character id), `size` (integer), `members` (the member
-nodes, comma separated), and, for a hypergraph of windows
-([`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)),
-`weight` (the number of windows with that member set). `sort_by` is
-`"size"`, or `"weight"` where it exists. For `what = "nodes"`, one row
-per node with columns `node` and `degree` (the number of hyperedges it
-belongs to), plus `block` for a hypergraph with planted blocks
-([`random_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/random_hypergraph.md)
-with `type = "sbm"`); `sort_by = "degree"` orders it. For
-`what = "memberships"`, one row per non-zero incidence cell with columns
-`node`, `hyperedge` and `weight` (the incidence value: 1 for a binary
-hypergraph, the summed weight for a weighted one), in hyperedge order;
-`sort_by = "weight"` orders it. For `what = "sets"`, one row per
-hyperedge with `group`, `hyperedge`, `set` (the states joined by
-`" + "`), `size`, `count` (sequences of the group with exactly that set)
-and `share` (`count` over the group's sequences), in group order and
-decreasing count. For `what = "state_counts"`, one row per group and
-state with `group`, `node`, `count` (sequences of the group containing
-the state) and `share`. For `what = "edge_data"`, one row per hyperedge
-with `edge` and its attributes; asking for it of a hypergraph without an
-attribute table raises `hypergraphs_bad_input`.
+A `data.frame` whose rows and columns depend on `what`:
+
+- `"edges"`: One row per hyperedge, with columns `hyperedge` (character
+  identifier), `size` (integer number of distinct members), `members`
+  (comma-separated member nodes). Hypergraphs constructed with
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+  also have `weight`, the number of windows with exactly that member
+  set. The other constructors give no `weight` column.
+
+- `"nodes"`: One row per node, with columns `node` and `degree` (the
+  number of hyperedges containing the node). Also includes `block` for
+  hypergraphs with planted blocks constructed with
+  [`random_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/random_hypergraph.md)
+  using `type = "sbm"`.
+
+- `"memberships"`: One row per nonzero entry of the incidence matrix,
+  with columns `node`, `hyperedge` and `weight`. The weight is the
+  incidence value: 1 for binary hypergraphs and the summed membership
+  weight for weighted hypergraphs. Rows are in hyperedge order unless
+  sorted by weight.
+
+- `"sets"`: One row per hyperedge, with columns `group`, `hyperedge`,
+  `set` (member states joined by `" + "`), `size`, `count` (the number
+  of sequences in the group with exactly that set of states) and `share`
+  (the count divided by the total number of sequences in the group).
+  Rows are ordered by group and decreasing count within each group.
+
+- `"state_counts"`: One row per combination of group and state, with
+  columns `group`, `node`, `count` (the number of sequences in the group
+  containing the state) and `share` (the proportion of sequences in the
+  group containing the state).
+
+- `"edge_data"`: One row per hyperedge, with column `edge` and
+  additional columns containing hyperedge attributes. Raises
+  `hypergraphs_bad_input` if the hypergraph has no attribute table.
 
 ## Examples
 

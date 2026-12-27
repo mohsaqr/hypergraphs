@@ -1,10 +1,9 @@
 # The s-line graph of a hypergraph
 
-Turns the hyperedges into vertices: two hyperedges are adjacent when
-they share at least `s` vertices, and the edge weight is how many they
-share. `s = 1` is the ordinary line graph (any overlap connects);
-raising `s` keeps only substantial overlaps, which is how walk-based
-measures on hyperedges are parametrised (Aksoy et al. 2020).
+Constructs a graph whose vertices are the hyperedges of a hypergraph.
+Two vertices are adjacent if the corresponding hyperedges share at least
+`s` vertices. The weight of each graph edge is the number of shared
+vertices.
 
 ## Usage
 
@@ -16,52 +15,50 @@ hg_line_graph(hg, s = 1, what = c("edges", "matrix"))
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
-  [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md),
-  or any hypergraphs `net_hg`.
+  A hypergraph of class `net_hg`, such as one created by
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
+  or
+  [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md).
 
 - s:
 
-  Minimum number of shared vertices for two hyperedges to be adjacent. A
-  single integer of at least 1; `1` (default) is the ordinary line
-  graph.
+  A single integer of at least 1 specifying the minimum number of
+  vertices that two hyperedges must share to be adjacent. The default,
+  `1`, produces the ordinary line graph.
 
 - what:
 
-  `"edges"` (default) for the tidy edge list, or `"matrix"` for the
-  symmetric overlap matrix to hand to a graph engine.
+  Output format. Either `"edges"` (default) for an edge list or
+  `"matrix"` for a symmetric overlap matrix suitable for graph analysis.
 
 ## Value
 
-With `what = "edges"`, a base data.frame with one row per unordered
-hyperedge pair sharing at least `s` vertices, sorted by `from` then
-`to`, with columns `from`, `to` (hyperedge names) and `weight` (the
-number of shared vertices). A zero-row data.frame with those columns
-when no pair reaches `s`. With `what = "matrix"`, the symmetric
-`n_hyperedges` x `n_hyperedges` overlap matrix, zero on the diagonal and
-wherever the overlap is below `s`, sparse if `hg`'s incidence is sparse.
+If `what = "edges"`, a base data frame with one row per unordered pair
+of hyperedges sharing at least `s` vertices. The columns are `from` and
+`to` (hyperedge names) and `weight` (the number of shared vertices).
+Rows are sorted by `from` and then by `to`. If no pair meets the overlap
+threshold, a zero-row data frame with the same columns is returned.
+
+If `what = "matrix"`, a symmetric matrix with one row and column per
+hyperedge. Diagonal entries and overlaps below `s` are set to zero. The
+matrix is sparse if the incidence matrix of `hg` is sparse.
 
 ## Details
 
-This is the projection of the dual: `hg_line_graph(hg, s = 1)` returns
-the same pairs as
-`pairwise_network(dual_hypergraph(hg), weighted = FALSE)`, which the
-tests assert.
+With `s = 1`, the result is the ordinary line graph. Larger values of
+`s` require greater overlap between hyperedges and can be used to
+parametrise walk-based measures on hyperedges.
 
-## References
-
-Aksoy, S. G., Joslyn, C., Ortiz Marrero, C., Praggastis, B., & Purvine,
-E. (2020). Hypernetwork science via high-order hypergraph walks. *EPJ
-Data Science*, 9(1), 16.
-[doi:10.1140/epjds/s13688-020-00231-0](https://doi.org/10.1140/epjds/s13688-020-00231-0)
+The ordinary line graph is the pairwise projection of the dual
+hypergraph. Thus, `hg_line_graph(hg, s = 1)` returns the same pairs as
+`pairwise_network(dual_hypergraph(hg), weighted = FALSE)`.
 
 ## See also
 
 [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
-for the projection onto vertices,
+for the projection onto vertices and
 [`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md)
-for the role swap itself.
+for interchanging vertices and hyperedges.
 
 ## Examples
 

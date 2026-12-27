@@ -1,12 +1,10 @@
 # Correlation of hyperdegrees across interaction orders
 
-For every pair of hyperedge sizes \\s \< t\\ present in the hypergraph,
-the Pearson correlation across nodes between the size-\\s\\ hyperdegree
-(the number of size-\\s\\ hyperedges containing the node) and the
-size-\\t\\ hyperdegree, as reported by Lotito et al. (2023) for the
-high-school contact hypergraph (\\\rho\_{2,3}\\, \\\rho\_{2,4}\\,
-\\\rho\_{3,4}\\). A high value means that nodes active in pairs are also
-active in larger groups.
+Calculate the Pearson correlation between node hyperdegrees at different
+hyperedge sizes. For each pair of distinct hyperedge sizes \\s \< t\\
+present in the hypergraph, correlate the number of hyperedges of size
+\\s\\ containing each node with the number of hyperedges of size \\t\\
+containing that node.
 
 ## Usage
 
@@ -18,36 +16,47 @@ hg_degree_correlation(hg)
 
 - hg:
 
-  A hypergraphs `net_hg`, dense or sparse.
+  A `net_hg` object with a dense or sparse incidence matrix.
 
 ## Value
 
-A base `data.frame`, one row per pair of present hyperedge sizes
-`size_1 < size_2`, with columns `size_1`, `size_2`, `correlation`
-(Pearson, `NA` when undefined) and `n_nodes`.
+A `data.frame` with one row per pair of distinct hyperedge sizes present
+in the hypergraph, where `size_1 < size_2`, and the following columns:
+
+- `size_1`: The smaller hyperedge size.
+
+- `size_2`: The larger hyperedge size.
+
+- `correlation`: The Pearson correlation coefficient, or `NA` if
+  undefined.
+
+- `n_nodes`: The number of nodes included in the calculation.
 
 ## Details
 
-Every node of `hg` enters every correlation (with degree 0 at the sizes
-it does not take part in). Sizes below two are ignored, as in
-hypergraphx. A pair is `NA` when one of the two sequences is constant.
-hypergraphx 1.8.0 `degree_correlation()` returns the full
-`(max_size - 1)`-square matrix, including sizes with no hyperedge (all
-`NaN`); hypergraphs returns one row per pair of sizes that occur. Tested
-against hypergraphx at `1e-12`.
+For example, the sizes 2, 3 and 4 give the correlations \\\rho\_{2,3}\\,
+\\\rho\_{2,4}\\ and \\\rho\_{3,4}\\. A high positive correlation
+indicates that nodes participating frequently in interactions of one
+size also tend to participate frequently in interactions of another
+size.
+
+All nodes are included in every correlation. Nodes that do not belong to
+any hyperedges of a given size are assigned a hyperdegree of zero for
+that size. Hyperedge sizes smaller than two are excluded.
+
+A correlation is undefined and returned as `NA` if either of the two
+size-specific hyperdegree vectors is constant.
+
+Unlike `degree_correlation()` in hypergraphx 1.8.0, which returns a
+square matrix of dimension `max_size - 1` and includes absent hyperedge
+sizes with `NaN` entries, this function returns only pairs of hyperedge
+sizes present in the hypergraph. The correlations have been verified
+against hypergraphx with a tolerance of `1e-12`.
 
 ## Conditions
 
-Raises `hypergraphs_bad_input` when `hg` is not a `net_hg` or has fewer
-than two distinct hyperedge sizes of at least two.
-
-## References
-
-Lotito, Q. F., Contisciani, M., De Bacco, C., Di Gaetano, L., Gallo, L.,
-Montresor, A., Musciotto, F., Ruggeri, N., & Battiston, F. (2023).
-Hypergraphx: a library for higher-order network analysis. *Journal of
-Complex Networks*, 11(3), cnad019.
-[doi:10.1093/comnet/cnad019](https://doi.org/10.1093/comnet/cnad019)
+Raises `hypergraphs_bad_input` if `hg` is not a `net_hg` object or
+contains fewer than two distinct hyperedge sizes of at least two.
 
 ## See also
 

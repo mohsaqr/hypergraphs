@@ -1,9 +1,9 @@
-# Permutation comparison of two groups
+# Permutation tests for differences between two groups
 
-Compare node centralities between groups of hyperedges or compare
-transition probabilities between groups of sequences. Permutations test
-the group differences. Hypergraph comparisons also report bootstrap
-confidence intervals.
+Compare node centralities between groups of hyperedges or transition
+probabilities between groups of sequences. Group differences are tested
+using permutations of group labels. Hypergraph comparisons also provide
+bootstrap confidence intervals.
 
 ## Usage
 
@@ -18,93 +18,96 @@ hg_compare(x, ...)
 
 - x:
 
-  A group model from
-  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) with
-  `group`, or a `net_hg`.
+  A grouped memory network fitted with
+  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) using
+  the `group` argument, or a hypergraph of class `net_hg`.
 
 - ...:
 
-  For a hypergraph, name the grouping attribute with `group`. For a
-  memory network, fit
-  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) with
-  `group` first.
+  Additional arguments passed to the comparison method. The available
+  arguments depend on the class of `x`.
 
-  **Both inputs**
+  **Arguments for both methods**
 
   `groups`
 
-  :   Two group names in subtraction order (first minus second). Omit
-      when there are exactly two groups.
+  :   Two group names specifying the direction of the comparison (first
+      group minus second group). May be omitted if there are exactly two
+      groups.
 
   `n_perm`
 
-  :   Number of label permutations, at least 2 (default `1000`).
+  :   Number of permutations of group labels. Must be at least 2.
+      Defaults to `1000`.
 
   `alpha`
 
-  :   Cutoff for the `significant` flag on Benjamini-Hochberg adjusted
-      p-values (default `0.05`).
+  :   Significance threshold applied to Benjamini-Hochberg adjusted
+      p-values to determine the `significant` flag. Defaults to `0.05`.
 
   `seed`
 
-  :   Optional integer seed (default `NULL`) for reproducible
-      resampling.
+  :   An integer seed for reproducible resampling. Defaults to `NULL`.
 
-  **Hypergraph**
+  **Hypergraph arguments**
   ([`hg_compare.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.net_hg.md))
 
   `group`
 
-  :   Required name of the hyperedge attribute holding group labels.
-      Inspect attributes with `hg_get(x, what = "edge_data")`.
+  :   Name of the hyperedge attribute containing group labels. Required.
+      Available attributes can be inspected with
+      `hg_get(x, what = "edge_data")`.
 
   `cluster`
 
-  :   Attribute identifying independent clusters, such as students.
-      Leave `NULL` for independent units.
+  :   Name of the attribute identifying independent clusters, such as
+      students. Use `NULL` when units are independent.
 
   `unit`
 
-  :   Attribute identifying units that carry a single group label, such
-      as prompts containing several messages. Each unit must belong to
-      one cluster. `NULL` treats each hyperedge as a unit.
+  :   Name of the attribute identifying units that share a single group
+      label, such as prompts containing multiple messages. Each unit
+      must belong to a single cluster. Use `NULL` to treat each
+      hyperedge as a separate unit.
 
   `type`
 
-  :   One or more of `"degree"`, `"clique"` and `"pagerank"`. The
-      default compares all three.
+  :   One or more centrality measures: `"degree"`, `"clique"` and
+      `"pagerank"`. By default, all three are compared.
 
   `n_boot`
 
-  :   Number of bootstrap draws, at least 2 (default `1000`).
+  :   Number of bootstrap draws. Must be at least 2. Defaults to `1000`.
 
   `level`
 
-  :   Confidence level for the bootstrap intervals (default `0.95`).
+  :   Confidence level for bootstrap confidence intervals. Defaults to
+      `0.95`.
 
   `damping`
 
-  :   PageRank link-following probability (default `0.85`).
+  :   Probability of following a link in PageRank. Defaults to `0.85`.
 
-  **Grouped memory networks**
+  **Grouped memory network arguments**
   ([`hg_compare.hypergraphs_memory_group()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.hypergraphs_memory_group.md))
 
   `parallel`
 
-  :   Evaluate permutations in parallel when `TRUE` (default `FALSE`).
-      Windows runs serially.
+  :   Logical. If `TRUE`, permutations are evaluated in parallel.
+      Defaults to `FALSE`. On Windows, permutations are always evaluated
+      serially.
 
   `n_cores`
 
-  :   Workers for parallel evaluation (default `2`).
+  :   Number of workers used for parallel evaluation. Defaults to `2`.
 
 ## Value
 
-A result object read with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-a `hypergraphs_comparison` for a group model, a
-`hypergraphs_hg_comparison` for a hypergraph. Any other input raises
-`hypergraphs_bad_input`.
+An object of class `hypergraphs_comparison` for a grouped memory
+network, or `hypergraphs_hg_comparison` for a hypergraph. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract the comparison results. Unsupported inputs raise a
+`hypergraphs_bad_input` error.
 
 ## Examples
 

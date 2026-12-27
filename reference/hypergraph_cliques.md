@@ -1,10 +1,11 @@
-# Build a hypergraph from the cliques of a network
+# Construct a hypergraph from network cliques
 
-`hypergraph(type = "cliques")`, or for short `hypergraph_cliques()`,
-builds a hypergraph from a pairwise network by promoting its k-cliques
-(k \>= 3) to k-hyperedges. Each k-clique is independently included as a
-k-hyperedge with probability `p`. Optionally retains the underlying
-pairwise edges as 2-hyperedges. Foundation for higher-order analyses.
+`hypergraph(type = "cliques")` and its shorthand,
+`hypergraph_cliques()`, construct a hypergraph from a pairwise network
+by converting cliques of size k, with k \>= 3, into hyperedges of size
+k. Each clique is included independently with probability `p`. The
+original pairwise edges can also be retained as hyperedges of size 2.
+The resulting hypergraph can be used for higher-order network analysis.
 
 ## Usage
 
@@ -30,44 +31,49 @@ summary(object, ...)
 
 - net:
 
-  A `netobject`, `cograph_network`, `tna` model, `simplicial_complex`,
-  or numeric adjacency / weight matrix (dense, or a sparse `Matrix`).
-  Directed inputs are symmetrised by the underlying clique enumerator.
+  An object of class `netobject`, `cograph_network`, `tna`, or
+  `simplicial_complex`, or a numeric adjacency or weight matrix (either
+  dense or a sparse `Matrix` object). Directed networks are symmetrised
+  during clique enumeration.
 
 - p:
 
-  Probability in `[0, 1]` that each k-clique with k \>= 3 becomes a
-  k-hyperedge. Default `1` (deterministic - every found clique is
-  included).
+  Probability that a clique of size k \>= 3 is included as a hyperedge
+  of size k. Must be between 0 and 1, inclusive. Default `1`, which
+  includes every enumerated clique.
 
 - type:
 
-  Hyperedge enumeration. `"clique"` (default) promotes k-cliques in the
-  binarised adjacency to k-hyperedges. A metric Vietoris-Rips
-  construction is **not implemented**; `"vr"` / `"rips"` are accepted by
-  `match.arg` but raise an error rather than silently aliasing
-  `"clique"`.
+  Method for enumerating hyperedges. The default, `"clique"`, converts
+  cliques in the binarised adjacency matrix into hyperedges. Metric
+  Vietoris-Rips construction is **not implemented**. Although `"vr"` and
+  `"rips"` are accepted by
+  [`match.arg()`](https://rdrr.io/r/base/match.arg.html), both raise an
+  error rather than falling back to `"clique"`.
 
 - include_pairwise:
 
-  Logical. Include 2-edges from the input network as 2-hyperedges.
-  Default `TRUE`. Set `FALSE` for a "fully higher-order" hypergraph
-  containing only k-hyperedges with k \>= 3.
+  Logical. Whether to retain the original pairwise edges as hyperedges
+  of size 2. Default `TRUE`. Set to `FALSE` to construct a hypergraph
+  containing only higher-order hyperedges of size 3 or greater.
 
 - max_size:
 
-  One whole number \>= 2. Maximum hyperedge size to extract. Default
-  `3L` (triangles only). `4L` also includes 4-cliques as 4-hyperedges,
-  etc. A fraction is refused, not truncated.
+  A single whole number greater than or equal to 2 specifying the
+  maximum hyperedge size. Default `3L`, which includes only triangles as
+  higher-order hyperedges. A value of `4L` also includes cliques of size
+  4, and so on. Fractional values are rejected rather than truncated.
 
 - threshold:
 
-  Numeric. Edge weight cutoff used to binarise the adjacency for clique
-  enumeration. Default `0` (any non-zero weight is an edge).
+  Numeric edge weight cutoff used to binarise the adjacency matrix
+  before enumerating cliques. Default `0`, which treats any non-zero
+  weight as an edge.
 
 - seed:
 
-  Optional integer for reproducible Bernoulli sampling when `0 < p < 1`.
+  Optional integer seed for reproducible Bernoulli sampling when
+  `0 < p < 1`.
 
 - x:
 
@@ -87,15 +93,20 @@ summary(object, ...)
 
 ## Value
 
-A `net_hg` with `print`, `summary` and `plot` methods. An argument out
-of range, or an input of a class the constructor does not read, raises
-`hypergraphs_bad_input`.
+An object of class `net_hg` with
+[`print()`](https://rdrr.io/r/base/print.html),
+[`summary()`](https://rdrr.io/r/base/summary.html) and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods. An
+out-of-range argument or an unsupported input class raises a
+`hypergraphs_bad_input` error.
+
+By default,
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns one row per hyperedge (named `h1`, `h2`, ...), and
-`what = "nodes"` and `what = "memberships"` return the nodes and the
-node-hyperedge pairs;
+returns one row per hyperedge, with hyperedges named `h1`, `h2`, and so
+on. Use `what = "nodes"` to retrieve the nodes or `what = "memberships"`
+to retrieve the node-hyperedge pairs. Use
 [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-gives the distribution of hyperedge sizes.
+to obtain the distribution of hyperedge sizes.
 
 The input `x` invisibly.
 
@@ -107,35 +118,27 @@ summary and nothing else; assign the result to keep the table.
 
 ## Details
 
-The construction follows Burgio, Matamalas, Gomez & Arenas (2020) on
-simplicial / hypergraph contagion. For each k-clique with k \>= 3 found
-in the underlying graph (via
-[`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)),
-an independent Bernoulli(`p`) trial decides whether that clique becomes
-a k-hyperedge. Underlying pairwise edges are always retained when
-`include_pairwise = TRUE`, so the resulting hypergraph contains both the
-original 2-edge structure and the sampled higher-order interactions.
+Cliques of size 3 or greater are enumerated using
+[`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md).
+For each clique, an independent Bernoulli trial with probability `p`
+determines whether it is included as a hyperedge of the same size. When
+`include_pairwise = TRUE`, all original pairwise edges are retained,
+regardless of `p`. The resulting hypergraph therefore combines the
+original pairwise structure with the sampled higher-order interactions.
 
-At the limits:
+Two limiting cases are:
 
-- `p = 0` with `include_pairwise = TRUE` reproduces the input pairwise
-  network as a hypergraph of size-2 edges.
+- `p = 0` and `include_pairwise = TRUE` reproduce the original pairwise
+  network as a hypergraph containing only hyperedges of size 2.
 
-- `p = 1` with `include_pairwise = FALSE` returns a fully higher-order
-  hypergraph containing only the k-hyperedges (k \>= 3) found in the
-  network's clique complex.
-
-## References
-
-Burgio, G., Matamalas, J. T., Gomez, S., & Arenas, A. (2020). Evolution
-of cooperation in the presence of higher-order interactions: from
-networks to hypergraphs. *Entropy* 22(7), 744.
-[doi:10.3390/e22070744](https://doi.org/10.3390/e22070744)
+- `p = 1` and `include_pairwise = FALSE` produce a hypergraph containing
+  all enumerated cliques of size 3 or greater, without any hyperedges of
+  size 2.
 
 ## See also
 
 [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-(underlying clique enumeration).
+for the underlying clique enumeration.
 
 ## Examples
 

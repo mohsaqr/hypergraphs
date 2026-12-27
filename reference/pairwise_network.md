@@ -1,13 +1,8 @@
-# The pairwise network of a hypergraph
+# Pairwise network projection of a hypergraph
 
-Projects a hypergraph onto a network of pairs of its nodes. Two nodes
-are joined when they belong to a common hyperedge, and the weight of the
-edge depends on `type`. `"clique"` is the clique expansion: a hyperedge
-of size \\\|e\|\\ contributes the same amount to each of its
-\\\|e\|(\|e\|-1)/2\\ pairs, so the weight of a pair is the number of
-hyperedges that contain both nodes (Zhou et al. 2007). `"association"`
-divides the contribution of each hyperedge by \\\|e\|-1\\, following
-Coupette et al. (2024):
+Projects a hypergraph onto a network of its nodes. Two nodes are joined
+when they belong to a common hyperedge, and the weight of the edge is
+determined by `type`.
 
 ## Usage
 
@@ -27,104 +22,107 @@ pairwise_network(
 
 - hg:
 
-  A hypergraph (`net_hg`), such as one built by
+  A hypergraph of class `net_hg`, such as one created by
   [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
   or
   [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md).
 
 - type:
 
-  The projection: `"clique"` (default), `"association"` or `"citation"`.
+  Projection method: `"clique"` (default), `"association"`, or
+  `"citation"`.
 
 - weighted:
 
-  `type = "clique"` only. `TRUE` (default) uses the incidence weights,
-  `FALSE` their membership pattern. Setting it with another `type` is an
-  error, because those projections are defined on membership.
+  Logical. For `type = "clique"` only, use the incidence weights
+  (`TRUE`, the default) or the binary membership pattern (`FALSE`).
+  Specifying this argument for another projection method is an error, as
+  the other methods are based on membership.
 
 - duplicate_edges:
 
-  For `type = "association"` or `"citation"`: `"count"` (default) lets
-  repeated hyperedges contribute repeatedly (the multi-hypergraph);
-  `"collapse"` lets each distinct member set contribute once (the binary
-  hypergraph).
+  For `type = "association"` or `"citation"`, how to handle repeated
+  hyperedges. With `"count"` (default), each occurrence contributes
+  separately (a multi-hypergraph). With `"collapse"`, each distinct
+  member set contributes once (a binary hypergraph).
 
 - self_association:
 
-  For `type = "association"`: add the source-to-member association term
-  of Coupette et al. (2024). Requires one source node per hyperedge
-  through `edge_source` or a `source` column of the hyperedge attributes
-  (`hg_get(hg, what = "edge_data")`). For source `u`, every membership
-  of target `v` contributes `1 / sum_e |e|` over the hyperedges sourced
-  by `u`.
+  Logical. For `type = "association"`, include an additional
+  source-to-member association term. This requires a source node for
+  each hyperedge, supplied through `edge_source` or the `source` column
+  of the hyperedge attributes (`hg_get(hg, what = "edge_data")`). For a
+  source node `u`, each occurrence of a target node `v` in a hyperedge
+  sourced by `u` contributes `1 / sum_e |e|`, where the sum of hyperedge
+  sizes is taken over all hyperedges sourced by `u`.
 
 - edge_source:
 
-  The node each hyperedge comes from: the name of a column of the
-  hyperedge attributes, a vector of length `n_hyperedges`, a named
-  vector keyed by hyperedge, or a data frame with columns `edge` and
-  `source` (a hyperedge named twice with different sources raises
-  `hypergraphs_bad_input`). `NULL` uses an attribute column named
-  `source`. Used with `self_association = TRUE` and `type = "citation"`.
+  Source node of each hyperedge. Specify the name of a hyperedge
+  attribute column, a vector of length `n_hyperedges`, a named vector
+  indexed by hyperedge, or a data frame with columns `edge` and
+  `source`. Assigning different sources to the same hyperedge in a data
+  frame raises a `hypergraphs_bad_input` error. If `NULL`, the hyperedge
+  attribute column named `source` is used. Applies when
+  `self_association = TRUE` or `type = "citation"`.
 
 - directed:
 
-  For `type = "citation"`: keep the source-to-member direction. Default
-  `FALSE`.
+  Logical. For `type = "citation"`, retain the direction from source to
+  member. Defaults to `FALSE`.
 
 ## Value
 
-A `net_hg_pairwise`, which is also a `netobject` and a
-`cograph_network`: the weighted adjacency matrix of the projection
-(`weights`, zero diagonal, symmetric unless `directed = TRUE`), its
-nodes and edges. `hg_get(x)` returns the edges as a data frame with one
-row per pair of non-zero weight and columns `from`, `to` and `weight`,
-sorted by `from` then `to`.
+An object of class `net_hg_pairwise`, which also inherits from
+`netobject` and `cograph_network`. It contains the weighted adjacency
+matrix (`weights`), nodes, and edges of the projection. The matrix has a
+zero diagonal and is symmetric unless `directed = TRUE`. `hg_get(x)`
+returns a data frame with one row per pair with non-zero weight and
+columns `from`, `to`, and `weight`, sorted by `from` and then by `to`.
 
 ## Details
 
+With `type = "clique"`, each hyperedge of size \\\|e\|\\ contributes to
+all \\\|e\|(\|e\|-1)/2\\ unordered pairs of its members equally. When
+only membership is used, the weight of an edge is the number of
+hyperedges containing both nodes.
+
+With `type = "association"`, the contribution of each hyperedge is
+divided by its size minus one. The weight of an edge between nodes \\u\\
+and \\v\\ is
+
 \$\$w(\\u,v\\) = \sum\_{e \supseteq \\u,v\\} \frac{1}{\|e\| - 1}\$\$
 
-so the weight a hyperedge adds around each of its members is 1, and the
-weighted degree of a node equals the number of hyperedges of size at
-least two that contain it. A hyperedge of size one has no pairs and
-contributes nothing.
+Each hyperedge of size at least two contributes a total weight of one to
+the edges incident on each of its members. Consequently, the weighted
+degree of a node equals the number of such hyperedges containing it.
+Hyperedges of size one contain no pairs and make no contribution.
 
-`"citation"` is the graph of a hypergraph whose hyperedges have sources:
-one edge from the source of every hyperedge to each of its members, so a
-hypergraph of citation blocks becomes the ordinary citation graph.
-`duplicate_edges = "count"` weights an edge by the number of blocks that
-repeat it (the multi-graph); `"collapse"` keeps the binary graph.
-`directed = TRUE` keeps the source-to-member orientation; the default
-symmetrises.
+With `type = "citation"`, each hyperedge defines an edge from its source
+node to each of its members. This converts a hypergraph of citation
+blocks into an ordinary citation network. Repeated edges are either
+counted to obtain edge weights (`duplicate_edges = "count"`) or
+collapsed to obtain a binary network (`duplicate_edges = "collapse"`).
+The network is undirected by default; set `directed = TRUE` to retain
+the direction from source to member.
 
-The result is a network object that cograph plots and that
+The resulting network can be plotted with cograph. It can also be passed
+to
 [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-reads as a network, so the cliques of the projection can be promoted
-back to hyperedges. Its edges are read with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
+to construct hyperedges from its cliques. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract its edges.
 
 ## Conditions
 
-`hypergraphs_bad_input` for an argument that does not apply to `type`,
-and for `self_association` or `type = "citation"` without a source per
-hyperedge.
-
-## References
-
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-*Philosophical Transactions of the Royal Society A*, 382(2270),
-20230141.
-[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
-
-Zhou, D., Huang, J., & Schoelkopf, B. (2007). Learning with hypergraphs:
-clustering, classification, and embedding. *NeurIPS 19*, 1601-1608.
-[doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)
+A `hypergraphs_bad_input` error is raised if an argument does not apply
+to the selected projection method or if a source node is missing for any
+hyperedge when `self_association = TRUE` or `type = "citation"`.
 
 ## See also
 
 [`hg_line_graph()`](https://pak.dynasite.org/hypergraphs/reference/hg_line_graph.md)
-for the projection onto hyperedges.
+for a projection onto hyperedges.
 
 ## Examples
 

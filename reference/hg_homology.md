@@ -1,11 +1,11 @@
-# Persistent homology of a weighted network or a distance matrix
+# Persistent homology of a weighted network or distance matrix
 
-Tracks the homology classes (components, loops, voids) of a filtration:
-a weighted clique filtration of a similarity matrix (`type = "clique"`,
-strongest edges first) or a Vietoris-Rips filtration of a distance
-matrix (`type = "vr"`). Every class is paired with the simplex that
-creates it (birth) and the one that destroys it (death), by exact
-boundary-matrix reduction over Z/2.
+Computes persistent homology for a weighted clique filtration of a
+similarity matrix (`type = "clique"`), adding the strongest edges first,
+or a Vietoris-Rips filtration of a distance matrix (`type = "vr"`).
+Homology classes, such as connected components, loops, and voids, are
+tracked throughout the filtration. Birth and death simplices are paired
+by exact boundary matrix reduction over Z/2.
 
 ## Usage
 
@@ -17,59 +17,56 @@ hg_homology(x, n_steps = 20L, max_dim = 3L, type = "clique", max_scale = NULL)
 
 - x:
 
-  A square matrix, a network object carrying one (`netobject`, `tna`),
-  points for `type = "vr"` (see
-  [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)),
-  a `simplicial_complex` built with `type = "vr"` (its stored filtration
-  is used as is), a window complex from `simplicial(type = "window")`,
-  or the closure of a hypergraph from `simplicial(type = "hypergraph")`,
-  whose count filtration counts hyperedges in place of windows. For a
-  window complex the filtration is the count filtration (Petri et al.
-  2013): the complex at count `t` holds the sets of actions observed in
-  at least `t` windows and their faces, so a class is born at the count
-  where it appears and dies at a lower count; `birth`, `death` and the
-  Betti-curve `threshold` are counts, and `n_steps` is not used (every
-  observed count is a threshold). A class that never dies (essential)
-  has `death = 0` and `persistence = birth`, as in clique mode, and
-  every row of the Betti curve, the last included, counts the Z/2
-  classes alive at that count in the complex truncated at `max_dim`.
+  A square matrix; a network object containing such a matrix
+  (`netobject` or `tna`); a set of points for `type = "vr"` (see
+  [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md));
+  a `simplicial_complex` constructed with `type = "vr"`; a window
+  complex constructed with `simplicial(type = "window")`; or the
+  simplicial closure of a hypergraph constructed with
+  `simplicial(type = "hypergraph")`. For a Vietoris-Rips complex, the
+  stored filtration is used unchanged.
+
+  For a window complex, a count filtration is used. At threshold `t`,
+  the complex contains all sets of actions observed in at least `t`
+  windows and their faces. A homology class is born at the count at
+  which it first appears and dies at a lower count. The `birth` and
+  `death` values in the persistence diagram and the `threshold` values
+  in the Betti curves are therefore counts. The `n_steps` argument is
+  ignored because every observed count is used as a threshold. As in
+  clique mode, essential classes (those that never die) have `death = 0`
+  and `persistence = birth`. Every row of the Betti curve, including the
+  last, counts the homology classes over Z/2 that are alive at the
+  corresponding threshold in the complex truncated at `max_dim`.
+
+  The count filtration for a hypergraph closure is defined in the same
+  way, using hyperedge counts instead of window counts.
 
 - n_steps:
 
-  Grid points of the reported Betti curve. Default `20`; the persistence
-  diagram itself is exact.
+  Number of grid points used to report the Betti curves. Defaults to
+  `20`. The persistence diagram is computed exactly, independently of
+  this argument.
 
 - max_dim:
 
-  Highest simplex dimension tracked. Default `3`.
+  Maximum simplex dimension to include. Defaults to `3`.
 
 - type:
 
-  `"clique"` (default) or `"vr"` (alias `"rips"`).
+  Filtration type: `"clique"` (the default) or `"vr"` (equivalently,
+  `"rips"`).
 
 - max_scale:
 
-  For `type = "vr"`: the longest edge admitted. `NULL` uses the largest
-  distance.
+  Maximum edge length admitted to the Vietoris-Rips filtration
+  (`type = "vr"`). If `NULL`, the largest distance is used.
 
 ## Value
 
-A `persistent_homology` object. Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-the persistence diagram (`what = "persistence"`, the default) or the
-Betti curves (`"betti"`).
-
-## References
-
-Edelsbrunner, H., Letscher, D., & Zomorodian, A. (2002). Topological
-persistence and simplification. *Discrete & Computational Geometry*, 28,
-511–533.
-[doi:10.1007/s00454-002-2885-2](https://doi.org/10.1007/s00454-002-2885-2)
-
-Petri, G., Scolamiero, M., Donato, I., & Vaccarino, F. (2013).
-Topological strata of weighted complex networks. *PLoS ONE*, 8(6),
-e66506.
-[doi:10.1371/journal.pone.0066506](https://doi.org/10.1371/journal.pone.0066506)
+A `persistent_homology` object. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract the persistence diagram (`what = "persistence"`, the default)
+or the Betti curves (`what = "betti"`).
 
 ## See also
 

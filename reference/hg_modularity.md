@@ -1,12 +1,11 @@
 # Hypergraph modularity of a partition
 
-Scores a partition of the nodes of a hypergraph with the hypergraph
-modularity of Kaminski et al. (2019): the weighted share of hyperedges
-that a community "owns" (the edge contribution) minus the share expected
-under the generalised Chung-Lu null model that preserves weighted
-degrees and hyperedge sizes (the degree tax). The hypergraph is read as
-a family of node sets: cell values of the incidence are ignored, only
-membership and one weight per hyperedge count.
+Computes the modularity of a node partition in a hypergraph. Modularity
+is the weighted contribution of hyperedges to communities minus the
+contribution expected under a generalised Chung-Lu null model that
+preserves weighted node degrees and hyperedge sizes. Only hyperedge
+membership and hyperedge weights are used; incidence matrix values are
+ignored.
 
 ## Usage
 
@@ -24,74 +23,84 @@ hg_modularity(
 
 - hg:
 
-  A `net_hg`.
+  A `net_hg` object.
 
 - partition:
 
-  The partition to score: a data.frame with `node` and a label column
-  (`community`, `cluster`, `label` or `predicted`), a named label
-  vector, an unnamed vector in node order, or an
+  A node partition supplied as a data frame with a `node` column and a
+  label column (`community`, `cluster`, `label` or `predicted`), a named
+  vector of labels, an unnamed vector of labels in node order, or an
   [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  fit (its AMI medoid is scored). Every node must be labelled, once: a
-  node listed twice with the same label counts once, with different
-  labels it raises `hypergraphs_bad_input`.
+  fit, whose AMI medoid is used. Every node must have a label. Repeated
+  entries with the same label are treated as a single entry; conflicting
+  labels raise `hypergraphs_bad_input`.
 
 - type:
 
-  Hyperedge weighting \\\omega(d, c)\\: `"linear"` (default),
-  `"majority"` or `"strict"`.
+  Hyperedge weighting scheme: `"linear"` (default), `"majority"` or
+  `"strict"`.
 
 - edge_weights:
 
-  Positive hyperedge weights (one per hyperedge, or one value recycled).
-  `NULL` uses the window counts of a
+  A positive weight for each hyperedge, or a single positive value
+  recycled across all hyperedges. If `NULL`, uses the window counts for
+  a hypergraph created by
   [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
-  else unit weights.
+  and unit weights otherwise.
 
 - what:
 
-  `"score"` (default; one row) or `"communities"` (one row per
-  community; its `modularity` column sums to the score).
+  Output to return: `"score"` (default) for the overall modularity score
+  or `"communities"` for community-level contributions. The
+  community-level modularity values sum to the overall score.
 
 ## Value
 
-A base data.frame. For `what = "score"`: one row with `type`,
-`modularity`, `edge_contribution`, `degree_tax` (both already divided by
-`total_weight`, so `modularity = edge_contribution - degree_tax`),
-`n_communities`, `n_edges` (non-empty hyperedges) and `total_weight`.
-For `what = "communities"`: one row per community with `community`,
-`n_nodes`, `volume` (summed weighted degree), `edge_contribution`,
-`degree_tax` and `modularity`, sorted by decreasing `modularity`. Raises
-`hypergraphs_bad_input` for a non-`net_hg` input, a partition that
-misses a node, has `NA` labels or conflicting repeated nodes, a
-hypergraph with no non-empty hyperedge, or `edge_weights` that are not
-positive finite numbers of length one or one per hyperedge.
+A base data frame. For `what = "score"`, returns one row with columns
+`type`, `modularity`, `edge_contribution`, `degree_tax`,
+`n_communities`, `n_edges` (the number of non-empty hyperedges) and
+`total_weight`. Both `edge_contribution` and `degree_tax` are normalised
+by `total_weight`, so that
+`modularity = edge_contribution - degree_tax`.
+
+For `what = "communities"`, returns one row per community with columns
+`community`, `n_nodes`, `volume` (the sum of weighted node degrees),
+`edge_contribution`, `degree_tax` and `modularity`. Rows are sorted by
+decreasing modularity.
+
+Raises `hypergraphs_bad_input` if `hg` is not a `net_hg` object, the
+partition omits a node or contains missing or conflicting labels, the
+hypergraph has no non-empty hyperedges, or `edge_weights` does not
+consist of positive finite numbers of length one or the number of
+hyperedges.
 
 ## Details
 
-A hyperedge of size \\d\\ whose largest part holds \\c\\ of its nodes
-contributes \\w_e\\\omega(d, c)\\ to the community holding that part
-when \\c \> d/2\\. The three `type`s are HyperNetX's `wdc` functions:
-`"strict"` (\\\omega = 1\\ only when the whole edge lies in one
-community, the strict modularity of Kaminski et al. 2019), `"majority"`
-(\\\omega = 1\\ when a strict majority does), and `"linear"` (\\\omega =
-c/d\\ for a strict majority, the HyperNetX default; Kaminski, Pralat &
-Theberge 2020). The degree tax of community \\A\\ is \\\sum_d W_d
-\sum\_{c \> d/2} \omega(d, c)\\ \mathrm{Binom}(c; d,
-\mathrm{vol}(A)/\mathrm{vol}(V))\\, with \\W_d\\ the total weight of
-\\d\\-edges and \\\mathrm{vol}\\ the weighted degree. Both terms are
-divided by the total hyperedge weight.
+A hyperedge of size \\d\\ with \\c\\ nodes in its largest community
+contributes \\w_e\\\omega(d, c)\\ to that community if \\c \> d/2\\,
+where \\w_e\\ is the hyperedge weight. Three weighting schemes are
+available, corresponding to the HyperNetX `wdc` functions:
 
-## References
+- `"strict"`:
 
-Kaminski, B., Poulin, V., Pralat, P., Szufel, P., & Theberge, F. (2019).
-Clustering via hypergraph modularity. *PLoS ONE*, 14(11), e0224307.
-[doi:10.1371/journal.pone.0224307](https://doi.org/10.1371/journal.pone.0224307)
+  Weight 1 if all nodes belong to the same community, and 0 otherwise.
 
-Kaminski, B., Pralat, P., & Theberge, F. (2020). Community detection
-algorithm using hypergraph modularity. In *Complex Networks & Their
-Applications IX*, Studies in Computational Intelligence 943, 152-163.
-[doi:10.1007/978-3-030-65347-7_13](https://doi.org/10.1007/978-3-030-65347-7_13)
+- `"majority"`:
+
+  Weight 1 if a strict majority of nodes belong to the same community,
+  and 0 otherwise.
+
+- `"linear"`:
+
+  Weight \\c/d\\ if a strict majority of nodes belong to the same
+  community, and 0 otherwise. This is the HyperNetX default.
+
+The expected contribution for community \\A\\ (the degree tax) is
+\\\sum_d W_d \sum\_{c \> d/2} \omega(d, c)\\ \mathrm{Binom}(c; d,
+\mathrm{vol}(A)/\mathrm{vol}(V))\\, where \\W_d\\ is the total weight of
+hyperedges of size \\d\\ and \\\mathrm{vol}\\ is the sum of weighted
+node degrees. Both the observed and expected contributions are divided
+by the total hyperedge weight.
 
 ## See also
 

@@ -77,6 +77,42 @@ permutations. The AIC falls from 44,512 at order 1 to 38,052 at order 3.
 BIC favours order 2. Both criteria suggest that the immediately
 preceding event alone misses some of the structure in these paths.
 
+A chain of order 2 conditions the next state on the two states before
+it, so each prediction rests on three consecutive events. The sets of
+states held by windows of three events show which states that memory
+brings together. The weight of a set is the number of windows that hold
+it, and `min_weight` keeps the sets held by at least that many windows.
+
+``` r
+
+frequent_windows <- hypergraph(tutor_events, type = "window",
+                               action = "event", actor = "child",
+                               session = "session", time = "order",
+                               window = 3, min_weight = 1000)
+frequent_windows
+#> Hypergraph: 11 nodes, 5 hyperedges (sizes 3: 5)
+#> Source: windowed sequences, window = 3, step = 1 (36535 windows from 1769 sequences)
+#>  hyperedge size                  members weight
+#>         h1    3     Attempt, Hint, Wrong   3254
+#>         h2    3    Attempt, Order, Wrong   1235
+#>         h3    3   Attempt, Praise, Right  20026
+#>         h4    3   Attempt, Praise, Wrong   1562
+#>         h5    3 Attempt, Question, Wrong   2517
+```
+
+``` r
+
+plot(frequent_windows)
+```
+
+![](memory-networks_files/figure-html/windows-plot-1.png)
+
+Each region is one set of states. Every set held by at least 1,000
+windows contains `Attempt`. The set of `Attempt`, `Praise` and `Right`
+is the most frequent, and the other four hold a wrong answer. The
+hyperedges record which states occur together within three events, and
+the order of the events is the subject of the sections that follow.
+
 ## The higher-order network
 
 A higher-order network adds a memory node for each path whose next step

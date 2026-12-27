@@ -1,6 +1,7 @@
-# Simplicial degree of every node
+# Simplicial degree of nodes
 
-How many simplices of each dimension contain each node.
+Count the number of simplices of each dimension that contain each node
+of a simplicial complex.
 
 ## Usage
 
@@ -12,27 +13,21 @@ hg_degree(sc, normalized = FALSE)
 
 - sc:
 
-  A `simplicial_complex` from
+  A `simplicial_complex` object returned by
   [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md).
 
 - normalized:
 
-  Logical. Divide each count by its largest possible value. Default
-  `FALSE`.
+  Logical. If `TRUE`, divide each count by its maximum possible value.
+  Defaults to `FALSE`.
 
 ## Value
 
-A base `data.frame`, one row per node, most connected first: `node`, one
-column per dimension (`d0`, `d1`, ...), and `total` (the simplices of
-dimension one and above). The same table is
+A base `data.frame` with one row per node, ordered by decreasing
+connectivity. The columns are `node`, one column for each simplex
+dimension (`d0`, `d1`, ...), and `total`, which counts simplices of
+dimension one or higher. The same table can be obtained with
 `hg_get(sc, what = "degree")`.
-
-## References
-
-Serrano, D. H., & Gomez, D. S. (2020). Centrality measures in simplicial
-complexes: Applications of topological data analysis to network science.
-*Applied Mathematics and Computation*, 382, 125331.
-[doi:10.1016/j.amc.2020.125331](https://doi.org/10.1016/j.amc.2020.125331)
 
 ## See also
 

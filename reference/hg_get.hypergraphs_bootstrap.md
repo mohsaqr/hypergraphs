@@ -1,6 +1,6 @@
-# Inference table of a memory-network bootstrap
+# Extract a higher-order network bootstrap inference table
 
-Inference table of a memory-network bootstrap
+Extract a higher-order network bootstrap inference table
 
 ## Usage
 
@@ -21,44 +21,48 @@ hg_get(
 
 - x:
 
-  A `hypergraphs_bootstrap` object from
+  A `hypergraphs_bootstrap` object returned by
   [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md).
 
 - what:
 
-  `"edges"`, the only table: one row per rule edge.
+  Character string specifying the table to return. The only supported
+  value is `"edges"`, which returns one row per rule edge.
 
 - ...:
 
-  Must be empty: an argument this method does not take raises
-  `hypergraphs_bad_input`.
+  Must be empty. Supplying an unsupported argument raises a
+  `hypergraphs_bad_input` error.
 
 - min_support:
 
-  Numeric in `[0, 1]` or NULL. Keep only rule edges with at least this
-  bootstrap support.
+  Numeric value between zero and one (inclusive) or `NULL`. Retain only
+  rule edges whose bootstrap support is greater than or equal to this
+  value. Use `NULL` to disable filtering by support.
 
 - order_min:
 
-  Integer or NULL. Keep only rule edges of at least this order (e.g. `2`
-  for the genuinely higher-order rules).
+  Integer or `NULL`. Retain only rule edges whose order is greater than
+  or equal to this value. For example, use `2` to exclude first-order
+  rules. Use `NULL` to disable filtering by order.
 
 - sort_by:
 
-  `NULL` (order/from/to, default), `"count"`, `"probability"`, or
-  `"support"` - sort the table by that column, largest first (ties
-  broken by from/to so the order is deterministic).
+  Character string or `NULL`. One of `"count"`, `"probability"` or
+  `"support"` to sort in decreasing order of the specified column. Ties
+  are resolved by `from` and `to` to ensure a deterministic row order.
+  The default, `NULL`, sorts by `order`, `from` and `to`.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer or `NULL`. Maximum number of rows to return after filtering
+  and sorting. The default, `NULL`, returns all rows.
 
 ## Value
 
-A data.frame, one row per rule edge: `from`, `to`, `order`, `count`,
-`probability`, `ci_lower`, `ci_upper`, `support`, `n_boot_used`.
+A data frame with one row per selected rule edge and columns `from`,
+`to`, `order`, `count`, `probability`, `ci_lower`, `ci_upper`, `support`
+and `n_boot_used`.
 
 ## Examples
 

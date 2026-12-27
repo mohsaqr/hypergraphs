@@ -1,42 +1,49 @@
-# Build a hypergraph of windows of events
+# Build a hypergraph from event windows
 
-`hypergraph(type = "window")`, or for short `hypergraph_window()`,
-builds a hypergraph from sequences, an event log or coded events. A
-fixed-size window moves over each sequence and the distinct states
-observed inside one window form one hyperedge (Ding et al. 2020).
-Windows whose distinct state sets coincide collapse into a single
-hyperedge whose weight is the number of such windows (`window_counts`);
-the incidence cells hold the total within-window occurrences of each
-state, so the incidence matrix carries edge-dependent vertex weights
-(Chitra & Raphael 2019) that
+`hypergraph(type = "window")`, or equivalently `hypergraph_window()`,
+constructs a hypergraph from sequences, an event log or coded events. A
+fixed-size window moves along each sequence, and the set of distinct
+states observed within each window forms a hyperedge.
+
+By default, windows containing the same set of states are combined into
+a single hyperedge. Its weight is the number of such windows, stored in
+`window_counts`. Each incidence matrix entry records the total number of
+occurrences of a state across the windows represented by that hyperedge.
+These entries provide edge-dependent vertex weights used directly by
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-with `type = "random_walk"` uses directly. The window counts are the
-default hyperedge weights of the whole Laplacian family
-([`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md),
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md),
-[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)).
+with `type = "random_walk"`. Window counts serve as the default
+hyperedge weights in
+[`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md),
+[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
+and
+[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md).
 
-`step = 1` (default) gives sliding windows; `step = window` gives
-tumbling (non-overlapping) windows. Only full windows are formed: a
-sequence shorter than `window` contributes none. `NA` states are
-excluded from a window's set, and a window containing only `NA`s is
-skipped. The printed hypergraph reports how many windows were formed
-from how many sequences.
+For sequences of states, `step = 1` (the default) produces sliding
+windows, while `step = window` produces tumbling (non-overlapping)
+windows. Only complete windows are formed. Sequences shorter than
+`window` contribute no windows. Missing states (`NA`) are excluded from
+the member set, and windows containing only missing states are skipped.
+The printed hypergraph reports the numbers of windows and sequences.
 
-Coded events, such as chat messages coded for several processes at once,
-are given as one row per event with one column per code (`codes`). A
-code is active in a row when its column holds a positive value (a 1, a
-count or a rank) or `TRUE`; zero and `NA` are inactive. The rows are put
-into sequences as a long event table is, by `actor`, `session`, `time`
-and `time_threshold`, and a window is then `window` consecutive rows
-whose active codes form the hyperedge (the moving stanza windows of
-Siebert-Evenstone et al. 2017). `mode = "non-overlapping"` (default)
-cuts each sequence into consecutive blocks of `window` rows, the last
-block holding the rows that remain. `mode = "overlapping"` forms one
-window per row (step 1) and only full windows, so a sequence shorter
-than `window` contributes none.
+Coded events, such as chat messages assigned multiple codes, are
+represented by one row per event and one column per code. The code
+columns are specified using `codes`. A code is active if its value is
+positive (for example, an indicator, count or rank) or `TRUE`. Zero and
+missing values are treated as inactive.
 
-For one unordered set per actor, use
+Events are grouped and ordered into sequences using `actor`, `session`,
+`time` and `time_threshold`, as for a long event table. Each window
+consists of consecutive event rows, and its hyperedge contains all codes
+active within those rows.
+
+With coded events, `mode = "non-overlapping"` (the default) divides each
+sequence into consecutive blocks of `window` rows, retaining any
+remaining rows as a final, possibly shorter block.
+`mode = "overlapping"` advances the window by one row at a time and
+retains only complete windows. Sequences shorter than `window` therefore
+contribute no windows in overlapping mode.
+
+To construct a single unordered set of events per actor, use
 `hypergraph(events, action = "event", actor = "person")` or
 `hypergraph_membership(events, node = "event", hyperedge = "person")`.
 
@@ -65,128 +72,124 @@ hypergraph_window(
 
 - data:
 
-  Sequences in any form described in
+  Sequences in any of the formats described in
   [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md):
-  a long event table, a wide data.frame or character matrix (one
-  sequence per row, trailing `NA`s stripped), or a list of character
-  vectors. A list's names, when it has them, identify its sequences and
-  must be unique and non-empty (`hypergraphs_bad_input` otherwise).
+  a long event table, a wide data frame or character matrix with one
+  sequence per row and trailing `NA`s removed, or a list of character
+  vectors. If the list is named, its names identify the sequences and
+  must be unique and non-empty. Otherwise, a `hypergraphs_bad_input`
+  error is raised.
 
 - window:
 
-  Integer of at least 2 (default `3`). Count sequence positions, or rows
-  when `codes` is given.
+  Integer of at least 2 specifying the window size in sequence
+  positions, or in event rows when `codes` is supplied. Defaults to `3`.
 
 - step:
 
-  Integer \>= 1. Offset between consecutive window starts: `1` slides,
-  `window` tumbles. For sequences of states only; with `codes`, `mode`
-  sets the windows and `step` raises `hypergraphs_bad_input`.
+  Integer of at least 1 specifying the distance between successive
+  window starts. Use `1` for sliding windows or `window` for tumbling
+  windows. Applies only to sequences of states. When `codes` is
+  supplied, windows are controlled by `mode`, and specifying `step`
+  raises a `hypergraphs_bad_input` error.
 
 - action:
 
-  Column of observed states for a long event table. Leave `NULL` for
-  wide tables, lists or messages with separate `codes` columns. With
-  `codes`, `actor`, `session` and `time` still identify and order the
-  messages in each sequence.
+  Name of the column containing observed states in a long event table.
+  Leave as `NULL` for wide tables, lists or coded events with separate
+  code columns. When `codes` is supplied, `actor`, `session` and `time`
+  are still used to identify and order events within sequences.
 
 - actor:
 
-  Column name or names identifying an actor. With `NULL`, events are
-  pooled across actors.
+  Column name or names identifying actors. If `NULL`, the default,
+  events are pooled across actors.
 
 - time:
 
-  Column of timestamps, Unix times or positions. The default `NULL`
-  keeps row order.
+  Name of the column containing timestamps, Unix times, or positions. If
+  `NULL`, the default, the original row order is used.
 
 - session:
 
-  Column name or names that separate sessions within each actor. The
-  default `NULL` uses no session identifier.
+  Column name or names identifying sessions within each actor. If
+  `NULL`, the default, no session identifier is used.
 
 - time_threshold:
 
-  Start a sequence when a time gap exceeds this many seconds. The
-  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+  Maximum time gap, in seconds, between consecutive events in a
+  sequence. A longer gap starts a new sequence. Defaults to `900` (15
+  minutes). Set to `FALSE` to disable splitting by time gaps.
 
 - timezone:
 
-  Time zone for timestamps that lack one. The default is `"UTC"`.
+  Time zone to use for timestamps without time zone information.
+  Defaults to `"UTC"`.
 
 - min_size:
 
-  Integer \>= 1. Drop hyperedges with fewer distinct states after
-  collapsing. The default `1` keeps everything.
+  Integer of at least 1 specifying the minimum number of distinct states
+  in a hyperedge after combining identical windows. Smaller hyperedges
+  are discarded. Defaults to `1`, retaining hyperedges of all sizes.
 
 - min_weight:
 
-  Integer \>= 1. Drop hyperedges observed in fewer than `min_weight`
-  windows, keeping only recurrent state combinations (the role
-  `min_freq` plays in rule extraction). The default `1` keeps
-  everything. With `min_size` and `min_weight` at their defaults, the
-  `weight` column of
+  Integer of at least 1 specifying the minimum number of windows that
+  must share a member set for the corresponding hyperedge to be
+  retained. This filters state combinations by their frequency,
+  analogously to `min_freq` in rule extraction. Defaults to `1`,
+  retaining all observed combinations. With `min_size` and `min_weight`
+  at their defaults, the sum of the `weight` column returned by
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  sums to the number of non-empty full windows.
+  equals the number of non-empty full windows.
 
 - collapse:
 
-  `TRUE` (default) merges windows with the same set of states into one
-  hyperedge weighted by its number of windows. `FALSE` keeps every
-  window as a hyperedge of its own, in sequence order and in order of
-  position, named by its positions (`"1-3"`, or `"sequence_2:1-3"` when
-  there are several sequences); the edge metadata (`edge_data`) then
-  records each window's `sequence`, `start` and `end` position, every
-  window count is 1, and `min_weight` does not apply. The ordered
-  windows of one sequence are the input of `plot(type = "storyline")`.
+  Logical. If `TRUE` (the default), combine windows with identical
+  member sets into a single hyperedge weighted by the number of windows
+  it represents. If `FALSE`, retain each window as a separate hyperedge,
+  ordered by sequence and then by position. Hyperedge names identify the
+  window positions, for example `"1-3"` for a single sequence or
+  `"sequence_2:1-3"` for multiple sequences. The hyperedge metadata
+  (`edge_data`) records the `sequence`, `start` and `end` positions of
+  each window. All window counts are 1, and `min_weight` does not apply.
+  The ordered windows of a single sequence can be used with
+  `plot(type = "storyline")`.
 
 - codes:
 
-  `NULL` (default) or the names of at least two code columns of a
-  data.frame with one row per event: numeric or logical, never negative.
-  Not used with `action`.
+  `NULL` (the default) or a character vector specifying at least two
+  code columns in a data frame with one row per event. Code columns must
+  contain numeric or logical values, with no negative values. Cannot be
+  used with `action`.
 
 - mode:
 
-  With `codes`: `"non-overlapping"` (default) or `"overlapping"`, as
-  described above. Given without `codes`, it raises
-  `hypergraphs_bad_input`.
+  Windowing method for coded events: `"non-overlapping"` (the default)
+  or `"overlapping"`. See the description above for details. Specifying
+  `mode` without `codes` raises a `hypergraphs_bad_input` error.
 
 ## Value
 
-A `net_hg`, as from
+A `net_hg` object, as returned by
 [`hypergraph_cliques()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
 and
-[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
-whose incidence holds the number of occurrences of each state within the
-windows of a hyperedge.
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md).
+Its incidence matrix records the number of occurrences of each state
+across the windows represented by each hyperedge.
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns one row per hyperedge, with `weight`, the number of windows that
-share its member set.
+returns one row per hyperedge, with a `weight` column giving the number
+of windows that share its member set.
 
 ## Conditions
 
-`hypergraphs_bad_input` for an argument out of range, an input that is
-not sequences, or a state label holding the control character U+0001;
-`hypergraphs_empty_result` (also a `hypergraphs_bad_input`) when no
-window or no hyperedge remains.
+A `hypergraphs_bad_input` error is raised if an argument is outside its
+permitted range, the input does not represent sequences, or a state
+label contains the control character U+0001.
 
-## References
-
-Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
-Hypergraph attention networks for inductive text classification.
-*Proceedings of EMNLP 2020*, 4927-4936.
-[doi:10.18653/v1/2020.emnlp-main.399](https://doi.org/10.18653/v1/2020.emnlp-main.399)
-
-Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-edge-dependent vertex weights. *Proceedings of the 36th International
-Conference on Machine Learning*, PMLR 97, 1172-1181.
-
-Siebert-Evenstone, A. L., Arastoopour Irgens, G., Collier, W., Swiecki,
-Z., Ruis, A. R., & Williamson Shaffer, D. (2017). In search of
-conversational grain size: Modelling semantic structure using moving
-stanza windows. *Journal of Learning Analytics*, 4(3), 123-139.
-[doi:10.18608/jla.2017.43.7](https://doi.org/10.18608/jla.2017.43.7)
+A `hypergraphs_empty_result` error, which also inherits from
+`hypergraphs_bad_input`, is raised if no windows are formed or no
+hyperedges remain.
 
 ## See also
 

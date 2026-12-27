@@ -1,10 +1,11 @@
-# Extract a sequence of temporal-hypergraph snapshots
+# Extract a sequence of snapshots of a temporal hypergraph
 
-Snapshots on a measurement grid with Dynet's meaning: `start` and `end`
-bound the measured period (default: the observation window), `step` is
-how often to look, `window` how much time each look covers, and `at`
-names instants directly. Without `step` and `at`, the grid is the event
-times of the hypergraph, each looked at as a point.
+Extract snapshots at regularly spaced times or at explicitly specified
+time points. Following Dynet's measurement conventions, `start` and
+`end` define the measurement period, `step` specifies the spacing
+between measurements, and `window` determines the duration of each
+measurement. Alternatively, use `at` to specify measurement times
+directly.
 
 ## Usage
 
@@ -31,73 +32,84 @@ hg_get(x, what = NULL, ...)
 
 - x:
 
-  For `hg_snapshots()`, a temporal hypergraph from
+  For `hg_snapshots()`, a temporal hypergraph created by
   [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
   For [`print()`](https://rdrr.io/r/base/print.html) and
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
-  the resulting `net_hg_snapshots` list.
+  a `net_hg_snapshots` object returned by `hg_snapshots()`.
 
 - start, end:
 
-  Bounds of the measured period, as numbers on the hypergraph's clock or
-  dates for a calendar hypergraph. Default: the observation window.
+  Start and end of the measurement period, given as numbers on the
+  hypergraph's time scale or as dates for a calendar hypergraph.
+  Defaults to the observation period.
 
 - step:
 
-  How often to measure, in the hypergraph's time unit. `NULL` (default)
-  measures at every event time.
+  Interval between consecutive measurements, expressed in the
+  hypergraph's time unit. The default, `NULL`, selects event times.
 
 - window:
 
-  How much time each measurement covers. Defaults to `step` when a step
-  is given (a partition of the period) and to `0` otherwise (a point
-  sample); larger than `step` gives a rolling window; `"all"` measures
-  the whole period as one window.
+  Width of each measurement window. Defaults to `step` when specified,
+  partitioning the measurement period into consecutive windows, and to
+  `0` otherwise, producing point-in-time snapshots. A width greater than
+  `step` produces overlapping rolling windows. Use `"all"` to measure
+  the entire period in a single window.
 
 - mode:
 
-  Use `"active"` for memberships active in each window or `"cumulative"`
-  to include earlier memberships. See
-  [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md).
+  Use `"active"` to include memberships active within each window or
+  `"cumulative"` to include earlier memberships as well. See
+  [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md)
+  for details.
 
 - at:
 
-  Instants to measure instead of a grid; may be a vector.
+  A single time value or a vector of time values specifying the
+  measurement times instead of a measurement grid.
 
 - multiedges:
 
-  Keep distinct edge identities with identical member sets? `TRUE`
-  matches a multi-hypergraph; `FALSE` collapses them to one edge and
-  records their counts in `edge_multiplicity`.
+  Logical. If `TRUE`, retain distinct hyperedges with identical member
+  sets, as in a multi-hypergraph. If `FALSE`, collapse them into a
+  single hyperedge and record their multiplicity in `edge_multiplicity`.
 
 - n:
 
-  Number of snapshots to print. Default `10`.
+  Number of snapshots to display. Defaults to `10`.
 
 - ...:
 
-  Ignored by [`print()`](https://rdrr.io/r/base/print.html). Must be
-  empty for
+  Additional arguments. Ignored by
+  [`print()`](https://rdrr.io/r/base/print.html); must be empty for
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
 
 - what:
 
-  Leave as `NULL` for the only table of snapshot sizes.
+  Use the default, `NULL`, to retrieve the table of snapshot sizes, the
+  only table available for this object.
 
 ## Value
 
-A named list of `net_hg` objects with class `net_hg_snapshots`, named by
-the window starts on the hypergraph's clock.
+A named list of `net_hg` objects with class `net_hg_snapshots`. List
+elements are named by the start times of their respective windows on the
+hypergraph's time scale.
 
-[`print()`](https://rdrr.io/r/base/print.html) returns `x` invisibly,
-after printing the number of snapshots, the window and one row per
-snapshot for the first `n`.
+The [`print()`](https://rdrr.io/r/base/print.html) method displays the
+number of snapshots, the measurement window, and one row for each of the
+first `n` snapshots. It returns `x` invisibly.
 
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
 returns a base data.frame with one row per snapshot: `snapshot` (its
 name in the list), `time` (the window start on the hypergraph's clock),
 `datetime` for a calendar hypergraph, `n_nodes`, `n_hyperedges` and
 `n_distinct_sets`.
+
+## Details
+
+If neither `step` nor `at` is specified, point-in-time snapshots are
+extracted at each event time of the hypergraph.
 
 ## Examples
 

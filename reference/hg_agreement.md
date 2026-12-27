@@ -1,18 +1,11 @@
-# Agreement between two labelings of the same nodes
+# Measure agreement between two labelings of the same nodes
 
-Compares any two tidy labelings – partitions from
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md),
-predictions from
-[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
-– joined on their shared `node` column. `agreement` is the share of
-nodes with literally equal labels (meaningful when both labelings use
-the same label set, e.g. a classifier scored against the clustering that
-produced its seeds); `ari` is the adjusted Rand index (Hubert & Arabie
-1985), which is label-permutation invariant and the right statistic when
-the two label sets are arbitrary (e.g. two independent clusterings).
-Adjusted mutual information (`ami`) and normalized mutual information
-(`nmi`) are also available; the legal-hypergraphs workflow uses AMI to
-select the medoid of repeated Infomap partitions.
+Compares two labelings, such as partitions returned by
+[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
+or predictions returned by
+[`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md).
+Labels are matched by node name, and only nodes present in both
+labelings are compared.
 
 ## Usage
 
@@ -31,70 +24,148 @@ hg_agreement(
 
 - x, y:
 
-  Tidy labelings: data.frames with a `node` (or, in the text family's
-  document tables, `doc`) column and a `predicted`, `cluster`,
-  `community`, `topic`, `block` or `label` column (first match in that
-  order wins), one row per node. Nodes are matched by name; nodes
-  present in only one labeling are dropped. A fitted model is read
-  through its one-label-per-node table: a fit of
-  [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  on a hypergraph through its medoid partition
-  (`hg_get(fit, what = "medoid")`), a
-  [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
-  fit through each node's strongest community (`what = "nodes"`), a
-  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
-  model through each document's dominant topic (`what = "documents"`),
-  and a
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  through its document table, so a corpus column is scored by naming it
-  in `label`.
+  Labelings supplied as data frames with one row per node, a node
+  identifier column (`node`, or `doc` in document tables) and a label
+  column. By default, the first available label column is selected from
+  `predicted`, `cluster`, `community`, `topic`, `block` and `label`, in
+  that order. Nodes are matched by name, and nodes present in only one
+  labeling are omitted.
+
+  Fitted objects can also be supplied. The following tables are used to
+  obtain a single label per node or document:
+
+  - [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+    fitted to a hypergraph: the medoid partition (`what = "medoid"`).
+
+  - [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md):
+    the strongest community membership of each node (`what = "nodes"`).
+
+  - [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md):
+    the dominant topic of each document (`what = "documents"`).
+
+  - [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md):
+    the document table, with a corpus column selected using `label`.
 
 - what:
 
-  `"summary"` (default) for the one-row comparison, `"table"` for the
-  tidy contingency table of the joined labels, or `"mapping"` for one
-  row per label of `x` naming the label of `y` that holds most of its
-  nodes – how a partition survives a reweighting or a change of method,
-  topic by topic.
+  Type of result to return:
+
+  `"summary"`
+
+  :   A one-row summary of agreement (default).
+
+  `"table"`
+
+  :   A contingency table of the matched labels in long format.
+
+  `"mapping"`
+
+  :   For each label in `x`, identifies the label in `y` with which it
+      shares the most nodes. This is useful for examining how individual
+      groups or topics change after reweighting or changing the
+      estimation method.
 
 - method:
 
-  One or more label-permutation-invariant measures: `"ari"` (default),
-  `"ami"`, or `"nmi"`. Ignored for `what = "table"`.
+  Character vector specifying one or more measures of agreement that are
+  invariant to permutations of the labels: `"ari"` (default), `"ami"` or
+  `"nmi"`. Ignored when `what = "table"`.
 
 - node, label:
 
-  Column names, one name for both labelings or two names for `x` and `y`
-  in turn, that override the defaults above –
+  Character vectors specifying the node identifier and label columns,
+  respectively. Supply a single column name if both labelings use the
+  same name, or two column names corresponding to `x` and `y`, in that
+  order.
+
+  If `node = NULL` (default), the `node` column is used if available,
+  otherwise `doc`. If `label = NULL` (default), the label column is
+  selected using the order described above.
+
+  For example,
   `hg_agreement(predictions, corpus, label = c("predicted", "year"))`
-  scores a classifier against a column of the corpus. `node = NULL`
-  (default) uses `node`, else `doc`; `label = NULL` (default) keeps the
-  `predicted` / `cluster` / `community` / `topic` / `block` / `label`
-  lookup.
+  compares predicted labels with the `year` column of the corpus.
 
 ## Value
 
-A base `data.frame`. For `what = "summary"`: one row with columns `n`
-(nodes compared), `agreement` (share of equal labels), `aligned` (nodes
-that stay with the majority of their `x` label in `y` – the sum of
-`overlap` over `what = "mapping"`, so a label-name-free count of how
-many nodes a re-fit keeps together) and the requested measure columns
-(`NA`, with a `hypergraphs_undefined_statistic` warning, when the
-labelings share a single node, since the measures compare pairs of
-nodes). For `what = "table"`: one row per label pair with columns
-`label_x`, `label_y` and `n`. For `what = "mapping"`: one row per label
-of `x` with columns `label_x`, `n` (its nodes), `label_y` (the label of
-`y` holding most of them), `overlap` (how many) and `share`
-(`overlap / n`), in the natural order of `label_x`.
+A base `data.frame` whose columns depend on `what`.
 
-## References
+For `what = "summary"`, a single row with the following columns:
 
-Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of
-Classification*, 2, 193–218.
+- `n`:
 
-Vinh, N. X., Epps, J., & Bailey, J. (2010). Information theoretic
-measures for clusterings comparison. *Journal of Machine Learning
-Research*, 11, 2837–2854.
+  Number of nodes compared.
+
+- `agreement`:
+
+  Proportion of nodes with exactly matching labels.
+
+- `aligned`:
+
+  Number of nodes assigned to the most frequent label in `y` within
+  their respective group in `x`. This is the sum of the `overlap` column
+  returned by `what = "mapping"` and measures how many nodes remain with
+  the best-matching group, regardless of label names.
+
+- `ari`, `ami`, `nmi`:
+
+  The agreement measures selected by `method`. If the labelings have
+  only one node in common, these measures are undefined because they
+  compare pairs of nodes. In this case, `NA` is returned for the
+  requested measures and a `hypergraphs_undefined_statistic` warning is
+  issued.
+
+For `what = "table"`, one row per label pair, with columns:
+
+- `label_x`:
+
+  Label in `x`.
+
+- `label_y`:
+
+  Label in `y`.
+
+- `n`:
+
+  Number of nodes with this pair of labels.
+
+For `what = "mapping"`, one row per label in `x`, in the natural order
+of `label_x`, with columns:
+
+- `label_x`:
+
+  Label in `x`.
+
+- `n`:
+
+  Number of matched nodes with this label in `x`.
+
+- `label_y`:
+
+  Label in `y` sharing the most nodes with `label_x`.
+
+- `overlap`:
+
+  Number of nodes shared by the two labels.
+
+- `share`:
+
+  Proportion of nodes with `label_x` assigned to the best-matching label
+  in `y`, calculated as `overlap / n`.
+
+## Details
+
+The agreement proportion (`agreement`) measures the fraction of nodes
+with exactly matching labels. It is meaningful when both labelings use
+the same set of labels, for example when comparing classifier
+predictions with the clustering used to obtain its seed labels.
+
+The adjusted Rand index (`ari`), adjusted mutual information (`ami`) and
+normalized mutual information (`nmi`) measure agreement independently of
+label names. These measures are appropriate when comparing labelings
+with arbitrary labels, such as two independently obtained clusterings.
+The legal-hypergraphs workflow uses AMI to select the medoid of repeated
+Infomap partitions.
 
 ## Examples
 

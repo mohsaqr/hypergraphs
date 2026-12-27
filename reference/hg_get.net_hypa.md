@@ -1,6 +1,6 @@
-# Tables of a path-anomaly (HYPA) fit
+# Extract tables from a HYPA fit
 
-Tables of a path-anomaly (HYPA) fit
+Extract tables from a HYPA fit
 
 ## Usage
 
@@ -23,69 +23,88 @@ hg_get(
 
 - x:
 
-  A `net_hypa` object from
-  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
-  sequences.
+  A `net_hypa` object returned by
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) for
+  sequence data.
 
 - ...:
 
-  For a result from
+  For objects returned by
   [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
-  supply `what`, `type`, `order_by` and `top` as described here. The
-  underlying `net_hypa` method rejects any other arguments with
-  `hypergraphs_bad_input`.
+  the accepted arguments are `what`, `type`, `order_by` and `top`, as
+  described here. The `net_hypa` method raises a `hypergraphs_bad_input`
+  error if any other arguments are supplied.
 
 - what:
 
-  `"anomalies"` (default) for the anomalous paths selected by `type`,
-  `"scores"` for every scored path, `"over"` or `"under"` for the paths
-  flagged as over- or under-represented with all their columns, or
-  `"pathways"` for the anomalous paths written as pathways
-  (`"a b -> c"`: the context states, then the next state), the form
+  Character string specifying the table to return: `"anomalies"` (the
+  default) returns the anomalous paths selected by `type`; `"scores"`
+  returns all scored paths; `"over"` and `"under"` return the paths
+  flagged as over- and under-represented, respectively, with all their
+  columns; and `"pathways"` returns the anomalous paths in pathway
+  notation (`"a b -> c"`, where the context states precede the next
+  state), as accepted by
   [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-  turns into simplices.
+  for conversion into simplices.
 
 - type:
 
-  For `"anomalies"` and `"pathways"`: `"all"`, `"over"` or `"under"`.
-  Default: the `type` given to
-  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
-  else `"all"`. Given with another table it raises
-  `hypergraphs_bad_input`.
+  Character string specifying which anomalous paths to include: `"all"`,
+  `"over"` or `"under"`. Applies only when `what` is `"anomalies"` or
+  `"pathways"`. Defaults to the value supplied to
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md), or
+  `"all"` if none was supplied. Specifying `type` for any other table
+  raises a `hypergraphs_bad_input` error.
 
 - order_by:
 
-  `"sig"` (smallest adjusted score of the flagged direction first),
-  `"ratio"` (largest deviation first: highest ratio for over-represented
-  paths, lowest for under-represented ones, largest absolute log ratio
-  when both directions are listed), `"freq"` (most observed first) or
-  `"path"` (alphabetical). Default: the `order_by` given to
-  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
-  else `"sig"`. For `"scores"`, `"sig"` sorts by the smaller of the two
-  raw tails, `p_under` and `p_over`, so the paths that depart most from
-  the null in either direction come first. Given with
-  `what = "pathways"` it raises `hypergraphs_bad_input`.
+  Character string specifying the sort order: `"sig"` (increasing
+  adjusted tail score for the flagged direction), `"ratio"` (decreasing
+  deviation from the expected count: decreasing ratio for
+  over-represented paths, increasing ratio for under-represented paths,
+  or decreasing absolute log ratio when both directions are included),
+  `"freq"` (decreasing observed count) or `"path"` (alphabetical order).
+  Defaults to the value supplied to
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md), or
+  `"sig"` if none was supplied. For `what = "scores"`, `"sig"` sorts by
+  the smaller of the two unadjusted tail scores, `p_under` and `p_over`,
+  placing the paths with the strongest departures from the null model in
+  either direction first. Specifying `order_by` with `what = "pathways"`
+  raises a `hypergraphs_bad_input` error.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `order_by`. Default `NULL` returns every row.
+  Integer or `NULL`. Maximum number of rows to return after filtering
+  and sorting. The default, `NULL`, returns all rows.
 
 ## Value
 
-A data.frame. For `"anomalies"`, one row per anomalous path: `path`,
-`count`, `expected`, `ratio`, `p_adj` (the adjusted tail score of the
-path's own direction), `direction`, and `order` when several orders were
-scored. For `"scores"`, `"over"` and `"under"`, one row per path with
-every column of the fit: `path`, `from`, `to`, `count`, `expected`,
-`ratio`, the tail scores (`p_value`, an alias of `p_under`, the lower
-tail \\P(X \le f)\\; `p_over`, the strict upper tail \\P(X \> f)\\;
-`p_adj_under`, `p_adj_over`), the `direction` (`"over"`, `"under"` or
-`"normal"`) and the path `order`. `"scores"` holds every possible path:
-the observed ones and the unobserved ones the observed transitions
-permit (`count` 0). For `"pathways"`, one row per anomalous path with
-the column `pathway`. The strict upper tail excludes the observation
-itself. Use over-representation flags for screening, as discussed in
+A data frame whose structure depends on `what`:
+
+- `"anomalies"`:
+
+  One row per selected anomalous path, with columns `path`, `count`,
+  `expected`, `ratio`, `p_adj` (the adjusted tail score for the path's
+  flagged direction), `direction` and, if multiple path orders were
+  scored, `order`.
+
+- `"scores"`, `"over"`, `"under"`:
+
+  One row per selected path, with all columns of the fit: `path`,
+  `from`, `to`, `count`, `expected`, `ratio`, `p_value` (an alias for
+  `p_under`, the lower-tail probability \\P(X \le f)\\), `p_over` (the
+  strict upper-tail probability \\P(X \> f)\\), `p_adj_under`,
+  `p_adj_over`, `direction` (`"over"`, `"under"` or `"normal"`) and
+  `order`. The `"scores"` table includes all observed paths and all
+  unobserved paths permitted by the observed transitions (with `count`
+  equal to zero).
+
+- `"pathways"`:
+
+  One row per selected anomalous path, with a single column, `pathway`.
+
+The strict upper-tail probability excludes the observed count.
+Over-representation flags should be used for screening, as discussed in
 [`hypa.default()`](https://pak.dynasite.org/hypergraphs/reference/hypa.default.md).
 
 ## Examples

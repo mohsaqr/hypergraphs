@@ -1,6 +1,6 @@
-# Tidy tables of a text hypergraph
+# Extract tables from a text hypergraph
 
-Tidy tables of a text hypergraph
+Extract tables from a text hypergraph
 
 ## Usage
 
@@ -26,44 +26,61 @@ hg_get(
 
 - what:
 
-  Which table: `"weights"` (default) – for the bag construction one row
-  per document-word pair (`doc`, `word`, `count`, `weight`); for the
-  window construction one row per window-content/word membership
-  (`edge`, `word`, `weight` = window count); for the sentence
-  construction one row per sentence/word membership (`edge`, `word`,
-  `weight` = in-sentence count); for the knn construction one row per
-  hyperedge membership (`doc`, `edge`, `weight` = cosine similarity).
-  `"sentences"` (sentence construction only) gives one row per sentence
-  hyperedge (`edge`, `doc`, `sentence`, `n_tokens`). `"documents"` gives
-  one row per document (with `n_tokens`/`n_types` for token-based
-  constructions, plus any metadata columns carried from the input).
-  `"vocabulary"` gives one row per word (`word`, `count`, `doc_freq`,
-  and `idf` under tf-idf weighting; empty for the knn construction,
-  which has no token layer).
+  Table to return. One of:
+
+  - `"weights"` (default): the membership and weight table. Its
+    structure depends on the construction method:
+
+    - Bag: one row per document-word pair, with columns `doc`, `word`,
+      `count` and `weight`.
+
+    - Window: one row per window content-word membership, with columns
+      `edge`, `word` and `weight` (window count).
+
+    - Sentence: one row per sentence-word membership, with columns
+      `edge`, `word` and `weight` (word count within the sentence).
+
+    - knn: one row per hyperedge membership, with columns `doc`, `edge`
+      and `weight` (cosine similarity).
+
+  - `"sentences"`: one row per sentence hyperedge, with columns `edge`,
+    `doc`, `sentence` and `n_tokens`. Available only for the sentence
+    construction.
+
+  - `"documents"`: one row per document, including `n_tokens` and
+    `n_types` for token-based constructions and any metadata columns
+    retained from the input.
+
+  - `"vocabulary"`: one row per word, with columns `word`, `count` and
+    `doc_freq`, and an additional `idf` column under tf-idf weighting.
+    Returns an empty table for the knn construction, which has no token
+    layer.
 
 - node:
 
-  For `"documents"`: keep only these documents, given as ids or as a
-  table with a `node` column, such as the predictions of
-  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md),
-  in the order given.
+  For `"documents"`, document identifiers to retain, either as a vector
+  of identifiers or as a table containing a `node` column, such as the
+  predictions returned by
+  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md).
+  Documents are returned in the specified order.
 
 - sort_by:
 
-  For `"vocabulary"`: `"count"` (total occurrences) or `"doc_freq"`
-  (documents that contain the word), from the largest, ties by word.
+  For `"vocabulary"`, column by which to sort: `"count"` (total word
+  occurrences) or `"doc_freq"` (number of documents containing the
+  word). Rows are sorted in decreasing order, with ties broken by word.
 
 - top:
 
-  Keep only the first `top` rows of the returned table.
+  Number of rows to retain from the beginning of the returned table.
 
 - ...:
 
-  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
+  Must be empty. Unknown arguments raise `hypergraphs_bad_input`.
 
 ## Value
 
-A base `data.frame` as described under `what`.
+A base `data.frame` with the structure described in `what`.
 
 ## Examples
 

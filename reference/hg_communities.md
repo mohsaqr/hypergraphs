@@ -1,9 +1,10 @@
-# Communities of a hypergraph or a memory network
+# Community detection in hypergraphs and memory networks
 
-For a hypergraph, fit several partitions and select the run with the
-highest mean adjusted mutual information with the others. For a memory
-network, find modules of state nodes and see which physical states
-belong to more than one module.
+Detect communities in a hypergraph or a memory network. For hypergraphs,
+fit multiple community partitions and select the partition with the
+highest mean adjusted mutual information with the other partitions. For
+memory networks, identify modules of state nodes and determine which
+physical states belong to multiple modules.
 
 ## Usage
 
@@ -18,120 +19,132 @@ hg_communities(x, ...)
 
 - x:
 
-  A `net_hg` or a `net_hon`.
+  A `net_hg` or `net_hon` object.
 
 - ...:
 
-  Use the options for the input network and algorithm. Both hypergraph
-  algorithms require the suggested package igraph.
+  Additional arguments specific to the input network and community
+  detection algorithm, as described below. Both hypergraph algorithms
+  require the suggested package igraph.
 
-  **Hypergraph runs**
+  **Hypergraphs**
   ([`hg_communities.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.net_hg.md))
 
   `type`
 
-  :   Use `"infomap"` on a pairwise projection (default) or `"irmm"` to
-      reweight hyperedges and refit Louvain.
+  :   Community detection algorithm. Use `"infomap"` (default) to apply
+      Infomap to a pairwise projection, or `"irmm"` to iteratively
+      reweight hyperedges and refit the partition using the Louvain
+      algorithm.
 
   `n_runs`
 
-  :   Number of independent fits (default `50`).
+  :   Number of independent fits. Defaults to `50`.
 
   `seeds`
 
-  :   One integer seed per fit. `NULL` uses `seq_len(n_runs)`.
+  :   Integer vector containing one random seed per fit. If `NULL`, use
+      `seq_len(n_runs)`.
 
   `parallel`
 
-  :   Run fits in parallel if `TRUE` (default `FALSE`). Windows runs
-      serially.
+  :   Logical. If `TRUE`, run fits in parallel. Defaults to `FALSE`. On
+      Windows, fits are always run serially.
 
   `n_cores`
 
-  :   Workers for parallel runs (default `2`).
+  :   Number of workers for parallel execution. Defaults to `2`.
 
-  **Infomap on a hypergraph**
+  **Infomap for hypergraphs**
   ([`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md))
 
   `trials`
 
-  :   Number of Infomap searches within each run (default `100`).
+  :   Number of Infomap searches within each run. Defaults to `100`.
 
   `method`
 
-  :   Project links between members (`"association"`, default) or from a
-      source to members (`"citation"`).
+  :   Projection method. Use `"association"` (default) to create links
+      between hyperedge members, or `"citation"` to create links from a
+      source node to hyperedge members.
 
   `duplicate_edges`
 
-  :   Count repeated member sets each time (`"count"`, the default) or
-      once (`"collapse"`).
+  :   How to handle hyperedges with identical member sets. Use `"count"`
+      (default) to count each occurrence, or `"collapse"` to count each
+      distinct member set once.
 
   `self_association`
 
-  :   For `"association"`, set `TRUE` to include a source-to-member
-      term. The default is `FALSE`.
+  :   Logical. For `"association"` projections, include a
+      source-to-member term if `TRUE`. Defaults to `FALSE`.
 
   `edge_source`
 
-  :   Source node for each hyperedge, required for citation or
-      self-association. `NULL` uses the `source` attribute. Supply a
-      column name, a vector in edge order or named by edge, or a data
-      frame with `edge` and `source` columns.
+  :   Source node for each hyperedge. Required for citation projections
+      or self-association. Supply a column name, a vector in hyperedge
+      order or named by hyperedge, or a data frame with `edge` and
+      `source` columns. If `NULL`, use the `source` attribute.
 
   `directed`
 
-  :   For `"citation"`, keep link directions (`TRUE`) or use undirected
-      flow (`FALSE`, default).
+  :   Logical. For `"citation"` projections, preserve link directions if
+      `TRUE`, or use undirected flow if `FALSE` (default).
 
-  **IRMM on a hypergraph**
+  **IRMM for hypergraphs**
 
-  Omit the Infomap projection settings and `trials` for IRMM.
+  When using IRMM, omit the Infomap-specific projection arguments and
+  `trials`.
 
   `edge_weights`
 
-  :   Initial positive weight, or one per hyperedge. `NULL` uses window
-      counts if available and unit weights otherwise.
+  :   Initial positive weight, supplied as a scalar or a vector with one
+      weight per hyperedge. If `NULL`, use window counts when available
+      and unit weights otherwise.
 
   `delta`
 
-  :   Stop when the largest absolute weight change is at most this value
-      (default `0.01`).
+  :   Convergence tolerance for hyperedge weights. Iteration stops when
+      the largest absolute change in weight is less than or equal to
+      this value. Defaults to `0.01`.
 
   `max_iter`
 
-  :   Maximum number of reweighting passes (default `50`). Check
-      `converged` in the `"runs"` table if a run reaches the limit.
+  :   Maximum number of reweighting iterations. Defaults to `50`. If a
+      run reaches this limit, check the `converged` column of the
+      `"runs"` table to determine whether it has converged.
 
-  **Memory network**
+  **Memory networks**
   ([`hg_communities.net_hon()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.net_hon.md))
 
   `partition`
 
-  :   Search for modules (`NULL`, default) or evaluate a supplied
-      partition. Give a vector named by state node or a data frame with
-      `node` and `community` columns.
+  :   Community partition to evaluate. If `NULL` (default), search for
+      modules. Otherwise, supply a vector named by state node or a data
+      frame with `node` and `community` columns.
 
   `trials`
 
-  :   Independent searches (default `10`). With a supplied partition
-      only the first-order comparison uses these trials.
+  :   Number of independent searches. Defaults to `10`. If a partition
+      is supplied, these trials are used only for the first-order
+      comparison.
 
   `teleportation`
 
-  :   Probability of teleportation in \[0, 1), default `0.15`.
+  :   Teleportation probability. Must be greater than or equal to 0 and
+      less than 1. Defaults to `0.15`.
 
   `seed`
 
-  :   Integer seed for random node order (default `1`).
+  :   Integer seed used to randomize node order. Defaults to `1`.
 
 ## Value
 
-An `hg_communities` object (hypergraph) or a
-`hypergraphs_memory_communities` object (memory network); read either
-with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
-Any other input raises `hypergraphs_bad_input`.
+An object of class `hg_communities` for a hypergraph or
+`hypergraphs_memory_communities` for a memory network. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract results from either object. An input of an unsupported class
+raises a `hypergraphs_bad_input` error.
 
 ## Examples
 

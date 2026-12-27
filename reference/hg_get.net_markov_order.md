@@ -1,6 +1,6 @@
-# Tables of a Markov order test
+# Extract tables from a Markov order test
 
-Tables of a Markov order test
+Extract tables from a Markov order test
 
 ## Usage
 
@@ -13,32 +13,35 @@ hg_get(x, what = c("orders", "null"), ..., top = NULL)
 
 - x:
 
-  A `net_markov_order` object from
+  A `net_markov_order` object returned by
   [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md).
 
 - what:
 
-  `"orders"` (default) for the per-order test table, or `"null"` for the
-  permutation null distribution behind it.
+  Character string specifying the table to return. `"orders"` (the
+  default) returns the test results for each candidate order. `"null"`
+  returns the corresponding permutation null distribution.
 
 - ...:
 
-  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
+  Must be empty. Unrecognised arguments raise a `hypergraphs_bad_input`
+  error.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows. Default `NULL`
-  returns every row.
+  Integer or `NULL`. Number of rows to retain from the beginning of the
+  table. Defaults to `NULL`, which retains all rows.
 
 ## Value
 
-A data.frame. For `what = "orders"`, one row per candidate order:
-`order`, `log_likelihood`, `aic`, `bic`, `df`, `g2` (the
-likelihood-ratio statistic against the order below), `p_value` (its
-permutation p-value), `p_asymptotic` (its chi-squared p-value) and
-`significant`. For `what = "null"`, one row per permutation replicate:
-`order`, `replicate`, `g2` (the replicate's likelihood-ratio statistic
-under the null).
+A data frame. For `what = "orders"`, the data frame contains one row per
+candidate order and the following columns: `order`, `log_likelihood`,
+`aic`, `bic`, `df`, `g2` (the likelihood-ratio statistic comparing the
+candidate order with the preceding order), `p_value` (the permutation
+p-value), `p_asymptotic` (the chi-squared p-value) and `significant`.
+For `what = "null"`, the data frame contains one row per permutation
+replicate and the columns `order`, `replicate` and `g2` (the
+likelihood-ratio statistic for the replicate under the null hypothesis).
 
 ## Examples
 

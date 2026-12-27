@@ -1,6 +1,6 @@
-# Tables of a memory-network comparison
+# Extract tables from a memory-network comparison
 
-Tables of a memory-network comparison
+Extract tables from a memory-network comparison
 
 ## Usage
 
@@ -20,44 +20,46 @@ hg_get(
 
 - x:
 
-  A `hypergraphs_comparison` object from
+  A `hypergraphs_comparison` object returned by
   [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md).
 
 - what:
 
-  `"edges"` (default), one row per pooled rule edge, or `"global"`, one
-  row with the global permutation test: `statistic` (the weighted mean
-  absolute difference), `p_value`, `n_comparable` (rules estimated in
-  both groups), `n_rules` and `n_perm_used`, the permutations with a
-  defined statistic.
+  Character string specifying the table to return. `"edges"` (the
+  default) returns one row per pooled rule edge. `"global"` returns a
+  single row containing the global permutation test results: `statistic`
+  (the weighted mean absolute difference), `p_value`, `n_comparable`
+  (the number of rules estimated in both groups), `n_rules` and
+  `n_perm_used` (the number of permutations for which the statistic is
+  defined).
 
 - ...:
 
-  Must be empty: an argument this method does not take raises
-  `hypergraphs_bad_input`.
+  Must be empty. Unrecognised arguments raise a `hypergraphs_bad_input`
+  error.
 
 - significant:
 
-  Logical. `TRUE` restricts to edges whose adjusted p-value falls below
-  the object's `alpha`. Default `FALSE` (all edges).
+  Logical. If `TRUE`, retain only edges with an adjusted p-value below
+  the object's `alpha`. Defaults to `FALSE`, which retains all edges.
 
 - sort_by:
 
-  `NULL` (order/from/to, default), `"abs_diff"`, `"count"`, or
-  `"p_adj"` - sort by absolute difference or count (largest first) or
-  adjusted p-value (smallest first), ties broken by from/to.
+  Specifies how rows are sorted. `NULL` (the default) sorts by order,
+  `from` and `to`. `"abs_diff"` and `"count"` sort by decreasing
+  absolute difference and count, respectively. `"p_adj"` sorts by
+  increasing adjusted p-value. Ties are broken by `from` and `to`.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer or `NULL`. Number of rows to retain after filtering and
+  sorting. Defaults to `NULL`, which retains all rows.
 
 ## Value
 
-A data.frame: for `"edges"` one row per pooled rule edge (see
+A data frame with one row per pooled rule edge for `what = "edges"` (see
 [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
-for the columns), for `"global"` one row.
+for the columns), or a single row for `what = "global"`.
 
 ## Examples
 

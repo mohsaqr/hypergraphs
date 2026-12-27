@@ -1,14 +1,8 @@
-# Simulated forum posts whose topics follow second-order memory
+# Simulated forum posts with second-order topic dependencies
 
-A corpus whose sequence of topics can only be described with memory.
-Thirty students each write twelve posts. Each post is about one of three
-topics, cooking, astronomy or gardening, and holds seven words drawn
-with replacement from the vocabulary of its topic and one everyday word
-(`night`, `today`, `week`, `friends`) shared by all topics. The first
-two topics of a student are drawn at random. After two different topics,
-the next topic is the third one with probability 0.8 and otherwise drawn
-at random; after a repeated topic, it is drawn at random. A first-order
-model of the topic sequence cannot represent this rule.
+A simulated corpus of forum posts in which topic sequences follow a
+second-order process. Each of 30 students writes 12 posts on one of
+three topics: cooking, astronomy or gardening.
 
 ## Usage
 
@@ -44,10 +38,28 @@ A data frame with 360 rows (one per post) and 5 columns:
 
 Simulated with seed 11 by `data-raw/forum_posts.R`.
 
+## Details
+
+Each post contains seven words sampled with replacement from the
+vocabulary of its topic and one word from a common vocabulary shared by
+all three topics (`night`, `today`, `week`, `friends`).
+
+The topics of each student's first two posts are selected at random.
+Subsequent topics depend on the topics of the preceding two posts:
+
+- If the preceding two topics differ, the remaining topic is selected
+  with probability 0.8. Otherwise, a topic is selected at random.
+
+- If the preceding two topics are identical, a topic is selected at
+  random.
+
+This dependence on the two preceding topics cannot be represented by a
+first-order model of the topic sequence.
+
 ## See also
 
-[`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md),
-which turns a clustering of these posts into one sequence of topics per
+[`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md)
+for converting a clustering of the posts into one topic sequence per
 student.
 
 ## Examples

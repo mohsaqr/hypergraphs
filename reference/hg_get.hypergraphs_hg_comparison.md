@@ -1,6 +1,6 @@
-# Table of a hypergraph comparison
+# Extract results from a hypergraph comparison
 
-Table of a hypergraph comparison
+Extract results from a hypergraph comparison
 
 ## Usage
 
@@ -21,44 +21,47 @@ hg_get(
 
 - x:
 
-  A `hypergraphs_hg_comparison` from
+  An object of class `hypergraphs_hg_comparison`, returned by
   [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
-  on a hypergraph.
+  when applied to a hypergraph.
 
 - what:
 
-  `NULL` or `"nodes"` (the only table): one row per node and measure.
+  `NULL` or `"nodes"`. Both return the node comparison table, with one
+  row per node and centrality measure.
 
 - ...:
 
-  Must be empty: an argument this method does not take raises
-  `hypergraphs_bad_input`.
+  Must be empty. Unsupported arguments raise `hypergraphs_bad_input`.
 
 - measure:
 
-  `NULL` (default, every measure) or the measures to keep.
+  Character vector specifying the centrality measures to retain. If
+  `NULL` (the default), all measures are retained.
 
 - significant:
 
-  Logical. `TRUE` keeps the rows whose adjusted p-value falls below the
-  object's `alpha`. Default `FALSE`.
+  Logical. If `TRUE`, retain only rows with adjusted p-values below the
+  significance level (`alpha`) of the comparison object. Defaults to
+  `FALSE`.
 
 - sort_by:
 
-  `NULL` (measure, then node; default), `"abs_diff"` (largest absolute
-  difference first) or `"p_adj"` (smallest first), ties broken by
-  measure and node.
+  Specifies the sorting order. One of `NULL` (the default), which sorts
+  by measure and then node; `"abs_diff"`, which sorts by decreasing
+  absolute difference; or `"p_adj"`, which sorts by increasing adjusted
+  p-value. Ties are resolved by measure and then node.
 
 - top:
 
-  Integer or `NULL`. The first `top` rows, after the filters and
-  `sort_by`.
+  Integer specifying the maximum number of rows to return after
+  filtering and sorting. If `NULL`, all remaining rows are returned.
 
 ## Value
 
-A data.frame, one row per node and measure; see
+A `data.frame` with one row per node and centrality measure. See
 [`hg_compare.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.net_hg.md)
-for the columns.
+for a description of the columns.
 
 ## Examples
 

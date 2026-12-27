@@ -1,8 +1,9 @@
-# Structural measures for a hypergraph
+# Structural measures of a hypergraph
 
-Node, hyperedge and whole-hypergraph measures of a
-[net_hg](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md),
-read from its incidence matrix. `what` selects the table.
+Computes structural measures of individual nodes, hyperedges and the
+entire hypergraph from the incidence matrix of a
+[net_hg](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
+object. The `what` argument selects the type of measures to return.
 
 ## Usage
 
@@ -18,57 +19,78 @@ hg_measures(
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  (or any hypergraphs `net_hg`).
+  A hypergraph of class `net_hg`, such as one created by
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md).
 
 - what:
 
-  Which table: `"nodes"` (default; one row per node with `hyperdegree`,
-  `strength`, `max_edge_size` and `n_neighbors`, the distinct nodes it
-  shares a hyperedge with), `"edges"` (one row per hyperedge with its
-  `size`), `"overlap"` (one row per pair of hyperedges, `edge_1` and
-  `edge_2`, with `overlap`, `overlap_coefficient` and `jaccard`),
-  `"summary"` (one row per scalar `measure` with its `value`: `n_nodes`,
-  `n_hyperedges`, `density`, `avg_edge_size` and
-  `pairwise_participation`), `"distribution"` (the empirical
-  distribution of `measure`, as a `hypergraphs_distribution` table whose
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows the
-  complementary cumulative distribution), or `"components"` (one row per
-  connected component through shared hyperedges, with its `n_nodes`,
-  `n_edges`, `share` of nodes and `diameter`).
+  Character string specifying the table to return:
+
+  `"nodes"`
+
+  :   Node measures (default). One row per node, with columns
+      `hyperdegree`, `strength`, `max_edge_size` and `n_neighbors`. The
+      latter is the number of distinct other nodes that share at least
+      one hyperedge with the node.
+
+  `"edges"`
+
+  :   Hyperedge sizes. One row per hyperedge, with column `size`.
+
+  `"overlap"`
+
+  :   Pairwise hyperedge overlap. One row per pair of hyperedges,
+      identified by `edge_1` and `edge_2`, with columns `overlap`,
+      `overlap_coefficient` and `jaccard`.
+
+  `"summary"`
+
+  :   Hypergraph-level measures. One row per measure, with columns
+      `measure` and `value`. The measures are `n_nodes`, `n_hyperedges`,
+      `density`, `avg_edge_size` and `pairwise_participation`.
+
+  `"distribution"`
+
+  :   Empirical distribution of the measure specified by `measure`.
+      Returns a table of class `hypergraphs_distribution`, with one row
+      per distinct value. Its
+      [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
+      displays the complementary cumulative distribution.
+
+  `"components"`
+
+  :   Connected components defined by shared hyperedges. One row per
+      component, with columns `n_nodes`, `n_edges`, `share` (proportion
+      of all nodes in the component) and `diameter`.
 
 - measure:
 
-  For `what = "distribution"`: `"hyperdegree"` (default), `"strength"`,
-  `"n_neighbors"` (node measures) or `"size"` (hyperedge cardinality).
+  Character string specifying the measure to use when
+  `what = "distribution"`: `"hyperdegree"` (default), `"strength"` or
+  `"n_neighbors"` for node measures, or `"size"` for hyperedge
+  cardinality.
 
 ## Value
 
-A base `data.frame`, one row per node, edge, edge pair, measure,
-distinct value, or component according to `what`.
+A base `data.frame` with one row per node, hyperedge, hyperedge pair,
+summary measure, distinct measure value or connected component,
+depending on `what`.
 
 ## Details
 
-Let \\B = (b\_{ij})\\ be the binary incidence matrix, with \\b\_{ij} =
-1\\ when node \\i\\ is in hyperedge \\j\\. The hyperdegree of a node is
-its row sum, and the size of a hyperedge is its column sum. The overlap
-of hyperedges \\i\\ and \\j\\ is the \\(i, j)\\ entry of \\B^\top B\\;
-the overlap coefficient divides it by the smaller of the two sizes, and
-the Jaccard index by the size of their union.
+Let \\B = (b\_{ij})\\ be the binary incidence matrix, where \\b\_{ij} =
+1\\ if node \\i\\ belongs to hyperedge \\j\\, and zero otherwise. The
+hyperdegree of a node is the corresponding row sum of \\B\\, and the
+size of a hyperedge is the corresponding column sum.
 
-A hypergraph with no hyperedges gives zero measures and tables with no
-rows.
+The overlap between hyperedges \\i\\ and \\j\\ is the number of nodes
+they share, given by entry \\(i, j)\\ of the matrix \\B^\top B\\. The
+overlap coefficient is the overlap divided by the size of the smaller
+hyperedge. The Jaccard index is the overlap divided by the size of the
+union of the two hyperedges.
 
-## References
-
-Lee, G., Bu, F., Eliassi-Rad, T., & Shin, K. (2025). A survey on
-hypergraph mining: patterns, tools, and generators. *ACM Computing
-Surveys*, 57(8), 203.
-[doi:10.1145/3719002](https://doi.org/10.1145/3719002)
-
-Do, M. T., Yoon, S., Hooi, B., & Shin, K. (2020). Structural patterns
-and generative models of real-world hypergraphs. arXiv:2006.07060.
+For a hypergraph with no hyperedges, measures are zero and the
+corresponding empty tables contain no rows.
 
 ## See also
 

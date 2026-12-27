@@ -1,18 +1,10 @@
 # Bootstrap inference for higher-order network rules
 
-Nonparametric bootstrap over sequences for the rules of a higher-order
-network (see
-[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)):
-sequences are resampled with replacement, and for every rule edge of the
-observed network the replicate distribution yields a percentile
-confidence interval for its conditional probability and a *support* -
-the fraction of replicates in which the rule's context is extracted as a
-rule at all. Support close to 1 for a higher-order context means the
-order elevation is stable under resampling, not an artifact of the
-particular sample. A first-order context is a rule in every replicate
-that observes it, so its support falls below 1 only when some replicates
-draw no sequence that reaches it (the same replicates are missing from
-its `n_boot_used`).
+Perform a nonparametric bootstrap of the rules in a higher-order network
+(see [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md))
+by resampling sequences with replacement. For each rule edge in the
+observed network, the bootstrap provides a percentile confidence
+interval for its conditional probability and a measure of rule support.
 
 ## Usage
 
@@ -40,118 +32,131 @@ hg_bootstrap(
 
 - data:
 
-  Sequences in any form described in
+  Sequence data in any of the forms described in
   [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md):
-  a long event table (with `action`), a wide data.frame (one sequence
-  per row), a list of vectors, or a model object carrying its sequences.
-  A group model from
-  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) with
-  `group` is resampled group by group with its own settings, and the
-  result is a `hypergraphs_bootstrap_group` (one bootstrap per group;
+  a long-format event table (with `action`), a wide-format data frame
+  with one sequence per row, a list of vectors, or a model object
+  containing its sequences. If `data` is a grouped model fitted by
+  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) using
+  `group`, each group is resampled separately using its own model
+  settings. The result is a `hypergraphs_bootstrap_group` object
+  containing one bootstrap result per group. Its
   [`summary()`](https://rdrr.io/r/base/summary.html) and
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  stack them with a `group` column). The estimation and long-format
-  arguments are then the model's, and passing any of them raises
-  `hypergraphs_bad_input`.
+  methods combine the results into a single table with a `group` column.
+  The estimation and long-format input settings are inherited from the
+  grouped model; supplying any of these arguments raises a
+  `hypergraphs_bad_input` error.
 
 - n_boot:
 
-  Integer \>= 2. Bootstrap replicates. Default `500`.
+  Integer greater than or equal to two. Number of bootstrap replicates.
+  Defaults to `500`.
 
 - level:
 
-  Confidence level in (0, 1). Default `0.95` (percentile interval).
+  Numeric value strictly between zero and one. Confidence level for the
+  percentile confidence intervals. Defaults to `0.95`.
 
 - max_order:
 
-  Integer. Highest order considered. Default `5`.
+  Integer. Maximum order considered. Defaults to `5`.
 
 - min_freq:
 
-  Integer. Transitions observed fewer times are treated as zero. Default
-  `1`.
+  Integer. Minimum transition frequency. Transitions observed fewer than
+  this many times are treated as having zero frequency. Defaults to `1`.
 
 - collapse_repeats:
 
-  Logical. Collapse adjacent repeated states before extraction. Default
-  `FALSE`.
+  Logical. Whether to collapse consecutive occurrences of the same state
+  before extracting rules. Defaults to `FALSE`.
 
 - action:
 
-  For a long event table, name the column of observed states. Leave the
-  column arguments `NULL` for wide tables, lists or models.
+  Name of the column containing the observed states in a long event
+  table. Leave the column arguments at `NULL` when supplying a wide data
+  frame, a list, or a model object.
 
 - actor:
 
-  Column name or names identifying an actor. With `NULL`, events are
-  pooled across actors.
+  Column name or names identifying actors. If `NULL`, the default,
+  events are pooled across actors.
 
 - time:
 
-  Column of timestamps, Unix times or positions. The default `NULL`
-  keeps row order.
+  Name of the column containing timestamps, Unix times, or positions. If
+  `NULL`, the default, the original row order is used.
 
 - parallel:
 
-  Logical. Use
-  [`parallel::mclapply`](https://rdrr.io/r/parallel/mclapply.html) for
-  the replicates (not on Windows). Results are identical to the serial
-  run.
+  Logical. If `TRUE`, process bootstrap replicates using
+  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html)
+  (not available on Windows). Results are identical to those obtained by
+  serial execution with the same random seed.
 
 - n_cores:
 
-  Integer. Cores when `parallel = TRUE`.
+  Integer. Number of cores to use when `parallel = TRUE`.
 
 - seed:
 
-  Optional integer seed. The caller's random-number stream is restored
-  on exit.
+  Optional integer random seed. The caller's random-number stream is
+  restored on exit.
 
 - session:
 
-  Column name or names that separate sessions within each actor. The
-  default `NULL` uses no session identifier.
+  Column name or names identifying sessions within each actor. If
+  `NULL`, the default, no session identifier is used.
 
 - time_threshold:
 
-  Start a sequence when a time gap exceeds this many seconds. The
-  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+  Maximum time gap, in seconds, between consecutive events in a
+  sequence. A longer gap starts a new sequence. Defaults to `900` (15
+  minutes). Set to `FALSE` to disable splitting by time gaps.
 
 - timezone:
 
-  Time zone for timestamps that lack one. The default is `"UTC"`.
+  Time zone to use for timestamps without time zone information.
+  Defaults to `"UTC"`.
 
 ## Value
 
-An object of class `hypergraphs_bootstrap` with `print`, `summary` and
-`plot` methods.
+An object of class `hypergraphs_bootstrap`, with
+[`print()`](https://rdrr.io/r/base/print.html),
+[`summary()`](https://rdrr.io/r/base/summary.html) and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods. Its
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns its inference table, one row per rule edge of the observed
-network, with `from`, `to`, `order`, `count`, `probability`, `ci_lower`,
-`ci_upper`, `support` and `n_boot_used`; `min_support =` filters it and
-`order_min =` restricts it to higher orders.
+method returns an inference table with one row per rule edge in the
+observed network and columns `from`, `to`, `order`, `count`,
+`probability`, `ci_lower`, `ci_upper`, `support` and `n_boot_used`. Use
+`min_support` to filter rule edges by bootstrap support and `order_min`
+to restrict the results to higher-order rules. For grouped models, an
+object of class `hypergraphs_bootstrap_group` is returned, as described
+under `data`.
 
 ## Details
 
-Each sequence is a sampling unit. With `session` specified, the
-bootstrap resamples sessions separately, even when they share an actor.
-Intervals then assume independence across sessions.
+Support is the proportion of bootstrap replicates in which the
+corresponding context is extracted as a rule. For a higher-order
+context, support close to one indicates that its elevation to a higher
+order is stable under resampling rather than specific to the observed
+sample. A first-order context is extracted as a rule in every replicate
+in which it is observed. Its support is therefore less than one only if
+some replicates contain no sequence reaching that context. These
+replicates are also excluded from `n_boot_used`.
 
-Per-sequence observation counts are computed once; every replicate is a
-weighted aggregation of those counts followed by counts-based rule
-extraction (never a re-scan of the data). All randomness is drawn before
-any parallel work, so `parallel = TRUE` reproduces the serial result
-under the same `seed`.
+Sequences are the sampling units. When `session` is specified,
+individual sessions are resampled separately, even if they belong to the
+same actor. The confidence intervals then assume independence between
+sessions.
 
-## References
-
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. *Science Advances* 2(5),
-e1600028.
-[doi:10.1126/sciadv.1600028](https://doi.org/10.1126/sciadv.1600028)
-
-Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the
-Bootstrap*. Chapman & Hall.
+Observation counts are computed once for each sequence. Each bootstrap
+replicate is obtained by aggregating these counts according to the
+resampling weights and extracting rules directly from the resulting
+counts, without scanning the original data again. All random draws are
+generated before parallel processing begins, so serial and parallel
+execution give identical results for the same random seed.
 
 ## See also
 

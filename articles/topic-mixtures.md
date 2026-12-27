@@ -495,16 +495,16 @@ cluster_membership <- hg_cluster(abstracts_hg, k = 16, algorithm = "symnmf",
                                  seed = 1, nstart = 5, what = "membership")
 subset(cluster_membership, node == "2-s2.0-85101300775" & membership >= 0.05)
 #>                    node    cluster membership
-#> 3921 2-s2.0-85101300775  Cluster 1 0.43263188
-#> 3922 2-s2.0-85101300775  Cluster 2 0.16128145
-#> 3928 2-s2.0-85101300775  Cluster 8 0.08900602
-#> 3929 2-s2.0-85101300775  Cluster 9 0.10177142
-#> 3930 2-s2.0-85101300775 Cluster 10 0.06078911
-#> 3933 2-s2.0-85101300775 Cluster 13 0.07902848
+#> 3921 2-s2.0-85101300775  Cluster 1 0.41228976
+#> 3922 2-s2.0-85101300775  Cluster 2 0.18803882
+#> 3926 2-s2.0-85101300775  Cluster 6 0.05312943
+#> 3927 2-s2.0-85101300775  Cluster 7 0.05754630
+#> 3928 2-s2.0-85101300775  Cluster 8 0.17202304
+#> 3932 2-s2.0-85101300775 Cluster 12 0.07676237
 ```
 
 For these similarity-based memberships, the median largest weight is
-0.24, and 0.5% of documents have a largest weight of at least 0.9.
+0.25, and 0.5% of documents have a largest weight of at least 0.9.
 Compare these concentrations with the topic-model shares while retaining
 the distinction between the two objectives and their different
 membership interpretations.

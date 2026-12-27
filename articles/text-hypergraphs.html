@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -221,10 +221,33 @@ clusters.</p>
 clusters. These means provide a descriptive check of their temporal
 composition. Similar means do not establish either thematic validity or
 the absence of temporal differences within the clusters.</p>
+<p>The clusters can be read as a hypergraph of their own. Each cluster
+is a hyperedge over its six highest-ranked words by class-based tf-idf
+(Grootendorst 2022), so a word ranked highly in several clusters lies in
+several hyperedges.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cluster_keywords</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_keywords.html">hg_keywords</a></span><span class="op">(</span><span class="va">hg</span>, <span class="va">clusters</span>, type <span class="op">=</span> <span class="st">"ctfidf"</span>, n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">keyword_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">cluster_keywords</span>, node <span class="op">=</span> <span class="st">"word"</span>,</span>
+<span>                                      hyperedge <span class="op">=</span> <span class="st">"cluster"</span><span class="op">)</span></span>
+<span><span class="va">keyword_sets</span></span>
+<span><span class="co">#&gt; Hypergraph: 15 nodes, 4 hyperedges (sizes 6: 4)</span></span>
+<span><span class="co">#&gt; Source: group membership (node = word, hyperedge = cluster)</span></span>
+<span><span class="co">#&gt;  hyperedge size                                                   members</span></span>
+<span><span class="co">#&gt;  Cluster 1    6 clinical, dental, education, learning, pandemic, students</span></span>
+<span><span class="co">#&gt;  Cluster 2    6        children, covid, health, pandemic, parents, school</span></span>
+<span><span class="co">#&gt;  Cluster 3    6     covid, education, pandemic, science, students, system</span></span>
+<span><span class="co">#&gt;  Cluster 4    6    covid, education, learning, online, students, teaching</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">keyword_sets</span><span class="op">)</span></span></code></pre></div>
+<p><img src="text-hypergraphs_files/figure-html/cluster-keywords-plot-1.png" class="r-plt" alt="Four clusters plotted as hyperedges over their highest-ranked words" width="768"></p>
+<p>Each region encloses the words of one cluster. Of the 15 words, 5
+belong to more than one cluster, and they are plotted where the regions
+overlap. The words that belong to a single region separate the
+clusters.</p>
 <p>Cross-tabulate the four-cluster and three-cluster solutions to
 inspect which document groups remain together when the requested
 resolution changes.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clusters_3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_cluster.html">hg_cluster</a></span><span class="op">(</span><span class="va">hg</span>, k <span class="op">=</span> <span class="fl">3</span>, type <span class="op">=</span> <span class="st">"random_walk"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hg_agreement.html">hg_agreement</a></span><span class="op">(</span><span class="va">clusters</span>, <span class="va">clusters_3</span>, what <span class="op">=</span> <span class="st">"table"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     label_x   label_y  n</span></span>
@@ -254,7 +277,7 @@ label the first three document identifiers from 2020 as
 <code>"late"</code>. This deliberately small training set demonstrates
 the interface; it is not a representative evaluation design for
 predicting publication year.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"2-s2.0-85085897904"</span> <span class="op">=</span> <span class="st">"early"</span>,</span>
 <span>  <span class="st">"2-s2.0-85087124472"</span> <span class="op">=</span> <span class="st">"early"</span>,</span>
@@ -270,7 +293,7 @@ predicting publication year.</p>
 <span><span class="co">#&gt;   predicted     year</span></span>
 <span><span class="co">#&gt; 1     early 2020.000</span></span>
 <span><span class="co">#&gt; 2      late 2021.605</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_agreement.html">hg_agreement</a></span><span class="op">(</span><span class="va">predictions</span>, <span class="va">covid_abstracts</span>, label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"predicted"</span>, <span class="st">"year"</span><span class="op">)</span>,</span>
 <span>             what <span class="op">=</span> <span class="st">"table"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   label_x label_y  n</span></span>
@@ -295,7 +318,7 @@ edge-dependent vertex weights (Chitra and Raphael 2019). The ranking
 uses both hyperedge selection and tf-idf incidence weights, so it cannot
 be interpreted simply as the number of words or neighbours of a
 document.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_pagerank.html">hg_pagerank</a></span><span class="op">(</span><span class="va">hg</span>, sort_by <span class="op">=</span> <span class="st">"pagerank"</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 node   pagerank</span></span>
 <span><span class="co">#&gt; 1 2-s2.0-85124537994 0.01648602</span></span>
@@ -306,7 +329,7 @@ which the walk restarts. This produces a ranking relative to those
 restart preferences. The dual hypergraph exchanges nodes and hyperedges
 by transposing the incidence matrix, giving the word orientation without
 repeating tokenisation.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dual_hypergraph.html">dual_hypergraph</a></span><span class="op">(</span><span class="va">hg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Text hypergraph: 165 documents, 1453 words (words as nodes, weight = tfidf)</span></span>
 <span><span class="co">#&gt; Hyperedges: 165 (documents); sizes 22-121, median 63</span></span>
@@ -328,7 +351,7 @@ preserving each document’s hyperdegree and each word hyperedge’s size
 (Gotelli 2000). The example uses the abstracts published in 2020. It
 tests the structure of word occurrence, rather than the numerical tf-idf
 weights.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">abstracts_2020</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">covid_abstracts</span>, <span class="va">year</span> <span class="op">==</span> <span class="fl">2020</span><span class="op">)</span>,</span>
 <span>  column <span class="op">=</span> <span class="st">"abstract"</span>,</span>
@@ -345,15 +368,15 @@ weights.</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">null_2020</span></span>
-<span><span class="co">#&gt;                statistic   observed  null_mean    null_lo    null_hi         z</span></span>
-<span><span class="co">#&gt; 1 pairwise_participation 0.98846154 0.99109039 0.98647436 0.99487179 -1.045800</span></span>
-<span><span class="co">#&gt; 2            avg_jaccard 0.05659397 0.05583251 0.05519231 0.05634021  2.483364</span></span>
+<span><span class="co">#&gt;                statistic   observed  null_mean    null_lo    null_hi          z</span></span>
+<span><span class="co">#&gt; 1 pairwise_participation 0.98846154 0.99006734 0.97621795 0.99871795 -0.2918761</span></span>
+<span><span class="co">#&gt; 2            avg_jaccard 0.05659397 0.05612802 0.05555407 0.05682263  1.3513990</span></span>
 <span><span class="co">#&gt;   p_value  n method</span></span>
-<span><span class="co">#&gt; 1    0.36 99   swap</span></span>
-<span><span class="co">#&gt; 2    0.01 99   swap</span></span></code></pre></div>
+<span><span class="co">#&gt; 1    0.87 99   swap</span></span>
+<span><span class="co">#&gt; 2    0.22 99   swap</span></span></code></pre></div>
 <p>Observed pairwise participation is 0.988, with a Monte Carlo p-value
-of 0.36 under the swap model. Mean Jaccard overlap between word
-hyperedges has a standardised deviation of 2.48 and a p-value of 0.01.
+of 0.87 under the swap model. Mean Jaccard overlap between word
+hyperedges has a standardised deviation of 1.35 and a p-value of 0.22.
 Interpret each statistic against its own null distribution. A result
 close to the null does not prove random organisation, and an overlap
 departure does not establish the substantive validity of the document
@@ -369,7 +392,7 @@ preprocessing pipelines from quanteda or tidytext while retaining a
 clear definition of incidence weights. For a quanteda document-feature
 matrix, <code>tidytext::tidy()</code> produces the same column structure
 as the following small count table.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  document <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"d1"</span>, <span class="st">"d1"</span>, <span class="st">"d2"</span>, <span class="st">"d2"</span><span class="op">)</span>,</span>
 <span>  term <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"graph"</span>, <span class="st">"theory"</span>, <span class="st">"graph"</span>, <span class="st">"learning"</span><span class="op">)</span>,</span>

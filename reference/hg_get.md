@@ -1,10 +1,8 @@
-# Read a table from any hypergraphs object
+# Extract tables from hypergraphs objects
 
-`hg_get()` reads the tables of every object the package returns: a
-hypergraph, a memory network, a simplicial complex, an inference result
-or a community result. `what` selects the table, and `what = NULL` (the
-default) returns the object's primary table. Filters, orderings and
-`top` are named arguments of the method for the object's class.
+Extract tables from objects returned by the hypergraphs package,
+including hypergraphs, memory networks, simplicial complexes, inference
+results and community detection results.
 
 ## Usage
 
@@ -22,81 +20,83 @@ hg_get(x, what = c("edges", "nodes"), ..., sort_by = NULL, top = NULL)
 
 - x:
 
-  A hypergraphs object.
+  An object returned by the hypergraphs package.
 
 - what:
 
-  `NULL` (default) for the object's primary table, or the name of one of
-  its tables (see *Tables by class*). For a pairwise network, choose
-  `"edges"` (default) or `"nodes"`.
+  Name of the table to return. The default, `NULL`, selects the primary
+  table of `x`. See *Tables by class* for the available tables. For a
+  pairwise network, use `"edges"` (default) or `"nodes"`.
 
 - ...:
 
-  Name filters for the selected table. Omit optional filters to keep all
-  rows. See *Tables by class* for the available tables.
+  Additional named arguments for filtering and sorting the selected
+  table. Omit optional filters to retain all rows. See *Tables by class*
+  for the available tables.
 
   **Text and classification**
 
   `node`
 
-  :   Document IDs or a table with a `node` column for `"documents"` or
-      classification `"predictions"`.
+  :   Document IDs, or a table containing a `node` column, used to
+      filter `"documents"` or classification `"predictions"`.
 
   `split`
 
-  :   Keep predictions for `"train"`, `"test"` or `"unlabelled"`
+  :   Select predictions for `"train"`, `"test"` or `"unlabelled"`
       documents.
 
   `correct`
 
-  :   Keep only correct (`TRUE`) or incorrect (`FALSE`) test
-      predictions.
+  :   Select correct (`TRUE`) or incorrect (`FALSE`) test predictions.
 
   `sort_by`
 
-  :   Rank predictions by `"score"` or `"margin"` and vocabulary by
-      `"count"` or `"doc_freq"`, largest first.
+  :   Sort predictions by `"score"` or `"margin"`, or vocabulary by
+      `"count"` or `"doc_freq"`, in decreasing order.
 
   **Topic models from
   [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)**
 
   `n`
 
-  :   Number of words per topic in `"words"` (default `10`).
+  :   Number of words to return per topic in the `"words"` table. The
+      default is `10`.
 
   `topic`
 
-  :   Topic labels such as `"Topic 3"` for `"shares"`, `"words"` or
-      `"prevalence"`.
+  :   Topic labels, such as `"Topic 3"`, used to filter `"shares"`,
+      `"words"` or `"prevalence"`.
 
   `group`
 
-  :   For `"prevalence"`, identify groups with a document column name, a
-      vector named by document ID, or a table of `node` and one of
-      `label`, `cluster`, `community` or `predicted`.
+  :   Document groups used to calculate `"prevalence"`. Specify groups
+      as the name of a document column, a vector named by document ID,
+      or a table containing `node` and one of `label`, `cluster`,
+      `community` or `predicted`.
 
   **Community fits from
   [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)**
 
   `converged`
 
-  :   Filter IRMM `"runs"` to runs that converged (`TRUE`) or reached
-      the iteration limit (`FALSE`).
+  :   Filter the IRMM `"runs"` table to retain runs that converged
+      (`TRUE`) or reached the iteration limit (`FALSE`).
 
   `sort_by`
 
-  :   Rank `"runs"` by `"n_communities"` or, for IRMM, `"modularity"` or
-      `"iterations"`.
+  :   Sort `"runs"` by `"n_communities"` or, for IRMM results, by
+      `"modularity"` or `"iterations"`.
 
   `community`
 
-  :   Integer community IDs to keep in memory `"states"`, `"physical"`
-      or `"modules"` tables.
+  :   Integer community IDs used to filter the `"states"`, `"physical"`
+      or `"modules"` tables of memory community results.
 
   `overlapping`
 
-  :   With `"physical"`, set `TRUE` to keep only states in multiple
-      communities (default `FALSE`).
+  :   For `"physical"`, use `TRUE` to retain only states belonging to
+      more than one community. The default is `FALSE`.
 
   **Rules, bootstrap samples and comparisons**
 
@@ -110,42 +110,47 @@ hg_get(x, what = c("edges", "nodes"), ..., sort_by = NULL, top = NULL)
 
   `min_support`
 
-  :   Minimum bootstrap support, from 0 to 1.
+  :   Minimum bootstrap support, between 0 and 1.
 
   `measure`
 
-  :   One or more computed centralities for a hypergraph comparison.
+  :   One or more computed centrality measures to retain in a hypergraph
+      comparison.
 
   `significant`
 
-  :   Use `TRUE` to keep only results below the adjusted p-value
-      threshold in
-      [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
-      node or edge tables (default `FALSE`).
+  :   Use `TRUE` to retain only rows with adjusted p-values below the
+      significance threshold in the node or edge tables returned by
+      [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md).
+      The default is `FALSE`.
 
   `sort_by`
 
-  :   Rank rules or bootstrap edges by `"count"` or `"probability"`, or
-      bootstrap edges by `"support"`. For comparisons use `"p_adj"`
-      (smallest first), `"abs_diff"` (largest first) or `"count"` (rule
-      edges only).
+  :   Sort rules or bootstrap edges by `"count"` or `"probability"`, or
+      bootstrap edges by `"support"`. For comparisons, use `"p_adj"`
+      (increasing order), `"abs_diff"` (decreasing order) or `"count"`
+      (rule edges only).
 
   **Paths and transitions**
 
   `order`
 
-  :   Select a context order for
+  :   Context order for
       [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)
-      pathways (default all) or a
+      pathways, or model layer for
       [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
-      layer for transitions or pathways (default the fitted order).
+      transitions or pathways. The default includes all context orders
+      for
+      [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)
+      and selects the fitted order for
+      [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md).
 
   `k`
 
-  :   For
+  :   Path length, measured in states, for the
       [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
-      `"paths"`, lengths in states, from 2 through the highest model
-      order plus 1 (default `2`).
+      `"paths"` table. Must be between 2 and the highest model order
+      plus 1. The default is `2`.
 
   `min_count`
 
@@ -153,9 +158,10 @@ hg_get(x, what = c("edges", "nodes"), ..., sort_by = NULL, top = NULL)
       [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)
       pathways,
       [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
-      transitions or pathways (default `1`), or
+      transitions or pathways, or
       [`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md)
-      contexts (default no filter).
+      contexts. The default is `1` for pathways and transitions; no
+      count filter is applied by default to memory contexts.
 
   `min_prob`
 
@@ -163,27 +169,28 @@ hg_get(x, what = c("edges", "nodes"), ..., sort_by = NULL, top = NULL)
       [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md)
       or
       [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
-      pathways (default `0`).
+      pathways. The default is `0`.
 
   `flips`
 
-  :   With
-      [`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md),
-      select contexts where the most likely next state differs from
-      (`TRUE`) or agrees with (`FALSE`) the first-order prediction. The
-      default ranking is `sort_by = "kl"`.
+  :   For
+      [`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md)
+      results, select contexts in which the most likely next state
+      differs from (`TRUE`) or agrees with (`FALSE`) the first-order
+      prediction. The default sorting option is `sort_by = "kl"`.
 
   `type`
 
-  :   For
+  :   Select
       [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
-      anomalies and pathways, choose `"all"`, `"over"` or `"under"`. The
-      default follows the fit.
+      anomalies or pathways using `"all"`, `"over"` or `"under"`. The
+      default is inherited from the fitted object.
 
   `order_by`
 
-  :   Rank HYPA tables except pathways by `"sig"`, `"ratio"`, `"freq"`
-      or `"path"`. The default follows the fit. See
+  :   Sort HYPA tables other than `"pathways"` by `"sig"`, `"ratio"`,
+      `"freq"` or `"path"`. The default is inherited from the fitted
+      object. See
       [`hg_get.net_hypa()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_hypa.md).
 
   **Markov stability from
@@ -191,68 +198,78 @@ hg_get(x, what = c("edges", "nodes"), ..., sort_by = NULL, top = NULL)
 
   `from`
 
-  :   Starting states for `"passage_time"`. Omit to include every state.
+  :   Starting states to retain in `"passage_time"`. By default, all
+      starting states are included.
 
   `to`
 
-  :   Destination states for `"passage_time"`. Omit to include every
-      state.
+  :   Destination states to retain in `"passage_time"`. By default, all
+      destination states are included.
 
   `decreasing`
 
-  :   When `sort_by` names a column, order descending (`TRUE`, default)
-      or ascending (`FALSE`).
+  :   Logical. When `sort_by` specifies a column, sort in decreasing
+      (`TRUE`, the default) or increasing (`FALSE`) order.
 
   **Simplicial complexes and persistence**
 
   `dimension`
 
-  :   Select one dimension for simplices, validation sets or persistent
-      homology. Dimension 0 denotes vertices in a complex or components
-      in homology.
+  :   Dimension to retain when extracting simplices, validation sets or
+      persistent homology. Dimension 0 corresponds to vertices in a
+      simplicial complex or connected components in homology.
 
   `normalized`
 
-  :   For simplicial `"degree"`, divide each count by its maximum
-      possible value (`TRUE`) or keep counts (`FALSE`, default).
+  :   Logical. For the simplicial `"degree"` table, divide each count by
+      its maximum possible value (`TRUE`) or return the original counts
+      (`FALSE`, the default).
 
   `sort_by`
 
-  :   Use `"persistence"` on the persistence table to list the
-      longest-lived features first.
+  :   Use `"persistence"` to sort the persistence table from the
+      longest-lived to the shortest-lived features.
 
   `k`
 
-  :   For a persistence landscape, select one positive integer level.
-      The default returns all levels.
+  :   Positive integer specifying the level of a persistence landscape
+      to return. By default, all levels are returned.
 
 - sort_by:
 
-  Order by a column supported by the selected table. For a hypergraph,
-  use `"size"` or `"weight"` for edges, `"degree"` for nodes and
-  `"weight"` for memberships. A pairwise network accepts `"weight"` for
-  edges and `"degree"` or `"strength"` for nodes. These rankings put the
-  largest value first. Leave `NULL` for the original order.
+  Name of a supported column by which to sort the selected table. For
+  hypergraphs, use `"size"` or `"weight"` for edges, `"degree"` for
+  nodes, or `"weight"` for memberships. For pairwise networks, use
+  `"weight"` for edges or `"degree"` or `"strength"` for nodes. These
+  options sort rows in decreasing order. The default, `NULL`, preserves
+  the original row order.
 
 - top:
 
-  Positive integer limiting rows after filtering and sorting. The
-  default `NULL` returns all rows. For grouped
+  Positive integer specifying the maximum number of rows to return after
+  filtering and sorting. The default, `NULL`, returns all rows. For
+  grouped
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) and
   [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
-  fits, the limit applies within each group. Snapshots, motif tests,
-  memory communities and comparisons of community fits do not accept
-  `top`.
+  results, the limit applies separately to each group. This argument is
+  not supported for snapshots, motif tests, memory communities or
+  comparisons of community fits.
 
 ## Value
 
-A base `data.frame`, one row per observation of the selected table. An
-object of a class without a method raises `hypergraphs_bad_input`,
-naming the class.
+A base `data.frame` with one row per observation in the selected table.
+If no method is available for the class of `x`, an error of class
+`hypergraphs_bad_input` is raised, identifying the unsupported class.
+
+## Details
+
+Use `what` to select a table. By default, `hg_get()` returns the primary
+table of the object. Available filters and sorting options depend on the
+class of `x` and the selected table.
 
 ## Tables by class
 
-The first table listed is the default.
+Where multiple tables are available, the first is returned by default.
 
 - `net_hg` (hypergraphs):
 
@@ -272,7 +289,8 @@ The first table listed is the default.
 - `net_hg_snapshots`
   ([`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)):
 
-  One row of sizes per snapshot. Leave `what` as `NULL`.
+  A table containing one row of size statistics per snapshot. Leave
+  `what = NULL`.
 
 - `net_hg_pairwise`
   ([`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)):
@@ -298,7 +316,7 @@ The first table listed is the default.
 
 - `hg_communities`
   ([`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  on a hypergraph):
+  applied to a hypergraph):
 
   `"medoid"`, `"partitions"`, `"runs"`, `"sizes"`, `"ami"`, `"ari"`,
   `"nmi"`, `"weights"`; see
@@ -325,8 +343,8 @@ The first table listed is the default.
   `"embeddings"`, `"variance"`.
 
 - `net_hypa`
-  ([`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
-  sequences):
+  ([`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+  applied to sequences):
 
   `"anomalies"`, `"scores"`, `"over"`, `"under"`, `"pathways"`.
 
@@ -357,16 +375,16 @@ The first table listed is the default.
 
 - `hypergraphs_hg_comparison`
   ([`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
-  on a hypergraph):
+  applied to a hypergraph):
 
-  `"nodes"`, one row per node and measure.
+  `"nodes"`, with one row per node and measure.
 
 - `hypergraphs_memory_group` and `hypergraphs_bootstrap_group`:
 
-  Tables of
+  Tables from
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) and
-  [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
-  respectively, stacked by group.
+  [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md),
+  respectively, combined across groups.
 
 - `hypergraphs_comparison`
   ([`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)):
@@ -375,7 +393,7 @@ The first table listed is the default.
 
 - `hypergraphs_memory_communities`
   ([`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  on a memory network):
+  applied to a memory network):
 
   `"states"`, `"physical"`, `"modules"`, `"trials"`, `"first_order"`,
   `"codelength"`.
@@ -383,7 +401,8 @@ The first table listed is the default.
 - `hypergraphs_summary`
   ([`summary()`](https://rdrr.io/r/base/summary.html) of a result):
 
-  one table per part of the summary, named as printed.
+  One table for each part of the summary, using the names shown in the
+  printed summary.
 
 - `simplicial_complex`
   ([`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)):

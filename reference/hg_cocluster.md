@@ -1,18 +1,9 @@
-# Co-clustering of nodes and hyperedges (documents and words)
+# Joint clustering of nodes and hyperedges
 
-Clusters the nodes and the hyperedges of a hypergraph together, so that
-each cluster is a pair: a set of documents and the set of words that
-characterises them, from one spectral cut of the document-word bipartite
-graph (Dhillon 2001). With \\A\\ the incidence matrix (nodes by
-hyperedges, the stored weights: counts or tf-idf on a
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)),
-\\D_1\\ and \\D_2\\ its row and column sums, the scaled matrix \\A_n =
-D_1^{-1/2} A D_2^{-1/2}\\ is decomposed by SVD; its leading singular
-pair is trivial, the next \\\ell = \lceil \log_2 k \rceil\\ left and
-right singular vectors \\U, V\\ give the embedding \\Z = \[D_1^{-1/2}
-U;\\ D_2^{-1/2} V\]\\, one row per node and per hyperedge, and k-means
-on the rows of \\Z\\ gives the `k` co-clusters (Dhillon 2001, Algorithm
-Multipartition).
+Partitions the nodes and hyperedges of a hypergraph simultaneously using
+spectral co-clustering. For a document-word hypergraph, each co-cluster
+consists of a set of documents and a set of words that characterise
+them.
 
 ## Usage
 
@@ -31,71 +22,117 @@ hg_cocluster(
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  (or any hypergraphs `net_hg`) with no empty node or hyperedge.
+  A hypergraph of class `net_hg`, such as one created by
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md).
+  All nodes and hyperedges must be non-empty.
 
 - k:
 
-  Number of co-clusters, at least 2.
+  Number of co-clusters. An integer greater than or equal to 2.
 
 - seed:
 
-  Seed for the k-means starts, one whole number; the caller's random
-  number stream is restored on exit. `NULL` (default) uses the current
-  stream.
+  A single integer specifying the random seed for k-means. If supplied,
+  the caller's random number generator state is restored on exit. The
+  default, `NULL`, uses the current random number stream.
 
 - nstart:
 
-  Number of k-means starts (default `25L`).
+  Number of random starts for k-means. Defaults to `25L`.
 
 - what:
 
-  `"clusters"` (default) for the assignment, or `"embedding"` for the
-  assignment plus the embedding coordinates `dim1..dimL`.
+  Character string specifying the output: `"clusters"` (default) for
+  cluster assignments only, or `"embedding"` for cluster assignments and
+  embedding coordinates.
 
 - role:
 
-  Which rows to return: `"all"` (default), `"node"` (on a document
-  hypergraph, the documents) or `"hyperedge"` (the words).
+  Character string specifying which rows to return: `"all"` (default)
+  for both nodes and hyperedges, `"node"` for nodes (documents in a
+  document-word hypergraph), or `"hyperedge"` for hyperedges (words in a
+  document-word hypergraph).
 
 ## Value
 
-A base `data.frame`, one row per node and then per hyperedge (filtered
-by `role`), with columns `node` (the node or hyperedge name), `role`
-(`"node"` or `"hyperedge"`) and `cluster` (`"Cluster 1"`, ..., numbered
-by first appearance in that row order); with `what = "embedding"` also
-`dim1..dimL`. Raises `hypergraphs_bad_input` for a `k` that is not a
-whole number from 2 to the number of rows, a `k` whose \\\ell + 1\\
-singular pairs the incidence does not have (\\\ell + 1 \> \min(m, n)\\
-for an \\m \times n\\ incidence, so \\k \le 2^{\min(m, n) - 1}\\), an
-embedding with fewer distinct rows than `k`, or an empty node or
-hyperedge (zero degree, where the scaling is undefined).
+A base `data.frame` with one row per node followed by one row per
+hyperedge, subject to filtering by `role`. The columns are:
+
+- `node`:
+
+  Node or hyperedge name.
+
+- `role`:
+
+  Either `"node"` or `"hyperedge"`.
+
+- `cluster`:
+
+  Cluster label (`"Cluster 1"`, `"Cluster 2"`, etc.), numbered in order
+  of first appearance.
+
+If `what = "embedding"`, the data frame also contains the embedding
+coordinates in columns `dim1`, ..., `dimL`.
+
+An error of class `hypergraphs_bad_input` is raised if:
+
+- `k` is not a whole number between 2 and the total number of nodes and
+  hyperedges.
+
+- The incidence matrix has fewer than \\\ell + 1\\ singular pairs. For
+  an \\m \times n\\ incidence matrix, this requires \\\ell + 1 \le
+  \min(m, n)\\, or equivalently \\k \le 2^{\min(m, n) - 1}\\.
+
+- The embedding contains fewer than `k` distinct rows.
+
+- The hypergraph contains an empty node or hyperedge, for which the
+  normalisation is undefined because its degree is zero.
 
 ## Details
 
-For a binary incidence with unit hyperedge weights, the node half of the
-embedding spans the same space as the Zhou et al. (2007) hypergraph
-Laplacian eigenvectors that
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-cuts (the squared singular values are one minus the Laplacian
-eigenvalues), so co-clustering reads the same cut on both sides of the
-bipartite graph; with other weights the two differ, because the Zhou
-Laplacian reads only the binary pattern. A cluster may hold nodes and no
-hyperedges, or the reverse.
+Let \\A\\ be the incidence matrix, with nodes as rows, hyperedges as
+columns and entries given by the stored incidence weights (counts or
+tf-idf weights for a
+[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)).
+Let \\D_1\\ and \\D_2\\ be the diagonal matrices of row and column sums,
+respectively. The normalised incidence matrix \\A_n = D_1^{-1/2} A
+D_2^{-1/2}\\ is decomposed using singular value decomposition (SVD).
 
-## References
+After discarding the leading singular pair, the next \\\ell = \lceil
+\log_2 k \rceil\\ left and right singular vectors, collected in matrices
+\\U\\ and \\V\\, define the joint embedding \\Z = \[D_1^{-1/2} U;\\
+D_2^{-1/2} V\]\\. The embedding contains one row per node and one row
+per hyperedge. K-means clustering of these rows produces `k`
+co-clusters.
 
-Dhillon, I. S. (2001). Co-clustering documents and words using bipartite
-spectral graph partitioning. *Proceedings of the Seventh ACM SIGKDD
-International Conference on Knowledge Discovery and Data Mining*,
-269–274.
-[doi:10.1145/502512.502550](https://doi.org/10.1145/502512.502550)
+For a binary incidence matrix with unit hyperedge weights, the node
+embedding spans the same space as the hypergraph Laplacian eigenvectors
+used by
+[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md):
+the squared singular values equal one minus the corresponding Laplacian
+eigenvalues. Co-clustering therefore extends the same spectral partition
+to both sides of the bipartite graph. With other weights, the two
+methods differ because the Laplacian uses only the binary incidence
+pattern.
 
-Zhou, D., Huang, J., & Schölkopf, B. (2007). Learning with hypergraphs:
-Clustering, classification, and embedding. *Advances in Neural
-Information Processing Systems 19*, 1601–1608.
-[doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)
+A co-cluster may contain only nodes or only hyperedges.
+
+## Identified partitions
+
+The leading singular pair is discarded and the next \\\ell = \lceil
+\log_2 k \rceil\\ pairs are used for clustering. The resulting spectral
+subspace is uniquely determined only if the retained singular values are
+separated from the discarded ones.
+
+A disconnected hypergraph has a leading singular value of 1 for each
+connected component. Likewise, a tie between the last retained singular
+value and the first subsequent discarded value allows rotations between
+the corresponding singular vectors. In either case, the resulting
+partition depends on the SVD routine. A warning of class
+`hypergraphs_tied_spectrum` identifies the tied singular values.
+
+For disconnected hypergraphs, cluster each connected component
+separately.
 
 ## Examples
 

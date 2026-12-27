@@ -1,9 +1,11 @@
 # Bottleneck distance between persistence diagrams
 
-The largest displacement of the best matching between two persistence
-diagrams, where a point may also match the diagonal. Essential classes
-are matched only to essential classes; a dimension whose essential
-counts differ is `Inf` apart.
+Computes the bottleneck distance between two persistence diagrams. The
+distance is the minimum possible maximum displacement among all
+matchings between the diagrams, allowing points to be matched to the
+diagonal. Essential classes can be matched only to other essential
+classes. The distance is `Inf` in any dimension in which the diagrams
+contain different numbers of essential classes.
 
 ## Usage
 
@@ -15,41 +17,38 @@ hg_bottleneck(d1, d2, dimension = NULL, tol = .Machine$double.eps^0.5)
 
 - d1, d2:
 
+  Objects returned by
   [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
-  results, or data.frames with columns `dimension`, `birth`, `death`.
-  Anything else raises `hypergraphs_bad_input`.
+  or data frames with columns `dimension`, `birth`, and `death`. Other
+  inputs raise a `hypergraphs_bad_input` error.
 
 - dimension:
 
-  Integer vector of dimensions to compare. `NULL` compares every
-  dimension present in either diagram.
+  Integer vector specifying the homology dimensions to compare. If
+  `NULL`, all dimensions present in either diagram are compared.
 
 - tol:
 
-  Tolerance of the binary search. Default `.Machine$double.eps^0.5`.
+  Binary search tolerance, relative to the largest finite birth or death
+  value in either diagram. Defaults to `.Machine$double.eps^0.5`.
 
 ## Value
 
-A named numeric vector, one distance per dimension, named `"dim_<k>"`.
+A named numeric vector containing one bottleneck distance per homology
+dimension. Each element is named `"dim_<k>"`, where `k` is the
+dimension.
 
 ## Details
 
-An essential class is a row with `death = Inf` or `death = 0`, in an
+A class is treated as essential if its death value is `Inf` or `0`,
+regardless of whether the input is an object returned by
 [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
-result and in a data.frame alike.
+or a data frame. In contrast,
 [`hg_wasserstein()`](https://pak.dynasite.org/hypergraphs/reference/hg_wasserstein.md)
-reads a data.frame differently: there only `death = Inf` marks an
-essential class and `death = 0` is a finite death, so the two distances
-can disagree on a data.frame with rows that die at 0.
-
-## References
-
-Cohen-Steiner, D., Edelsbrunner, H., & Harer, J. (2007). Stability of
-persistence diagrams. *Discrete & Computational Geometry*, 37, 103–120.
-[doi:10.1007/s00454-006-1276-5](https://doi.org/10.1007/s00454-006-1276-5)
-
-Edelsbrunner, H., & Harer, J. (2010). *Computational Topology: An
-Introduction*. American Mathematical Society.
+treats only `death = Inf` as essential in data frame inputs and
+interprets `death = 0` as a finite death. The two functions may
+therefore treat classes with zero death values differently when given
+data frames.
 
 ## See also
 

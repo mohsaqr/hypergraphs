@@ -1,12 +1,13 @@
-# Compare the rules of two groups of a memory network
+# Compare higher-order rules between two groups
 
-Tests whether two groups of sequences differ in their higher-order rule
-probabilities. The rule set is extracted from the pooled data of the two
-groups; for every pooled rule the statistic is the absolute difference
-of the two groups' conditional probabilities, and its null distribution
-comes from permuting the group labels over sequences. Per-rule p-values
-are Benjamini-Hochberg adjusted; a global test aggregates the rule
-differences weighted by pooled counts.
+Tests whether the conditional probabilities of higher-order rules differ
+between two groups of sequences. Rules are extracted from the pooled
+data. For each rule, the test statistic is the absolute difference
+between the conditional probabilities in the two groups. The null
+distribution is obtained by permuting group labels across sequences.
+Rule-level p-values are adjusted using the Benjamini-Hochberg procedure.
+A global test combines the absolute differences, weighted by pooled rule
+counts.
 
 ## Usage
 
@@ -28,96 +29,86 @@ hg_compare(
 
 - x:
 
-  A group model from
+  A grouped model created by
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) with
-  `group`. The estimation settings (`max_order`, `min_freq`,
-  `collapse_repeats`) and the data of each group are taken from it.
+  the `group` argument. The estimation settings (`max_order`,
+  `min_freq`, `collapse_repeats`) and the data for each group are
+  obtained from this model.
 
 - groups:
 
-  The two groups to compare, as a character vector of length 2. May be
-  omitted when the model has exactly two groups.
+  Character vector of length two specifying the groups to compare. May
+  be omitted if the model contains exactly two groups.
 
 - n_perm:
 
-  Integer \>= 2. Label permutations. Default `1000`.
+  Integer of at least 2 specifying the number of label permutations.
+  Defaults to `1000`.
 
 - alpha:
 
-  Significance level for the `significant` flag on the adjusted
-  p-values. Default `0.05`.
+  Significance level used to determine the `significant` flag from the
+  adjusted p-values. Defaults to `0.05`.
 
 - parallel:
 
-  Logical. Use
-  [`parallel::mclapply`](https://rdrr.io/r/parallel/mclapply.html) for
-  the replicates (not on Windows). Results are identical to the serial
-  run.
+  Logical. If `TRUE`, process bootstrap replicates using
+  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html)
+  (not available on Windows). Results are identical to those obtained by
+  serial execution with the same random seed.
 
 - n_cores:
 
-  Integer. Cores when `parallel = TRUE`.
+  Integer. Number of cores to use when `parallel = TRUE`.
 
 - seed:
 
-  Optional integer seed. The caller's random-number stream is restored
-  on exit.
+  Optional integer random seed. The caller's random-number stream is
+  restored on exit.
 
 - ...:
 
-  Must be empty: an argument that only the hypergraph method
+  Must be empty. Arguments specific to the hypergraph method
   ([`hg_compare.net_hg()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.net_hg.md))
-  takes raises `hypergraphs_bad_input`.
+  cause a `hypergraphs_bad_input` error.
 
 ## Value
 
-An object of class `hypergraphs_comparison` with `print`, `summary` and
+An object of class `hypergraphs_comparison`, with `print`, `summary` and
 `plot` methods.
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns its rule table, one row per pooled rule, with `from`, `to`,
-`order`, `count`, the two groups' counts and probabilities (columns
-named after the groups), `diff` (probability difference, first minus
-second), `p_value`, `p_adj` (Benjamini-Hochberg), `significant` and
-`n_perm_used`; `significant = TRUE` restricts it to the significant
-rules. `hg_get(x, what = "global")` returns the global test, whose
-`statistic` is the pooled-count-weighted mean absolute difference over
-the rules estimated in both groups.
+returns a rule table with one row per pooled rule and columns `from`,
+`to`, `order`, `count`, group-specific counts and probabilities (with
+column names derived from the group names), `diff` (the probability in
+the first group minus that in the second), `p_value`, `p_adj`
+(Benjamini-Hochberg adjusted p-value), `significant` and `n_perm_used`.
+Use `significant = TRUE` to return only significant rules. Calling
+`hg_get(comparison, what = "global")` on the comparison object returns
+the global test, whose `statistic` is the pooled-count-weighted mean
+absolute probability difference across rules estimated in both groups.
 
 ## Details
 
-A rule whose context one group never observes has no difference (`diff`
-is `NA`) and is not counted as zero. The global statistic is the
-pooled-count-weighted mean absolute difference over the comparable
-rules, those whose context both groups observe; in a permutation, a
-comparable rule whose context one permuted group lacks is left out of
-that permutation's mean. When no rule is comparable (the groups share no
-context), the statistic and its p-value are `NA` and the warning
-`hypergraphs_undefined_statistic` is raised.
+If the context of a rule is not observed in one group, its probability
+difference (`diff`) is undefined (`NA`) rather than zero. The global
+statistic is the pooled-count-weighted mean absolute difference across
+comparable rules, defined as rules whose context is observed in both
+groups. In each permutation, comparable rules whose context is absent
+from either permuted group are excluded from the mean. If the groups
+share no contexts, the global statistic and its p-value are `NA`, and a
+`hypergraphs_undefined_statistic` warning is issued.
 
-The permutation assumes exchangeable sequences. If one person
-contributes several sessions, these sessions can move to different
-groups. Use one independent sequence per person for a person-level
-comparison.
+The permutation test assumes that sequences are exchangeable. If a
+person contributes multiple sessions, those sessions may be assigned to
+different groups during permutation. For a person-level comparison, use
+one independent sequence per person.
 
-Per-sequence counts are precomputed once and every permutation is a
-weighted aggregation; permutations are drawn before any parallel work,
-so `parallel = TRUE` reproduces the serial result under the same `seed`.
-Rules whose context is unobserved in a group under some permutation
-contribute only their valid permutations (`n_perm_used`).
-
-## References
-
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. *Science Advances* 2(5),
-e1600028.
-[doi:10.1126/sciadv.1600028](https://doi.org/10.1126/sciadv.1600028)
-
-Good, P. (2005). *Permutation, Parametric and Bootstrap Tests of
-Hypotheses* (3rd ed.). Springer.
-
-Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
-rate. *Journal of the Royal Statistical Society B*, 57(1), 289-300.
-[doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+Counts are computed once for each sequence and combined by weighted
+aggregation in each permutation. Permutations are generated before
+parallel processing, so `parallel = TRUE` produces the same results as
+serial processing with the same `seed`. For each rule, only permutations
+in which its context is observed in both groups are used. The number of
+valid permutations is recorded in `n_perm_used`.
 
 ## See also
 

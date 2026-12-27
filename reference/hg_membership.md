@@ -1,20 +1,8 @@
 # Soft topic membership from the spectral embedding
 
-Turns a hard partition into a membership of every document in every
-topic. The documents are placed in the spectral embedding of the
-hypergraph Laplacian that
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-cuts (the same `type` and `edge_weights`), each topic's centre is the
-mean position of its documents, and the membership of a document in a
-topic is the fuzzy c-means weight with fuzziness 2: the inverse squared
-distance to that centre, normalised over the topics. A document at a
-centre has membership 1 there (shared equally when several centres
-coincide); a document halfway between two centres has 0.5 in each. The
-values sum to one over the topics, so their level depends on the number
-of topics `k`: the uniform value is `1 / k`, and with many topics even a
-clearly assigned document has a modest membership. Read them as ratios
-between topics (a document with 0.15 and 0.11 in two topics is 1.4 times
-closer to the first), not as probabilities of belonging.
+Calculates soft topic memberships from a hard partition of documents.
+Each document is assigned a membership weight for every topic based on
+its distance from the topic centres in the spectral embedding.
 
 ## Usage
 
@@ -34,28 +22,30 @@ plot(x, ...)
 
 - hg:
 
-  The document hypergraph the clustering was computed on.
+  The document hypergraph used to obtain the clustering.
 
 - clusters:
 
-  The tidy table returned by
-  [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-  (columns `node`, `cluster`), or a named vector of cluster labels.
+  A data frame returned by
+  [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md),
+  with columns `node` and `cluster`, or a named vector of cluster
+  labels.
 
 - type:
 
-  The Laplacian, as in
+  Type of Laplacian, as in
   [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md):
-  `"zhou"` (Zhou et al. 2007) or `"random_walk"` (Hayashi et al. 2020).
+  `"zhou"` or `"random_walk"`.
 
 - edge_weights:
 
-  One positive number or one per hyperedge. With `NULL` (default),
+  A positive number or a vector of positive numbers with one value per
+  hyperedge. If `NULL` (default),
   [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md)
-  uses window counts where available, otherwise unit weights for
-  `"zhou"` and dispersion-based weights for `"random_walk"`. On a
-  document hypergraph built with `weight = "tfidf"`, use `"idf"` to give
-  less weight to words shared by many documents.
+  uses window counts where available, and otherwise uses unit weights
+  for `"zhou"` or dispersion-based weights for `"random_walk"`. For
+  document hypergraphs created with `weight = "tfidf"`, use `"idf"` to
+  reduce the contribution of words shared by many documents.
 
 - x:
 
@@ -67,19 +57,53 @@ plot(x, ...)
 
 ## Value
 
-A base `data.frame` of class `hypergraphs_membership`, one row per
-document and topic: `node`, `cluster` (the hard label), `topic`,
-`membership` (rows of one document sum to one).
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) plots, per
-topic, the distribution of its documents' membership in it: a topic
-whose documents sit near 1 is compact, one whose documents spread
-towards 0.5 overlaps its neighbours. Raises `hypergraphs_bad_input` for
-unknown node names.
+A base `data.frame` of class `hypergraphs_membership`, with one row per
+document and topic combination and the following columns:
 
-## References
+- `node`: document node name.
 
-Bezdek, J. C. (1981). *Pattern Recognition with Fuzzy Objective Function
-Algorithms*. Plenum.
+- `cluster`: cluster label from the hard partition.
+
+- `topic`: topic label for which membership is calculated.
+
+- `membership`: soft membership weight. Weights sum to one across all
+  topics for each document.
+
+The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
+shows, for each topic, the distribution of membership weights of the
+documents assigned to that topic. Weights concentrated near 1 indicate a
+compact topic, whereas weights extending towards 0.5 indicate overlap
+with neighbouring topics.
+
+Raises an error of class `hypergraphs_bad_input` if unknown node names
+are supplied.
+
+## Details
+
+Documents are embedded using the same hypergraph Laplacian as
+[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md),
+with the same `type` and `edge_weights` arguments. Each topic centre is
+the mean position of the documents assigned to that topic.
+
+Membership weights are calculated using fuzzy c-means with a fuzziness
+parameter of 2. A document's membership in a topic is proportional to
+the inverse squared distance between the document and the topic centre.
+Weights are normalised to sum to one across all topics for each
+document.
+
+A document located exactly at a topic centre has membership 1 in that
+topic. If several topic centres coincide at the document's position,
+membership is divided equally among them. With two topics, a document
+halfway between their centres has membership 0.5 in each.
+
+Membership weights depend on the number of topics `k`. Uniform
+membership corresponds to `1 / k`, so individual weights may be
+relatively small when there are many topics, even for documents with a
+clear preference for one topic. Interpret the weights as measures of
+relative association rather than probabilities of topic membership. For
+example, weights of 0.15 and 0.11 indicate that a document's membership
+in the first topic is approximately 1.4 times its membership in the
+second.
 
 ## Examples
 

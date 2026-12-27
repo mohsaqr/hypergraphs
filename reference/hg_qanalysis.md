@@ -1,8 +1,10 @@
 # Q-analysis of a simplicial complex
 
-Q-connectivity (Atkin 1974): two maximal simplices are q-connected when
-they share a face of dimension at least q. Reports the number of
-q-connected components at every level and each node's highest level.
+Examines the connectivity of a simplicial complex at different
+q-connectivity levels. Two maximal simplices are directly q-connected if
+they share a face of dimension at least q. The analysis determines the
+number of q-connected components at each level and the highest level
+attained by each node.
 
 ## Usage
 
@@ -14,20 +16,16 @@ hg_qanalysis(sc)
 
 - sc:
 
-  A `simplicial_complex` from
+  A `simplicial_complex` object returned by
   [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md).
 
 ## Value
 
-A `q_analysis` object. Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-the components per level (`what = "q_levels"`, the default) or each
-node's highest level (`"nodes"`).
-
-## References
-
-Atkin, R. H. (1974). *Mathematical Structure in Human Affairs*.
-Heinemann.
+A `q_analysis` object. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract the number of q-connected components at each level
+(`what = "q_levels"`, the default) or the highest q-connectivity level
+of each node (`what = "nodes"`).
 
 ## See also
 

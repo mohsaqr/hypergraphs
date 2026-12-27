@@ -13,19 +13,19 @@ print(x, n = 10L, ...)
 
 - x:
 
-  A `hypergraphs_hg_comparison` object.
+  An object of class `hypergraphs_hg_comparison`.
 
 - n:
 
-  Number of rows of the table to print. Default `10`.
+  Number of rows of the comparison table to print. Defaults to `10`.
 
 - ...:
 
-  Additional arguments (ignored).
+  Additional arguments. Ignored.
 
 ## Value
 
-The input `x`, invisibly.
+The input object `x`, invisibly.
 
 ## Examples
 

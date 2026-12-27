@@ -1,6 +1,6 @@
-# Table of a persistence landscape
+# Extract a persistence landscape as a table
 
-Table of a persistence landscape
+Extract a persistence landscape as a table
 
 ## Usage
 
@@ -13,30 +13,32 @@ hg_get(x, what = "landscape", ..., k = NULL, top = NULL)
 
 - x:
 
-  A `persistence_landscape` object from
+  A `persistence_landscape` object returned by
   [`hg_landscape()`](https://pak.dynasite.org/hypergraphs/reference/hg_landscape.md).
 
 - what:
 
-  `"landscape"`, the only table.
+  The table to extract. The only supported value is `"landscape"`.
 
 - ...:
 
-  Not used; an unknown argument is refused with `hypergraphs_bad_input`.
+  Unused. Unknown arguments raise `hypergraphs_bad_input`.
 
 - k:
 
-  Integer or `NULL`. Keep only this landscape level.
+  Integer specifying the landscape level to retain, or `NULL` to retain
+  all levels.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after the
-  `k` filter. Default `NULL` returns every row.
+  Integer specifying the maximum number of rows to return after
+  filtering by `k`. The default, `NULL`, returns all remaining rows.
 
 ## Value
 
-A data.frame, one row per (level, grid point): `k` (landscape level),
-`t` (filtration value), `value` (landscape height).
+A data frame with one row per landscape level and grid point, containing
+the columns `k` (landscape level), `t` (filtration value), and `value`
+(landscape height).
 
 ## Examples
 

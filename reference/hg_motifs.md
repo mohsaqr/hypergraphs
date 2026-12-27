@@ -1,11 +1,9 @@
-# Y, T and O motif census with a hypergraph configuration null
+# Hypergraph motif counts and configuration model tests
 
-Counts the three possible induced four-node motifs in a simple 3-uniform
-hypergraph: Y contains two of the four possible triples, T contains
-three, and O contains all four. Repeated identical hyperedges are
-collapsed for the motif census, matching HypergraphX 1.5. The null
-repeatedly reshuffles pairs of equal-size hyperedges while preserving
-every node degree and edge cardinality before duplicate-edge collapse.
+Counts the Y, T and O induced four-node motifs in a simple 3-uniform
+hypergraph. Of the four possible three-node hyperedges on a set of four
+nodes, motif Y contains two, motif T contains three and motif O contains
+all four.
 
 ## Usage
 
@@ -39,69 +37,76 @@ plot(x, motif = c("Y", "T", "O"), ...)
 
 - hg:
 
-  A 3-uniform `net_hg` or a
-  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md).
+  A 3-uniform `net_hg` object or a
+  [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
+  object.
 
 - n:
 
-  Number of configuration-model draws. The paper uses 1000. For
-  [`print()`](https://rdrr.io/r/base/print.html): the number of rows of
-  the test table shown (default `10`).
+  Number of configuration model draws. The original analysis used 1000
+  draws. For [`print()`](https://rdrr.io/r/base/print.html), the number
+  of rows of the test table to display (default `10`).
 
 - seed:
 
-  `NULL` (default: the current random stream) or one whole number for
-  the null draws; the caller's RNG state is restored on exit. A temporal
-  input seeds snapshot `i` with `seed + i - 1`. Any other value raises
-  `hypergraphs_bad_input`.
+  A single whole number specifying the random seed for the null model
+  draws, or `NULL` (default) to use the current random number stream.
+  The caller's random number generator state is restored on exit. For
+  temporal input, snapshot `i` uses `seed + i - 1` when a seed is
+  supplied. Invalid values raise `hypergraphs_bad_input`.
 
 - what:
 
-  For `hg_motifs()`, choose `"test"` (observed and null summaries, the
-  default), `"counts"` (observed counts only) or `"draws"` (all null
-  counts). On a fitted test,
+  For `hg_motifs()`, the output to return: `"test"` (default) for
+  observed counts and null model summaries, `"counts"` for observed
+  counts only, or `"draws"` for all null model counts. For a fitted
+  test,
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
   accepts `"test"` (default) or `"draws"`.
 
 - alternative:
 
-  Direction of the empirical permutation test: `"two_sided"` (default),
-  `"greater"` or `"less"`.
+  Alternative hypothesis for the empirical permutation test:
+  `"two_sided"` (default), `"greater"` or `"less"`.
 
 - start, end:
 
-  Bounds of the measured period, as numbers on the hypergraph's clock or
-  dates for a calendar hypergraph. Default: the observation window.
+  Start and end of the measurement period, given as numbers on the
+  hypergraph's time scale or as dates for a calendar hypergraph.
+  Defaults to the observation period.
 
 - step:
 
-  How often to measure, in the hypergraph's time unit. `NULL` (default)
-  measures at every event time.
+  Interval between consecutive measurements, expressed in the
+  hypergraph's time unit. The default, `NULL`, selects event times.
 
 - window:
 
-  How much time each measurement covers. Defaults to `step` when a step
-  is given (a partition of the period) and to `0` otherwise (a point
-  sample); larger than `step` gives a rolling window; `"all"` measures
-  the whole period as one window.
+  Width of each measurement window. Defaults to `step` when specified,
+  partitioning the measurement period into consecutive windows, and to
+  `0` otherwise, producing point-in-time snapshots. A width greater than
+  `step` produces overlapping rolling windows. Use `"all"` to measure
+  the entire period in a single window.
 
 - at:
 
-  Instants to measure instead of a grid; may be a vector.
+  A single time value or a vector of time values specifying the
+  measurement times instead of a measurement grid.
 
 - snapshot_mode:
 
-  For temporal input, count memberships active in each window
+  For temporal input, use memberships active within each window
   (`"active"`, default) or include earlier memberships (`"cumulative"`).
-  Use `start`, `end`, `step`, `window` and `at` as in
+  The arguments `start`, `end`, `step`, `window` and `at` are
+  interpreted as in
   [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md).
-  Omit the time settings for a static hypergraph.
+  Omit the time arguments for a static hypergraph.
 
 - multiedges:
 
-  Keep distinct edge identities with identical member sets? `TRUE`
-  matches a multi-hypergraph; `FALSE` collapses them to one edge and
-  records their counts in `edge_multiplicity`.
+  Logical. If `TRUE`, retain distinct hyperedges with identical member
+  sets, as in a multi-hypergraph. If `FALSE`, collapse them into a
+  single hyperedge and record their multiplicity in `edge_multiplicity`.
 
 - x:
 
@@ -109,10 +114,10 @@ plot(x, motif = c("Y", "T", "O"), ...)
 
 - ...:
 
-  For
-  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
-  leave empty. Unknown arguments raise `hypergraphs_bad_input`. Other
-  methods on this page ignore extras.
+  Additional arguments. Must be empty for
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md);
+  unknown arguments raise `hypergraphs_bad_input`. Ignored by the other
+  methods documented on this page.
 
 - motif:
 
@@ -121,18 +126,59 @@ plot(x, motif = c("Y", "T", "O"), ...)
 
 ## Value
 
-A tidy data frame. The test table has one row per motif: `motif`,
-`count` (observed), `expected` and `null_sd` (mean and standard
-deviation of the null counts), `z`, `p_value` (empirical), `delta`
-(relative abundance), `normalized_delta` (the motif profile used by
-HypergraphX), `n_null` (null draws) and `method`. Temporal input adds a
-leading `time` column, the snapshot time: a date for a calendar
-hypergraph, the number on its clock otherwise.
+A tidy data frame. The test table contains one row per motif with the
+following columns:
+
+- `motif`:
+
+  Motif type.
+
+- `count`:
+
+  Observed motif count.
+
+- `expected`:
+
+  Mean motif count under the null model.
+
+- `null_sd`:
+
+  Standard deviation of the null model counts.
+
+- `z`:
+
+  Standardised difference between the observed and expected counts.
+
+- `p_value`:
+
+  Empirical permutation p-value.
+
+- `delta`:
+
+  Relative motif abundance.
+
+- `normalized_delta`:
+
+  Normalised relative abundance, as used in the HypergraphX motif
+  profile.
+
+- `n_null`:
+
+  Number of null model draws.
+
+- `method`:
+
+  Test method.
+
+For temporal input, an additional leading column, `time`, gives the
+snapshot time as a date for a calendar hypergraph or as a numeric time
+value otherwise.
 
 For
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
-the test table (`what = "test"`) or every null count (`what = "draws"`,
-columns `run`, `motif`, `count`) as a plain data.frame.
+a base data frame containing either the test table (`what = "test"`) or
+all null model counts (`what = "draws"`), with columns `run`, `motif`
+and `count` in the latter case.
 
 For [`print()`](https://rdrr.io/r/base/print.html), `x`, invisibly.
 
@@ -140,12 +186,12 @@ For `plot`, a ggplot object: the null distribution of the motif count as
 a histogram with the observed count as a vertical line and the z-score
 annotated (the paper's Figure 7).
 
-## References
+## Details
 
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-*Philosophical Transactions of the Royal Society A*, 382(2270),
-20230141.
-[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
+Identical hyperedges are collapsed before counting motifs, consistent
+with HypergraphX 1.5. The configuration null model repeatedly reshuffles
+pairs of equal-sized hyperedges, preserving all node degrees and
+hyperedge sizes before duplicate hyperedges are collapsed.
 
 ## Examples
 

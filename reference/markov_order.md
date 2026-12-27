@@ -1,10 +1,9 @@
 # Test the Markov order of sequences
 
-At each order k the likelihood-ratio statistic G2 tests whether the k-th
-state back adds information about the next state given the k - 1 most
-recent ones. The test shuffles next states within each shorter context.
-Overlapping windows in a sequence can be dependent, so the permutation
-p-values are approximate. The order is raised while the test rejects.
+Tests the Markov order of sequences using sequential likelihood-ratio
+tests. At each order `k`, the likelihood-ratio statistic G2 tests
+whether the state `k` steps back provides additional information about
+the next state, given the `k - 1` most recent states.
 
 ## Usage
 
@@ -30,81 +29,86 @@ markov_order(
 
 - data:
 
-  Sequences in any form described in
-  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md);
-  a `netobject_group` gives one test per group.
+  Sequences in any format described in
+  [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md).
+  If a `netobject_group` object is supplied, a separate test is
+  performed for each group.
 
 - max_order:
 
-  Integer. Highest order tested. Default `3`.
+  Integer. Maximum Markov order tested. Defaults to `3`.
 
 - n_perm:
 
-  Integer. Permutations per order. Default `500`.
+  Integer. Number of permutations per order. Defaults to `500`.
 
 - alpha:
 
-  Significance level of the sequential selection. Default `0.05`.
+  Significance level used in sequential order selection. Defaults to
+  `0.05`.
 
 - parallel:
 
-  Logical. Run the permutations with
-  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html)
-  (not on Windows). Default `FALSE`.
+  Logical. Whether to perform permutations in parallel using
+  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html).
+  Parallel execution is not available on Windows. Defaults to `FALSE`.
 
 - n_cores:
 
-  Integer. Cores when `parallel = TRUE`. Default `2`.
+  Integer. Number of cores to use when `parallel = TRUE`. Defaults to
+  `2`.
 
 - seed:
 
-  Integer or `NULL`. Seed for the permutations.
+  Integer or `NULL`. Random seed for the permutations.
 
 - action:
 
-  For a long event table, name the column of observed states. Leave the
-  column arguments `NULL` for wide tables, lists or models.
+  Name of the column containing the observed states in a long event
+  table. Leave the column arguments at `NULL` when supplying a wide data
+  frame, a list, or a model object.
 
 - actor:
 
-  Column name or names identifying an actor. With `NULL`, events are
-  pooled across actors.
+  Column name or names identifying actors. If `NULL`, the default,
+  events are pooled across actors.
 
 - time:
 
-  Column of timestamps, Unix times or positions. The default `NULL`
-  keeps row order.
+  Name of the column containing timestamps, Unix times, or positions. If
+  `NULL`, the default, the original row order is used.
 
 - session:
 
-  Column name or names that separate sessions within each actor. The
-  default `NULL` uses no session identifier.
+  Column name or names identifying sessions within each actor. If
+  `NULL`, the default, no session identifier is used.
 
 - time_threshold:
 
-  Start a sequence when a time gap exceeds this many seconds. The
-  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+  Maximum time gap, in seconds, between consecutive events in a
+  sequence. A longer gap starts a new sequence. Defaults to `900` (15
+  minutes). Set to `FALSE` to disable splitting by time gaps.
 
 - timezone:
 
-  Time zone for timestamps that lack one. The default is `"UTC"`.
+  Time zone to use for timestamps without time zone information.
+  Defaults to `"UTC"`.
 
 ## Value
 
-A `net_markov_order` object (a `net_markov_order_group` for a
-`netobject_group`). Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-the per-order test table (`what = "orders"`, the default) or the
-permutation null draws (`"null"`).
+A `net_markov_order` object, or a `net_markov_order_group` object if
+`data` is a `netobject_group`. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract the test results for each order (`what = "orders"`, the
+default) or the permutation null distributions (`what = "null"`).
 
-## References
+## Details
 
-Anderson, T. W., & Goodman, L. A. (1957). Statistical inference about
-Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
-[doi:10.1214/aoms/1177707039](https://doi.org/10.1214/aoms/1177707039)
-
-Good, P. (2005). *Permutation, Parametric and Bootstrap Tests of
-Hypotheses* (3rd ed.). Springer.
+The null distribution is obtained by permuting the next states within
+each shorter context. Because overlapping windows within a sequence may
+be dependent, the permutation p-values are approximate. The selected
+order is increased as long as the successive tests reject the null
+hypothesis.
 
 ## See also
 

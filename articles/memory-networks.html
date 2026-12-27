@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -146,6 +146,35 @@ tried. Each p-value is 1/201, the smallest possible with 200
 permutations. The AIC falls from 44,512 at order 1 to 38,052 at order 3.
 BIC favours order 2. Both criteria suggest that the immediately
 preceding event alone misses some of the structure in these paths.</p>
+<p>A chain of order 2 conditions the next state on the two states before
+it, so each prediction rests on three consecutive events. The sets of
+states held by windows of three events show which states that memory
+brings together. The weight of a set is the number of windows that hold
+it, and <code>min_weight</code> keeps the sets held by at least that
+many windows.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">frequent_windows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"window"</span>,</span>
+<span>                               action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
+<span>                               session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>,</span>
+<span>                               window <span class="op">=</span> <span class="fl">3</span>, min_weight <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="va">frequent_windows</span></span>
+<span><span class="co">#&gt; Hypergraph: 11 nodes, 5 hyperedges (sizes 3: 5)</span></span>
+<span><span class="co">#&gt; Source: windowed sequences, window = 3, step = 1 (36535 windows from 1769 sequences)</span></span>
+<span><span class="co">#&gt;  hyperedge size                  members weight</span></span>
+<span><span class="co">#&gt;         h1    3     Attempt, Hint, Wrong   3254</span></span>
+<span><span class="co">#&gt;         h2    3    Attempt, Order, Wrong   1235</span></span>
+<span><span class="co">#&gt;         h3    3   Attempt, Praise, Right  20026</span></span>
+<span><span class="co">#&gt;         h4    3   Attempt, Praise, Wrong   1562</span></span>
+<span><span class="co">#&gt;         h5    3 Attempt, Question, Wrong   2517</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">frequent_windows</span><span class="op">)</span></span></code></pre></div>
+<p><img src="memory-networks_files/figure-html/windows-plot-1.png" class="r-plt" alt="" width="100%"></p>
+<p>Each region is one set of states. Every set held by at least 1,000
+windows contains <code>Attempt</code>. The set of <code>Attempt</code>,
+<code>Praise</code> and <code>Right</code> is the most frequent, and the
+other four hold a wrong answer. The hyperedges record which states occur
+together within three events, and the order of the events is the subject
+of the sections that follow.</p>
 </div>
 <div class="section level2">
 <h2 id="the-higher-order-network">The higher-order network<a class="anchor" aria-label="anchor" href="#the-higher-order-network"></a>
@@ -158,7 +187,7 @@ state after that path. A path becomes a memory node only when its
 distribution of next states differs from that of the shorter path, and
 <code>min_freq</code> sets the number of times a transition must occur
 to count.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">memory_network</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hon.html">hon</a></span><span class="op">(</span><span class="va">tutor_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                      session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>,</span>
 <span>                      max_order <span class="op">=</span> <span class="fl">3</span>, min_freq <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
@@ -196,7 +225,7 @@ occurrences receive all the probability in that row.</p>
 node of <code>Attempt</code> and <code>Wrong</code>. Each row is one
 memory node, and rows that end in the same state differ where the path
 to that state changes the next step.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">memory_network</span>, state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Attempt"</span>, <span class="st">"Wrong"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/hon-plot-attempt-1.png" class="r-plt" alt="" width="100%"></p>
 <p>After <code>Attempt</code> alone, the answer is right with
@@ -214,7 +243,7 @@ after <code>Praise -&gt; Attempt -&gt; Wrong</code> with probability
 0.65, and after <code>Hint -&gt; Attempt -&gt; Wrong</code> the tutor
 asks a question with probability 0.61.</p>
 <p>The full network holds one row for each of its memory nodes.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">memory_network</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/hon-plot-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
@@ -229,7 +258,7 @@ because we examine many paths at once. HYPA uses the probability of
 strictly exceeding the observed count for the upper tail. This can flag
 too many paths at small counts, even with adjustment. Treat the results
 as leads for inspection.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">anomalous_paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypa.html">hypa</a></span><span class="op">(</span><span class="va">tutor_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                        session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>, order <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                        p_adjust <span class="op">=</span> <span class="st">"BH"</span><span class="op">)</span></span>
@@ -258,7 +287,7 @@ as leads for inspection.</p>
 <span><span class="co">#&gt;       over</span></span>
 <span><span class="co">#&gt;       over</span></span>
 <span><span class="co">#&gt; ... 52 more rows</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">anomalous_paths</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/hypa-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Of the 152 paths of three events, 62 meet the adjusted threshold, 26
@@ -282,7 +311,7 @@ next-state distribution after the context and after its last state alone
 is the information the earlier state adds (Cover and Thomas 2006). A
 context flips when its most likely next state differs from that of its
 last state.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path_memory</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/memory.html">memory</a></span><span class="op">(</span><span class="va">tutor_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                      session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>, order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">path_memory</span></span>
@@ -310,7 +339,7 @@ last state.</p>
 <span><span class="co">#&gt;  0.3630176         Attempt    Question  TRUE</span></span>
 <span><span class="co">#&gt;  0.3610405           Right       Wrong  TRUE</span></span>
 <span><span class="co">#&gt; ... 26 more rows</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">path_memory</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/memory-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Of the 36 contexts of two events, 11 change the most likely next
@@ -329,7 +358,7 @@ most likely answer from right to wrong, among them
 <p>A multi-order generative model combines chains of every order up to k
 into one model of the paths and selects k by an information criterion
 (Scholtes 2017; Gote et al. 2023).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">order_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mogen.html">mogen</a></span><span class="op">(</span><span class="va">tutor_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                     session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>, max_order <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">order_model</span></span>
@@ -339,7 +368,7 @@ into one model of the paths and selects k by an information criterion
 <span><span class="co">#&gt;      1      -22212.96  44511.91  44881.65  43       33      NA   FALSE</span></span>
 <span><span class="co">#&gt;      2      -20196.12  40706.24  42056.20 157      114       0   FALSE</span></span>
 <span><span class="co">#&gt;      3      -18401.90  38051.79  43417.23 624      467       0    TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">order_model</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/mogen-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The AIC selects order 3. The likelihood-ratio tests for adding layers
@@ -358,7 +387,7 @@ prevents transitions across sessions. The percentile interval describes
 uncertainty in a rule’s probability. Support is the fraction of
 resamples in which the model selects its context (Efron and Tibshirani
 1993).</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_child</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">tutor_events</span>, <span class="va">tutor_events</span><span class="op">$</span><span class="va">child</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">order</span><span class="op">)</span>, <span class="op">]</span></span>
 <span>  <span class="va">sessions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">event</span><span class="op">)</span>, <span class="va">d</span><span class="op">$</span><span class="va">session</span><span class="op">)</span></span>
@@ -396,7 +425,7 @@ resamples in which the model selects its context (Efron and Tibshirani
 <span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">rule_intervals</span><span class="op">)</span></span>
 <span><span class="va">right</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">rules</span>, <span class="va">from</span> <span class="op">==</span> <span class="st">"Attempt"</span> <span class="op">&amp;</span> <span class="va">to</span> <span class="op">==</span> <span class="st">"Right"</span><span class="op">)</span></span>
 <span><span class="va">rare</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">rules</span>, <span class="va">from</span> <span class="op">==</span> <span class="st">"Disprove -&gt; Disprove -&gt; Hint"</span> <span class="op">&amp;</span> <span class="va">to</span> <span class="op">==</span> <span class="st">"Attempt"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">rule_intervals</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/bootstrap-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>For <code>Attempt -&gt; Right</code> the fitted probability is 0.67
@@ -414,7 +443,7 @@ the map equation finds the communities that compress the description of
 that walk (Rosvall et al. 2014). A state belongs to the community of its
 memory nodes, so a state reached by different paths can belong to more
 than one community.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">memory_communities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">memory_network</span><span class="op">)</span></span>
 <span><span class="va">memory_communities</span></span>
 <span><span class="co">#&gt; Memory-network communities (map equation)</span></span>
@@ -435,7 +464,7 @@ than one community.</p>
 <span><span class="co">#&gt;      Hint -&gt; Attempt -&gt; Wrong    Wrong         1 0.0242629420</span></span>
 <span><span class="co">#&gt;              Hint -&gt; Disprove Disprove         1 0.0002026488</span></span>
 <span><span class="co">#&gt; ... 35 more rows</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">memory_communities</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/communities-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The memory network divides into three communities. The first holds
@@ -455,7 +484,7 @@ with two communities, in 2.78.</p>
 the positions in its path. Betweenness and harmonic closeness use
 shortest paths between states implied by the memory network (Scholtes et
 al. 2016).</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_centrality.html">hg_centrality</a></span><span class="op">(</span><span class="va">memory_network</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        state   pagerank betweenness closeness</span></span>
 <span><span class="co">#&gt; 1    Attempt 0.16946449        77.5  9.000000</span></span>
@@ -483,7 +512,7 @@ largely recover the simulation rule. Instead, we simulate one
 independent path per child and assign a group before generating the
 answer. The probability of a correct answer is 0.8 in group A and 0.4 in
 group B.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">group</span>, <span class="kw">function</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">{</span></span>
@@ -506,7 +535,7 @@ group B.</p>
 <span><span class="co">#&gt;    0.002 0.003        TRUE         499</span></span>
 <span><span class="co">#&gt;    0.002 0.003        TRUE         499</span></span>
 <span><span class="co">#&gt;    1.000 1.000       FALSE         499</span></span></code></pre></div>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">difference</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/groups-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The test permutes labels across entire paths. The observed

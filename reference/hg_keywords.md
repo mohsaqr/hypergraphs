@@ -1,13 +1,13 @@
-# Characteristic words (keywords) per cluster
+# Characteristic words by cluster
 
-For a clustered hypergraph, ranks each cluster's hyperedges – on a
-`nodes = "doc"`
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
-its words – by one of four scores computed from the hypergraph, or by a
-score table supplied from another fit. This is the topic-description
-step that turns a partition from
+Identify the characteristic words of each cluster by ranking its
+hyperedges (words in a
+[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
+with `nodes = "doc"`). Words can be ranked using four scoring methods or
+scores supplied from an external model. This allows clusters obtained
+with
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-into named topics.
+to be described in terms of their vocabulary.
 
 ## Usage
 
@@ -35,161 +35,193 @@ plot(x, value = c("score", "share"), label = TRUE, ncol = NULL, ...)
 
 - hg:
 
-  The hypergraph the clustering was computed on, or the sentence
+  The hypergraph used to compute the clustering, or a sentence
   hypergraph of the same documents (see Sentence scope).
 
 - clusters:
 
-  The tidy table returned by
+  Cluster membership specified as a table returned by
   [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-  (columns `node`, `cluster`), a named vector of cluster labels, or the
-  name of a column of the hypergraph's document table, so a group
-  variable of the corpus such as `"period"` gives its words directly.
+  (with columns `node` and `cluster`), a named vector of cluster labels,
+  or the name of a column in the hypergraph's document table. The latter
+  allows characteristic words to be computed directly for groups defined
+  by a document variable, such as `"period"`.
 
 - n:
 
-  Keywords per cluster (default `10`); `Inf` returns all.
+  Maximum number of keywords to return per cluster for each score type.
+  Defaults to `10`. Use `Inf` to return all eligible words.
 
 - type:
 
-  Which score ranks the words: any of `"mass"`, `"frequency"`,
-  `"ctfidf"`, `"centrality"`. Several at once give one block of rows per
-  score. Default `"mass"`, or none when only `scores` is wanted.
+  Character vector specifying the scoring methods: `"mass"`,
+  `"frequency"`, `"ctfidf"` or `"centrality"`. If several methods are
+  specified, results are returned separately for each. Defaults to
+  `"mass"`, or to no internal scoring method when only external `scores`
+  are requested.
 
 - sort_by:
 
-  `"score"` (default) ranks a cluster's words by the selected score, the
-  heavy vocabulary; `"share"` ranks them by the fraction of the word's
-  total score that falls in the cluster, the distinctive vocabulary.
-  Ties are broken by the other column, then alphabetically.
+  Ranking criterion. Use `"score"` (default) to identify words with the
+  highest scores within each cluster, or `"share"` to identify words
+  whose total score is concentrated in that cluster. Ties are broken
+  using the other criterion and then alphabetical order.
 
 - min_docs:
 
-  Keep only words that occur in at least this many of the cluster's
-  documents (default `1`). The support floor that stops
-  `sort_by = "share"` from surfacing words a cluster owns because they
-  occur once.
+  Minimum number of documents in a cluster in which a word must occur to
+  be included. Defaults to `1`. Increasing this value when
+  `sort_by = "share"` helps exclude rare words that appear distinctive
+  only because they occur once.
 
 - centrality:
 
-  For `type = "centrality"`, the
+  Centrality measure passed to
   [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
-  measure: `"pagerank"` (default; it reads the incidence weights and
-  does not tie on words present in every document, as the clique measure
-  does), `"clique"`, `"Z"` or `"H"`. `"Z"` and `"H"` need every
-  document-level word hypergraph to be uniform and otherwise raise
-  `hypergraphs_nonuniform_hypergraph`.
+  when `type = "centrality"`: `"pagerank"` (default), `"clique"`, `"Z"`
+  or `"H"`. PageRank uses incidence weights and, unlike clique
+  centrality, does not assign tied scores to all words occurring in
+  every document. The `"Z"` and `"H"` measures require the
+  document-level word hypergraph of each cluster to be uniform;
+  otherwise, an error of class `hypergraphs_nonuniform_hypergraph` is
+  raised.
 
 - scores:
 
-  An external score table (columns `node`, `word` and one numeric column
-  of finite values), summed per cluster and added as its own block.
-  Several rows for one document and word add their scores but count as
-  one document in `n_docs`.
+  A data frame of external word scores with columns `node`, `word` and
+  one numeric column containing finite values. Scores are summed within
+  each cluster and returned as a separate score type. Multiple rows for
+  the same document and word contribute to the summed score but count as
+  a single document in `n_docs`.
 
 - collapse:
 
-  If `TRUE`, return one row per type and cluster with the words joined
-  into a single comma-separated string – a display table, not tidy data.
-  Default `FALSE`.
+  Logical. If `TRUE`, return one row per score type and cluster, with
+  keywords combined into a comma-separated string for display. If
+  `FALSE` (default), return one row per keyword within each score type
+  and cluster.
 
 - x:
 
   For [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
-  [`print()`](https://rdrr.io/r/base/print.html): a table returned by
+  [`print()`](https://rdrr.io/r/base/print.html), a table returned by
   `hg_keywords()`.
 
 - ...:
 
-  Unused; for S3 consistency.
+  Unused. Included for consistency with the S3 generics.
 
 - value:
 
-  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html): which
-  column the bars show, `"score"` (default) or `"share"`; match it to
-  `sort_by`.
+  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html), the
+  variable represented by bar lengths: `"score"` (default) or `"share"`.
+  Use the same variable as specified in `sort_by`.
 
 - label:
 
-  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html): print
-  each bar's value at its end (default `TRUE`).
+  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html), logical
+  indicating whether to display the value at the end of each bar.
+  Defaults to `TRUE`.
 
 - ncol:
 
-  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html): panels
-  per row; default one column per score type, so clusters run down and
-  types across. With a single type and many clusters, pass e.g.
-  `ncol = 4`.
+  For [`plot()`](https://rdrr.io/r/graphics/plot.default.html), the
+  number of panels per row. By default, there is one column per score
+  type and one row per cluster. When plotting a single score type for
+  many clusters, several panels can be arranged in each row using, for
+  example, `ncol = 4`.
 
 ## Value
 
-A base `data.frame` of class `hypergraphs_keywords`, one row per
-type-cluster-keyword triple, columns `type`, `cluster`, `size` (the
-cluster's documents), `rank`, `word`, `score` (the selected score),
-`share` (`score` divided by the word's summed score over all clusters)
-and `n_docs` (the cluster's documents containing the word), ranked by
-`sort_by` within type and cluster; only words with a positive score and
-at least `min_docs` documents appear, so a cluster with no such word has
-no rows (and no row in the collapsed view), and a table in which no
-cluster has one has zero rows and the same columns. With
-`collapse = TRUE`: one row per type and cluster, columns `type`,
-`cluster`, `size` and `words`. The print method shows the collapsed
-view, truncated to the console width; the returned table itself is the
-long form. Raises `hypergraphs_bad_input` for unknown node names, a
-`type` that needs the token layer on a hypergraph without one, a
-malformed `scores` table, a bag-of-words
-`text_hypergraph(nodes = "word")`, whose hyperedges are documents rather
-than words, or a `text_hypergraph(construction = "knn")`, whose
-hyperedges are document neighbourhoods.
+A base `data.frame` of class `hypergraphs_keywords`, with one row per
+score type, cluster and keyword, and the following columns:
+
+- `type`: score type.
+
+- `cluster`: cluster label.
+
+- `size`: number of documents in the cluster.
+
+- `rank`: rank of the word within the score type and cluster, according
+  to `sort_by`.
+
+- `word`: keyword.
+
+- `score`: score of the word within the cluster.
+
+- `share`: score of the word within the cluster divided by its total
+  score across all clusters.
+
+- `n_docs`: number of documents in the cluster containing the word.
+
+Only words with a positive score that occur in at least `min_docs`
+documents within the cluster are returned. Clusters without eligible
+words have no rows in either the long or collapsed result. If no cluster
+contains eligible words, an empty data frame with the same columns is
+returned.
+
+With `collapse = TRUE`, the result contains one row per score type and
+cluster, with columns `type`, `cluster`, `size` and `words`. The print
+method displays this collapsed representation, truncated to the console
+width, without changing the underlying long-format data.
+
+An error of class `hypergraphs_bad_input` is raised for unknown node
+names, scoring methods requiring unavailable token-level information,
+malformed external score tables, bag-of-words hypergraphs with
+`nodes = "word"` (whose hyperedges represent documents rather than
+words), and hypergraphs with `construction = "knn"` (whose hyperedges
+represent document neighbourhoods).
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
-ggplot: one panel per cluster (rows) and score type (columns), each with
-its own word axis, horizontal bars of `value` per word, Okabe-Ito fill
-by type. It needs the long form and raises `hypergraphs_bad_input` on a
-collapsed table.
+ggplot object with horizontal bars representing `value` for each
+keyword. By default, panels are arranged by cluster in rows and score
+type in columns, with a separate word axis for each panel. Bars are
+coloured by score type using the Okabe-Ito palette. The method requires
+a long-format table and raises an error of class `hypergraphs_bad_input`
+if given a collapsed table.
 
 ## Details
 
-- `"mass"` (default): the summed incidence weight a cluster's documents
-  place on the word (tf-idf mass under `weight = "tfidf"`, counts under
-  `weight = "n"`). Works on any hypergraph.
+The following scoring methods are available:
 
-- `"frequency"`: the raw token count of the word in the cluster's
-  documents, whatever the incidence weighting.
+- `"mass"` (default): the sum of the incidence weights of a word across
+  the documents in the cluster. These weights are tf-idf weights when
+  `weight = "tfidf"` and token counts when `weight = "n"`. Applicable to
+  any hypergraph.
 
-- `"ctfidf"`: class-based tf-idf (Grootendorst 2022), the topic
-  representation BERTopic uses: the cluster's L1-normalised term
-  frequency times `log(A / f_w + 1)`, where `f_w` is the word's corpus
-  count and `A` the average token count per cluster (truncated to an
-  integer, as in the reference implementation).
+- `"frequency"`: the total number of occurrences of a word in the
+  documents in the cluster, regardless of the incidence weighting.
 
-- `"centrality"`: the word's centrality within the cluster's own word
-  hypergraph (words as nodes, the cluster's documents as hyperedges,
-  incidence = the stored weights), from
+- `"ctfidf"`: class-based tf-idf, as used in BERTopic. The L1-normalised
+  term frequency within the cluster is multiplied by `log(A / f_w + 1)`,
+  where `f_w` is the frequency of the word in the corpus and `A` is the
+  average number of tokens per cluster, truncated to an integer.
+
+- `"centrality"`: the centrality of a word in the word hypergraph of the
+  cluster, with words as nodes, documents as hyperedges, and the
+  original incidence weights. Centrality is computed by
   [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
-  with the measure named in `centrality`.
+  using the measure specified in `centrality`.
 
-`"frequency"`, `"ctfidf"` and `"centrality"` need the token-level layer
-of a bag-of-words document hypergraph (`construction = "bag"`,
-`nodes = "doc"`); other hypergraphs raise `hypergraphs_bad_input`.
+The `"frequency"`, `"ctfidf"` and `"centrality"` methods require
+token-level information, as stored in a bag-of-words document hypergraph
+(`construction = "bag"`, `nodes = "doc"`). Sentence hypergraphs are
+handled as described below. An error of class `hypergraphs_bad_input` is
+raised if the required information is unavailable.
 
-**Sentence scope.** When `hg` is a
-`text_hypergraph(construction = "sentence")` of the documents,
-`clusters` still names documents, and the scores are computed over the
-cluster's *sentences*: two words are then related by sharing a sentence
-rather than a document. `"mass"` and `"frequency"` sum the in-sentence
-counts; `"centrality"` is the word's centrality among the cluster's
-sentence hyperedges.
+**Sentence scope.** When `hg` is a sentence hypergraph
+(`construction = "sentence"`), cluster membership is still specified at
+the document level, but scores are computed using the sentences of the
+documents in each cluster. Word associations are thus based on
+co-occurrence within sentences rather than documents. The `"mass"` and
+`"frequency"` methods sum counts within sentences, whereas
+`"centrality"` measures word centrality in a hypergraph whose hyperedges
+are the sentences in the cluster.
 
-**External scores.** `scores` takes a data.frame with columns `node`,
-`word` and one numeric column (for instance word weights from a model
-fitted elsewhere). Its values are summed per cluster and reported as
-their own block, labelled by the numeric column's name.
-
-## References
-
-Grootendorst, M. (2022). BERTopic: Neural topic modeling with a
-class-based TF-IDF procedure. arXiv:2203.05794.
+**External scores.** Scores obtained from another model can be supplied
+as a data frame containing the columns `node`, `word` and one numeric
+score column. Scores are summed for each word within each cluster and
+returned as a separate score type named after the numeric column.
 
 ## Examples
 

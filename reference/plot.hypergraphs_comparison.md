@@ -1,8 +1,9 @@
 # Plot a memory-network comparison
 
-Difference plot of the per-edge probability differences, the largest
-absolute differences first. Significance (BH-adjusted) is encoded by
-both colour and point shape.
+Plots the difference in probability between groups for each rule edge,
+with the largest absolute differences shown first. Statistical
+significance, based on BH-adjusted p-values, is indicated by both colour
+and point shape.
 
 ## Usage
 
@@ -19,18 +20,18 @@ plot(x, top = 20L, ...)
 
 - top:
 
-  Integer. Number of edges to show (by descending absolute difference).
-  Default `20`.
+  Integer. Number of edges to plot, selected in decreasing order of
+  absolute probability difference. Defaults to `20`.
 
 - ...:
 
-  Additional arguments (ignored).
+  Additional arguments, ignored.
 
 ## Value
 
-A ggplot object, invisibly. When no rule is estimated in both groups
-there is no difference to draw, and `hypergraphs_empty_result` is
-raised.
+A `ggplot` object, returned invisibly. If no rule is estimated in both
+groups, there are no differences to plot and a
+`hypergraphs_empty_result` error is raised.
 
 ## Examples
 

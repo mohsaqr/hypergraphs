@@ -1,21 +1,8 @@
-# Spectral or symmetric-NMF clustering of hypergraph vertices
+# Cluster hypergraph vertices
 
-Partitions the nodes of a hypergraph into `k` clusters with either of
-Hayashi et al.'s (2020) representative-digraph algorithms.
-`algorithm = "spectral"` (RDC-Spec) row-normalizes the `k` smallest
-Laplacian eigenvectors and applies k-means. `algorithm = "symnmf"`
-(RDC-Sym) computes a rank-`k` non-negative factorization `T ~= U U'` of
-the normalized similarity `T = I - L`, then assigns each vertex to the
-largest entry in its row of `U`, exactly as Algorithm 2 specifies. `T`
-is dense whatever the incidence, so on a sparse hypergraph it is built
-from the sparse Laplacian and factorised dense (8 n^2 bytes: 350 MB for
-6,630 documents); beyond 15,000 nodes this raises
-`hypergraphs_sparse_too_large`. With `type = "random_walk"` and a
-weighted incidence (e.g. from
-[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
-with `weight =`), the edge-dependent vertex weights genuinely change the
-partition - with edge-independent weights the walk collapses to a graph
-random walk (Chitra & Raphael 2019).
+Partitions the vertices of a hypergraph into `k` clusters using one of
+two representative-digraph clustering algorithms: spectral clustering
+(RDC-Spec) or symmetric non-negative matrix factorization (RDC-Sym).
 
 ## Usage
 
@@ -30,7 +17,7 @@ hg_cluster(
   what = c("clusters", "embedding", "eigenvalues", "membership"),
   n = Inf,
   algorithm = c("spectral", "symnmf"),
-  max_iter = 500L,
+  max_iter = 5000L,
   tol = 1e-06,
   parallel = FALSE,
   n_cores = 2L
@@ -41,132 +28,176 @@ hg_cluster(
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  (or any hypergraphs `net_hg`).
+  A hypergraph created by
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+  or another hypergraphs `net_hg` object.
 
 - k:
 
-  Number of clusters (explicit by design; there is no correct default).
+  Number of clusters. Must be specified explicitly, as there is no
+  universally appropriate default.
 
 - type:
 
-  The Laplacian, as in
+  Type of Laplacian, as in
   [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md):
-  `"zhou"` (Zhou et al. 2007) or `"random_walk"` (Hayashi et al. 2020).
+  `"zhou"` or `"random_walk"`.
 
 - edge_weights:
 
-  One positive number or one per hyperedge. With `NULL` (default),
+  A positive number or a vector of positive numbers with one value per
+  hyperedge. If `NULL` (default),
   [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md)
-  uses window counts where available, otherwise unit weights for
-  `"zhou"` and dispersion-based weights for `"random_walk"`. On a
-  document hypergraph built with `weight = "tfidf"`, use `"idf"` to give
-  less weight to words shared by many documents.
+  uses window counts where available, and otherwise uses unit weights
+  for `"zhou"` or dispersion-based weights for `"random_walk"`. For
+  document hypergraphs created with `weight = "tfidf"`, use `"idf"` to
+  reduce the contribution of words shared by many documents.
 
 - seed:
 
-  Random seed passed to the selected solver; set it for a reproducible
-  partition.
+  Random seed passed to the selected solver. Specify a value to obtain a
+  reproducible partition.
 
 - nstart:
 
-  Number of solver starts (default `25L`).
+  Number of independent solver initializations. Defaults to `25L`.
 
 - what:
 
-  What to return: `"clusters"` (default) for the partition,
-  `"embedding"` for the partition plus the row-normalized spectral
-  embedding used by k-means (`dim1..dimk` – plot these to map the
-  corpus) and the stationary weight `pi`, or `"eigenvalues"` for the
-  Laplacian spectrum (dense engines return all `n` values; the sparse
-  engine returns the smallest `min(k + 1, n - 1)` values it computed),
-  or, with `algorithm = "symnmf"`, `"membership"` for the graded
-  membership of every node in every cluster: the node's row of the
-  non-negative factor, normalised to sum to one (Kuang, Ding & Park
-  2012).
+  Character string specifying the result to return:
+
+  `"clusters"`
+
+  :   The cluster assignment of each vertex (default).
+
+  `"embedding"`
+
+  :   The cluster assignments, the row-normalized spectral embedding
+      used by k-means (`dim1` through `dimk`), and the stationary weight
+      `pi`. The embedding coordinates can be used to visualize the
+      corpus.
+
+  `"eigenvalues"`
+
+  :   The Laplacian eigenvalues in ascending order. Dense eigensolvers
+      compute all `n` eigenvalues, where `n` is the number of vertices.
+      The sparse eigensolver computes the smallest `min(k + 1, n - 1)`
+      eigenvalues.
+
+  `"membership"`
+
+  :   Available only when `algorithm = "symnmf"`. Returns the graded
+      membership of each vertex in every cluster, obtained by
+      normalizing each row of the non-negative factor to sum to one.
 
 - n:
 
-  For `what = "eigenvalues"`, how many rows to keep, leading first
-  (default `Inf`, all of them). The spectrum carries one eigenvalue per
-  node, so a corpus of a few thousand documents returns a few thousand
-  rows, and only the leading ones carry the gap that decides how many
-  groups the structure supports. Ignored for the other values of `what`.
+  Maximum number of eigenvalues to return when `what = "eigenvalues"`,
+  starting with the smallest. Defaults to `Inf`, which returns all
+  available eigenvalues. The full spectrum contains one eigenvalue per
+  vertex, but the smallest eigenvalues are typically sufficient to
+  identify spectral gaps relevant to clustering. Ignored for other
+  values of `what`.
 
 - algorithm:
 
-  Character. `"spectral"` (default; RDC-Spec) or `"symnmf"` (RDC-Sym).
+  Character string specifying the clustering algorithm: `"spectral"`
+  (default; RDC-Spec) or `"symnmf"` (RDC-Sym).
 
 - max_iter:
 
-  Maximum multiplicative-update iterations for `algorithm = "symnmf"`.
+  Maximum number of multiplicative-update iterations when
+  `algorithm = "symnmf"`.
 
 - tol:
 
-  Relative objective tolerance for `algorithm = "symnmf"`.
+  Relative tolerance for the objective function when
+  `algorithm = "symnmf"`.
 
 - parallel:
 
-  For `algorithm = "symnmf"`: run the `nstart` starts with
-  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html)
-  (not on Windows, where they run serially). Default `FALSE`. Every
-  start's initial factor is drawn first, in order, so the result equals
-  the serial one. Supplying it (or `n_cores`) with
-  `algorithm = "spectral"` raises `hypergraphs_bad_input`.
+  Logical. When `algorithm = "symnmf"`, run the `nstart` initializations
+  in parallel using
+  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html).
+  Defaults to `FALSE`. On Windows, the initializations are run
+  sequentially. Initial factors are generated in order before execution,
+  ensuring that parallel and sequential execution produce the same
+  result. Supplying `parallel` or `n_cores` when
+  `algorithm = "spectral"` raises a `hypergraphs_bad_input` error.
 
 - n_cores:
 
-  Cores when `parallel = TRUE` (default 2).
+  Number of cores to use when `parallel = TRUE`. Defaults to 2.
 
 ## Value
 
-A base `data.frame`. For `what = "clusters"`: one row per node, columns
-`node` and `cluster`. For `what = "embedding"`: `node`, `cluster`, `pi`,
-`dim1..dimk`. For `what = "eigenvalues"`: one row per eigenvalue,
-columns `index`, `value` (ascending) and `gap` (the distance to the next
-eigenvalue – large gaps indicate supported cluster counts; `NA` on the
-last row). For `what = "membership"`: one row per node and cluster,
-columns `node`, `cluster` and `membership` (summing to one over a node's
-clusters); a node's largest membership is its cluster in
-`what = "clusters"`.
+A base `data.frame` with columns depending on `what`:
+
+- `"clusters"`:
+
+  One row per vertex, with columns `node` and `cluster`.
+
+- `"embedding"`:
+
+  One row per vertex, with columns `node`, `cluster`, `pi`, and `dim1`
+  through `dimk`.
+
+- `"eigenvalues"`:
+
+  One row per eigenvalue, with columns `index`, `value` (in ascending
+  order), and `gap`. The gap is the difference between the current and
+  next eigenvalue, with `NA` in the last row. Large gaps indicate
+  potential cluster counts supported by the hypergraph structure.
+
+- `"membership"`:
+
+  One row per vertex and cluster, with columns `node`, `cluster`, and
+  `membership`. Membership values sum to one across the clusters of each
+  vertex. The cluster with the largest membership corresponds to the
+  assignment returned by `what = "clusters"`.
 
 ## Details
 
-Both solvers are stochastic: `nstart` initializations are used and a
-`seed` fixes the result. Report stability across seeds for consequential
-results.
+With `algorithm = "spectral"`, the eigenvectors corresponding to the `k`
+smallest Laplacian eigenvalues are row-normalized and clustered using
+k-means. With `algorithm = "symnmf"`, the normalized similarity matrix
+`T = I - L` is approximated by a rank-`k` non-negative factorization
+`T ~= U U'`. Each vertex is assigned to the cluster corresponding to the
+largest entry in its row of `U`.
 
-The spectral embedding is defined only when the `k`-th and `(k + 1)`-th
-smallest Laplacian eigenvalues differ. When they coincide (to within
-`sqrt(.Machine$double.eps)`), any basis of the tied eigenspace is
-equally valid and the partition depends on the eigensolver, so
-`algorithm = "spectral"` warns with `hypergraphs_tied_spectrum` (not
-with `what = "eigenvalues"`, which returns no partition); inspect
-`what = "eigenvalues"` and choose a `k` followed by a gap (von Luxburg
-2007).
+The similarity matrix `T` is dense even when the incidence matrix is
+sparse. For sparse hypergraphs, it is constructed from the sparse
+Laplacian and factorized as a dense matrix, requiring 8 n^2 bytes of
+storage (approximately 350 MB for 6,630 vertices). For sparse
+hypergraphs with more than 15,000 vertices, this method raises a
+`hypergraphs_sparse_too_large` error.
 
-`type = "random_walk"` (Hayashi et al. 2020) is the natural choice for
-tf-idf-weighted text hypergraphs. `what =` returns the cluster table,
-the embedding or the leading eigenvalues as a tidy data.frame.
+With `type = "random_walk"`, edge-dependent vertex weights, such as
+those supplied through the `weight` argument of
+[`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
+change the resulting partition. With edge-independent vertex weights,
+the hypergraph random walk reduces to a graph random walk. The
+random-walk Laplacian is particularly suitable for tf-idf-weighted text
+hypergraphs.
 
-## References
+Both algorithms are stochastic and use `nstart` initializations. Supply
+a `seed` for reproducible results. For consequential results, assess and
+report the stability of the partition across multiple random seeds.
 
-Kuang, D., Ding, C., & Park, H. (2012). Symmetric nonnegative matrix
-factorization for graph clustering. *Proceedings of the 2012 SIAM
-International Conference on Data Mining*, 106-117.
-[doi:10.1137/1.9781611972825.10](https://doi.org/10.1137/1.9781611972825.10)
+The spectral embedding is uniquely defined as a subspace only if the
+`k`-th and `(k + 1)`-th smallest Laplacian eigenvalues differ. If these
+eigenvalues coincide within `sqrt(.Machine$double.eps)`, the choice of
+eigenvectors is not unique and the resulting partition depends on the
+eigensolver. In this case, `algorithm = "spectral"` issues a
+`hypergraphs_tied_spectrum` warning. No such warning is issued when
+`what = "eigenvalues"`, because no partition is computed. Use the
+eigenvalues to identify a suitable value of `k` followed by a spectral
+gap.
 
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. *CIKM 2020*, 495-504.
-[doi:10.1145/3340531.3412034](https://doi.org/10.1145/3340531.3412034)
-
-Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-edge-dependent vertex weights. *ICML 2019*.
-
-von Luxburg, U. (2007). A tutorial on spectral clustering. *Statistics
-and Computing*, 17(4), 395-416.
-[doi:10.1007/s11222-007-9033-z](https://doi.org/10.1007/s11222-007-9033-z)
+The `what` argument controls whether the function returns the cluster
+assignments, the spectral embedding, the Laplacian eigenvalues or, for
+symmetric NMF, the graded cluster memberships. All results are returned
+as tidy data frames.
 
 ## Examples
 
@@ -185,13 +216,13 @@ hg_cluster(hg, k = 2, type = "random_walk", seed = 1)
 #> 4   space_2 Cluster 2
 hg_cluster(hg, k = 2, seed = 1, what = "embedding")
 #>        node   cluster   pi      dim1       dim2
-#> 1 cooking_1 Cluster 1 0.20 0.5695852  0.8219323
-#> 2 cooking_2 Cluster 1 0.30 0.8513708  0.5245643
-#> 3   space_1 Cluster 2 0.25 0.6550598 -0.7555770
-#> 4   space_2 Cluster 2 0.25 0.8037070 -0.5950253
+#> 1 cooking_1 Cluster 1 0.20 0.5695852 -0.8219323
+#> 2 cooking_2 Cluster 1 0.30 0.8513708 -0.5245643
+#> 3   space_1 Cluster 2 0.25 0.6550598  0.7555770
+#> 4   space_2 Cluster 2 0.25 0.8037070  0.5950253
 hg_cluster(hg, k = 2, seed = 1, what = "eigenvalues", n = 5)
 #>   index         value        gap
-#> 1     1 -1.804112e-17 0.07162811
+#> 1     1 -5.848599e-17 0.07162811
 #> 2     2  7.162811e-02 0.17318608
 #> 3     3  2.448142e-01 0.23041019
 #> 4     4  4.752244e-01         NA

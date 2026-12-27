@@ -1,10 +1,9 @@
-# Quality of a projected-hypergraph partition
+# Evaluate partition quality on a hypergraph projection
 
-Reports graph-partition diagnostics on the association projection:
-unweighted coverage, weighted coverage, performance, weighted
-modularity, and conductance. Conductance is the maximum (worst)
-community conductance \\cut(S, \bar S) / min(vol(S), vol(\bar S))\\;
-lower is better.
+Computes graph partition quality measures on a hypergraph projection,
+using the association projection by default. The measures include
+unweighted coverage, weighted coverage, performance, weighted modularity
+and conductance.
 
 ## Usage
 
@@ -23,56 +22,52 @@ hg_community_quality(
 
 - hg:
 
-  A static `net_hg`.
+  A static `net_hg` object.
 
 - partition:
 
-  An
+  Community assignments supplied as an
   [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-  result, a tidy node/label table, or a named label vector. Every
-  projected node needs one non-missing label; a node repeated with
-  different labels raises `hypergraphs_bad_input`.
+  result, a tidy table of nodes and community labels, or a named vector
+  of community labels. Each node in the projection must have a single
+  non-missing community label. If a node is assigned conflicting labels,
+  an error of class `hypergraphs_bad_input` is raised.
 
 - method:
 
-  The projection the partition is scored on: the `"association"` graph
-  (default) or the undirected `"citation"` graph.
+  Character string specifying the projection on which to evaluate the
+  partition: `"association"` (default) for the association graph or
+  `"citation"` for the undirected citation graph.
 
 - duplicate_edges:
 
-  Count repeated member sets each time (`"count"`, the default) or once
-  (`"collapse"`).
+  How to handle hyperedges with identical member sets. Use `"count"`
+  (default) to count every occurrence or `"collapse"` to count each
+  distinct member set once.
 
 - self_association:
 
-  For `"association"`, set `TRUE` to include a source-to-member term.
-  The default is `FALSE`.
+  Logical. For `method = "association"`, whether to include a
+  source-to-member term. Defaults to `FALSE`.
 
 - edge_source:
 
-  Source node for each hyperedge, required for citation or
-  self-association. `NULL` uses the `source` attribute. Supply a column
-  name, a vector in edge order or named by edge, or a data frame with
-  `edge` and `source` columns.
+  Source node of each hyperedge. Required for the citation projection or
+  when `self_association = TRUE`. If `NULL`, uses the `source`
+  attribute. Supply a column name, a vector in hyperedge order, a vector
+  named by hyperedge, or a data frame with `edge` and `source` columns.
 
 ## Value
 
-A one-row data frame with `coverage`, `weighted_coverage`,
+A one-row data frame with columns `coverage`, `weighted_coverage`,
 `performance`, `modularity`, `conductance` and `n_communities`.
 
-## References
+## Details
 
-Fortunato, S. (2010). Community detection in graphs. *Physics Reports*,
-486(3-5), 75-174.
-[doi:10.1016/j.physrep.2009.11.002](https://doi.org/10.1016/j.physrep.2009.11.002)
-
-Newman, M. E. J., & Girvan, M. (2004). Finding and evaluating community
-structure in networks. *Physical Review E*, 69, 026113.
-[doi:10.1103/PhysRevE.69.026113](https://doi.org/10.1103/PhysRevE.69.026113)
-
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-*Philosophical Transactions of the Royal Society A*, 382, 20230141.
-[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
+Conductance is reported as the maximum (worst) conductance across all
+communities. For a community \\S\\, conductance is defined as \\cut(S,
+\bar S) / min(vol(S), vol(\bar S))\\, where \\\bar S\\ is the complement
+of the community. Lower conductance indicates a better partition.
 
 ## Examples
 

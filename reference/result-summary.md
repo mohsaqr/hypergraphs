@@ -1,12 +1,11 @@
-# Summaries of results
+# Summarise estimator results
 
-[`summary()`](https://rdrr.io/r/base/summary.html) on a result collects
-every table of the result, named after the `what` values of
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
-`hg_get(summary(x), what = "validation")` is the same data frame as
-`hg_get(x, what = "validation")`. Results with overall figures add them
-as further one-row or per-group tables. Tables that a particular result
-does not hold are left out. The result itself is not changed.
+Collects all available tables from a result into a single summary
+object. The tables are named using the corresponding `what` values of
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+and can be retrieved in the same way as from the original result. For
+example, `hg_get(summary(x), what = "validation")` returns the same data
+frame as `hg_get(x, what = "validation")`.
 
 ## Usage
 
@@ -92,15 +91,15 @@ summary(object, ...)
 
 - object:
 
-  A result: from
+  A result returned by
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
   [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md),
   [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md),
   [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md),
   [`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md),
   [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md),
-  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md) on
-  sequences,
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
+  applied to sequences,
   [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md),
   [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md),
   [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md),
@@ -115,9 +114,15 @@ summary(object, ...)
 
 ## Value
 
-A `hypergraphs_summary` holding data frames, read with
+A `hypergraphs_summary` object containing data frames accessible through
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
-Its print method shows the first rows of each.
+Its print method displays the first rows of each table.
+
+## Details
+
+Overall statistics, where available, are included as additional tables
+with one row overall or one row per group. Tables that are not available
+for the supplied result are omitted. The original result is unchanged.
 
 ## Examples
 

@@ -91,6 +91,18 @@ summary(steps)
 #>   Max size:      9
 ```
 
+The figure plots the step hypergraph. Steps with the same set of states
+are plotted once, as one region around the states of the set, coloured
+by the number of steps that hold it. Each state is a dot sized by the
+number of steps in which it occurs.
+
+``` r
+
+plot(steps)
+```
+
+![](hypergraph-constructions_files/figure-html/steps-plot-1.png)
+
 A larger group gives larger hyperedges. Event data with a `session` make
 each session one hyperedge, which holds every state of every step of
 that session.
@@ -131,6 +143,17 @@ A session holds 5.6 states on average and up to all eleven, so the
 session hypergraph separates the states less than the step hypergraph
 does. The size of the group sets the scale of co-occurrence that the
 hypergraph records.
+
+``` r
+
+plot(sessions)
+```
+
+![](hypergraph-constructions_files/figure-html/sessions-plot-1.png)
+
+The regions of the sessions are larger than those of the steps and
+overlap more. Every region holds `Attempt`. `Quit`, `SkipOffer`,
+`Reassure` and `Disprove` lie only in large sets that few sessions hold.
 
 ## Windows of consecutive events
 
@@ -303,10 +326,7 @@ The steps fall on the twenty days from 15 September to 4 October,
 between 115 and 636 steps a day, and 17 more steps fall on 16 October,
 the last day of observation.
 
-A storyline plots the hyperedges of a short period in time order
-(Tanahashi and Ma 2012). Each column is one step, and each line follows
-one state through the steps that hold it. The figure plots the steps of
-the first child in the first hour of work.
+The remaining figures use the steps of the first child.
 
 ``` r
 
@@ -314,6 +334,25 @@ first_child <- subset(tutor_events, child == 1)
 child_steps <- hypergraph(first_child, type = "temporal", node = "event",
                           hyperedge = "step", time = "time")
 ```
+
+The hypergraph over the whole period of observation holds every step of
+the child. The figure plots these 37 steps as regions around their
+states, with steps that hold the same set plotted once.
+
+``` r
+
+plot(child_steps)
+```
+
+![](hypergraph-constructions_files/figure-html/first-child-plot-1.png)
+
+The regions show which states the steps bind and leave out when each
+step occurred. The storyline keeps the order.
+
+A storyline plots the hyperedges of a short period in time order
+(Tanahashi and Ma 2012). Each column is one step, and each line follows
+one state through the steps that hold it. The figure plots the steps of
+the child in the first hour of work.
 
 ``` r
 

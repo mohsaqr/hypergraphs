@@ -1,11 +1,10 @@
 # Citation blocks of the German Federal Constitutional Court
 
-Every citation between the decisions in
+Citations between the decisions in
 [gfcc_decisions](https://pak.dynasite.org/hypergraphs/reference/gfcc_decisions.md),
-grouped into citation blocks: an uninterrupted run of cited decisions
-inside one decision, the hyperedge of Coupette, Hartung and Katz (2024).
-One row per citation, dated by both decisions, so backward citations are
-the rows with `date_citing > date_cited`.
+grouped into citation blocks. A citation block is an uninterrupted
+sequence of cited decisions within a single citing decision and
+represents a hyperedge.
 
 ## Usage
 
@@ -46,12 +45,11 @@ via the replication archive
 [doi:10.5281/zenodo.8081507](https://doi.org/10.5281/zenodo.8081507) .
 Licence CC BY-NC 4.0. Built by `data-raw/legal_hypergraphs.R`.
 
-## References
+## Details
 
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-*Philosophical Transactions of the Royal Society A*, 382(2270),
-20230141.
-[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
+Each row represents one citation and includes the dates of both the
+citing and cited decisions. Backward citations can be identified by
+selecting rows for which `date_citing > date_cited`.
 
 ## Examples
 

@@ -1,15 +1,10 @@
-# Clean a corpus before building a text hypergraph
+# Clean text before constructing a text hypergraph
 
-Repairs and strips the non-content a bibliographic or web export leaves
-in a text: HTML tags and entities, mojibake and typographic characters,
-bracketed citation numbers and list or section numbering, URLs and DOIs,
-trailing copyright notices, bare numbers, and optionally stop words.
-Each step is a switch. The result has the same length (or the same rows)
-as the input; a text that falls below `min_content` becomes the empty
-string, which
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-then drops with a `hypergraphs_dropped_documents` warning, so nothing
-leaves the corpus silently.
+Repair encoding problems and remove unwanted material commonly found in
+bibliographic and web exports. Cleaning operations include removing HTML
+markup, citation numbers, list and section numbering, URLs, DOIs,
+copyright notices, numbers and, optionally, stop words. Individual
+operations can be enabled or disabled.
 
 ## Usage
 
@@ -36,116 +31,139 @@ clean_text(
 
 - x:
 
-  A character vector, or a data.frame with a text column.
+  A character vector or a data frame containing a text column.
 
 - column:
 
-  When `x` is a data.frame, the name of its text column.
+  The name of the text column when `x` is a data frame.
 
 - html:
 
-  Decode HTML entities (`&amp;`, `&nbsp;`, `&#8217;`, ...) and strip
-  tags (default `TRUE`). A numeric entity that names no character (zero,
-  a UTF-16 surrogate in U+D800-U+DFFF, or a value above U+10FFFF)
-  becomes the replacement character U+FFFD, as the HTML standard decodes
-  it.
+  Logical. Decode HTML entities (such as `&amp;`, `&nbsp;` and
+  `&#8217;`) and remove HTML tags. Defaults to `TRUE`. Numeric entities
+  representing zero, UTF-16 surrogate code points (U+D800–U+DFFF) or
+  values above U+10FFFF are replaced with the Unicode replacement
+  character (U+FFFD), in accordance with HTML decoding rules.
 
 - encoding:
 
-  Repair UTF-8-read-as-Latin-1 mojibake (the three-character garble of a
-  curly apostrophe, the four-character garble of an emoji) and normalise
-  typographic quotes, dashes and non-breaking spaces to their ASCII
-  forms (default `TRUE`).
+  Logical. Repair garbled text (mojibake) caused by interpreting UTF-8
+  as Latin-1, such as three-character sequences representing curly
+  apostrophes or four-character sequences representing emoji. Also
+  normalise typographic quotation marks, dashes and non-breaking spaces
+  to their ASCII equivalents. Defaults to `TRUE`.
 
 - citations:
 
-  Remove bracketed reference numbers (`[12]`, `[3, 4]`, `[1-5]`),
-  leading list markers (`1.`, `(3)`, `a)`) and dotted section numbers
-  (`3.2.1`) (default `TRUE`).
+  Logical. Remove bracketed reference numbers (such as `[12]`, `[3, 4]`
+  and `[1-5]`), leading list markers (such as `1.`, `(3)` and `a)`) and
+  dotted section numbers (such as `3.2.1`). Defaults to `TRUE`.
 
 - urls:
 
-  Remove URLs, `www.` addresses, `doi:` strings and bare DOIs (default
-  `TRUE`).
+  Logical. Remove URLs, addresses beginning with `www.`, DOI strings
+  prefixed with `doi:` and bare DOIs. Defaults to `TRUE`.
 
 - copyright:
 
-  Remove a trailing copyright notice: everything from the last notice to
-  the end when that tail is under `copyright_max` characters, plus "All
-  rights reserved" (default `TRUE`). A notice starts at a copyright
-  sign, or at `(c)` or the word `Copyright` followed by a year, a
-  copyright sign or "the author(s)" (`(c) 2021 Informa`,
-  `Copyright: (c) 2020`, `Copyright the authors`), so a list item "(c)"
-  or a sentence about copyright is kept.
+  Logical. Remove trailing copyright notices and the phrase "All rights
+  reserved". Defaults to `TRUE`. A notice is removed from its last
+  occurrence to the end of the text if this portion is shorter than
+  `copyright_max` characters. Notices begin with a copyright symbol, or
+  with `(c)` or the word `Copyright` followed by a year, a copyright
+  symbol or a reference to the author or authors. Examples include
+  `(c) 2021 Informa`, `Copyright: (c) 2020` and `Copyright the authors`.
+  This distinguishes copyright notices from list markers such as `(c)`
+  and ordinary sentences discussing copyright.
 
 - copyright_max:
 
-  Longest tail treated as a notice (default `300`).
+  Maximum length, in characters, of a trailing copyright notice.
+  Defaults to `300`.
 
 - boilerplate:
 
-  Remove publisher boilerplate wherever it occurs in a text, not only at
-  the end (default `FALSE`): publisher names (IEEE, Elsevier, Springer,
-  Wiley, Taylor & Francis, Informa, Emerald, Routledge, SAGE, MDPI,
-  Frontiers, Oxford and Cambridge University Press, the American
-  Chemical Society and its Division of Chemical Education), company
-  suffixes (Inc, Ltd, LLC, B.V., GmbH) and the phrases of licence and
-  rights notices ("all rights reserved", "under exclusive licence", "the
-  author(s)", "published by", "open access", "Creative Commons", CC
-  licence codes, "copyright"). Publishers change the wording of their
-  notices over time, so a classifier trained on abstracts with
-  boilerplate learns the publisher and the year.
+  Logical. Remove publisher boilerplate wherever it occurs in the text,
+  rather than only at the end. Defaults to `FALSE`. This includes:
+
+  - Publisher names: IEEE, Elsevier, Springer, Wiley, Taylor & Francis,
+    Informa, Emerald, Routledge, SAGE, MDPI, Frontiers, Oxford and
+    Cambridge University Press, the American Chemical Society and its
+    Division of Chemical Education.
+
+  - Company suffixes: Inc, Ltd, LLC, B.V. and GmbH.
+
+  - Licensing and rights-related expressions, including "all rights
+    reserved", "under exclusive licence", "the author(s)", "published
+    by", "open access", "Creative Commons", CC licence codes and
+    "copyright".
+
+  Publisher notices vary over time. Retaining them in abstracts causes a
+  classifier to learn patterns associated with the publisher and
+  publication year rather than the content of the documents.
 
 - numbers:
 
-  Remove bare numbers, percentages and years (default `TRUE`); a number
-  joined to letters, such as `covid19`, `p53` or `covid-19`, is a word
-  and is kept whole. Numbers never enter a text hypergraph's vocabulary
-  anyway (the tokeniser keeps alphabetic tokens), so this matters for
-  display and for `min_content`.
+  Logical. Remove standalone numbers, percentages and years. Defaults to
+  `TRUE`. Numbers attached to letters, as in `covid19`, `p53` and
+  `covid-19`, are retained as part of the word. Because the text
+  hypergraph tokeniser retains alphabetic tokens, numbers do not enter
+  its vocabulary. This option therefore affects the displayed text and
+  the `min_content` calculation.
 
 - remove:
 
-  Extra patterns to remove (Perl regular expressions, case-insensitive),
-  applied after the repairs and before the content floor: a database's
-  placeholder for a missing abstract, a publisher's own boilerplate.
-  Default `NULL`.
+  Additional case-insensitive Perl regular expressions specifying text
+  to remove. Patterns are applied after text repairs and before the
+  `min_content` check. Use this argument, for example, to remove
+  database-specific placeholders for missing abstracts or
+  publisher-specific boilerplate. Defaults to `NULL`.
 
 - stop_words:
 
-  Words to remove, case-insensitively at word boundaries (default
-  `NULL`, none). Usually left to
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)'s
-  own `stop_words`; use it here when the cleaned text itself is shown.
+  Words to remove using case-insensitive matching at word boundaries.
+  Defaults to `NULL`, which removes no stop words. Stop-word removal is
+  generally handled by the `stop_words` argument of
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md).
+  Use this argument when stop words should also be removed from the
+  displayed cleaned text.
 
 - min_chars:
 
-  Minimum number of characters for a word to be kept (default `0L`, keep
-  everything). Raise it to drop the single letters and short fragments
-  left by initials, enumerations and hyphenated line breaks;
-  `min_chars = 3` keeps words of three characters or more. A letter
-  joined to digits is one word with them (`p53` has three characters);
-  digits alone are a number, left to `numbers`.
+  Minimum number of characters required to retain a word. Defaults to
+  `0L`, imposing no minimum word length. Increasing this value removes
+  isolated letters and short fragments left by initials, enumerations
+  and hyphenated line breaks. For example, `min_chars = 3` retains words
+  of at least three characters. Letters and attached digits are counted
+  together (`p53` has three characters). Standalone numbers are handled
+  by `numbers`.
 
 - min_content:
 
-  Minimum share of alphabetic characters among non-space characters,
-  judged on the repaired text before numbers are removed (default `0`,
-  keep everything). A reference list or a table fragment scores low;
-  `0.5` is a sensible floor for abstracts.
+  Minimum proportion of alphabetic characters among non-space
+  characters. The proportion is calculated after text repairs but before
+  number removal. Defaults to `0`, imposing no minimum content
+  threshold. Reference lists and table fragments typically have low
+  proportions of alphabetic characters. A value of `0.5` is a reasonable
+  threshold for abstracts.
 
 ## Value
 
-`x` with the text cleaned: a character vector of the same length (names
-kept), or the same data.frame with `column` replaced. `NA` and
-low-content texts become `""`. Raises `hypergraphs_bad_input` for a
-malformed `x`, `column` or switch.
+An object of the same form as `x`, containing the cleaned text. For a
+character vector, its length and names are preserved. For a data frame,
+the specified text column is replaced. Missing values (`NA`) and texts
+below the `min_content` threshold are replaced with empty strings
+(`""`). Invalid values of `x`, `column` or the cleaning switches raise a
+`hypergraphs_bad_input` error.
 
-## References
+## Details
 
-Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to
-Information Retrieval*. Cambridge University Press.
-[doi:10.1017/CBO9780511809071](https://doi.org/10.1017/CBO9780511809071)
+The cleaned corpus retains the original number of elements or rows.
+Texts that do not meet the `min_content` threshold are replaced with
+empty strings. When passed to
+[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+these documents are dropped with a `hypergraphs_dropped_documents`
+warning.
 
 ## Examples
 

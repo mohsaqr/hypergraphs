@@ -1,7 +1,7 @@
-# Tables of grouped memory networks and bootstraps
+# Extract tables from grouped memory networks and bootstrap results
 
-Select and rank rows within each group, then stack the results with a
-`group` column first.
+Filter and rank rows separately within each group, then combine the
+resulting tables into a single data frame with a leading `group` column.
 
 ## Usage
 
@@ -37,52 +37,58 @@ hg_get(x, ...)
 
   Ignored by [`print()`](https://rdrr.io/r/base/print.html). For
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
-  each group uses the options for its own fit.
+  arguments are applied separately to each group's fitted object.
 
-  **Grouped networks and bootstraps**
+  **Grouped memory networks and bootstrap results**
 
   `what`
 
-  :   For
+  :   Table to return. For
       [`hg_get.net_hon()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.net_hon.md),
-      choose `"rules"` (default), `"nodes"` or `"pathways"`. For
+      choose `"rules"` (default), `"nodes"`, or `"pathways"`. For
       [`hg_get.hypergraphs_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_bootstrap.md),
       use `"edges"` (default).
 
   `order_min`
 
-  :   Minimum order for rules and bootstrap edges (default all).
+  :   Minimum order of rules or bootstrap edges to retain. By default,
+      all orders are included.
 
   `sort_by`
 
-  :   Rank rules or bootstrap edges by `"count"` or `"probability"`, or
-      edges by `"support"` (default original order).
+  :   Variable used to rank rows within each group. Use `"count"` or
+      `"probability"` for rules and bootstrap edges, or `"support"` for
+      bootstrap edges. By default, the original row order is retained.
 
   `top`
 
-  :   Rows per group after filtering and sorting (default all).
+  :   Maximum number of rows to retain per group after filtering and
+      sorting. By default, all rows are retained.
 
   `min_support`
 
-  :   Minimum bootstrap support from 0 to 1 (default all edges).
+  :   Minimum bootstrap support required to retain an edge, ranging from
+      0 to 1. By default, all edges are included.
 
   `min_count`
 
-  :   Minimum rule count for pathways (default `1`).
+  :   Minimum rule count for pathways. Defaults to `1`.
 
   `min_prob`
 
-  :   Minimum rule probability for pathways (default `0`).
+  :   Minimum rule probability for pathways. Defaults to `0`.
 
   `order`
 
-  :   Single context order for pathways (default all).
+  :   A single context order for which to return pathways. By default,
+      all context orders are included.
 
 ## Value
 
 [`print()`](https://rdrr.io/r/base/print.html) returns `x` invisibly.
 
-A data.frame: `group`, then the columns of the requested table.
+A data frame with a leading `group` column, followed by the columns of
+the requested table.
 
 ## Examples
 

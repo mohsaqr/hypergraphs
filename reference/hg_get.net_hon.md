@@ -1,6 +1,6 @@
-# Tables of a higher-order network
+# Extract tables from a higher-order network
 
-Tables of a higher-order network
+Extract tables from a higher-order network
 
 ## Usage
 
@@ -20,64 +20,73 @@ hg_get(
 
 - x:
 
-  A `net_hon` object from
+  A `net_hon` object created by
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md).
 
 - what:
 
-  `"rules"` (default) for the extracted higher-order rules, `"nodes"`
-  for the node table of the higher-order topology, or `"pathways"` for
-  the genuinely higher-order rules written as pathways (`"a b -> c"`:
-  the context states, then the next state), most frequent first – the
-  form
+  Character string specifying the table to return: `"rules"` (default)
+  for the extracted rules, `"nodes"` for the nodes of the higher-order
+  network topology, or `"pathways"` for rules with contexts of order two
+  or higher. Pathways are returned in decreasing order of frequency and
+  are expressed as the context states followed by the next state (e.g.
+  `"a b -> c"`), in the format that
   [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-  turns into simplices.
+  converts to simplices.
 
 - ...:
 
-  Additional filters for `what = "pathways"` only.
+  Additional filtering arguments, available only when
+  `what = "pathways"`.
 
   **Pathway filters**
 
   `min_count`
 
-  :   Minimum rule count (default `1`).
+  :   Minimum rule count. Defaults to `1`.
 
   `min_prob`
 
-  :   Minimum rule probability (default `0`).
+  :   Minimum rule probability. Defaults to `0`.
 
   `order`
 
-  :   Select a single context order. `NULL` includes all orders.
+  :   A single context order to retain. Use `NULL` to include all
+      orders.
 
 - order_min:
 
-  Integer or `NULL`. Keep only rules whose source context is at least
-  this order (e.g. `2` for the genuinely higher-order rules). Only for
-  `what = "rules"`; with another `what` it raises
-  `hypergraphs_bad_input`.
+  Integer or `NULL`. Minimum source context order of the rules to
+  retain. Use `2` to retain only genuinely higher-order rules.
+  Specifying this argument for a value of `what` other than `"rules"`
+  causes a `hypergraphs_bad_input` error.
 
 - sort_by:
 
-  `NULL` (construction order, default), `"count"` or `"probability"` -
-  sort largest first, ties broken by `from`/`to` so the order is
-  deterministic. Only for `what = "rules"`; with another `what` it
-  raises `hypergraphs_bad_input`.
+  Sorting criterion: `NULL` (default) preserves construction order,
+  while `"count"` and `"probability"` sort rules in decreasing order of
+  the corresponding value. Ties are resolved using `from` and `to` to
+  ensure deterministic ordering. Specifying this argument for a value of
+  `what` other than `"rules"` causes a `hypergraphs_bad_input` error.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer or `NULL`. Maximum number of rows to return. Applied after
+  filtering and sorting, so it can be combined with `sort_by` to select
+  the highest-ranked rows. Defaults to `NULL`, which returns all rows.
 
 ## Value
 
-A data.frame. For `what = "rules"`, one row per rule edge with columns
-`path`, `from`, `to`, `count`, `probability`, `from_order`, `to_order`.
-For `what = "nodes"`, one row per higher-order node with columns `id`
-and `node`. For `what = "pathways"`, one row per higher-order rule with
-the column `pathway`.
+A data frame whose structure depends on `what`:
+
+- `"rules"`: one row per rule edge, with columns `path`, `from`, `to`,
+  `count`, `probability`, `from_order` and `to_order`.
+
+- `"nodes"`: one row per higher-order node, with columns `id` and
+  `node`.
+
+- `"pathways"`: one row per higher-order rule, with a single column
+  `pathway`.
 
 ## Examples
 

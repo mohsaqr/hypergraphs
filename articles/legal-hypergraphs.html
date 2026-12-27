@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -831,18 +831,18 @@ therefore receive missing quality scores and an explanatory warning.</p>
 <span><span class="va">comparison</span></span>
 <span><span class="co">#&gt; Community comparison across 8 representations: bg, bgu, mg, mgu, bh, bhs, mh, mhs</span></span>
 <span><span class="co">#&gt;  model medoid_seed n_runs n_communities n_singletons n_nontrivial largest_size</span></span>
-<span><span class="co">#&gt;     bg           1      5           362          221          141          284</span></span>
+<span><span class="co">#&gt;     bg           1      5           326          217          109          366</span></span>
 <span><span class="co">#&gt;    bgu           1      5           330          216          114          363</span></span>
-<span><span class="co">#&gt;     mg           2      5           416          229          187           96</span></span>
+<span><span class="co">#&gt;     mg           2      5           359          217          142          121</span></span>
 <span><span class="co">#&gt;    mgu           5      5           404          216          188          132</span></span>
 <span><span class="co">#&gt;     bh           2      5           874          664          210          120</span></span>
 <span><span class="co">#&gt;    bhs           5      5           421          216          205          101</span></span>
 <span><span class="co">#&gt;     mh           4      5           902          664          238           63</span></span>
 <span><span class="co">#&gt;    mhs           2      5           450          216          234          102</span></span>
 <span><span class="co">#&gt;  second_size   balance</span></span>
-<span><span class="co">#&gt;          135 0.4753521</span></span>
+<span><span class="co">#&gt;          170 0.4644809</span></span>
 <span><span class="co">#&gt;          190 0.5234160</span></span>
-<span><span class="co">#&gt;           94 0.9791667</span></span>
+<span><span class="co">#&gt;           93 0.7685950</span></span>
 <span><span class="co">#&gt;           92 0.6969697</span></span>
 <span><span class="co">#&gt;           91 0.7583333</span></span>
 <span><span class="co">#&gt;           89 0.8811881</span></span>
@@ -852,14 +852,14 @@ therefore receive missing quality scores and an explanatory warning.</p>
 and 664 (<code>mh</code>) singleton communities. Uncited decisions have
 no membership connections in these association graphs. Adding
 self-association gives 216 singletons for <code>bhs</code>, compared
-with 221 in the binary citation graph. Singleton communities need not
+with 217 in the binary citation graph. Singleton communities need not
 all be isolated vertices, so inspect the graph when attributing their
 origin. The plot follows Figure 8b of Coupette et al. (2024).</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span></code></pre></div>
 <p><img src="legal-hypergraphs_files/figure-html/gfcc-compare-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The community-size distributions differ particularly at the smallest
-and largest sizes. Largest-community sizes are 284 for <code>bg</code>,
+and largest sizes. Largest-community sizes are 366 for <code>bg</code>,
 363 for <code>bgu</code>, and 63 for <code>mh</code>. Use adjusted
 mutual information and the adjusted Rand index to compare membership
 directly; similar size distributions alone do not imply similar
@@ -870,7 +870,7 @@ partitions.</p>
 <p>The matrix displays adjusted mutual information below the diagonal
 and the adjusted Rand index above it, following Figure 8c of Coupette et
 al. (2024). Mean adjusted mutual information is 0.76 within the four
-association representations and 0.52 between an association and a
+association representations and 0.51 between an association and a
 citation representation. The subsequent table reports coverage,
 performance, modularity, and worst-community conductance for the
 eligible undirected fits.</p>

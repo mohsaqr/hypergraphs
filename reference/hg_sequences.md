@@ -1,22 +1,9 @@
-# Per-actor state sequences from a clustered corpus
+# Construct actor-level state sequences from documents
 
-Turns document-level topic assignments into the canonical long sequence
-table the memory family consumes. Each document of a
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-carries whatever metadata came with the corpus (an author, a turn, a
-timestamp);
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-gives each document a topic. `hg_sequences()` joins the two, orders the
-documents within each actor and returns one row per document as `actor`
-/ `time` / `action` – the long event table every memory-network verb
-reads through its `action` / `actor` / `time` arguments
-([`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
-[`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md),
-[`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
-[`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md),
-[`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md),
-[`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md),
-[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)):
+Convert document-level state assignments into a long-format event table
+suitable for memory-network analysis. States can be obtained from a
+clustering, a mixed-membership topic model or an existing column of the
+documents table.
 
 ## Usage
 
@@ -30,114 +17,134 @@ hg_sequences(hg, clusters = NULL, actor, order_by, state = NULL, topics = NULL)
 
   A
   [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  – more generally, any `net_hg` carrying a documents table, the one
-  reached with `hg_get(hg, what = "documents")`.
+  object, or any `net_hg` object with a documents table accessible
+  through `hg_get(hg, what = "documents")`.
 
 - clusters:
 
-  A partition of the documents, as returned by
+  A partition of the documents, such as that returned by
   [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md):
-  a data.frame with one row per node, a `node` column holding document
-  identifiers and a state column (`cluster` by default, or the column
-  named by `state`). `NULL` (the default) takes the state from the
-  documents table instead, in which case `state` is required.
+  a `data.frame` with one row per node, a `node` column containing
+  document identifiers and a state column. The state column is named
+  `"cluster"` by default or specified by `state`. If `NULL` (the
+  default), states are taken from the documents table unless `topics` is
+  supplied. When using the documents table, `state` must be specified.
 
 - actor:
 
-  Name of the documents-table column that groups the documents into
-  sequences, such as an author, a participant, a course or a year. One
-  sequence is returned per distinct value.
+  Name of the column in the documents table that identifies sequences,
+  such as an author, participant, course or year. One sequence is
+  constructed for each distinct value.
 
 - order_by:
 
-  Name of the documents-table column ordering the documents within an
-  actor – a turn number, an index, a date or a timestamp. Anything
-  [`order()`](https://rdrr.io/r/base/order.html) can sort is accepted,
-  and the values are carried through to the `time` column unchanged.
+  Name of the column in the documents table that determines the order of
+  documents within each sequence, such as a turn number, index, date or
+  timestamp. Any values that
+  [`order()`](https://rdrr.io/r/base/order.html) can sort are accepted.
+  The original values are retained in the `time` column.
 
 - state:
 
-  Name of the column holding each document's state. With `clusters`
-  supplied it names a column of `clusters` and defaults to `"cluster"`;
-  with `clusters = NULL` it names a column of the documents table and
-  has no default.
+  Name of the column containing document states. If `clusters` is
+  supplied, this refers to a column of `clusters` and defaults to
+  `"cluster"`. If states are taken from the documents table, this refers
+  to a column of that table and has no default.
 
 - topics:
 
   A mixed-membership topic model of `hg` fitted by
   [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md).
-  Each document's state is then its main topic, the topic with its
-  largest share (`hg_get(topics, what = "documents")`). Give `topics`
-  instead of `clusters` and `state`. A model fitted on another corpus
-  raises `hypergraphs_bad_input`.
+  Each document is assigned its main topic, defined as the topic with
+  the largest share in `hg_get(topics, what = "documents")`. Supply
+  `topics` instead of `clusters` and `state`. A model fitted to a
+  different corpus raises `hypergraphs_bad_input`.
 
 ## Value
 
-A base `data.frame` with one row per document of `hg`, ordered by
-`actor` and then `time`, with columns
+A base `data.frame` with one row per document of `hg`, sorted by `actor`
+and then by `time`, with the following columns:
 
 - actor:
 
-  character. The value of the `actor` column; one sequence per distinct
-  value.
+  Character. Sequence identifier obtained from the column specified by
+  `actor`.
 
 - time:
 
-  The value of the `order_by` column, type unchanged, so a numeric turn
-  stays numeric and a `Date` stays a `Date`.
+  Value of the column specified by `order_by`, preserving its original
+  type. For example, numeric values remain numeric and `Date` values
+  remain dates.
 
 - action:
 
-  character. The document's state – its cluster label under `clusters`,
-  or the `state` column of the documents table.
+  Character. Document state obtained from the supplied partition, the
+  main topic of the supplied topic model or the specified column of the
+  documents table.
 
 ## Details
+
+`hg_sequences()` combines state assignments with document metadata,
+groups documents by actor and orders them within each group. The result
+contains one row per document and three columns: `actor`, `time` and
+`action`.
+
+The resulting table can be used directly with
+[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
+[`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md),
+[`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md),
+[`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md),
+[`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md),
+[`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
+and
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md).
+For example:
 
     seqs <- hg_sequences(hg, topics, actor = "student", order_by = "turn")
     hon(seqs, action = "action", actor = "actor", time = "time")
 
-Those three column names are fixed, which is what makes the second call
-the same every time. Name all three: column names give no role, and a
-call without `actor = "actor"` joins every actor's documents into one
+The output column names are fixed. When passing the table to these
+functions, specify the `action`, `actor` and `time` arguments
+explicitly. Column roles are not inferred from their names. Omitting
+`actor = "actor"` combines documents from all actors into a single
 sequence.
 
-This closes the one missing edge in the cross-family design:
-`hg_get(x, what = "pathways")` bridges the memory family to the others
-and
+This function provides a direct way to use document states in
+memory-network analysis without manually constructing a sequence table.
+Pathway tables extracted with `hg_get(x, what = "pathways")` connect
+memory-network representations to other hypergraph representations,
+while
 [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
-bridges sequences to hypergraphs, but until now the text family
-dead-ended at clustering and the caller had to assemble the sequence
-table themselves.
+constructs hypergraphs from sequences.
 
 ## Conditions
 
-A `hypergraphs_bad_input` error is raised when `hg` is not a hypergraph,
-when it carries no documents table, when `actor`, `order_by` or `state`
-does not name a column of the table it is looked up in, when `clusters`
-lacks a `node` column or assigns a document more than one state, when
-some document of `hg` has no row in `clusters`, or when the actor, time
-or state values contain `NA` (which would silently shorten a sequence).
+A `hypergraphs_bad_input` error is raised if:
 
-## References
+- `hg` is not a hypergraph or has no documents table.
 
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. *Science Advances*, 2(5),
-e1600028.
+- `actor`, `order_by` or `state` identifies a nonexistent column in the
+  corresponding table.
 
-Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
-clustering, classification, and embedding. *Advances in Neural
-Information Processing Systems*, 19, 1601-1608.
-[doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)
+- `clusters` has no `node` column or assigns more than one state to a
+  document.
+
+- Any document in `hg` has no corresponding row in `clusters`.
+
+- Any actor, time or state value is `NA`. Missing values are rejected to
+  prevent sequences from being silently shortened.
+
+- `topics` was fitted to a different corpus.
 
 ## See also
 
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-for the partition,
+for obtaining document partitions,
 [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) and
 [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
-for what to do with the sequences,
+for analysing state sequences, and
 [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
-to read them back into a hypergraph.
+for constructing hypergraphs from sequences.
 
 ## Examples
 

@@ -1,10 +1,9 @@
-# Multi-order generative model (MOGen) of sequences
+# Fit a multi-order generative model (MOGen) to sequences
 
-Fits Markov chains of every order from 0 to `max_order` as layers of one
-multi-order model (higher-order De Bruijn graphs) and selects the order
-that best balances fit and parsimony. This is the multi-order model of
-Scholtes (2017), pathpy's `MultiOrderModel`; the generative model of
-Gote et al. (2023) also adds start and end states, which this does not.
+Fits Markov chains of orders 0 through `max_order` as layers of a single
+multi-order model. The layers are represented by higher-order de Bruijn
+graphs. The optimal order is selected by balancing model fit against
+model complexity.
 
 ## Usage
 
@@ -27,73 +26,75 @@ mogen(
 
 - data:
 
-  Sequences in any form described in
+  Sequences in any format described in
   [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md):
-  a long event table (with `action`), a wide data.frame, a list of
-  vectors, or a model object carrying its sequences.
+  a long event table (with `action` specified), a wide data frame, a
+  list of vectors, or a model object containing its sequences.
 
 - max_order:
 
-  Integer. Highest Markov order tested. Default `5`; capped at the
-  longest sequence minus one, with a message.
+  Integer. Maximum Markov order tested. Defaults to `5`. If this exceeds
+  the length of the longest sequence minus one, it is reduced to that
+  limit and a message is issued.
 
 - criterion:
 
-  `"aic"` (default), `"bic"` or `"lrt"` (likelihood-ratio test).
+  Model selection criterion: `"aic"` (default) for the Akaike
+  information criterion, `"bic"` for the Bayesian information criterion,
+  or `"lrt"` for the likelihood-ratio test.
 
 - lrt_alpha:
 
-  Significance level of the likelihood-ratio test, strictly between 0
-  and 1. Default `0.01`.
+  Significance level for the likelihood-ratio test. Must be strictly
+  between 0 and 1. Defaults to `0.01`.
 
 - action:
 
-  For a long event table, name the column of observed states. Leave the
-  column arguments `NULL` for wide tables, lists or models.
+  Name of the column containing the observed states in a long event
+  table. Leave the column arguments at `NULL` when supplying a wide data
+  frame, a list, or a model object.
 
 - actor:
 
-  Column name or names identifying an actor. With `NULL`, events are
-  pooled across actors.
+  Column name or names identifying actors. If `NULL`, the default,
+  events are pooled across actors.
 
 - time:
 
-  Column of timestamps, Unix times or positions. The default `NULL`
-  keeps row order.
+  Name of the column containing timestamps, Unix times, or positions. If
+  `NULL`, the default, the original row order is used.
 
 - session:
 
-  Column name or names that separate sessions within each actor. The
-  default `NULL` uses no session identifier.
+  Column name or names identifying sessions within each actor. If
+  `NULL`, the default, no session identifier is used.
 
 - time_threshold:
 
-  Start a sequence when a time gap exceeds this many seconds. The
-  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+  Maximum time gap, in seconds, between consecutive events in a
+  sequence. A longer gap starts a new sequence. Defaults to `900` (15
+  minutes). Set to `FALSE` to disable splitting by time gaps.
 
 - timezone:
 
-  Time zone for timestamps that lack one. The default is `"UTC"`.
+  Time zone to use for timestamps without time zone information.
+  Defaults to `"UTC"`.
 
 ## Value
 
-A `net_mogen` object (also a `cograph_network`). Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-the order-selection table (`what = "orders"`, the default), the fitted
-transitions of a layer (`"transitions"`), the path counts (`"paths"`,
-with `k =`) and the pathways (`"pathways"`).
+A `net_mogen` object, which also inherits from `cograph_network`. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract the order selection table (`what = "orders"`, the default),
+fitted transitions for a model layer (`what = "transitions"`), path
+counts (`what = "paths"`, with `k` specified), or pathways
+(`what = "pathways"`).
 
-## References
+## Details
 
-Scholtes, I. (2017). When is a network a network? Multi-order graphical
-model selection in pathways and temporal networks. *Proceedings of KDD
-2017*, 1037–1046.
-[doi:10.1145/3097983.3098145](https://doi.org/10.1145/3097983.3098145)
-
-Gote, C., Casiraghi, G., Schweitzer, F., & Scholtes, I. (2023).
-Predicting variable-length paths in networked systems using multi-order
-generative models. *Applied Network Science*, 8, 68.
-[doi:10.1007/s41109-023-00596-x](https://doi.org/10.1007/s41109-023-00596-x)
+The implementation follows the multi-order modelling approach used by
+pathpy's `MultiOrderModel`. Unlike the MOGen formulation with explicit
+start and end states, this implementation does not add such states to
+the model.
 
 ## See also
 

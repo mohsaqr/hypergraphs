@@ -17,7 +17,7 @@ print(x, n = 10L, ...)
 
 - n:
 
-  Number of rows of the default table to print. Default `10`.
+  Number of rows of the default table to print. Defaults to `10`.
 
 - ...:
 
@@ -25,7 +25,7 @@ print(x, n = 10L, ...)
 
 ## Value
 
-`x`, invisibly.
+The object `x`, invisibly.
 
 ## Examples
 

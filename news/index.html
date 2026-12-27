@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,65 @@
       <small>Source: <a href="https://github.com/mohsaqr/hypergraphs/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="hypergraphs-080">hypergraphs 0.8.0<a class="anchor" aria-label="anchor" href="#hypergraphs-080"></a></h2>
+<p>Help pages.</p>
+<ul><li>Every help page is rewritten: what the function does, each argument with its default, and each column of the result. The pages carry no reference list and no citation in their text. The methods are cited in the vignettes, and the dataset pages keep their source.</li>
+</ul><p>Results that change. Rerun analyses that used these.</p>
+<ul><li>
+<code>hg_null_test(method = "swap")</code>, the default, and <code>simplicial(type = "window", validate = TRUE, null = "swap")</code> used a chain that hardly moved on a sparse hypergraph: an attempt drew two nodes and two hyperedges, which form a checkerboard with probability near <code>2 p^2 (1 - p)^2</code> at fill <code>p</code>. The draws stayed close to the data and the p-values were too large. An attempt now draws two memberships. On the ICSID tribunals the null mean of repeated pairs was 355 (observed 357, p = 0.70) and is 236 (p = 0.005), as the curveball and quasiswap nulls of vegan give. Seeded results differ from earlier versions.</li>
+<li>
+<code><a href="../reference/hon.html">hon()</a></code> extracts rules with <code>method = "hon"</code> by default (Xu et al. 2016). The earlier default <code>"hon+"</code> could drop a rule that <code>"hon"</code> keeps and could change with the order in which the sequences were listed (25 of 400 random sequence sets). <code><a href="../reference/hg_bootstrap.html">hg_bootstrap()</a></code> and <code><a href="../reference/hg_compare.html">hg_compare()</a></code> already used the <code>"hon"</code> rules, so they now agree with <code><a href="../reference/hon.html">hon()</a></code>. Pass <code>method = "hon+"</code> for the earlier result.</li>
+<li>
+<code>hg_communities(method = "citation", directed = TRUE)</code> returned igraph’s partition, which is searched on a flow with recorded teleportation and need not minimise the codelength in the <code>"runs"</code> table. Each run now improves that partition by node moves on the reported flow, and on a graph of up to 500 nodes also searches from one community per node. The reported codelength is never longer than before. Communities are numbered by decreasing flow.</li>
+<li>A network returned by <code><a href="../reference/pairwise_network.html">pairwise_network()</a></code>, and a <code>cograph_network</code> given as input, now carries a fill colour and a label colour for each node, so a plot of it colours the nodes by state without further arguments. No number changes.</li>
+<li>
+<code>hypergraph_membership(threshold =)</code> with counted sets divides by every hyperedge observed, also one that <code>threshold</code> left without a node. The share of a set was too large before.</li>
+<li>
+<code><a href="../reference/hg_growth.html">hg_growth()</a></code>, <code><a href="../reference/hg_snapshots.html">hg_snapshots()</a></code> and <code><a href="../reference/hg_edges.html">hg_edges()</a></code> on a fractional time grid (<code>step = 0.1</code>, <code>step = 1/24</code>) find the events recorded on the grid. Floating-point error in the grid times dropped or doubled them.</li>
+<li>
+<code><a href="../reference/hypergraph_temporal.html">hypergraph_temporal()</a></code> reads a membership of weight 0 as no membership, and a node recorded twice in a hyperedge without a <code>weight</code> column as one membership, as <code><a href="../reference/hypergraph_membership.html">hypergraph_membership()</a></code> does.</li>
+<li>
+<code>text_hypergraph(construction = "window")</code> stores the number of windows of each word set as the hyperedge weight, as <code><a href="../reference/hypergraph_window.html">hypergraph_window()</a></code> does. <code><a href="../reference/hg_pagerank.html">hg_pagerank()</a></code>, <code><a href="../reference/hg_cluster.html">hg_cluster()</a></code>, <code><a href="../reference/hg_laplacian.html">hg_laplacian()</a></code> and the other verbs that weigh hyperedges now give the same values on both.</li>
+<li>
+<code>clean_text(html = TRUE)</code> removes tags only. It used to delete the text between any <code>&lt;</code> and a later <code>&gt;</code>, such as between <code>p &lt; 0.05</code> and <code>n &gt; 40</code>. <code>&amp;amp;lt;</code> is decoded once.</li>
+<li>
+<code><a href="../reference/text_hypergraph.html">text_hypergraph()</a></code> keeps a word with a decomposed accent or a vowel sign whole, and matches a stop word written with a typographic apostrophe.</li>
+<li>
+<code>hg_cluster(algorithm = "symnmf")</code> has <code>max_iter = 5000</code> (was 500, too few for an ordinary corpus) and warns with <code>hypergraphs_no_converge</code> when the kept start stops at <code>max_iter</code>.</li>
+<li>
+<code>hg_agreement(method = "ami")</code> of two labelings that are all singletons is 1. Rounding gave values from 0.78 to 1.25 for some sizes.</li>
+<li>
+<code><a href="../reference/hg_mmsbm.html">hg_mmsbm()</a></code> no longer returns memberships or affinities slightly below zero.</li>
+<li>
+<code><a href="../reference/hg_bottleneck.html">hg_bottleneck()</a></code> gives the same relative precision at every scale of the weights. Diagrams of weights near 1e-7 came out as 0.</li>
+<li>
+<code><a href="../reference/hg_get.html">hg_get()</a></code> on <code><a href="../reference/hypa.html">hypa()</a></code> with <code>type = "over"</code> or <code>"under"</code> sorts by the adjusted tail it reports.</li>
+<li>
+<code>hg_classify(holdout =)</code> draws the same split on every machine. The order of the classes followed the locale.</li>
+</ul><p>Input that is now refused or reported.</p>
+<ul><li>
+<code><a href="../reference/simplicial.html">simplicial()</a></code> and <code><a href="../reference/hg_homology.html">hg_homology()</a></code> read a logical adjacency matrix as a network (it was read as sequences of <code>TRUE</code> and <code>FALSE</code>) and refuse a missing distance or coordinate.</li>
+<li>A window, hypergraph or pathway complex cut by <code>max_dim</code> is marked, so <code><a href="../reference/hg_betti.html">hg_betti()</a></code> warns and <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> says so, as for a clique complex.</li>
+<li>
+<code>simplicial(type = "pathway")</code> refuses a <code><a href="../reference/mogen.html">mogen()</a></code> model that selected order 0.</li>
+<li>
+<code><a href="../reference/hg_landscape.html">hg_landscape()</a></code> and <code><a href="../reference/hg_bottleneck.html">hg_bottleneck()</a></code> refuse a diagram with non-numeric or missing values.</li>
+<li>
+<code><a href="../reference/hg_cocluster.html">hg_cocluster()</a></code> warns with <code>hypergraphs_tied_spectrum</code> when the hypergraph is not connected or the kept singular values are tied, where the partition depends on the SVD routine.</li>
+<li>
+<code><a href="../reference/hg_topic_quality.html">hg_topic_quality()</a></code> returns <code>NA</code> exclusivity with a <code>hypergraphs_undefined_statistic</code> warning for a top word that occurs in no clustered document. <code>exclusivity = "share"</code> failed there.</li>
+<li>
+<code><a href="../reference/pairwise_network.html">pairwise_network()</a></code> of a hypergraph without nodes raises <code>hypergraphs_empty_result</code>; <code><a href="../reference/hg_measures.html">hg_measures()</a></code> keeps the columns of its tables on a hypergraph without hyperedges.</li>
+<li>A sequence verb refuses a network built from an edge list, whose data hold transitions and not sequences.</li>
+<li>
+<code><a href="../reference/text_hypergraph.html">text_hypergraph()</a></code> refuses an empty document id; <code><a href="../reference/honem.html">honem()</a></code> refuses negative or missing weights and names the nodes of an unnamed matrix.</li>
+</ul><p>Fixed.</p>
+<ul><li>
+<code><a href="../reference/hg_topics.html">hg_topics()</a></code> and <code><a href="../reference/hg_topic_search.html">hg_topic_search()</a></code> failed on a dense hypergraph in a session where the Matrix package had not been loaded.</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of an <code><a href="../reference/hg_bootstrap.html">hg_bootstrap()</a></code> result with six or more orders failed.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.24" id="hypergraphs-0724">hypergraphs 0.7.24<a class="anchor" aria-label="anchor" href="#hypergraphs-0724"></a></h2>
 <ul><li><p>Help pages now list the arguments accepted through <code>...</code> by input type, with defaults and runnable examples. The <code><a href="../reference/hg_get.html">hg_get()</a></code> page explains which filters and sorting options each table supports.</p></li>

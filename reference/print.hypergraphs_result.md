@@ -1,9 +1,8 @@
-# Print a result of an imported estimator
+# Print an estimator result
 
-Prints one line naming the result and its main settings, then the first
-rows of its default table, the table
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns.
+Prints a one-line description of the result and its main settings,
+followed by the first rows of the default table returned by
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
 
 ## Usage
 
@@ -22,7 +21,7 @@ plot(x, y, what = c("states", "passage_time"), state = NULL, type = NULL, ...)
 
 - x:
 
-  A result of
+  A result returned by
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
   [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md),
   [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md),
@@ -36,57 +35,58 @@ plot(x, y, what = c("states", "passage_time"), state = NULL, type = NULL, ...)
 
 - ...:
 
-  Ignored by [`print()`](https://rdrr.io/r/base/print.html). For
+  Ignored by [`print()`](https://rdrr.io/r/base/print.html). To extract
+  data with
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
-  use the table and filters of the underlying fit. The following options
-  apply to [`plot()`](https://rdrr.io/r/graphics/plot.default.html).
-
-  **Plots by input**
+  use the table selection and filtering arguments of the underlying fit.
+  The following arguments are available for
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html):
 
   `combined`
 
-  :   For a persistence diagram, q-analysis or two Markov order panels,
-      `TRUE` (default) arranges the panels together. Use `FALSE` for a
-      list of separate plots.
+  :   For persistence diagrams, q-analysis and Markov order plots with
+      both panels, `TRUE` (default) combines the panels into a single
+      plot. Use `FALSE` to return a list of separate plots.
 
   `panel`
 
   :   For
       [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md),
-      show `"both"` panels (default), the information criteria (`"ic"`)
-      or the permutation results (`"permutation"`).
+      select both panels (`"both"`, the default), the information
+      criteria (`"ic"`) or the permutation results (`"permutation"`).
 
   `dims`
 
   :   For
       [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md),
-      select two embedding dimensions (default `c(1, 2)`).
+      two embedding dimensions to plot. Defaults to `c(1, 2)`.
 
   `top`
 
   :   For
       [`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md),
-      maximum number of contexts to display (default `15`).
+      the maximum number of contexts to display. Defaults to `15`.
 
   `title`
 
-  :   Optional title for
+  :   Optional title for a
       [`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md)
-      or the passage-time heatmap.
+      plot or a passage-time heatmap.
 
   `value_size`
 
-  :   Size of numbers in a passage-time heatmap (default `2.5`). See
-      [`cograph::plot_heatmap()`](https://sonsoles.me/cograph/reference/plot_heatmap.html)
-      for other style options. The method sets the colours, value
-      precision, axis titles and legend title.
+  :   Text size of the values displayed in a passage-time heatmap.
+      Defaults to `2.5`. Other styling arguments are described in
+      [`cograph::plot_heatmap()`](https://sonsoles.me/cograph/reference/plot_heatmap.html).
+      The method sets the colours, value precision, axis titles and
+      legend title.
 
   Higher-order network plots, Markov state panels, barcodes and
-  persistence landscapes reject additional arguments.
+  persistence landscapes do not accept additional arguments.
 
 - n:
 
-  Number of rows of the table to show. Default `10`.
+  Number of table rows to print. Defaults to `10`.
 
 - y:
 
@@ -94,58 +94,61 @@ plot(x, y, what = c("states", "passage_time"), state = NULL, type = NULL, ...)
 
 - what:
 
-  For a Markov stability result: `"states"` (default), one panel of bars
-  per measure, or `"passage_time"`, the mean first-passage times as a
-  heatmap (rows are the starting state).
+  For a Markov stability result, select `"states"` (default) to display
+  a bar plot for each measure, or `"passage_time"` to display a heatmap
+  of mean first-passage times, with rows representing starting states.
 
 - state:
 
-  For a higher-order network from
-  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md): the
-  states whose memory nodes are plotted, or `NULL` (default) for every
-  state.
+  For a higher-order network returned by
+  [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md), the
+  states whose memory nodes are plotted. Use `NULL` (default) to include
+  all states.
 
 - type:
 
-  For persistent homology: `"barcode"` (default) or `"diagram"`, the
-  Betti curve beside the persistence diagram, whose further arguments
-  (such as `combined`) pass through `...`. For
+  For persistent homology, select `"barcode"` (default) or `"diagram"`
+  to display the Betti curve alongside the persistence diagram.
+  Additional arguments, such as `combined`, can be supplied through
+  `...`. For
   [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md),
-  choose `"ic"` (default) or `"likelihood"`.
+  select `"ic"` (default) or `"likelihood"`.
 
 ## Value
 
-`x`, invisibly.
+[`print()`](https://rdrr.io/r/base/print.html) returns `x` invisibly.
 
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) of persistent
-homology returns a ggplot barcode (Ghrist 2008): one bar per feature
-from the filtration value at which it is born to the value at which it
-dies, one panel per dimension, the longest bars at the top. A feature
-alive at the end of the filtration reaches the end with an arrow. A
-filtration that runs down from the largest weight or count, as for a
-clique or count filtration, is plotted from left to right on a
-logarithmic axis when every value is positive.
+For persistent homology,
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
-ggplot for a persistence landscape (the landscapes that are not zero
-everywhere, one colour and line type each), for a Markov stability
-result, and for a higher-order network from
-[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md): a
-heatmap with one row per memory node, grouped by the state it ends in
-and ordered by the length of its memory, one column per next state, and
-the probability of each next state printed in its cell (Xu et al. 2016).
-Rows that differ within a state show where the path to the state changes
-the next step. Every other result is plotted by its estimator's method.
+ggplot barcode by default. Each bar represents a feature and extends
+from its birth to its death along the filtration. Each homological
+dimension has a separate panel, with the longest bars at the top.
+Features that persist until the end of the filtration are indicated by
+arrows. Decreasing filtrations, such as clique or count filtrations
+starting at the largest weight or count, are displayed from left to
+right on a logarithmic axis when all filtration values are positive.
 
-## References
+For a persistence landscape,
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
+ggplot showing all landscapes that are not identically zero,
+distinguished by colour and line type.
 
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. *Science Advances*, 2(5),
-e1600028.
-[doi:10.1126/sciadv.1600028](https://doi.org/10.1126/sciadv.1600028)
+For a Markov stability result,
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
+ggplot.
 
-Ghrist, R. (2008). Barcodes: The persistent topology of data. *Bulletin
-of the American Mathematical Society*, 45(1), 61-75.
-[doi:10.1090/S0273-0979-07-01191-3](https://doi.org/10.1090/S0273-0979-07-01191-3)
+For a higher-order network returned by
+[`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
+ggplot heatmap of transition probabilities. Rows represent memory nodes,
+grouped by their final state and ordered by memory length. Columns
+represent possible next states, and each cell displays the corresponding
+transition probability. Differences between rows within the same state
+indicate how the preceding path affects the distribution of the next
+state.
+
+For all other results, the plot is produced by the corresponding
+estimator's plotting method.
 
 ## Examples
 

@@ -1,13 +1,8 @@
-# Sub-hypergraph by hyperedges, nodes or hyperedge attributes
+# Subset a hypergraph
 
-Keeps part of a hypergraph and returns it as a `net_hg` with the same
-incidence weights, edge metadata and multiplicities. Three selectors
-combine by intersection. `edges` names the hyperedges to keep. `nodes`
-keeps the hyperedges whose members all lie in the set, the induced
-sub-hypergraph of HypergraphX. `where` keeps the hyperedges whose
-attributes take given values, so `where = c(citing = "153-001")` on a
-citation-block hypergraph is the hypergraph of one citing decision
-(Coupette et al. 2024, Figure 3).
+Extracts a sub-hypergraph while preserving incidence weights, hyperedge
+metadata, and multiplicities. Hyperedges can be selected by name, member
+nodes, attribute values, or size.
 
 ## Usage
 
@@ -27,81 +22,85 @@ hg_subset(
 
 - hg:
 
-  A `net_hg` (from
+  A `net_hg` object, such as one returned by
   [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
   [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md),
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
-  ...).
+  or
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md).
 
 - edges:
 
-  Hyperedge names to keep: a character vector, or a data.frame with an
-  `edge` column such as the table
+  Hyperedges to retain, specified as a character vector of hyperedge
+  names or a data frame containing an `edge` column. This allows results
+  from functions such as
   [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md)
-  or
+  and
   [`hg_edges()`](https://pak.dynasite.org/hypergraphs/reference/hg_edges.md)
-  returns, so a ranking can be passed straight through.
+  to be supplied directly.
 
 - nodes:
 
-  Character vector of node names. Only hyperedges contained in this set
-  are kept, and the node set of the result is exactly `nodes`.
+  Character vector of node names. Only hyperedges whose members are all
+  in this vector are retained. The resulting node set consists of
+  exactly the specified nodes.
 
 - where:
 
-  Hyperedge attribute values to keep: a named vector or list, one
-  element per attribute column of the edge metadata (the columns
+  A named vector or list of hyperedge attribute values to retain. Each
+  element corresponds to a column of the hyperedge metadata and
+  specifies one or more acceptable values.
   [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
-  keeps because they are constant within a hyperedge), each holding the
-  value or values to keep.
+  retains attributes that are constant within each hyperedge.
 
 - size:
 
-  Hyperedge sizes to keep, as a vector of member counts (distinct
-  members): `size = 3` keeps the hyperedges with exactly three members,
-  the 3-uniform hypergraph that
-  [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md)
-  needs.
+  Numeric vector of hyperedge sizes to retain, measured by the number of
+  distinct members. For example, `size = 3` retains hyperedges with
+  exactly three members, producing the 3-uniform hypergraph required by
+  [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md).
 
 - component:
 
-  `"all"` (default) keeps every connected component; `"largest"` keeps
-  only the largest connected component, in which two nodes are connected
-  when a chain of shared hyperedges joins them. Spectral clustering and
-  label spreading need a connected hypergraph (Hayashi et al. 2020), and
-  a corpus of short texts often holds a few texts that share no word
-  with the rest. Applied after the other filters.
+  Character string specifying which connected components to retain.
+  `"all"` (the default) retains every component; `"largest"` retains
+  only the largest connected component. Two nodes are connected if they
+  are joined by a chain of shared hyperedges. This option is useful for
+  spectral clustering and label spreading, which require a connected
+  hypergraph, or for text corpora containing documents that share no
+  words with the remaining documents. Component selection is applied
+  after the other filters.
 
 - drop_isolated:
 
-  Drop nodes that belong to no retained hyperedge? Default `TRUE`.
-  Ignored when `nodes` is given.
+  Logical. If `TRUE` (the default), remove nodes that belong to no
+  retained hyperedge. Ignored when `nodes` is supplied.
 
 ## Value
 
-A `net_hg` whose incidence matrix is the selected sub-matrix of the
-input, sparse if the input is sparse. Edge metadata (`edge_data`),
-duplicate multiplicities (`edge_multiplicity`) and the window counts of
-a
+A `net_hg` object whose incidence matrix is the selected submatrix of
+the original incidence matrix. The result remains sparse if the original
+incidence matrix is sparse. Hyperedge metadata (`edge_data`), duplicate
+hyperedge multiplicities (`edge_multiplicity`), and window counts from
 [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
-are subset alongside. The labels of removed nodes are set aside with a
-`hypergraphs_dropped_documents` warning by
+are subset accordingly.
+
+When labels for removed nodes are subsequently supplied to
 [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md),
-[`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
-and the other verbs that take labels, so the table that built the
-hypergraph can be passed back whole.
+[`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md),
+or other functions that accept labels, those labels are set aside and a
+`hypergraphs_dropped_documents` warning is issued. This allows the
+original input table to be reused without manually removing entries for
+excluded nodes.
 
-## References
+## Details
 
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-*Philosophical Transactions of the Royal Society A*, 382(2270),
-20230141.
-[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
-
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. *Proceedings of CIKM 2020*,
-495-504.
-[doi:10.1145/3340531.3412034](https://doi.org/10.1145/3340531.3412034)
+The `edges`, `nodes`, and `where` selectors can be used together. Only
+hyperedges satisfying all supplied conditions are retained. The `nodes`
+selector produces a node-induced sub-hypergraph by retaining only
+hyperedges whose members are all in the specified node set. The `where`
+selector filters hyperedges by their metadata. For example, in a
+citation-block hypergraph, `where = c(citing = "153-001")` retains the
+hyperedges associated with a single citing decision.
 
 ## Examples
 

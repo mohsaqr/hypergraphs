@@ -833,18 +833,18 @@ comparison <- hg_compare_communities(
 comparison
 #> Community comparison across 8 representations: bg, bgu, mg, mgu, bh, bhs, mh, mhs
 #>  model medoid_seed n_runs n_communities n_singletons n_nontrivial largest_size
-#>     bg           1      5           362          221          141          284
+#>     bg           1      5           326          217          109          366
 #>    bgu           1      5           330          216          114          363
-#>     mg           2      5           416          229          187           96
+#>     mg           2      5           359          217          142          121
 #>    mgu           5      5           404          216          188          132
 #>     bh           2      5           874          664          210          120
 #>    bhs           5      5           421          216          205          101
 #>     mh           4      5           902          664          238           63
 #>    mhs           2      5           450          216          234          102
 #>  second_size   balance
-#>          135 0.4753521
+#>          170 0.4644809
 #>          190 0.5234160
-#>           94 0.9791667
+#>           93 0.7685950
 #>           92 0.6969697
 #>           91 0.7583333
 #>           89 0.8811881
@@ -855,7 +855,7 @@ comparison
 Without self-association, the medoids contain 664 (`bh`) and 664 (`mh`)
 singleton communities. Uncited decisions have no membership connections
 in these association graphs. Adding self-association gives 216
-singletons for `bhs`, compared with 221 in the binary citation graph.
+singletons for `bhs`, compared with 217 in the binary citation graph.
 Singleton communities need not all be isolated vertices, so inspect the
 graph when attributing their origin. The plot follows Figure 8b of
 Coupette et al. (2024).
@@ -868,7 +868,7 @@ plot(comparison)
 ![](legal-hypergraphs_files/figure-html/gfcc-compare-plot-1.png)
 
 The community-size distributions differ particularly at the smallest and
-largest sizes. Largest-community sizes are 284 for `bg`, 363 for `bgu`,
+largest sizes. Largest-community sizes are 366 for `bg`, 363 for `bgu`,
 and 63 for `mh`. Use adjusted mutual information and the adjusted Rand
 index to compare membership directly; similar size distributions alone
 do not imply similar partitions.
@@ -883,7 +883,7 @@ plot(comparison, what = "similarity")
 The matrix displays adjusted mutual information below the diagonal and
 the adjusted Rand index above it, following Figure 8c of Coupette et
 al. (2024). Mean adjusted mutual information is 0.76 within the four
-association representations and 0.52 between an association and a
+association representations and 0.51 between an association and a
 citation representation. The subsequent table reports coverage,
 performance, modularity, and worst-community conductance for the
 eligible undirected fits.

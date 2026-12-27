@@ -1,6 +1,6 @@
-# Tables of a multi-order generative model
+# Extract tables from a multi-order generative model
 
-Tables of a multi-order generative model
+Extract tables from a multi-order generative model
 
 ## Usage
 
@@ -21,80 +21,100 @@ hg_get(
 
 - x:
 
-  A `net_mogen` object from
+  A `net_mogen` object returned by
   [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md).
 
 - what:
 
-  `"orders"` (default) for the per-order model-selection table,
-  `"transitions"` for the fitted transition probabilities of one layer,
-  `"paths"` for the frequency of every observed path of `k` states, or
-  `"pathways"` for the layer's transitions written as pathways
-  (`"a b -> c"`), the form
-  [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-  turns into simplices.
+  Character string specifying the table to return: `"orders"` (the
+  default) for model selection statistics by order, `"transitions"` for
+  fitted transition probabilities in a model layer, `"paths"` for
+  observed path frequencies, or `"pathways"` for layer transitions
+  represented as pathways (e.g., `"a b -> c"`). Pathways can be
+  converted to simplices using
+  [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md).
 
 - ...:
 
-  For `what = "pathways"`, `min_prob` sets the minimum transition
-  probability (default `0`). Other extra arguments raise
+  For `what = "pathways"`, `min_prob` specifies the minimum transition
+  probability to include (default `0`). Other additional arguments raise
   `hypergraphs_bad_input`.
 
 - order:
 
-  Integer or `NULL`. For `what = "transitions"` and `"pathways"`: which
-  layer to read, a whole number from `0` to the model's highest order.
-  Default `NULL` uses the selected order. The order-0 layer has no
-  memory and no transitions, so at order 0 both tables have no rows.
-  `order`, `k` and `min_count` given with a table they do not apply to
-  raise `hypergraphs_bad_input`.
+  Integer specifying the model layer to extract when
+  `what = "transitions"` or `"pathways"`. Must be between `0` and the
+  highest order of the model, inclusive. The default, `NULL`, uses the
+  selected order. Both tables are empty for order `0`, as this layer has
+  no memory or transitions. Supplying `order`, `k` or `min_count` for a
+  table to which the argument does not apply raises
+  `hypergraphs_bad_input`.
 
 - k:
 
-  Integer vector, for `what = "paths"`: the path length or lengths in
-  states, each between `2` and the model's highest order plus one, e.g.
-  `k = 3` or `k = 2:4`. Default `2` (single transitions).
+  Integer vector specifying the path lengths, measured in states, when
+  `what = "paths"`. Each length must be between `2` and one more than
+  the highest order of the model, inclusive. For example, use `k = 3`
+  for paths of three states or `k = 2:4` for paths of two to four
+  states. The default, `2`, corresponds to single transitions.
 
 - min_count:
 
-  Integer, for `what = "transitions"` and `"pathways"`: drop transitions
-  observed fewer times. Default `1`.
+  Integer specifying the minimum number of observations required to
+  include a transition when `what = "transitions"` or `"pathways"`.
+  Defaults to `1`.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter. Default `NULL` returns every row.
+  Integer specifying the maximum number of rows to return after
+  filtering. The default, `NULL`, returns all rows.
 
 ## Value
 
-A data.frame. For `what = "orders"`, one row per candidate order:
-`order`, `log_likelihood`, `aic`, `bic`, `df`, `layer_df`, `p_value` and
-`optimal` (logical, `TRUE` for the selected order). `layer_df` counts
-the parameters of the order's own layer: one per path of `order`
-transitions the observed first-order network allows, less one per row of
-the layer's transition matrix (Scholtes 2017, Eq. 7 and its footnote: on
-a complete network this is the Markov chain count \\\|V\|^k (\|V\| -
-1)\\). `df` sums `layer_df` over orders 0 to `order` (Eq. 8). `p_value`
-is the likelihood-ratio test of the model of highest order `order`
-against the one of highest order `order - 1`, on `layer_df` degrees of
-freedom (Scholtes 2017, Eq. 6); it is `NA` at orders 0 and 1, where the
-models are not nested, and where the statistic or `layer_df` is not
-positive. With `criterion = "lrt"` the selected order is the highest
-whose `p_value` is below `lrt_alpha`, and 1 if there is none. For
-`what = "transitions"`, one row per transition: `path`, `count`,
-`probability`, `from`, `to`. For `what = "paths"`, one row per distinct
-path of each length in `k` (`top` applies within each length), grouped
-by length and most frequent first (ties alphabetical): `k`, `path`,
-`count`, `proportion` (share of all `k`-state paths, rounded to 4
-decimals). For `what = "pathways"`, one row per transition with the
-column `pathway`.
+A `data.frame` with columns depending on `what`:
 
-## References
+- `"orders"`:
 
-Scholtes, I. (2017). When is a network a network? Multi-order graphical
-model selection in pathways and temporal networks. *Proceedings of KDD
-2017*, 1037–1046.
-[doi:10.1145/3097983.3098145](https://doi.org/10.1145/3097983.3098145)
+  One row per candidate model order, with columns `order`,
+  `log_likelihood`, `aic`, `bic`, `df`, `layer_df`, `p_value` and
+  `optimal`. The logical column `optimal` is `TRUE` for the selected
+  order.
+
+- `"transitions"`:
+
+  One row per transition, with columns `path`, `count`, `probability`,
+  `from` and `to`.
+
+- `"paths"`:
+
+  One row per distinct observed path of each length specified by `k`,
+  with columns `k`, `path`, `count` and `proportion`. The proportion is
+  the fraction of all observed paths of length `k` accounted for by that
+  path, rounded to four decimal places. Rows are grouped by path length
+  and sorted by decreasing frequency, with ties resolved alphabetically.
+  The `top` argument applies separately to each path length.
+
+- `"pathways"`:
+
+  One row per transition, with a single column, `pathway`.
+
+In the model selection table, `layer_df` is the number of free
+parameters in the layer of the given order. It is calculated as the
+number of paths of `order` transitions allowed by the observed
+first-order network, minus the number of rows in the layer's transition
+matrix. For a complete network, this reduces to the number of free
+parameters in a Markov chain of order \\k\\, \\\|V\|^k (\|V\| - 1)\\.
+The column `df` gives the sum of `layer_df` over all layers from order 0
+to `order`.
+
+The column `p_value` contains the p-value of the likelihood-ratio test
+comparing the model of highest order `order` with the model of highest
+order `order - 1`, using `layer_df` degrees of freedom. It is `NA` at
+orders 0 and 1, where the models are not nested, or when the test
+statistic or `layer_df` is non-positive.
+
+When `criterion = "lrt"`, the selected order is the highest order with a
+`p_value` below `lrt_alpha`, or 1 if no such order exists.
 
 ## Examples
 

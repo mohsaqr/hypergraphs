@@ -1,8 +1,9 @@
-# Print the pairwise network of a hypergraph
+# Print a pairwise hypergraph network
 
-Prints the number of nodes and edges, the range of the weights and the
-strongest edges of a network returned by
-[`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
+Prints a summary of a network created by
+[`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md),
+including the number of nodes and edges, the range of edge weights, and
+the edges with the highest weights.
 
 ## Usage
 
@@ -15,12 +16,12 @@ print(x, n = 10L, ...)
 
 - x:
 
-  A `net_hg_pairwise` from
+  An object of class `net_hg_pairwise`, created by
   [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
 
 - n:
 
-  The number of strongest edges shown. Default `10`.
+  Number of highest-weight edges to display. Defaults to `10`.
 
 - ...:
 

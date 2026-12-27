@@ -1,19 +1,25 @@
 # Memory-network communities with the map equation
 
-Finds modules in a higher-order network by minimising the map equation
-for memory networks (Rosvall et al. 2014; Edler, Bohlin & Rosvall 2017).
-The state nodes of the HON (`"a -> b"` is physical node `b` reached from
-`a`) are clustered, but each module's codebook is written over
-**physical** nodes: state nodes of one physical node that land in the
-same module share a codeword. This is not first-order Infomap run on the
-state graph, and a physical node whose state nodes fall in different
-modules belongs to all of them, so modules of physical nodes can
-overlap.
+Identifies communities (modules) in a higher-order network by minimising
+the map equation for memory networks.
 
-The same search is run on the first-order network obtained by projecting
-the memory network's link flow onto physical nodes, so the result says
-whether memory compresses the flow better than a first-order
-description.
+The method assigns higher-order state nodes to modules while encoding
+flow in terms of physical nodes. For example, the state node `"a -> b"`
+represents the physical node `b` reached from `a`. State nodes
+representing the same physical node share a codeword if they belong to
+the same module.
+
+Unlike ordinary first-order Infomap applied to the state-node network,
+this approach distinguishes between state nodes and physical nodes when
+encoding flow. A physical node may belong to several modules if its
+state nodes are assigned to different modules. The resulting communities
+of physical nodes may therefore overlap.
+
+A community search is also performed on a first-order network
+constructed by projecting the memory network's link flow onto its
+physical nodes. Comparing the resulting codelengths indicates whether a
+memory-network description provides a more compact representation of
+flow than a first-order description.
 
 ## Usage
 
@@ -33,118 +39,152 @@ hg_communities(
 
 - x:
 
-  A `net_hon` from
+  A `net_hon` object returned by
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md).
 
 - partition:
 
-  `NULL` (default) to search, or a given state-node partition to
-  evaluate without searching: a named vector (names = state labels as in
-  `hg_get(hon, what = "nodes")`) or a data.frame with columns `node` and
-  `community`.
+  `NULL` (the default) to search for a partition, or an existing
+  partition of state nodes to evaluate without searching. Supply either
+  a named vector of community assignments, with state-node labels as
+  names (as returned by `hg_get(hon, what = "nodes")`), or a
+  `data.frame` with columns `node` and `community`.
 
 - trials:
 
-  Number of independent search trials (default 10). Ignored when
-  `partition` is given, except for the first-order search.
+  Number of independent community search trials. Defaults to `10`. If
+  `partition` is supplied, this argument applies only to the first-order
+  community search.
 
 - teleportation:
 
-  Teleportation probability \\\tau \in \[0, 1)\\ (default 0.15,
-  Infomap's default).
+  Numeric teleportation probability \\\tau \in \[0, 1)\\. Defaults to
+  `0.15`, the default used by Infomap.
 
 - seed:
 
-  One whole number, the seed for the random node orders (default 1). The
-  caller's random-number stream is restored on exit.
+  A single whole number used to seed the random ordering of nodes during
+  the search. Defaults to `1`. The caller's random-number stream is
+  restored on exit.
 
 - ...:
 
-  Must be empty: an argument that only the hypergraph method takes
-  raises `hypergraphs_bad_input`.
+  Must be empty. Supplying an argument specific to the hypergraph method
+  raises a `hypergraphs_bad_input` error.
 
 ## Value
 
-A `hypergraphs_memory_communities` object. Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-`what = "states"` (one row per state node), `"physical"` (one row per
-physical node x module), `"modules"`, `"trials"`, `"first_order"` and
-`"codelength"`; see
-[`hg_get.hypergraphs_memory_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_communities.md).
+A `hypergraphs_memory_communities` object. Its components can be
+extracted with
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+using the following values of `what`:
+
+- `"states"`:
+
+  State-node assignments, with one row per state node.
+
+- `"physical"`:
+
+  Physical-node assignments, with one row per physical node and module
+  combination.
+
+- `"modules"`:
+
+  Module-level results.
+
+- `"trials"`:
+
+  Results of the community search trials.
+
+- `"first_order"`:
+
+  Results for the projected first-order network.
+
+- `"codelength"`:
+
+  Codelength results.
+
+See
+[`hg_get.hypergraphs_memory_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.hypergraphs_memory_communities.md)
+for details.
 
 ## Details
 
-**Flow.** State node visit rates are the stationary distribution of the
-walk on the HON transition matrix \\P\_{\alpha\beta} =
-w\_{\alpha\beta}/w\_\alpha\\ (Edler et al. 2017, Eq. 8-9). With
-probability `teleportation` (\\\tau\\), and always from a state with no
-out-links, the walker restarts at the tail of a link drawn in proportion
-to its weight (teleportation to links; Lambiotte & Rosvall 2012).
-Teleportation is unrecorded: link flow is \\f\_{\alpha\beta} =
-\pi\_\alpha P\_{\alpha\beta}\\ renormalised to sum to one, and a state's
-flow is its link in-flow. This is Infomap's directed flow model; node
-flows and codelengths match the Python `infomap` package (2.15.1).
-`teleportation = 0` uses the plain stationary distribution and needs an
-irreducible chain.
+**Flow.** State-node visit rates are obtained from the stationary
+distribution of a random walk on the higher-order network, with
+transition probabilities \\P\_{\alpha\beta} =
+w\_{\alpha\beta}/w\_\alpha\\, where \\w\_{\alpha\beta}\\ is the weight
+of the directed link from state node \\\alpha\\ to state node \\\beta\\,
+and \\w\_\alpha\\ is the total outgoing link weight of state node
+\\\alpha\\.
 
-**Codelength** (Edler et al. 2017, Eq. 24-26). With module enter flow
-\\q^{in}\_m\\, exit flow \\q^{out}\_m\\, and physical flow inside a
-module \\\pi\_{i \cap m} = \sum\_{\beta_i \in m} \pi\_{\beta_i}\\,
-\$\$L(M) = q^{in} H(Q) + \sum_m p_m H(P_m),\$\$ where \\q^{in} = \sum_m
-q^{in}\_m\\, \\H(Q)\\ is the entropy of the enter rates \\q^{in}\_m /
-q^{in}\\, \\p_m = q^{out}\_m + \sum_i \pi\_{i \cap m}\\, and \\H(P_m)\\
-is the entropy of \\\\q^{out}\_m, \pi\_{i \cap m}\\\\ normalised by
-\\p_m\\. The one-module codelength is the entropy of the physical-node
-flow.
+With probability `teleportation` (\\\tau\\), or whenever the walker
+reaches a state node with no outgoing links, the walker restarts at the
+source of a link selected with probability proportional to its weight
+(teleportation to links).
 
-**Search** (Edler et al. 2017, Algorithms 2-5): every state node starts
-in its own module; in random sequential order each node moves to the
-neighbouring or new module that most decreases \\L\\; modules are then
-aggregated into nodes and the moves repeat, until \\L\\ stops decreasing
-(repeated node aggregation, the Louvain machinery). The result is
-fine-tuned by restarting the aggregation from single state nodes placed
-in their current modules. Coarse-tuning (Algorithm 6) is not
-implemented. `trials` independent runs are made from one seeded random
-stream and the shortest codelength is kept; `hg_get(x, what = "trials")`
-reports every run and its agreement (adjusted Rand index) with the kept
-one.
+Teleportation is unrecorded: only transitions along network links
+contribute to the encoded flow. The link flows \\f\_{\alpha\beta} =
+\pi\_\alpha P\_{\alpha\beta}\\ are normalised to sum to one, and each
+state node's flow is given by the sum of its incoming link flows.
 
-**First-order comparison.** The link flow of the memory network is
-summed over state nodes into a physical-node network, \\w\_{ij} =
-\sum\_{\alpha_i, \beta_j} f\_{\alpha\beta}\\, and searched with the same
-flow model and the same number of trials. Rosvall et al. (2014) compare
-memory and first-order maps of the same pathway data this way.
+This is the directed flow model used by Infomap. The resulting node
+flows and codelengths match those of the Python `infomap` package,
+version 2.15.1. Setting `teleportation = 0` uses the stationary
+distribution without teleportation and requires an irreducible Markov
+chain.
+
+**Codelength.** Let \\q^{in}\_m\\ and \\q^{out}\_m\\ denote the rates of
+flow entering and leaving module \\m\\, respectively. The flow
+associated with physical node \\i\\ within module \\m\\ is \\\pi\_{i
+\cap m} = \sum\_{\beta_i \in m} \pi\_{\beta_i}\\, obtained by summing
+the flows of its state nodes assigned to that module.
+
+The map equation gives the codelength of a partition \\M\\ as \$\$L(M) =
+q^{in} H(Q) + \sum_m p_m H(P_m),\$\$ where \\q^{in} = \sum_m q^{in}\_m\\
+is the total module entry rate and \\H(Q)\\ is the entropy of the
+normalised module entry rates \\q^{in}\_m / q^{in}\\.
+
+For each module, \\p_m = q^{out}\_m + \sum_i \pi\_{i \cap m}\\ is the
+rate of use of its codebook, and \\H(P_m)\\ is the entropy of the exit
+and physical-node flows \\\\q^{out}\_m, \pi\_{i \cap m}\\\\, normalised
+by \\p_m\\. The codelength of a partition containing a single module is
+the entropy of the physical-node flow distribution.
+
+**Search.** Initially, each state node is assigned to its own module.
+State nodes are then visited sequentially in random order and moved to
+the neighbouring module or a new module that yields the greatest
+decrease in codelength.
+
+Modules are subsequently aggregated into nodes, and the procedure is
+repeated until the codelength no longer decreases. This multilevel
+search uses the node aggregation strategy of the Louvain algorithm.
+
+The partition is fine-tuned by restarting the aggregation procedure from
+individual state nodes while retaining their current module assignments.
+Coarse-tuning is not implemented.
+
+The search is repeated for `trials` independent runs using a single
+seeded random-number stream. The partition with the shortest codelength
+is retained. The results of all trials, including their agreement with
+the retained partition as measured by the adjusted Rand index, can be
+obtained with `hg_get(x, what = "trials")`.
+
+**First-order comparison.** The memory network's link flows are
+aggregated by physical node to construct a weighted first-order network:
+\$\$w\_{ij} = \sum\_{\alpha_i, \beta_j} f\_{\alpha\beta}.\$\$ Here, the
+sum is over state nodes representing physical nodes \\i\\ and \\j\\,
+respectively. The resulting network is analysed using the same flow
+model and number of search trials as the memory network.
 
 ## Conditions
 
-`hypergraphs_bad_input` for a non-`net_hon` input, invalid arguments, or
-a partition that does not cover every state; `hypergraphs_not_ergodic`
-when `teleportation = 0` and the walk has no unique stationary flow.
+A `hypergraphs_bad_input` error is raised if `x` is not a `net_hon`
+object, an argument is invalid, or the supplied partition does not cover
+every state node.
 
-## References
-
-Rosvall, M., Esquivel, A. V., Lancichinetti, A., West, J. D., &
-Lambiotte, R. (2014). Memory in network flows and its effects on
-spreading dynamics and community detection. *Nature Communications*, 5,
-4630. [doi:10.1038/ncomms5630](https://doi.org/10.1038/ncomms5630)
-
-Edler, D., Bohlin, L., & Rosvall, M. (2017). Mapping higher-order
-network flows in memory and multilayer networks with Infomap.
-*Algorithms*, 10(4), 112.
-[doi:10.3390/a10040112](https://doi.org/10.3390/a10040112)
-
-Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
-networks reveal community structure. *Proceedings of the National
-Academy of Sciences*, 105(4), 1118-1123.
-[doi:10.1073/pnas.0706851105](https://doi.org/10.1073/pnas.0706851105)
-
-Lambiotte, R., & Rosvall, M. (2012). Ranking and clustering of nodes in
-networks with smart teleportation. *Physical Review E*, 85(5), 056107.
-[doi:10.1103/PhysRevE.85.056107](https://doi.org/10.1103/PhysRevE.85.056107)
-
-Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of
-Classification*, 2(1), 193-218.
-[doi:10.1007/BF01908075](https://doi.org/10.1007/BF01908075)
+A `hypergraphs_not_ergodic` error is raised if `teleportation = 0` and
+the random walk has no unique stationary flow.
 
 ## Examples
 

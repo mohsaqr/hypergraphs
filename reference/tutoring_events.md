@@ -1,17 +1,7 @@
-# Problem steps of learners with a tutor
+# Event log of learners working with an AI tutor
 
-The events of 13,309 problem steps that learners worked through with an
-AI tutor, one row per event. A step begins with the task, the learner
-attempts an answer, and the answer is correct or incorrect. After an
-incorrect answer the tutor responds with guidance, a question, an order,
-a refutation, a prompt to reflect or comfort, and the learner reattempts
-or gives up. A step ends `Completed` when an answer is correct, or
-`Stopped` when it ends without a correct answer. A trial is the part of
-a step between two answers: a new trial starts at the event after each
-`Incorrect`, so the tutor's response to an incorrect answer belongs to
-the reattempt it leads to. The events are real; each is renamed to a
-word of the same meaning, similar events are merged, and learner and
-skill identifiers are removed. Rebuilt by `data-raw/tutoring_events.R`.
+An event log of 13,309 problem steps worked through by learners with an
+AI tutor, with one row per event.
 
 ## Usage
 
@@ -50,6 +40,24 @@ A data frame with 84,356 rows and 5 columns:
 ## Source
 
 Renamed by `data-raw/tutoring_events.R`.
+
+## Details
+
+In each step, the learner is presented with a task and attempts to
+answer it. After an incorrect answer, the tutor provides guidance, asks
+a question, gives an instruction, refutes the answer, prompts
+reflection, or offers reassurance. The learner then attempts the task
+again or gives up. A step ends with `Completed` if the learner answers
+correctly, or `Stopped` otherwise.
+
+A trial is the portion of a step between successive answers. A new trial
+begins immediately after each `Incorrect` event, so the tutor's response
+to an incorrect answer belongs to the subsequent trial.
+
+The data contain observed events with simplified event names. Events are
+renamed using words with equivalent meanings, similar events are
+combined, and learner and skill identifiers are removed. The data are
+prepared by `data-raw/tutoring_events.R`.
 
 ## Examples
 

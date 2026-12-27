@@ -1,10 +1,11 @@
-# Per-context path dependence
+# Path dependence by context
 
-For every context of `order` states (the `order` most recent states),
-compares the observed next-state distribution with the first-order
-prediction from the most recent state alone: the Kullback-Leibler
-divergence and entropy drop say how much the longer history adds, and
-`flips` marks the contexts where it changes the most likely next state.
+Compares the observed next-state distribution for each context of
+`order` consecutive states with the first-order prediction based on the
+most recent state alone. The Kullback-Leibler divergence measures the
+difference between the two distributions, the reduction in entropy
+measures the additional information provided by the longer history, and
+`flips` indicates whether the most likely next state changes.
 
 ## Usage
 
@@ -27,70 +28,67 @@ memory(
 
 - data:
 
-  Sequences in any form described in
+  Sequences in any format described in
   [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md):
-  a long event table (with `action`), a wide data.frame, a list of
-  vectors, or a model object carrying its sequences.
+  a long event table (with `action` specified), a wide data frame, a
+  list of vectors, or a model object containing its sequences.
 
 - order:
 
-  Integer \>= 2. The number of states in the conditioning context: `2`
-  conditions on the last two states (contexts such as `"a -> b"`) and
-  compares that two-step memory with one-step, `3` on the last three.
-  Default `2`.
+  Integer of at least 2. Number of consecutive states on which to
+  condition. For example, `2` uses two-state contexts such as
+  `"a -> b"`, and `3` uses three-state contexts. In both cases, the
+  observed distribution is compared with the first-order prediction.
+  Defaults to `2`.
 
 - min_count:
 
-  Integer. Contexts observed fewer times are dropped. Default `5`.
+  Integer. Minimum number of observations required to retain a context.
+  Defaults to `5`.
 
 - base:
 
-  Logarithm base of the entropies and divergences. Default `2` (bits).
+  Logarithm base used to calculate entropies and divergences. Defaults
+  to `2`, expressing the results in bits.
 
 - action:
 
-  For a long event table, name the column of observed states. Leave the
-  column arguments `NULL` for wide tables, lists or models.
+  Name of the column containing the observed states in a long event
+  table. Leave the column arguments at `NULL` when supplying a wide data
+  frame, a list, or a model object.
 
 - actor:
 
-  Column name or names identifying an actor. With `NULL`, events are
-  pooled across actors.
+  Column name or names identifying actors. If `NULL`, the default,
+  events are pooled across actors.
 
 - time:
 
-  Column of timestamps, Unix times or positions. The default `NULL`
-  keeps row order.
+  Name of the column containing timestamps, Unix times, or positions. If
+  `NULL`, the default, the original row order is used.
 
 - session:
 
-  Column name or names that separate sessions within each actor. The
-  default `NULL` uses no session identifier.
+  Column name or names identifying sessions within each actor. If
+  `NULL`, the default, no session identifier is used.
 
 - time_threshold:
 
-  Start a sequence when a time gap exceeds this many seconds. The
-  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+  Maximum time gap, in seconds, between consecutive events in a
+  sequence. A longer gap starts a new sequence. Defaults to `900` (15
+  minutes). Set to `FALSE` to disable splitting by time gaps.
 
 - timezone:
 
-  Time zone for timestamps that lack one. The default is `"UTC"`.
+  Time zone to use for timestamps without time zone information.
+  Defaults to `"UTC"`.
 
 ## Value
 
-A `net_path_dependence` object. Read it with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-one row per context (`what = "contexts"`), sorted by divergence, largest
-first.
-
-## References
-
-Kullback, S., & Leibler, R. A. (1951). On information and sufficiency.
-*The Annals of Mathematical Statistics*, 22(1), 79–86.
-[doi:10.1214/aoms/1177729694](https://doi.org/10.1214/aoms/1177729694)
-
-Cover, T. M., & Thomas, J. A. (2006). *Elements of Information Theory*
-(2nd ed.). Wiley.
+A `net_path_dependence` object. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+with `what = "contexts"` to obtain a table with one row per context,
+sorted by decreasing divergence.
 
 ## See also
 

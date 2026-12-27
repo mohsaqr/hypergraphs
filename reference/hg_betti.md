@@ -1,8 +1,9 @@
 # Betti numbers of a simplicial complex
 
-The ranks of the homology groups with rational coefficients: \\\beta_0\\
-counts connected components, \\\beta_1\\ independent loops, \\\beta_2\\
-voids, and so on.
+Computes the Betti numbers of a simplicial complex as the ranks of its
+homology groups with rational coefficients. The zeroth Betti number
+\\\beta_0\\ counts connected components, the first \\\beta_1\\ counts
+independent loops, and the second \\\beta_2\\ counts independent voids.
 
 ## Usage
 
@@ -14,27 +15,27 @@ hg_betti(sc)
 
 - sc:
 
-  A `simplicial_complex` from
+  A `simplicial_complex` object returned by
   [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md).
 
 ## Value
 
-A named integer vector `c(b0 = , b1 = , ...)`.
+A named integer vector of Betti numbers, with elements named `b0`, `b1`,
+and so on.
 
 ## Details
 
-The coefficients are rational, not Z/2. The two agree on most complexes
-but not on one with torsion: on the six-vertex real projective plane
-(RP2) `hg_betti()` gives `(1, 0, 0)`, while
+Unlike
 [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md),
-which reduces over Z/2 as the persistence literature does, ends its
-Betti curve at `(1, 1, 1)`. Use
+this function uses rational rather than Z/2 coefficients. The resulting
+Betti numbers agree for most complexes but differ in the presence of
+torsion. For example, for the six-vertex triangulation of the real
+projective plane (RP2), `hg_betti()` returns `(1, 0, 0)`, whereas the
+final Betti numbers obtained from
 [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
-when Z/2 Betti numbers are meant.
-
-## References
-
-Hatcher, A. (2002). *Algebraic Topology*. Cambridge University Press.
+are `(1, 1, 1)`. Use
+[`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md)
+to obtain Betti numbers over Z/2.
 
 ## See also
 

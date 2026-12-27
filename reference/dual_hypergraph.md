@@ -1,14 +1,7 @@
 # Dual of a hypergraph
 
-Returns the dual hypergraph: every hyperedge becomes a vertex and every
-vertex becomes a hyperedge, with the transposed weighted incidence. For
-a bag-construction
-[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
-the dual is identical to rebuilding with the opposite `nodes`
-orientation (tested), so document-level and word-level analyses can
-share one constructed object. Duals of windowed and kNN hypergraphs are
-returned as plain `net_hg` objects (their corpus bookkeeping does not
-transpose meaningfully).
+Returns the dual of a hypergraph by interchanging vertices and
+hyperedges and transposing the weighted incidence matrix.
 
 ## Usage
 
@@ -20,26 +13,39 @@ dual_hypergraph(hg)
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+  A hypergraph created by
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
+  or
   [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md),
-  or any hypergraphs `net_hg`.
+  or any `net_hg` object.
 
 ## Value
 
-A hypergraph whose incidence is exactly the transpose of `hg`'s, sparse
-when `hg` is sparse, with every row and column kept: an isolated vertex
-of `hg` becomes an empty hyperedge of the dual and an empty hyperedge an
-isolated vertex, so the dual of the dual is `hg`'s incidence again. A
-`text_hypergraph` with flipped `nodes` for bag constructions (dense or
-sparse), otherwise a `net_hg`. Hyperedge metadata (`edge_data`, window
-counts) describes hyperedges that become vertices, so it is not carried
-over. Accepted by all `hg_*` verbs.
+A hypergraph with the transposed incidence matrix of `hg`. Sparsity and
+all rows and columns are preserved. Isolated vertices become empty
+hyperedges, and empty hyperedges become isolated vertices. Consequently,
+taking the dual twice recovers the original incidence matrix.
 
-## References
+For bag-based text hypergraphs (dense or sparse), the result is a
+`text_hypergraph` with the opposite `nodes` setting. Otherwise, the
+result is a `net_hg` object.
 
-Berge, C. (1989). *Hypergraphs: Combinatorics of Finite Sets*.
-North-Holland Mathematical Library 45. North-Holland.
+Hyperedge metadata (`edge_data` and window counts) is not retained
+because it describes hyperedges that become vertices in the dual. The
+result can be used with all `hg_*` functions.
+
+## Details
+
+For a bag-based
+[`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+taking the dual is identical to constructing the hypergraph with the
+opposite `nodes` setting. This identity is verified by tests and allows
+document-level and word-level analyses to use the same constructed
+hypergraph.
+
+Duals of window-based and k-nearest neighbour hypergraphs are returned
+as plain `net_hg` objects because their corpus bookkeeping does not have
+a meaningful interpretation in the dual.
 
 ## Examples
 

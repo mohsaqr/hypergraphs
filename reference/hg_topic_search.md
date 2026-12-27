@@ -1,18 +1,12 @@
-# Choose the number of topics by coherence and exclusivity
+# Compare topic models by coherence and exclusivity
 
-Fits
+Fits a topic model with
 [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
-for every number of topics in `k` and scores each model by the mean
-semantic coherence (UMass; Mimno et al. 2011) and the mean exclusivity
-(FREX; Bischof & Airoldi 2012) of its topics, computed by
+for each number of topics in `k`. Models are evaluated by their mean
+semantic coherence (UMass) and mean exclusivity (FREX), computed by
 [`hg_topic_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_quality.md)
-on the `n` most probable words. This is the diagnostic of
-`stm::searchK()` (Roberts, Stewart & Tingley 2019). Adding topics
-usually makes them more exclusive and less coherent, so no single number
-is best; Roberts et al. (2014) choose among the models on the frontier
-of the two, those that no other model beats on both. A model is on the
-`frontier` when no other number of topics has both a higher mean
-coherence and a higher mean exclusivity.
+using the `n` most probable words in each topic. This is the same
+diagnostic used by `stm::searchK()`.
 
 ## Usage
 
@@ -38,49 +32,55 @@ plot(x, ...)
 
 - hg:
 
-  A `net_hg` or `text_hypergraph`.
+  A `net_hg` or `text_hypergraph` object.
 
 - k:
 
-  Numbers of topics to compare, at least two whole numbers.
+  Numeric vector of at least two whole numbers specifying the numbers of
+  topics to compare.
 
 - nstart:
 
-  Number of random starts for each number of topics (default `1`).
+  Number of random starts for each number of topics. Defaults to `1`.
 
 - n:
 
-  Top words per topic scored (default `10`).
+  Number of most probable words per topic used to compute coherence and
+  exclusivity. Defaults to `10`.
 
 - frexw:
 
-  Weight on exclusivity in FREX, in (0, 1) (default `0.7`).
+  Weight assigned to exclusivity in the FREX measure. Must be strictly
+  between 0 and 1. Defaults to `0.7`.
 
 - max_iter:
 
-  Maximum multiplicative updates per start (default `1000`).
+  Maximum number of multiplicative updates per start (default `1000`).
 
 - tol:
 
-  Relative change of the divergence between two checks, ten updates
-  apart, below which a start has converged (default `1e-5`); `0` runs
-  every start for `max_iter` updates.
+  Relative convergence tolerance for the divergence (default `1e-5`).
+  Convergence is reached when the relative change in divergence between
+  successive checks, performed every ten updates, falls below this
+  value. Set to `0` to run every start for `max_iter` updates.
 
 - seed:
 
-  Seed of the first start; start `r` uses `seed + r - 1`. The caller's
-  random-number stream is restored on exit. Default `1`.
+  Random seed for the first start (default `1`). Start `r` uses
+  `seed + r - 1`. The caller's random-number stream is restored on exit.
 
 - parallel:
 
-  Fit the numbers of topics with
-  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html)
-  (not on Windows); every fit seeds itself, so the result equals the
-  serial one. Default `FALSE`.
+  Logical indicating whether to fit models for different numbers of
+  topics in parallel using
+  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html).
+  Parallel execution is not supported on Windows. Each fit sets its own
+  random seed, ensuring identical results in serial and parallel
+  execution. Defaults to `FALSE`.
 
 - n_cores:
 
-  Cores when `parallel = TRUE` (default `2`).
+  Number of cores to use when `parallel = TRUE`. Defaults to `2`.
 
 - x:
 
@@ -92,38 +92,54 @@ plot(x, ...)
 
 ## Value
 
-A base `data.frame` of class `hypergraphs_topic_search`, one row per
-number of topics: `k`, `coherence` and `exclusivity` (means over the
-topics), `divergence` (of the kept start), `agreement` (mean agreement
-of the topics across the starts; `NA` with `nstart = 1`), `converged`
-and `frontier`. [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
-plots exclusivity against coherence, one labelled point per number of
-topics, the frontier joined by a line and plotted as filled points.
-Conditions are those of
-[`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md);
-when the kept start of some `k` does not converge, one
-`hypergraphs_no_converge` warning names those `k`, with or without
-`parallel`.
+A base `data.frame` of class `hypergraphs_topic_search` with one row per
+number of topics and the following columns:
 
-## References
+- `k`:
 
-Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-for structural topic models. *Journal of Statistical Software*, 91(2),
-1-40. [doi:10.18637/jss.v091.i02](https://doi.org/10.18637/jss.v091.i02)
+  Number of topics.
 
-Roberts, M. E., Stewart, B. M., Tingley, D., Lucas, C., Leder-Luis, J.,
-Gadarian, S. K., Albertson, B., & Rand, D. G. (2014). Structural topic
-models for open-ended survey responses. *American Journal of Political
-Science*, 58(4), 1064-1082.
-[doi:10.1111/ajps.12103](https://doi.org/10.1111/ajps.12103)
+- `coherence`:
 
-Mimno, D., Wallach, H. M., Talley, E., Leenders, M., & McCallum, A.
-(2011). Optimizing semantic coherence in topic models. *Proceedings of
-EMNLP 2011*, 262-272.
+  Mean semantic coherence across topics.
 
-Bischof, J. M., & Airoldi, E. M. (2012). Summarizing topical content
-with word frequency and exclusivity. *Proceedings of ICML 2012*,
-201-208.
+- `exclusivity`:
+
+  Mean exclusivity across topics.
+
+- `divergence`:
+
+  Divergence of the retained fit.
+
+- `agreement`:
+
+  Mean topic agreement across random starts. `NA` if `nstart = 1`.
+
+- `converged`:
+
+  Whether the retained fit converged.
+
+- `frontier`:
+
+  Whether the model lies on the coherence-exclusivity frontier.
+
+The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
+plots exclusivity against coherence, with one labelled point per number
+of topics. Points on the frontier are filled and connected by a line.
+
+The function signals the same conditions as
+[`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md).
+If any retained fits fail to converge, a single
+`hypergraphs_no_converge` warning identifies the affected values of `k`,
+regardless of whether parallel execution is used.
+
+## Details
+
+Increasing the number of topics generally improves exclusivity at the
+expense of coherence, so there is no single optimal number of topics. To
+help choose among candidate models, the function identifies those on the
+frontier of the two measures. A model is on the frontier if no other
+model has both a higher mean coherence and a higher mean exclusivity.
 
 ## See also
 

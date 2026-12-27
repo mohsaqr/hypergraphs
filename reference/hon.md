@@ -1,9 +1,10 @@
-# Higher-order network (HON) from sequences
+# Construct a higher-order network (HON) from sequences
 
-Builds a higher-order network: a state is split into memory nodes
-(`"a -> b"`: state `b` reached from `a`) wherever the next-state
-distribution depends on where the sequence came from, as decided by the
-BuildHON / BuildHON+ rule extraction.
+Constructs a higher-order network in which states are represented by
+memory nodes when the distribution of the next state depends on the
+preceding states. For example, `"a -> b"` represents state `b` reached
+from state `a`. Higher-order dependencies are identified using the
+BuildHON or BuildHON+ rule extraction algorithm.
 
 ## Usage
 
@@ -13,7 +14,7 @@ hon(
   max_order = 5L,
   min_freq = 1L,
   collapse_repeats = FALSE,
-  method = "hon+",
+  method = "hon",
   action = NULL,
   actor = NULL,
   time = NULL,
@@ -28,70 +29,81 @@ hon(
 
 - data:
 
-  Sequences in any form described in
+  Sequences in any format described in
   [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md):
-  a long event table (with `action`), a wide data.frame, a list of
-  vectors, or a model object carrying its sequences.
+  a long event table (with `action` specified), a wide data frame, a
+  list of vectors, or a model object containing its sequences.
 
 - max_order:
 
-  Integer. Highest order considered. Default `5`.
+  Integer. Maximum order considered. Defaults to `5`.
 
 - min_freq:
 
-  Integer. Transitions observed fewer times are treated as zero. Default
-  `1`.
+  Integer. Minimum transition frequency. Transitions observed fewer than
+  this many times are treated as having zero frequency. Defaults to `1`.
 
 - collapse_repeats:
 
-  Logical. Collapse adjacent repeated states before extraction. Default
-  `FALSE`.
+  Logical. Whether to collapse consecutive occurrences of the same state
+  before extracting rules. Defaults to `FALSE`.
 
 - method:
 
-  `"hon+"` (default, parameter-free BuildHON+) or `"hon"` (the original
-  eager BuildHON).
+  Rule extraction algorithm: `"hon"` (default) for BuildHON or `"hon+"`
+  for the lazy rule extraction used by BuildHON+. The two methods
+  generally retain the same rules. When their results differ, `"hon+"`
+  may omit rules retained by `"hon"`, and its results may depend on the
+  order of the input sequences.
+  [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
+  and
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
+  use the `"hon"` rules.
 
 - action:
 
-  For a long event table, name the column of observed states. Leave the
-  column arguments `NULL` for wide tables, lists or models.
+  Name of the column containing the observed states in a long event
+  table. Leave the column arguments at `NULL` when supplying a wide data
+  frame, a list, or a model object.
 
 - actor:
 
-  Column name or names identifying an actor. With `NULL`, events are
-  pooled across actors.
+  Column name or names identifying actors. If `NULL`, the default,
+  events are pooled across actors.
 
 - time:
 
-  Column of timestamps, Unix times or positions. The default `NULL`
-  keeps row order.
+  Name of the column containing timestamps, Unix times, or positions. If
+  `NULL`, the default, the original row order is used.
 
 - session:
 
-  Column name or names that separate sessions within each actor. The
-  default `NULL` uses no session identifier.
+  Column name or names identifying sessions within each actor. If
+  `NULL`, the default, no session identifier is used.
 
 - time_threshold:
 
-  Start a sequence when a time gap exceeds this many seconds. The
-  default is `900` (15 minutes). Use `FALSE` to disable gap splitting.
+  Maximum time gap, in seconds, between consecutive events in a
+  sequence. A longer gap starts a new sequence. Defaults to `900` (15
+  minutes). Set to `FALSE` to disable splitting by time gaps.
 
 - timezone:
 
-  Time zone for timestamps that lack one. The default is `"UTC"`.
+  Time zone to use for timestamps without time zone information.
+  Defaults to `"UTC"`.
 
 - group:
 
-  `NULL` (default) for one network, or the grouping of the sequences for
-  a group model: the name of a column of `data` (long or wide format),
-  or a vector with one label per row of a data frame (per sequence of a
-  wide frame, per event of a long table) or per element of a list. When
-  `actor`, `session` or `time` defines sequences, all events in a
-  sequence must have the same group. Give each separate session its own
-  identifier to prevent transitions across session boundaries. A
-  `netobject_group` is already grouped. A group model holds one network
-  per group and the data of each group; it is the input of
+  Group membership of the sequences. Use `NULL` (default) to construct a
+  single network. To construct a group model, specify a column name in
+  `data` or a vector of group labels with one label per row of a data
+  frame (sequence in wide format or event in long format), or per
+  element of a list. When sequences are defined by `actor`, `session`,
+  or `time`, all events within a sequence must belong to the same group.
+  Assign a distinct identifier to each separate session to prevent
+  transitions across session boundaries. A `netobject_group` object is
+  already grouped. A group model contains a separate network and its
+  associated data for each group. It is the input of
   [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
   and can be passed to
   [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
@@ -100,24 +112,11 @@ hon(
 
 ## Value
 
-A `net_hon` object (also a `cograph_network`, so it plots directly).
-Read its tables with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md):
-the rules (`what = "rules"`, the default), the memory nodes (`"nodes"`)
-and the higher-order pathways (`"pathways"`).
-
-## References
-
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. *Science Advances*, 2(5),
-e1600028.
-[doi:10.1126/sciadv.1600028](https://doi.org/10.1126/sciadv.1600028)
-
-Saebi, M., Xu, J., Kaplan, L. M., Ribeiro, B., & Chawla, N. V. (2020).
-Efficient modeling of higher-order dependencies in networks: from
-algorithm to application for anomaly detection. *EPJ Data Science*, 9,
-15.
-[doi:10.1140/epjds/s13688-020-00233-y](https://doi.org/10.1140/epjds/s13688-020-00233-y)
+A `net_hon` object, which also inherits from `cograph_network` and can
+be plotted directly. Use
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+to extract the rules (`what = "rules"`, the default), memory nodes
+(`what = "nodes"`), or higher-order pathways (`what = "pathways"`).
 
 ## See also
 

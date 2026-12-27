@@ -1,6 +1,6 @@
-# Tidy tables of a memory-network community result
+# Extract tables from a memory-network community result
 
-Tidy tables of a memory-network community result
+Extract tables from a memory-network community result
 
 ## Usage
 
@@ -23,62 +23,68 @@ hg_get(
 
 - what:
 
-  Which table:
+  Character string specifying the table to return:
 
   `"states"` (default)
 
-  :   one row per memory node: `node` (the memory node, `"a -> b"`),
-      `state` (the physical state it belongs to, `b`), `community`,
-      `flow`.
+  :   One row per memory node, with columns `node` (the memory node,
+      e.g. `"a -> b"`), `state` (its physical state, e.g. `b`),
+      `community`, and `flow`.
 
   `"physical"`
 
-  :   one row per state x community it appears in: `state`, `community`,
-      `flow` (\\\pi\_{i \cap m}\\), `share` (of that state's flow),
-      `n_communities` (\> 1 marks an overlapping state).
+  :   One row per physical state and community combination, with columns
+      `state`, `community`, `flow` (\\\pi\_{i \cap m}\\), `share` (the
+      proportion of the state's flow assigned to the community), and
+      `n_communities` (values greater than 1 indicate overlapping
+      states).
 
   `"modules"`
 
-  :   one row per community: `community`, `n_nodes` (memory nodes),
-      `n_states`, `flow`, `exit_flow`, `enter_flow`.
+  :   One row per community, with columns `community`, `n_nodes` (number
+      of memory nodes), `n_states`, `flow`, `exit_flow`, and
+      `enter_flow`.
 
   `"trials"`
 
-  :   one row per search run: `run`, `codelength`, `n_communities`,
-      `ari_to_best` (adjusted Rand index with the kept partition),
-      `best`.
+  :   One row per search run, with columns `run`, `codelength`,
+      `n_communities`, `ari_to_best` (the adjusted Rand index relative
+      to the retained partition), and `best`.
 
   `"first_order"`
 
-  :   one row per state: `state`, its `community` in the best
-      first-order partition, and its first-order `flow`.
+  :   One row per physical state, with columns `state`, `community` (its
+      community in the best first-order partition), and `flow` (its
+      first-order flow).
 
   `"codelength"`
 
-  :   one row per model (`memory`, `first_order`): `codelength`,
-      `index_codelength`, `module_codelength`, `one_level_codelength`,
-      `savings_bits`, `savings_pct` (0 when the one-module codelength is
-      0, as for a single state: there is nothing to save),
-      `n_communities`.
+  :   One row per model (`memory` and `first_order`), with columns
+      `codelength`, `index_codelength`, `module_codelength`,
+      `one_level_codelength`, `savings_bits`, `savings_pct`, and
+      `n_communities`. When the one-module codelength is zero, as for a
+      single state, `savings_pct` is set to zero because no reduction is
+      possible.
 
 - ...:
 
-  Must be empty: an argument this method does not take raises
-  `hypergraphs_bad_input`.
+  Must be empty. Unsupported arguments raise a `hypergraphs_bad_input`
+  condition.
 
 - community:
 
-  Integer vector or `NULL`: keep only these communities (tables
-  `"states"`, `"physical"`, `"modules"`).
+  Integer vector of community identifiers to retain, or `NULL` to retain
+  all communities. Applies to `"states"`, `"physical"`, and `"modules"`.
 
 - overlapping:
 
-  Logical: for `what = "physical"`, keep only states that appear in more
-  than one community. Default `FALSE`.
+  Logical. If `TRUE`, retain only physical states that belong to more
+  than one community. Applies only when `what = "physical"`. Defaults to
+  `FALSE`.
 
 ## Value
 
-A base data.frame as described under `what`.
+A base R data frame with the columns described under `what`.
 
 ## Examples
 

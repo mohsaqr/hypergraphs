@@ -1,13 +1,12 @@
 # Transductive label spreading on a hypergraph
 
-Semi-supervised classification of hypergraph nodes by the regularization
-framework of Zhou et al. (2007): given labels for a subset of nodes, the
-scores `F = (1 - xi) * (I - xi * S)^{-1} Y` spread the labels over the
-hypergraph, where `S = I - L` is the normalized similarity operator of
-the chosen Laplacian and `Y` is the label indicator matrix. Each node is
-assigned the class with the highest score. With documents as hyperedges
-over words, or words as hyperedges over documents, it classifies
-unlabeled nodes from a few labeled ones.
+Performs semi-supervised classification of hypergraph nodes by
+propagating known class labels through the hypergraph. Given labels for
+a subset of nodes, the regularized label-spreading method computes the
+class scores `F = (1 - xi) * (I - xi * S)^{-1} Y`, where `S = I - L` is
+the normalised similarity operator derived from the chosen Laplacian and
+`Y` is the label indicator matrix. Each node is assigned the class with
+the highest score.
 
 ## Usage
 
@@ -28,88 +27,109 @@ hg_classify(
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  (or any hypergraphs `net_hg`).
+  A hypergraph created with
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+  or any `net_hg` object from the hypergraphs package.
 
 - labels:
 
-  The known labels: a named character vector (names are node identifiers
-  – documents under `nodes = "doc"` – values their class labels), a tidy
-  data.frame with a `node` column and a `label`, `cluster` or
-  `predicted` column, or the name of a column of the hypergraph's
-  document table, which a
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  fills with the input's other columns (`labels = "period"`).
+  Known class labels, specified in one of the following forms:
+
+  - A named character vector whose names are node identifiers (document
+    identifiers when `nodes = "doc"`) and whose values are class labels.
+
+  - A tidy `data.frame` with a `node` column and a `label`, `cluster` or
+    `predicted` column containing class labels.
+
+  - The name of a column in the hypergraph's document table.
+    [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
+    populates this table with additional columns from the input,
+    allowing labels to be specified, for example, as
+    `labels = "period"`.
 
 - xi:
 
-  Numeric in `(0, 1)`. Spreading coefficient (default `0.99`); larger
-  values weight the hypergraph structure more relative to the initial
-  labels.
+  Numeric value in `(0, 1)` specifying the label-spreading coefficient.
+  Defaults to `0.99`. Larger values give greater weight to the
+  hypergraph structure relative to the initial labels.
 
 - type:
 
-  Character. `"zhou"` (default) for the Zhou et al. (2007) normalized
-  Laplacian on the binary incidence pattern, or `"random_walk"` for the
-  Hayashi et al. (2020) EDVW random-walk Laplacian on the weighted
-  incidence.
+  Character string specifying the Laplacian formulation. Either `"zhou"`
+  (default) for the normalized Laplacian based on binary incidence, or
+  `"random_walk"` for the random-walk Laplacian based on edge-dependent
+  vertex weights.
 
 - normalization:
 
-  Decision rule for turning spread scores into predictions: `"none"`
-  (default, the raw Zhou 2007 argmax) or `"class_mass"` (class-mass
-  normalization, Zhu et al. 2003). Use `"class_mass"` when the labeled
-  seeds are class-imbalanced – the raw rule can collapse every
-  prediction onto the majority class.
+  Decision rule used to assign class labels from the propagated scores:
+
+  - `"none"` (the default): assign each node the class with the highest
+    unadjusted score.
+
+  - `"class_mass"`: divide the scores for each class by their total
+    across all nodes before assigning the class with the highest
+    adjusted score.
+
+  The `"class_mass"` method assumes equal class priors and computes
+  class score totals over all nodes, rather than weighting classes by
+  their prior probabilities and computing totals over unlabeled nodes
+  only. This option is useful when the known labels are unevenly
+  distributed across classes, as the unadjusted decision rule may
+  otherwise assign every node to the majority class.
 
 - edge_weights:
 
-  A single positive number (recycled) or a numeric vector of positive
-  hyperedge weights (length `hg$n_hyperedges`), or `NULL` for the
-  default. Hypergraphs built by
-  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
-  default to their window counts (for both types). Otherwise the default
-  is type-specific: unit weights for `"zhou"`; for `"random_walk"` the
-  Hayashi et al. heuristic - the population standard deviation of each
-  hyperedge's (non-zero) vertex weights plus one - which reduces to unit
-  weights on a binary incidence.
+  A positive number (recycled across hyperedges), a numeric vector of
+  positive hyperedge weights of length `hg$n_hyperedges`, or `NULL`
+  (default). For hypergraphs constructed with
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
+  the window counts are used by default for both formulations.
+  Otherwise, the default depends on `type`: for `"zhou"`, all weights
+  are one; for `"random_walk"`, each weight is one plus the population
+  standard deviation of the nonzero vertex weights within the
+  corresponding hyperedge. For binary incidence, this also gives unit
+  weights.
 
 - holdout:
 
-  `NULL` (default) uses every given label and returns the predictions. A
-  share in `(0, 1)` hides that share of the labels, drawn within each
-  class, predicts them from the rest, and returns an
+  Proportion of known labels to withhold for evaluation. If `NULL` (the
+  default), all supplied labels are used and the predictions are
+  returned. A numeric value in `(0, 1)` withholds that proportion of
+  labels within each class and predicts them using the remaining labels.
+  The result is an
   [hg_classification](https://pak.dynasite.org/hypergraphs/reference/hg_get.hg_classification.md)
-  that prints the held-out accuracy and balanced accuracy.
+  object whose printed output includes held-out accuracy and balanced
+  accuracy.
 
 - seed:
 
-  Seed of the held-out draw (default `1`); the caller's random-number
-  stream is restored.
+  Random seed for selecting held-out labels. Defaults to `1`. The
+  caller's random-number stream is restored after sampling.
 
 ## Value
 
-A base `data.frame`, one row per node, with columns `node`, `label` (the
-given label or `NA`), `predicted`, `score`, and `margin`. With
-`holdout`, an `hg_classification`: the same table with `label` holding
-the true label, `split` (`"train"` or `"test"`) and `correct` for the
-held-out documents; read its evaluation with
+A base `data.frame` with one row per node and columns `node`, `label`
+(the given class label, or `NA` if unknown), `predicted`, `score` and
+`margin`.
+
+If `holdout` is supplied, an `hg_classification` object containing the
+same table, with the true labels in `label` and additional columns
+`split` (`"train"` or `"test"`) and `correct`, indicating whether the
+predictions for held-out documents are correct. Evaluation results can
+be retrieved with
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-(`what = "accuracy"`, `"classes"`, `"confusion"`).
+using `what = "accuracy"`, `"classes"` or `"confusion"`.
 
 ## Details
 
-The result is one row per node with its given and predicted label.
+In a text hypergraph, documents can be represented as hyperedges
+connecting words, or words as hyperedges connecting documents. In either
+representation, label spreading can classify unlabeled nodes using
+labels supplied for a small subset of nodes.
 
-## References
-
-Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
-Clustering, classification, and embedding. *NeurIPS 19*.
-[doi:10.7551/mitpress/7503.003.0205](https://doi.org/10.7551/mitpress/7503.003.0205)
-
-Zhu, X., Ghahramani, Z., & Lafferty, J. (2003). Semi-supervised learning
-using Gaussian fields and harmonic functions. *ICML 20*.
+The result contains one row per node, with its given and predicted class
+labels.
 
 ## Examples
 

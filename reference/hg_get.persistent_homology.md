@@ -1,6 +1,6 @@
-# Tables of a persistent homology result
+# Extract tables from a persistent homology result
 
-Tables of a persistent homology result
+Extract tables from a persistent homology result
 
 ## Usage
 
@@ -20,38 +20,51 @@ hg_get(
 
 - x:
 
-  A `persistent_homology` object from
+  A `persistent_homology` object returned by
   [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md).
 
 - what:
 
-  `"persistence"` (default) for the persistence diagram, or `"betti"`
-  for the Betti curves across the filtration.
+  The table to extract: `"persistence"` (the default) for the
+  persistence diagram, or `"betti"` for the Betti curves across the
+  filtration.
 
 - ...:
 
-  Not used; an unknown argument is refused with `hypergraphs_bad_input`.
+  Unused. Unknown arguments raise `hypergraphs_bad_input`.
 
 - dimension:
 
-  Integer or `NULL`. Keep only this homological dimension.
+  Integer specifying the homological dimension to retain, or `NULL` to
+  retain all dimensions.
 
 - sort_by:
 
-  `NULL` (construction order, default) or `"persistence"` -
-  longest-lived features first. Only for `what = "persistence"`.
+  The order of features in the persistence diagram. The default, `NULL`,
+  preserves the construction order. Use `"persistence"` to place the
+  longest-lived features first. Only applicable when
+  `what = "persistence"`.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows, applied after any
-  filter and after `sort_by`, so `sort_by` and `top` compose. Default
-  `NULL` returns every row.
+  Integer specifying the maximum number of rows to return. Applied after
+  filtering and sorting, so it can be combined with `sort_by` to select
+  the longest-lived features. The default, `NULL`, returns all remaining
+  rows.
 
 ## Value
 
-A data.frame. For `what = "persistence"`, one row per feature:
-`dimension`, `birth`, `death`, `persistence`. For `what = "betti"`, one
-row per (threshold, dimension): `threshold`, `dimension`, `betti`.
+A data frame whose structure depends on `what`:
+
+- `"persistence"`:
+
+  One row per feature, with columns `dimension`, `birth`, `death`, and
+  `persistence`.
+
+- `"betti"`:
+
+  One row per filtration threshold and homological dimension, with
+  columns `threshold`, `dimension`, and `betti`.
 
 ## Examples
 

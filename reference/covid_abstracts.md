@@ -1,9 +1,9 @@
 # COVID-19 education research abstracts
 
-A deterministic stratified sample of 165 abstracts (up to 40 per year,
-2020–2024) from a Scopus export of COVID-19 education research, the same
-source corpus used by the `sbert` package's topic-modeling articles.
-Rebuilt by `data-raw/covid_abstracts.R`.
+A deterministic stratified sample of 165 research abstracts on COVID-19
+and education, drawn from a Scopus export covering 2020–2024. The sample
+contains up to 40 abstracts per publication year and is drawn from the
+same corpus used in the topic-modeling articles of the `sbert` package.
 
 ## Usage
 
@@ -34,6 +34,10 @@ A data frame with 165 rows and 4 columns:
 ## Source
 
 Scopus export of COVID-19 education research, 2020–2024.
+
+## Details
+
+The dataset can be rebuilt using `data-raw/covid_abstracts.R`.
 
 ## Examples
 

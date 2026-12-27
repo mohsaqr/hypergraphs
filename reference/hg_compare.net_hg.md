@@ -1,11 +1,11 @@
 # Compare node centralities between two groups of hyperedges
 
-Tests whether the nodes of a hypergraph hold a different position in two
-groups of its hyperedges, such as the messages of high and low
-performers. The hyperedges of each group form a hypergraph of their own;
-a centrality is computed for every node in each, and the statistic is
-the difference, first group minus second. Its null distribution comes
-from permuting the group labels, and its interval from a bootstrap.
+Tests whether the centrality of each node differs between two groups of
+hyperedges, such as messages from high and low performers. The
+hyperedges in each group form a separate hypergraph in which node
+centralities are computed. The test statistic is the difference in
+centrality between the first and second groups. Permutation tests
+provide p-values, and bootstrapping provides confidence intervals.
 
 ## Usage
 
@@ -32,153 +32,163 @@ hg_compare(
 
 - x:
 
-  A hypergraph (`net_hg`) whose hyperedges carry the attributes named by
-  `group`, `cluster` and `unit`, such as a
+  A hypergraph (`net_hg`) with the hyperedge attributes specified by
+  `group`, `cluster` and `unit`. Such attributes can be supplied to
   [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-  of a membership table whose further columns are constant within each
-  hyperedge (see
+  through additional columns of a membership table, provided that their
+  values are constant within each hyperedge. They can be retrieved using
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  with `what = "edge_data"`).
+  with `what = "edge_data"`.
 
 - group:
 
-  The hyperedge attribute that defines the groups.
+  Character string specifying the hyperedge attribute that defines the
+  groups.
 
 - groups:
 
-  The two groups to compare, as a character vector of length 2; the
-  first is the one the differences start from. May be omitted when
-  `group` takes exactly two values.
+  Character vector of length two specifying the groups to compare.
+  Differences are calculated as the first group minus the second. May be
+  omitted if `group` has exactly two distinct values.
 
 - cluster:
 
-  `NULL` (default) or the hyperedge attribute of the independent
-  clusters, such as a student.
+  Character string specifying the hyperedge attribute that identifies
+  independent clusters, such as students. The default, `NULL`, specifies
+  no clustering.
 
 - unit:
 
-  `NULL` (default; each hyperedge) or the hyperedge attribute of the
-  unit that carries one group label, such as a prompt holding several
-  messages. The group must be constant within each unit, and each unit
-  must lie in one cluster.
+  Character string specifying the hyperedge attribute that identifies
+  units sharing a group label, such as prompts containing several
+  messages. If `NULL` (the default), each hyperedge is treated as a
+  separate unit. Group labels must be constant within each unit, and
+  each unit must belong to a single cluster.
 
 - type:
 
-  Measures to compare: any of `"degree"`, `"clique"` and `"pagerank"`.
-  Default all three.
+  Character vector specifying the centrality measures to compare. Any
+  combination of `"degree"`, `"clique"` and `"pagerank"`. Defaults to
+  all three measures.
 
 - n_perm, n_boot:
 
-  Integers \>= 2. Label permutations and bootstrap draws. Default `1000`
-  each.
+  Number of label permutations and bootstrap samples, respectively. Both
+  must be integers greater than or equal to two. Default to `1000` each.
 
 - level:
 
-  Confidence level of the bootstrap intervals. Default `0.95`.
+  Confidence level for the bootstrap intervals. Defaults to `0.95`.
 
 - alpha:
 
-  Significance level for the `significant` flag on the adjusted
-  p-values. Default `0.05`.
+  Significance level applied to the adjusted p-values to determine the
+  `significant` flag. Defaults to `0.05`.
 
 - damping:
 
   PageRank damping factor, as in
   [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md).
-  Default `0.85`.
+  Defaults to `0.85`.
 
 - seed:
 
-  `NULL` or one whole number. The caller's random stream is restored on
-  exit.
+  `NULL` or a single integer-valued number. The caller's random number
+  generator state is restored on exit.
 
 - ...:
 
-  Must be empty: an argument that only the memory-network method takes
-  raises `hypergraphs_bad_input`.
+  Must be empty. Supplying an argument supported only by the
+  memory-network method raises `hypergraphs_bad_input`.
 
 ## Value
 
-An object of class `hypergraphs_hg_comparison` with `print`, `summary`
-and `plot` methods.
+An object of class `hypergraphs_hg_comparison`, with `print`, `summary`
+and `plot` methods. Use
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns its table, one row per node and measure, with `node`, `measure`,
-the node's value in each group (two columns named after the groups),
-`diff` (first group minus second), `lower` and `upper` (bootstrap
-interval), `p_value`, `p_adj` (Benjamini-Hochberg), `significant` and
-`higher` (the group with the larger value, or `"equal"`).
+to retrieve the results as a table with one row per node and centrality
+measure and the following columns:
 
-Raises `hypergraphs_bad_input` when an attribute is missing, `groups`
-does not name two groups of `group`, the group varies within a unit or a
-unit spans clusters. Hyperedges without a value of `group` are left out
-with the warning `hypergraphs_dropped_rows`.
+- `node`: node identifier.
+
+- `measure`: centrality measure.
+
+- Two columns named after the groups, containing the node's centrality
+  in each group.
+
+- `diff`: centrality in the first group minus centrality in the second
+  group.
+
+- `lower`, `upper`: lower and upper bootstrap confidence limits.
+
+- `p_value`: permutation p-value.
+
+- `p_adj`: Benjamini-Hochberg-adjusted p-value.
+
+- `significant`: whether the adjusted p-value is below `alpha`.
+
+- `higher`: the name of the group with the higher centrality, or
+  `"equal"` if both values are equal.
+
+An error of class `hypergraphs_bad_input` is raised if a specified
+attribute is missing, `groups` does not identify two groups defined by
+`group`, group labels vary within a unit, or a unit spans multiple
+clusters. Hyperedges with missing group labels are excluded with the
+warning `hypergraphs_dropped_rows`.
 
 ## Details
 
-**Measures.** `"degree"` is the share of the group's hyperedges that
-contain the node. `"clique"` is the clique-motif eigenvector centrality,
-scaled to unit length, and `"pagerank"` the EDVW hypergraph PageRank,
-summing to one, both as in
+**Measures.** Three centrality measures are available:
+
+- `"degree"`: the proportion of hyperedges in a group that contain the
+  node.
+
+- `"clique"`: clique-motif eigenvector centrality, scaled to unit
+  length.
+
+- `"pagerank"`: EDVW hypergraph PageRank, scaled to sum to one.
+
+The clique and PageRank centralities are computed as in
+[`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md).
+
+All three measures are normalised within each group so that differences
+in centrality do not simply reflect differences in the number of
+hyperedges. The unnormalised measures available in
 [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
-(Benson 2019; Chitra and Raphael 2019). All three are normalised within
-a group, so a group with more hyperedges does not score higher for that
-reason; the unnormalised centralities of
-[`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
-are not offered for that reason. A node that occurs in no hyperedge of a
-group scores 0 there.
+are therefore not supported. A node that does not occur in any hyperedge
+of a group receives a centrality value of zero in that group.
 
-**Nesting.** Hyperedges often nest in larger units: messages in prompts,
-prompts in students. `unit` names the attribute that carries one group
-label (by default the hyperedge itself) and `cluster` the attribute
-whose observations are not exchangeable with one another (a student).
-When the group varies within clusters, the labels of the units are
-shuffled among the units of the same cluster, a restricted permutation
-that keeps every cluster's composition (Good 2005, ch. 5); a cluster
-whose units all share one group contributes no variation. When the group
-is constant within every cluster, the clusters themselves carry the
-labels and are shuffled. Without `cluster` the units are shuffled
-freely. The p-value is `(1 + extreme) / (n_perm + 1)` (Phipson and Smyth
-2010), and the p-values of all nodes and measures are adjusted together
-by the method of Benjamini and Hochberg (1995). The scheme is the
-permutation comparison of network centralities of van Borkulo et al.
-(2023) applied to hypergraphs.
+**Permutation tests.** The permutation procedure accounts for nested
+data structures, such as messages nested within prompts and prompts
+nested within students. The `unit` argument identifies the units to
+which group labels are assigned, and `cluster` identifies independent
+clusters.
 
-**Intervals.** The interval of each difference is a percentile interval
-from a cluster bootstrap: clusters (or units, without `cluster`) are
-drawn with replacement and keep all of their hyperedges (Davison and
-Hinkley 1997, sec. 3.8). A draw that leaves one group without hyperedges
-has no difference. The warning `hypergraphs_undefined_statistic` reports
-how many draws were omitted. `n_boot_used` counts the retained draws.
+The permutation scheme depends on the grouping structure:
 
-## References
+- If group labels vary within clusters, unit labels are permuted within
+  each cluster, preserving its group composition. Clusters containing
+  units from only one group contribute no permutation variation.
 
-Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
-rate. *Journal of the Royal Statistical Society B*, 57(1), 289-300.
-[doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+- If group labels are constant within every cluster, group labels are
+  permuted among clusters.
 
-Benson, A. R. (2019). Three hypergraph eigenvector centralities. *SIAM
-Journal on Mathematics of Data Science* 1(2), 293-312.
+- If `cluster` is `NULL`, group labels are permuted freely among units.
 
-Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-edge-dependent vertex weights. *Proceedings of the 36th International
-Conference on Machine Learning*, PMLR 97, 1172-1181.
+The permutation p-value is calculated as `(1 + extreme) / (n_perm + 1)`,
+where `extreme` is the number of permuted statistics at least as extreme
+as the observed statistic. P-values for all nodes and measures are
+adjusted jointly using the Benjamini-Hochberg method. This procedure
+extends permutation-based comparisons of network centralities to
+hypergraphs.
 
-Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap Methods and their
-Application*. Cambridge University Press.
-
-Good, P. (2005). *Permutation, Parametric and Bootstrap Tests of
-Hypotheses* (3rd ed.). Springer.
-
-Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
-zero. *Statistical Applications in Genetics and Molecular Biology* 9(1),
-Article 39.
-[doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)
-
-van Borkulo, C. D., van Bork, R., Boschloo, L., Kossakowski, J. J., Tio,
-P., Schoevers, R. A., Borsboom, D., & Waldorp, L. J. (2023). Comparing
-network structures on three aspects: A permutation test. *Psychological
-Methods* 28(6), 1273-1285.
-[doi:10.1037/met0000476](https://doi.org/10.1037/met0000476)
+**Confidence intervals.** Percentile confidence intervals are obtained
+by resampling clusters with replacement, or units if `cluster` is
+`NULL`. Each sampled cluster or unit retains all of its hyperedges.
+Bootstrap samples in which either group contains no hyperedges are
+omitted. The warning `hypergraphs_undefined_statistic` reports the
+number of omitted samples, and `n_boot_used` records the number of
+retained samples.
 
 ## See also
 

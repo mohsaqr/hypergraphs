@@ -1,11 +1,8 @@
-# Planted communities of the ring sequences
+# Planted communities of the simulated ring sequences
 
-The true community of every node a second-order network built from
-[ring_sequences](https://pak.dynasite.org/hypergraphs/reference/ring_sequences.md)
-can hold. A node `"u -> v"` belongs to the one group holding both `u`
-and `v`; the first-order node of an action that is not shared (`"p1_1"`)
-belongs to that action's group. First-order nodes of the shared actions
-(`"s1"`, ...) have no single group and are not listed.
+The true community memberships of all nodes with an unambiguous
+community assignment in a second-order network constructed from
+[ring_sequences](https://pak.dynasite.org/hypergraphs/reference/ring_sequences.md).
 
 ## Usage
 
@@ -32,6 +29,15 @@ A data frame with 56 rows (one per node) and 2 columns:
 Built with
 [ring_sequences](https://pak.dynasite.org/hypergraphs/reference/ring_sequences.md)
 by `data-raw/ring_sequences.R`.
+
+## Details
+
+A second-order node of the form `"u -> v"` belongs to the community
+containing both actions `u` and `v`. A first-order node representing an
+action unique to one community, such as `"p1_1"`, belongs to that
+community. First-order nodes representing shared actions, such as
+`"s1"`, do not have a unique community membership and are therefore
+excluded.
 
 ## Examples
 

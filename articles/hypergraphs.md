@@ -702,18 +702,18 @@ stopped_null <- hg_null_test(stopped_hg, n = 19, seed = 1,
                                         "avg_jaccard", "repeated_edges"))
 stopped_null
 #>                statistic     observed    null_mean      null_lo      null_hi
-#> 1 pairwise_participation    0.5824176    0.9624060    0.9450549    0.9780220
-#> 2            avg_jaccard    0.3553698    0.3093801    0.3091157    0.3097607
-#> 3         repeated_edges 3398.0000000 3002.1052632 2989.4500000 3013.0000000
+#> 1 pairwise_participation    0.5824176    0.9664546    0.9439560    0.9840659
+#> 2            avg_jaccard    0.3553698    0.3094399    0.3090679    0.3097490
+#> 3         repeated_edges 3398.0000000 3003.3684211 2990.2500000 3014.0000000
 #>           z p_value  n method
-#> 1 -32.29846    0.05 19   swap
-#> 2 236.11857    0.05 19   swap
-#> 3  61.01571    0.05 19   swap
+#> 1 -34.06248    0.05 19   swap
+#> 2 231.45132    0.05 19   swap
+#> 3  57.27856    0.05 19   swap
 ```
 
 Observed pairwise participation is 58%, compared with a null mean of
-96.2%. There are 3,398 repeated trial sets, compared with a null mean of
-3,002. Mean Jaccard overlap is 0.36 in the data and 0.31 under the null.
+96.6%. There are 3,398 repeated trial sets, compared with a null mean of
+3,003. Mean Jaccard overlap is 0.36 in the data and 0.31 under the null.
 These comparisons quantify structure beyond the preserved degrees and
 hyperedge sizes. They remain conditional on this particular
 randomisation model.
@@ -722,7 +722,7 @@ Only 19 draws are used to keep this example short. The smallest
 attainable Monte Carlo p-value is 1/20 = 0.05; the reported value for
 pairwise participation is 0.05. A larger number of draws, such as 999 or
 more, is needed to estimate smaller tail probabilities. The standardised
-deviations are -32.3 for pairwise participation and 61 for repeated
+deviations are -34.1 for pairwise participation and 57.3 for repeated
 sets. These z-scores summarise distance from the null mean and do not
 assume that the null distribution is normal.
 

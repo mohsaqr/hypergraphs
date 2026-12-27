@@ -1,12 +1,8 @@
 # Decisions of the German Federal Constitutional Court
 
-The 3,618 decisions in volumes 1 to 160 of the official collection of
-the German Federal Constitutional Court (BVerfGE), 1951 to 2022, as
-released by Coupette, Hartung and Katz (2024). The node table of the
-citation-block hypergraph in
-[gfcc_citations](https://pak.dynasite.org/hypergraphs/reference/gfcc_citations.md):
-every decision is a node from its own date, whether or not it is ever
-cited.
+The 3,618 decisions published in volumes 1 to 160 of the official
+collection of the German Federal Constitutional Court (BVerfGE),
+covering the years 1951 to 2022.
 
 ## Usage
 
@@ -49,12 +45,13 @@ via the replication archive
 [doi:10.5281/zenodo.8081507](https://doi.org/10.5281/zenodo.8081507) .
 Licence CC BY-NC 4.0. Built by `data-raw/legal_hypergraphs.R`.
 
-## References
+## Details
 
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-*Philosophical Transactions of the Royal Society A*, 382(2270),
-20230141.
-[doi:10.1098/rsta.2023.0141](https://doi.org/10.1098/rsta.2023.0141)
+The data provide the node table for the citation-block hypergraph
+constructed from
+[gfcc_citations](https://pak.dynasite.org/hypergraphs/reference/gfcc_citations.md).
+Each decision is included as a node from its decision date, regardless
+of whether it is ever cited.
 
 ## Examples
 

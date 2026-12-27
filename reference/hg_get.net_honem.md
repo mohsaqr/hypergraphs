@@ -1,6 +1,6 @@
-# Tables of a higher-order network embedding
+# Extract tables from a higher-order network embedding
 
-Tables of a higher-order network embedding
+Extract tables from a higher-order network embedding
 
 ## Usage
 
@@ -13,32 +13,41 @@ hg_get(x, what = c("embeddings", "variance"), ..., top = NULL)
 
 - x:
 
-  A `net_honem` object from
+  A `net_honem` object created by
   [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md).
 
 - what:
 
-  `"embeddings"` (default) for the node coordinates, or `"variance"` for
-  the per-dimension singular values.
+  Character string specifying the table to return: `"embeddings"`
+  (default) for node coordinates or `"variance"` for the singular values
+  of the embedding dimensions.
 
 - ...:
 
-  Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
+  Must be empty. Unknown arguments cause a `hypergraphs_bad_input`
+  error.
 
 - top:
 
-  Integer or `NULL`. Return only the first `top` rows. Default `NULL`
-  returns every row.
+  Integer or `NULL`. Maximum number of rows to return. Defaults to
+  `NULL`, which returns all rows.
 
 ## Value
 
-A data.frame. For `what = "embeddings"`, one row per higher-order node:
-`node` followed by one column per embedding dimension (`dim1`, `dim2`,
-...). For `what = "variance"`, one row per dimension: `dimension`,
-`singular_value`, `proportion` (that dimension's share of the total
-squared singular value; `0` for every dimension when all singular values
-are zero, as for a network without edges, whose embedding carries no
-variance).
+A data frame whose structure depends on `what`:
+
+- `"embeddings"`: one row per higher-order node, with column `node`
+  followed by one coordinate column per embedding dimension (`dim1`,
+  `dim2`, ...).
+
+- `"variance"`: one row per embedding dimension, with columns
+  `dimension`, `singular_value` and `proportion`. The proportion is the
+  squared singular value of the dimension divided by the sum of the
+  squared singular values of the `dim` retained dimensions. The
+  proportions therefore sum to 1 regardless of how much of the full
+  spectrum is retained, unless all retained singular values are zero. In
+  that case, as for a network without edges, all proportions are zero
+  and the embedding contains no variance.
 
 ## Examples
 
@@ -50,7 +59,7 @@ hg_get(emb)
 #>     node      dim1          dim2
 #> 1      a -0.366535 -4.082483e-01
 #> 2 a -> b -0.428539 -4.082483e-01
-#> 3      b -0.428539 -2.872059e-16
+#> 3      b -0.428539 -7.424642e-16
 #> 4      c -0.366535 -4.082483e-01
 #> 5      d -0.366535  4.082483e-01
 #> 6      x -0.366535  4.082483e-01

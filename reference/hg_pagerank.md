@@ -1,14 +1,7 @@
 # Hypergraph PageRank with edge-dependent vertex weights
 
-Ranks the vertices of a weighted hypergraph by the stationary importance
-of the Chitra & Raphael (2019) random walk: from a vertex, pick an
-incident hyperedge with probability proportional to its edge weight,
-then land on a member vertex with probability proportional to that
-vertex's *edge-dependent* incidence weight (for a text hypergraph, e.g.,
-the tf-idf of the word in the document). Damping and an optional
-personalization vector turn the stationary distribution into PageRank
-(Page et al. 1999): with probability `damping` the walker follows the
-hypergraph walk, otherwise it teleports.
+Computes PageRank scores for the vertices of a weighted hypergraph using
+a random walk with edge-dependent vertex weights.
 
 ## Usage
 
@@ -29,95 +22,110 @@ hg_pagerank(
 
 - hg:
 
-  A
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
-  [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md),
-  or any hypergraphs `net_hg` (connected when `damping = 1`). A vertex
-  in no hyperedge (left by `nodes =` or by filtering) sends its mass to
-  the teleport distribution at every step, so it receives teleport mass
-  only, as in `hg_centrality(type = "pagerank")`.
+  A `net_hg` hypergraph, such as one created by
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
+  or
+  [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md).
+  The hypergraph must be connected when `damping = 1`. An isolated
+  vertex, for example one retained through `nodes =` or filtering,
+  redistributes its probability mass according to the teleportation
+  distribution at every step and receives mass only through
+  teleportation, as in `hg_centrality(type = "pagerank")`.
 
 - damping:
 
-  Probability of following the hypergraph walk (default `0.85`);
-  `1 - damping` is the teleport probability. Must be in `(0, 1]`;
-  `damping = 1` gives the pure stationary distribution, which is unique
-  only on a connected hypergraph: a disconnected one raises
-  `hypergraphs_hypergraph_disconnected`.
+  Probability of following the hypergraph random walk. A single number
+  in `(0, 1]`, defaulting to `0.85`. The teleportation probability is
+  `1 - damping`. Setting `damping = 1` gives the stationary distribution
+  of the undamped random walk, which is unique only for a connected
+  hypergraph.
 
 - personalized:
 
-  Optional restart preference: a character vector of vertex names
-  (uniform teleport over exactly those vertices; a name given twice
-  counts once), or a named vector of finite non-negative teleport
-  weights over (a subset of) the vertex names, each name at most once;
-  unnamed vertices get teleport probability 0. `NULL` (default)
-  teleports uniformly.
+  An optional specification of the teleportation distribution. A
+  character vector of vertex names specifies uniform teleportation over
+  the distinct vertices listed. A named numeric vector specifies finite,
+  non-negative teleportation weights for some or all vertices, with each
+  vertex name occurring at most once. Vertices not specified have zero
+  teleportation probability. If `NULL` (the default), teleportation is
+  uniform over all vertices.
 
 - edge_weights:
 
-  Positive hyperedge weights (one per hyperedge, or a single number
-  recycled to every hyperedge), or `NULL` (default): a window
-  hypergraph's window counts when present, otherwise the Hayashi et al.
-  heuristic used by the Laplacian engines (the population standard
-  deviation of each edge's non-zero vertex weights plus one, which
-  reduces to unit weights on a binary incidence).
+  Positive numeric hyperedge weights, supplied either as one value per
+  hyperedge or as a single value recycled across all hyperedges. If
+  `NULL` (the default), window counts are used for window hypergraphs
+  when available. Otherwise, the weight of each hyperedge is one plus
+  the population standard deviation of its nonzero incidence weights, as
+  in the Laplacian methods. This gives unit hyperedge weights for binary
+  incidence matrices.
 
 - sort_by:
 
-  `NULL` (default, vertex order) or `"pagerank"` to sort descending
-  (ties broken by vertex name).
+  If `NULL` (the default), results are returned in vertex order. If
+  `"pagerank"`, results are sorted by decreasing PageRank score, with
+  ties broken by vertex name.
 
 - n:
 
-  Return only the first `n` rows after sorting: a whole number of at
-  least 1, or `Inf` (default) for all.
+  Maximum number of rows to return after sorting. A single whole number
+  of at least 1, or `Inf` (the default) to return all rows.
 
 - max_iter, tol:
 
-  Power-iteration cap (a whole number of at least 1) and L1 convergence
-  tolerance (a positive number).
+  Maximum number of power iterations and convergence tolerance in the L1
+  norm, respectively. `max_iter` must be a whole number of at least 1,
+  and `tol` must be positive.
 
 ## Value
 
-A base `data.frame`, one row per vertex, with columns `node` and
-`pagerank` (non-negative, summing to 1).
+A base `data.frame` with columns `node` and `pagerank` and one row per
+vertex, subject to `n`. PageRank scores are non-negative and sum to 1
+across all vertices.
 
 ## Details
 
-Chitra & Raphael prove that with edge-*independent* vertex weights the
-walk collapses to a random walk on a weighted clique-expansion graph —
-so edge-dependent weights are necessary for this walk to carry
-information beyond that graph reduction; they are not sufficient on
-their own (the edge-independent case is tested against the graph
-stationary distribution). With `damping = 1` and default `edge_weights`,
-the result equals the stationary distribution of the Hayashi et al.
-(2020) EDVW walk used by
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-(tested at `1e-12` against
-[`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md)),
-and with uniform teleportation it equals
-`hg_centrality(type = "pagerank")` (tested).
+At each step of the random walk, an incident hyperedge is selected with
+probability proportional to its hyperedge weight. A member vertex is
+then selected with probability proportional to its incidence weight
+within that hyperedge. These incidence weights may vary across
+hyperedges; for example, they may represent the tf-idf weights of words
+in individual documents.
+
+With probability `damping`, the walker follows the hypergraph random
+walk. With probability `1 - damping`, it moves directly to a vertex
+sampled from the teleportation distribution, which may be uniform or
+personalized. PageRank scores are given by the stationary distribution
+of the resulting process.
+
+With edge-independent vertex weights, the hypergraph random walk is
+equivalent to a random walk on a weighted clique-expansion graph.
+Edge-dependent weights are therefore necessary, but not sufficient, for
+the walk to capture information beyond that represented by the clique
+expansion. The edge-independent case has been tested against the
+corresponding graph stationary distribution.
+
+With `damping = 1` and the default `edge_weights`, the result is the
+stationary distribution of the edge-dependent vertex-weighted random
+walk used by
+[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md).
+This equivalence has been verified against
+[`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md)
+to a tolerance of `1e-12`. With uniform teleportation, the PageRank
+scores agree with those returned by `hg_centrality(type = "pagerank")`.
 
 ## Conditions
 
-Raises `hypergraphs_bad_input` for broken contracts (including a
-non-finite, duplicated or unknown `personalized` entry),
-`hypergraphs_hypergraph_disconnected` for `damping = 1` on a
-disconnected hypergraph, and warns with `hypergraphs_no_converge`
-(returning the last iterate) when `max_iter` is reached before `tol`.
+An error of class `hypergraphs_bad_input` is raised for invalid inputs,
+including non-finite teleportation weights, duplicated names in a named
+`personalized` vector, and unknown vertex names.
 
-## References
+An error of class `hypergraphs_hypergraph_disconnected` is raised if
+`damping = 1` is used with a disconnected hypergraph.
 
-Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-edge-dependent vertex weights. *ICML 2019*.
-
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. *CIKM 2020*.
-[doi:10.1145/3340531.3412034](https://doi.org/10.1145/3340531.3412034)
-
-Page, L., Brin, S., Motwani, R., & Winograd, T. (1999). The PageRank
-citation ranking: Bringing order to the web. Stanford InfoLab.
+If convergence to the specified tolerance is not achieved within
+`max_iter` iterations, a warning of class `hypergraphs_no_converge` is
+issued and the PageRank scores from the last iteration are returned.
 
 ## Examples
 

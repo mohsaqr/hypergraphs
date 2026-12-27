@@ -1,8 +1,9 @@
 # Euler characteristic of a simplicial complex
 
-\\\chi = \sum_k (-1)^k f_k\\, the alternating sum of the number of
-k-simplices; by the Euler-Poincare theorem it equals the alternating sum
-of the Betti numbers.
+Computes the Euler characteristic as the alternating sum of the numbers
+of simplices in each dimension: \\\chi = \sum_k (-1)^k f_k\\, where
+\\f_k\\ is the number of k-dimensional simplices. By the Euler-Poincare
+theorem, this is also equal to the alternating sum of the Betti numbers.
 
 ## Usage
 
@@ -14,16 +15,12 @@ hg_euler(sc)
 
 - sc:
 
-  A `simplicial_complex` from
+  A `simplicial_complex` object returned by
   [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md).
 
 ## Value
 
-A single integer.
-
-## References
-
-Hatcher, A. (2002). *Algebraic Topology*. Cambridge University Press.
+A single integer giving the Euler characteristic.
 
 ## See also
 

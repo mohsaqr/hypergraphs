@@ -114,7 +114,7 @@ topic is considered present in a document when its share is at least
 both topics are present.
 
 For count networks obtained from a partition or a thresholded topic
-model, edge weights can be normalised using the similarity measures
+model, edge weights can be normalized using the similarity measures
 implemented in bibnets' `normalize()`. The diagonal contains the topic
 totals, based on document counts for words in a partition or document
 counts for topics in a thresholded model. Let `D_i` denote the diagonal
@@ -166,7 +166,7 @@ corpus <- c(
   c = "stars sky moon night", d = "sky stars night moon moon",
   e = "soup stars salt sky night broth", f = "onion salt stars broth")
 corpus_hg <- text_hypergraph(corpus)
-model <- hg_topics(corpus_hg, k = 2, nstart = 2)
+model <- hg_topics(corpus_hg, k = 2, nstart = 2, seed = 1)
 topic_network(corpus_hg, topics = model, threshold = 0.2)
 #>    source  target weight
 #> 1 Topic 1 Topic 2      1

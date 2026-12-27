@@ -37,7 +37,7 @@ hg <- text_hypergraph(covid_abstracts, column = "abstract", id = "doc",
                       embeddings = covid_embeddings)
 hg
 #> Text hypergraph: 165 documents (kNN embedding hyperedges: k = 10, cosine)
-#> Hyperedges: 165 (kNN neighborhoods); sizes 11-11, median 11
+#> Hyperedges: 165 (kNN neighborhoods); size 11
 #>                 doc               edge    weight
 #>  2-s2.0-85085897904 2-s2.0-85085897904 1.0000000
 #>  2-s2.0-85092100063 2-s2.0-85085897904 0.5784754

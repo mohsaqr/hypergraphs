@@ -95,7 +95,7 @@ plot(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
   dividing `w` by \\c^2\\. With the default `w_prior` and no `u_prior`,
   the parameters keep drifting along this scaling direction (`w`
   decreases and `u` increases), even after the memberships and
-  log-likelihood have stabilised. Consequently, the `"parameters"`
+  log-likelihood have stabilized. Consequently, the `"parameters"`
   criterion is rarely satisfied under these settings.
 
 - w_prior, u_prior:
@@ -106,13 +106,13 @@ plot(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
   likelihood estimation. The defaults, `w_prior = 1` and `u_prior = 0`,
   follow the half-Bayesian specification intended to fix the scale of
   the parameters. The prior on `w` is applied to \\C w\\, the
-  parameterisation used during fitting.
+  parameterization used during fitting.
 
 - max_size:
 
   Maximum size of the hyperedges to include in the model. Corresponds to
   the `--max_hye_size` option in the original implementation. This value
-  also defines \\D\\ in the normalisation constant \\C\\. If `NULL` (the
+  also defines \\D\\ in the normalization constant \\C\\. If `NULL` (the
   default), no upper size limit is imposed and \\D\\ is the largest
   hyperedge size in the data.
 
@@ -159,7 +159,7 @@ plot(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
 
   Additional arguments. Must be empty for
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md);
-  unrecognised arguments raise a `hypergraphs_bad_input` error. Ignored
+  unrecognized arguments raise a `hypergraphs_bad_input` error. Ignored
   by the other methods documented on this page.
 
 - top:
@@ -179,7 +179,7 @@ plot(x, type = c("membership", "affinity", "restarts"), labels = NULL, ...)
     memberships for each node, with separate panels for the
     hard-assigned communities.
 
-  - `"affinity"`: a labelled tile plot of the community affinity matrix
+  - `"affinity"`: a labeled tile plot of the community affinity matrix
     `w`.
 
   - `"restarts"`: a plot of the log-likelihood of each random start,
@@ -199,9 +199,9 @@ extracted using
 with the following values of `what`:
 
 - `"membership"` (default): one row per node and community, with columns
-  `node`, `community`, `membership` (normalised membership, summing to
+  `node`, `community`, `membership` (normalized membership, summing to
   one across communities for each node with defined memberships) and
-  `membership_weight` (the fitted, unnormalised membership parameter
+  `membership_weight` (the fitted, unnormalized membership parameter
   \\u\\).
 
 - `"nodes"`: one row per node, with columns `node`, `community` (the
@@ -224,7 +224,7 @@ of hard-assigned nodes), `mass` (total membership), `mean_membership`
 (mean membership among hard-assigned nodes) and `w_within`
 (within-community affinity). The
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
-visualises the memberships, community affinities or random starts.
+visualizes the memberships, community affinities or random starts.
 
 A `hypergraphs_bad_input` error is raised if `hg` is not a hypergraph,
 an argument is invalid, or no hyperedge of size two or more remains.
@@ -236,17 +236,17 @@ with mean \\\lambda_e / \kappa\_{\|e\|}\\, where \$\$\lambda_e =
 \sum\_{i \< j \in e} u_i^\top w\\ u_j,\$\$ \\u\\ is the non-negative \\N
 \times k\\ membership matrix, \\w\\ is the symmetric, non-negative \\k
 \times k\\ community affinity matrix, and \\\kappa_n =
-\frac{n(n-1)}{2}\binom{N-2}{n-2}\\ normalises the contribution of a
+\frac{n(n-1)}{2}\binom{N-2}{n-2}\\ normalizes the contribution of a
 hyperedge of size \\n\\. Here, \\N\\ is the number of nodes and \\D\\ is
 the maximum hyperedge size.
 
 Summing over all possible hyperedges of sizes 2 through \\D\\ gives the
-normalisation constant \\C = \sum\_{n=2}^{D} 2 / (n(n-1)) = 2(1 -
+normalization constant \\C = \sum\_{n=2}^{D} 2 / (n(n-1)) = 2(1 -
 1/D)\\. The resulting log-likelihood, up to additive constants
 independent of \\u\\ and \\w\\, is \$\$\mathcal{L} = -C \sum\_{i\<j}
 u_i^\top w\\ u_j + \sum_e A_e \log \lambda_e.\$\$
 
-The model is fitted by expectation-maximisation (EM), with optional
+The model is fitted by expectation-maximization (EM), with optional
 exponential priors on the model parameters. The algorithm is ported from
 the original implementation. Each iteration updates \\w\\ followed by
 \\u\\. The constant \\C\\ is absorbed into \\w\\ during fitting and
@@ -281,7 +281,7 @@ Nodes belonging to retained hyperedges may also have their membership
 weights reduced to zero, or to subnormal values, by the multiplicative
 EM updates. If the sum of a row of \\u\\ falls below the numerical
 precision of the largest row total, its memberships are reported as `NA`
-rather than normalising numerical remnants into apparently valid
+rather than normalizing numerical remnants into apparently valid
 memberships. Such nodes are reported with a
 `hypergraphs_collapsed_membership` warning.
 
@@ -335,19 +335,21 @@ hg <- text_hypergraph(c(
 fit <- hg_mmsbm(hg, k = 2, seed = 1)
 fit
 #> Hy-MMSBM mixed-membership communities (full affinity), k = 2
-#>   Nodes: 7 | Hyperedges fitted: 9 (left out: 9 of size 1, 0 above max_size) | D = 4
-#>   Log-likelihood: -5.43538 | Starts: 10 (10 converged) | Kept start: 1, 31 steps, converged
-#>       node   community    membership membership_weight
-#>       both Community 1  9.999990e-01      1.406661e+00
-#>       both Community 2  9.776189e-07      1.375179e-06
-#>  cooking_1 Community 1  9.889336e-39      7.809211e-38
-#>  cooking_1 Community 2  1.000000e+00      7.896598e+00
-#>  cooking_2 Community 1  9.296310e-39      7.361566e-38
-#>  cooking_2 Community 2  1.000000e+00      7.918805e+00
-#>  cooking_3 Community 1  1.643378e-34      4.208042e-38
-#>  cooking_3 Community 2  1.000000e+00      2.560604e-04
-#>    space_1 Community 1  1.000000e+00      7.461251e+00
-#>    space_1 Community 2 7.973192e-100      5.948999e-99
+#>   Nodes: 7 | Hyperedges fitted: 9 | D = 4
+#>   Hyperedges left out: 9 of size 1, 0 above max_size
+#>   Log-likelihood: -5.43538 | Starts: 10 (10 converged)
+#>   Kept start: 1 (31 steps, converged)
+#>       node   community membership membership_weight
+#>       both Community 1   0.999999           1.40666
+#>       both Community 2   0.000001           0.00000
+#>  cooking_1 Community 1   0.000000           0.00000
+#>  cooking_1 Community 2   1.000000           7.89660
+#>  cooking_2 Community 1   0.000000           0.00000
+#>  cooking_2 Community 2   1.000000           7.91880
+#>  cooking_3 Community 1   0.000000           0.00000
+#>  cooking_3 Community 2   1.000000           0.00026
+#>    space_1 Community 1   1.000000           7.46125
+#>    space_1 Community 2   0.000000           0.00000
 #> ... 4 more rows
 hg_get(fit, what = "nodes")
 #>        node   community membership

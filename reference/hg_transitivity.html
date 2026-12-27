@@ -9,7 +9,7 @@ a net_hg object."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -117,15 +117,15 @@ with columns <code>type</code>, <code>mean_local</code> and <code>n_undefined</c
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The available coefficients differ in how they measure clustering:</p><ul><li><p><code>"projection"</code>: The ordinary local clustering coefficient of the
 unweighted clique expansion. It is the proportion of unordered
-pairs of a node's neighbours that are themselves neighbours.
-Any hyperedge can connect a pair of neighbours, so a single
+pairs of a node's neighbors that are themselves neighbors.
+Any hyperedge can connect a pair of neighbors, so a single
 hyperedge with three members is sufficient to form a triangle.</p></li>
 <li><p><code>"extra_overlap"</code>: Measures clustering between pairs of hyperedges
 containing a node. For an unordered pair of hyperedges \(e, f\),
 their extra overlap is defined as
 $$EO(e, f) = \frac{|N(D_{e,f}) \cap D_{f,e}| + |N(D_{f,e}) \cap
   D_{e,f}|}{|D_{e,f}| + |D_{f,e}|},\qquad D_{e,f} = e \setminus f,$$
-where \(N(S)\) is the union of the hypergraph neighbourhoods
+where \(N(S)\) is the union of the hypergraph neighborhoods
 of the nodes in \(S\). Extra overlap is the proportion of members
 belonging to exactly one of the two hyperedges that are connected
 to non-shared members of the other hyperedge through a third
@@ -146,14 +146,14 @@ for <code>"two_node_union"</code>. For <code>"two_node_min"</code> and
 \(\min(|M(u)|, |M(v)|)\) and \(\max(|M(u)|, |M(v)|)\),
 respectively. The local coefficient of node \(u\) is the
 mean of the pairwise coefficients over all its hypergraph
-neighbours \(v\).</p></li>
+neighbors \(v\).</p></li>
 </ul><p>Undefined coefficients are returned as <code>NA</code>:</p><ul><li><p><code>"projection"</code> is undefined for nodes with fewer than two
-neighbours in the clique expansion.</p></li>
+neighbors in the clique expansion.</p></li>
 <li><p><code>"extra_overlap"</code> is undefined for nodes belonging to no hyperedges.
 For nodes belonging to exactly one hyperedge, the coefficient
 is zero.</p></li>
 <li><p><code>"two_node_union"</code>, <code>"two_node_min"</code> and <code>"two_node_max"</code> are
-undefined for nodes without neighbours.</p></li>
+undefined for nodes without neighbors.</p></li>
 </ul><p>XGI 0.10.2 returns zero instead of <code>NA</code> for undefined coefficients.
 The results agree otherwise. Validation tests replace <code>NA</code> with zero
 before comparing results with XGI.</p>

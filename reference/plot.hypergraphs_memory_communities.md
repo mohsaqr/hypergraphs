@@ -18,13 +18,12 @@ using one of three plot types:
 
   Plots the physical-state transition network using
   [`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html).
-  Directed edges represent transitions and are labelled with their
+  Directed edges represent transitions and are labeled with their
   probabilities. By default, transitions with probabilities below 0.05
-  are omitted. Circle areas are proportional to state flow, and colours
+  are omitted. Circle areas are proportional to state flow, and colors
   from the Okabe-Ito palette identify the community containing the
-  largest share of each state's flow. Coloured regions enclose the
-  states of each community, with overlapping regions indicating shared
-  states.
+  largest share of each state's flow. Colored regions enclose the states
+  of each community, with overlapping regions indicating shared states.
 
 - `type = "states"`:
 
@@ -77,7 +76,7 @@ plot(x, type = c("physical", "network", "states"), show_zero_flow = FALSE, ...)
 
   `label_size`
 
-  :   Node label size in millimetres. Use `NULL` to select the size
+  :   Node label size in millimeters. Use `NULL` to select the size
       automatically.
 
   `arrow_style`
@@ -87,7 +86,7 @@ plot(x, type = c("physical", "network", "states"), show_zero_flow = FALSE, ...)
 
   `legend_title`
 
-  :   Title of the colour legend. Defaults to `"Community"`.
+  :   Title of the color legend. Defaults to `"Community"`.
 
   **Network and memory-node views
   ([`cograph::overlay_communities()`](https://sonsoles.me/cograph/reference/overlay_communities.html))**
@@ -109,7 +108,7 @@ plot(x, type = c("physical", "network", "states"), show_zero_flow = FALSE, ...)
 
   `blob_alpha`
 
-  :   Opacity of the coloured community regions. Defaults to `0.15`.
+  :   Opacity of the colored community regions. Defaults to `0.15`.
 
 ## Value
 
@@ -136,9 +135,9 @@ if it rejects an argument supplied through `...`.
 ## Examples
 
 ``` r
-seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-             c("c", "h", "d", "c", "h", "d", "c"))
-comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
+# sequences simulated with four planted communities
+ring_hon <- hon(ring_sequences, max_order = 2L)
+comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
 plot(comm)
 
 plot(comm, type = "network")

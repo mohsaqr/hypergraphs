@@ -11,7 +11,7 @@ ring_sequences."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,64 +92,18 @@ excluded.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">ring_communities</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            node community</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1          p1_1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  p1_1 -&gt; p1_2         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    p1_1 -&gt; s1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    p1_1 -&gt; s2         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5          p1_2         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  p1_2 -&gt; p1_1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7    p1_2 -&gt; s1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8    p1_2 -&gt; s2         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9    s1 -&gt; p1_1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10   s1 -&gt; p1_2         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11     s1 -&gt; s2         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12   s2 -&gt; p1_1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13   s2 -&gt; p1_2         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14     s2 -&gt; s1         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15         p2_1         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16 p2_1 -&gt; p2_2         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17   p2_1 -&gt; s2         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18   p2_1 -&gt; s3         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19         p2_2         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20 p2_2 -&gt; p2_1         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21   p2_2 -&gt; s2         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22   p2_2 -&gt; s3         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23   s2 -&gt; p2_1         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24   s2 -&gt; p2_2         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25     s2 -&gt; s3         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26   s3 -&gt; p2_1         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27   s3 -&gt; p2_2         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28     s3 -&gt; s2         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29         p3_1         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30 p3_1 -&gt; p3_2         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31   p3_1 -&gt; s3         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32   p3_1 -&gt; s4         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33         p3_2         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34 p3_2 -&gt; p3_1         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35   p3_2 -&gt; s3         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36   p3_2 -&gt; s4         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37   s3 -&gt; p3_1         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38   s3 -&gt; p3_2         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39     s3 -&gt; s4         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40   s4 -&gt; p3_1         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41   s4 -&gt; p3_2         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42     s4 -&gt; s3         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43         p4_1         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44 p4_1 -&gt; p4_2         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45   p4_1 -&gt; s1         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46   p4_1 -&gt; s4         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47         p4_2         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48 p4_2 -&gt; p4_1         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49   p4_2 -&gt; s1         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50   p4_2 -&gt; s4         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51   s1 -&gt; p4_1         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52   s1 -&gt; p4_2         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53     s1 -&gt; s4         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54   s4 -&gt; p4_1         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55   s4 -&gt; p4_2         4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56     s4 -&gt; s1         4</span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ring_communities</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           node community</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         p1_1         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 p1_1 -&gt; p1_2         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   p1_1 -&gt; s1         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   p1_1 -&gt; s2         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         p1_2         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 p1_2 -&gt; p1_1         1</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">ring_communities</span><span class="op">$</span><span class="va">community</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1  2  3  4 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14 14 14 14 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

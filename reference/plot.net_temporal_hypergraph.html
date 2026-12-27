@@ -9,7 +9,7 @@ storyline."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,7 @@ history.</p></dd>
 <dt id="arg-top">top<a class="anchor" aria-label="anchor" href="#arg-top"></a></dt>
 <dd><p>For <code>type = "storyline"</code>, the number of nodes with the most
 hyperedges to display. Defaults to <code>8</code>, providing a distinct
-Okabe-Ito colour for each node. Ties are broken by node name.
+Okabe-Ito color for each node. Ties are broken by node name.
 Use <code>NULL</code> to display all nodes.</p></dd>
 
 
@@ -121,7 +121,7 @@ bound unrestricted.</p></dd>
 <code>"storyline"</code>, the following storyline options are available.</p>
 <p><strong>Snapshots</strong></p><dl><dt><code>color_by</code></dt>
 <dd><p>A hyperedge attribute or a vector specifying
-hyperedge colours.</p></dd>
+hyperedge colors.</p></dd>
 
 <dt><code>labels</code></dt>
 <dd><p>Whether to display node names (<code>TRUE</code>, default)
@@ -129,7 +129,7 @@ or omit them (<code>FALSE</code>), or a named vector of replacement labels
 indexed by node name.</p></dd>
 
 <dt><code>legend_title</code></dt>
-<dd><p>Replacement title for the colour legend.</p></dd>
+<dd><p>Replacement title for the color legend.</p></dd>
 
 <dt><code>layout</code></dt>
 <dd><p>Hull layout, such as <code>"bipartite"</code> (default)
@@ -146,8 +146,8 @@ to omit the labels.</p></dd>
 (default <code>2.5</code>).</p></dd>
 
 <dt><code>spacing</code></dt>
-<dd><p>With <code>"even"</code> (default), neighbouring lines are
-spaced one row apart. With <code>"strength"</code>, neighbouring lines
+<dd><p>With <code>"even"</code> (default), neighboring lines are
+spaced one row apart. With <code>"strength"</code>, neighboring lines
 are closer together when their nodes share more hyperedges.
 The strongest overlap reduces the spacing to 0.35 rows.
 The line order is unchanged.</p></dd>
@@ -170,22 +170,22 @@ each node belongs (<code>"degree"</code>). The latter adds a legend.</p></dd>
     <p>For <code>type = "hulls"</code> or <code>type = "incidence"</code>, a snapshot is obtained
 using <code><a href="hg_snapshot.html">hg_snapshot()</a></code> and plotted using <code><a href="plot.net_hg.html">plot.net_hg()</a></code>. Hyperedge
 attributes and the original node and hyperedge names are retained.
-Hyperedges can therefore be coloured by an attribute using <code>color_by</code>,
+Hyperedges can therefore be colored by an attribute using <code>color_by</code>,
 and the original names are used in the legends.</p>
 <p>For <code>type = "storyline"</code>, each of the <code>top</code> nodes with the most
 hyperedges is represented by a line extending from its first to its
 last hyperedge. Each column represents a hyperedge, ordered by start
-time. A grey bar connects the plotted members of each hyperedge.
+time. A gray bar connects the plotted members of each hyperedge.
 Columns are equally spaced regardless of the elapsed time between
-hyperedges and are labelled with the hyperedge name and start time.</p>
-<p>The vertical order of the lines is determined using the barycentre
+hyperedges and are labeled with the hyperedge name and start time.</p>
+<p>The vertical order of the lines is determined using the barycenter
 rule. At each column, members of the corresponding hyperedge are
 moved towards the median of their current row positions. The ordering
 is refined over repeated sweeps, retaining the arrangement with the
 fewest line crossings.</p>
-<p>Each node is represented by a line in an Okabe-Ito colour and a
-corresponding point shape. Eight colours and nine shapes are recycled,
-providing up to 72 distinct colour and shape combinations. The legend
+<p>Each node is represented by a line in an Okabe-Ito color and a
+corresponding point shape. Eight colors and nine shapes are recycled,
+providing up to 72 distinct color and shape combinations. The legend
 lists nodes in decreasing order of their number of hyperedges.</p>
     </div>
     <div class="section level2">

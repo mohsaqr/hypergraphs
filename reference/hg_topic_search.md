@@ -19,7 +19,7 @@ hg_topic_search(
   frexw = 0.7,
   max_iter = 1000L,
   tol = 1e-05,
-  seed = 1L,
+  seed = NULL,
   parallel = FALSE,
   n_cores = 2L
 )
@@ -66,8 +66,13 @@ plot(x, ...)
 
 - seed:
 
-  Random seed for the first start (default `1`). Start `r` uses
-  `seed + r - 1`. The caller's random-number stream is restored on exit.
+  A whole number that seeds the starts of every fit, or `NULL` (the
+  default) to draw that number from the current random number stream, so
+  that a session seeded with
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) gives the same
+  table each time. Every number of topics is fitted from the same seed.
+  With a seed supplied, the caller's random number stream is restored on
+  exit. With `NULL` it moves on by one draw.
 
 - parallel:
 
@@ -124,7 +129,7 @@ number of topics and the following columns:
   Whether the model lies on the coherence-exclusivity frontier.
 
 The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
-plots exclusivity against coherence, with one labelled point per number
+plots exclusivity against coherence, with one labeled point per number
 of topics. Points on the frontier are filled and connected by a line.
 
 The function signals the same conditions as
@@ -154,7 +159,7 @@ corpus <- c(
   c = "stars sky moon night", d = "sky stars night moon moon",
   e = "soup stars salt sky night broth", f = "onion salt stars broth")
 search <- hg_topic_search(text_hypergraph(corpus), k = 2:3, nstart = 2,
-                          n = 4)
+                          n = 4, seed = 1)
 search
 #>   k  coherence exclusivity divergence agreement converged frontier
 #> 1 2 -0.4887538    3.240670   4.241503 0.5833333      TRUE     TRUE

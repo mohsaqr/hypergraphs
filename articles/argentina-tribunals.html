@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -170,7 +170,7 @@ observations.</p>
 </h2>
 <p>The incidence plot places arbitrators in rows and tribunals in
 columns. Each column marks its three members. Rows are ordered by
-tribunal count and columns by constitution date. Colour and shape encode
+tribunal count and columns by constitution date. Color and shape encode
 economic sector, permitting membership structure to be read alongside
 case attributes.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -221,7 +221,7 @@ arbitrators tend to share tribunals. The uniform choice function selects
 a pair of distinct members within each tribunal, and the measure
 correlates their degree ranks over that pair distribution. The function
 calculates the expected coefficient directly rather than simulating one
-pair per tribunal. This is a generalised Spearman-type measure (Chodrow
+pair per tribunal. This is a generalized Spearman-type measure (Chodrow
 2020).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_assortativity.html">hg_assortativity</a></span><span class="op">(</span><span class="va">argentina_all</span><span class="op">)</span></span>
@@ -298,14 +298,14 @@ the two groups’ effects.</p>
 <span><span class="co">#&gt; 1   swap</span></span>
 <span><span class="co">#&gt; 2   swap</span></span></code></pre></div>
 <p>For Argentina cases, the additional pair count is 14, with a central
-95% swap-null interval from 0 to 6 and a standardised deviation of 7.8.
+95% swap-null interval from 0 to 6 and a standardized deviation of 7.8.
 The additional panel count is 3, with interval 0 to 0, z-score 28.6, and
 p-value 0.001.</p>
 <p>Under the assignment model, the z-scores are 5.8 for pairs and 16.1
 for panels. For all ICSID tribunals, the corresponding swap-model
 z-scores are 11.0 and 21.7. After excluding Argentina, p-values are 0.00
 and 0.00. Interpret these results conditional on each subset’s margins
-and the chosen randomisation. A change in statistical significance
+and the chosen randomization. A change in statistical significance
 across subsets does not itself establish a significant difference
 between them.</p>
 </div>
@@ -315,7 +315,7 @@ between them.</p>
 <p>The motif census evaluates induced configurations on four
 arbitrators. Y, T, and O contain exactly two, three, and four distinct
 three-member tribunals, respectively. Duplicate panels are collapsed
-before counting. The configuration randomisation preserves degrees and
+before counting. The configuration randomization preserves degrees and
 edge sizes during member exchanges, followed by duplicate collapse for
 the simple-graph census. The aggregate comparison uses 1,000 draws.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
@@ -408,23 +408,23 @@ active tribunal. At the last date, 2022, there are 6 active tribunals in
 consistent with more shared memberships, but component structure and the
 actual incidence are needed to describe how that overlap is
 arranged.</p>
-<p>A tribunal’s external neighbourhood consists of non-member
-arbitrators connected to one of its members through another tribunal.
-Summarise these neighbourhood sizes within each active snapshot.</p>
+<p>A tribunal’s external neighborhood consists of non-member arbitrators
+connected to one of its members through another tribunal. Summarize
+these neighborhood sizes within each active snapshot.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">neighbourhood</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_edges.html">hg_edges</a></span><span class="op">(</span><span class="va">tribunals</span>, what <span class="op">=</span> <span class="st">"summary"</span>, measure <span class="op">=</span> <span class="st">"n_neighbors"</span>,</span>
+<code class="sourceCode R"><span><span class="va">neighborhood</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_edges.html">hg_edges</a></span><span class="op">(</span><span class="va">tribunals</span>, what <span class="op">=</span> <span class="st">"summary"</span>, measure <span class="op">=</span> <span class="st">"n_neighbors"</span>,</span>
 <span>                          at <span class="op">=</span> <span class="va">grid</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">neighbourhood</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"q25"</span>, <span class="st">"median"</span>, <span class="st">"q75"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">neighborhood</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"q25"</span>, <span class="st">"median"</span>, <span class="st">"q75"</span><span class="op">)</span>,</span>
 <span>     facets <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="argentina-tribunals_files/figure-html/neighbourhood-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The largest mean neighbourhood size is 4.5 arbitrators in 2005. The
+<p><img src="argentina-tribunals_files/figure-html/neighborhood-plot-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The largest mean neighborhood size is 4.5 arbitrators in 2005. The
 surrounding time series shows whether this observation is isolated or
 part of a sustained change.</p>
 <p>The storyline display follows the eight arbitrators with the largest
 tribunal counts (Tanahashi and Ma 2012). Columns are ordered by tribunal
 constitution, and a line spans an arbitrator’s first and last displayed
-tribunal. Grey bars mark common memberships. The layout brings
+tribunal. Gray bars mark common memberships. The layout brings
 frequently co-occurring arbitrators closer together, and line width
 represents appointment count. The lines do not represent continuous
 observation or uninterrupted service between cases.</p>
@@ -492,7 +492,7 @@ backbone.</p>
 <p><img src="argentina-tribunals_files/figure-html/backbone-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The selected date contains 25 active tribunals. The top-ten subset
 covers 4 economic sectors, and Francisco ORREGO VICUÑA appears on 3 of
-its tribunals. The economic sector colours help describe the selected
+its tribunals. The economic sector colors help describe the selected
 cases without affecting their betweenness ranking.</p>
 <p>Compare this with closeness calculated on the aggregate of all
 tribunals. Aggregate paths can connect cases that were never
@@ -555,7 +555,7 @@ aggregate still includes nonconcurrent appointments.</p>
 <p>Compare two community objectives on the aggregate. IRMM iterates
 weighted clique projection, Louvain partitioning, and hyperedge
 reweighting (Kumar et al. 2020). Infomap partitions the association
-projection by minimising random-walk description length (Rosvall and
+projection by minimizing random-walk description length (Rosvall and
 Bergstrom 2008). Each method uses 20 seeds. Its medoid is the run with
 greatest summed adjusted mutual information with the other runs.
 Hypergraph modularity subsequently scores the partitions using

@@ -4,8 +4,8 @@ Compute structural measures for individual hyperedges or summarize their
 distributions across a hypergraph. Whereas `hg_measures(what = "edges")`
 reports only hyperedge cardinality, this function also computes the
 total incidence weight, the number of incident hyperedges and the size
-of the vertex neighbourhood. The latter two measures are the
-hyperedge-level counterparts of vertex degree and neighbourhood size.
+of the vertex neighborhood. The latter two measures are the
+hyperedge-level counterparts of vertex degree and neighborhood size.
 
 ## Usage
 

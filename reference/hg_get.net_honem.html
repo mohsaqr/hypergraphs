@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,22 +102,19 @@ proportions are zero and the embedding contains no variance.</p></li>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">seqs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"b"</span>, <span class="st">"d"</span>, <span class="st">"x"</span>, <span class="st">"b"</span>, <span class="st">"d"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"b"</span>, <span class="st">"d"</span>, <span class="st">"x"</span>, <span class="st">"b"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">emb</span> <span class="op">&lt;-</span> <span class="fu"><a href="honem.html">honem</a></span><span class="op">(</span><span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">seqs</span>, max_order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">emb</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     node      dim1          dim2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      a -0.366535 -4.082483e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 a -&gt; b -0.428539 -4.082483e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      b -0.428539 -7.424642e-16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      c -0.366535 -4.082483e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      d -0.366535  4.082483e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      x -0.366535  4.082483e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7 x -&gt; b -0.428539  4.082483e-01</span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">emb</span> <span class="op">&lt;-</span> <span class="fu"><a href="honem.html">honem</a></span><span class="op">(</span><span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">ring_sequences</span>, max_order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, dim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">emb</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         node       dim1       dim2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       p1_1 -0.1677482 -0.2145834</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 p1_1 -&gt; s1 -0.2268539 -0.2803414</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 p1_1 -&gt; s2 -0.2254194 -0.2754817</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       p1_2 -0.1616274 -0.2064707</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 p1_2 -&gt; s1 -0.2185804 -0.2687612</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 p1_2 -&gt; s2 -0.2199620 -0.2646492</span>
 <span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">emb</span>, what <span class="op">=</span> <span class="st">"variance"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   dimension singular_value proportion</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1       1.088329  0.5422208</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         2       1.000000  0.4577792</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1       1.309169    0.53895</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         2       1.210864    0.46105</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

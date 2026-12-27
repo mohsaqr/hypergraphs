@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,8 +87,10 @@ to <code>10</code>.</p></dd>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">moves</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  message <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"m"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">16</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>, <span class="st">"ask"</span>, <span class="st">"check"</span>,</span></span>
-<span class="r-in"><span>               <span class="st">"plan"</span>, <span class="st">"ask"</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>, <span class="st">"ask"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>,</span></span>
+<span class="r-in"><span>           <span class="st">"ask"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>,</span></span>
+<span class="r-in"><span>           <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"ask"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>,</span></span>
+<span class="r-in"><span>           <span class="st">"ask"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  student <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"s"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"high"</span>, <span class="st">"high"</span>, <span class="st">"low"</span>, <span class="st">"low"</span><span class="op">)</span>, <span class="fl">8</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
@@ -98,18 +100,18 @@ to <code>10</code>.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Hypergraph comparison of `level`: high (8 hyperedges) vs low (8 hyperedges)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   99 permutations of units; 99 of 99 bootstrap draws (95% intervals)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Significant (BH, alpha = 0.05): 2 of 9 node-measure pairs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   node measure      high low          diff       lower      upper p_value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    ask  degree 1.0000000 0.5  5.000000e-01  0.16857143  0.8571429    0.10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  check  degree 0.5000000 0.5  0.000000e+00 -0.54000000  0.3782738    1.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   plan  degree 0.5000000 1.0 -5.000000e-01 -0.81833333 -0.2041667    0.05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    ask  clique 0.7071068 0.5  2.071068e-01  0.01479212  0.5908591    0.10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  check  clique 0.5000000 0.5 -1.110223e-16 -0.44762145  0.3386186    1.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   p_adj significant higher</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1500       FALSE   high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.0000       FALSE  equal</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1125       FALSE    low</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1500       FALSE   high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.0000       FALSE  equal</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   node measure      high       low       diff       lower      upper p_value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    ask  degree 1.0000000 0.3750000  0.6250000  0.33333333  0.9000000    0.04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  check  degree 0.5000000 0.6250000 -0.1250000 -0.54738095  0.3957341    1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   plan  degree 0.5000000 1.0000000 -0.5000000 -0.85714286 -0.1535714    0.09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    ask  clique 0.7071068 0.3638034  0.3433033  0.07465125  0.6290199    0.04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  check  clique 0.5000000 0.6063391 -0.1063391 -0.38417092  0.2870622    0.29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      p_adj significant higher</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0900000       FALSE   high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1.0000000       FALSE    low</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1350000       FALSE    low</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.0900000       FALSE   high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.3728571       FALSE    low</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ... 4 more rows</span>
 </code></pre></div>
     </div>

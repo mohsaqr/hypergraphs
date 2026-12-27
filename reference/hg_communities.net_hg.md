@@ -4,7 +4,7 @@ The hypergraph method of
 [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md).
 Detects communities using repeated runs of Infomap on a pairwise
 projection of the hypergraph or iteratively reweighted modularity
-maximisation (IRMM). Computes adjusted mutual information (AMI),
+maximization (IRMM). Computes adjusted mutual information (AMI),
 adjusted Rand index (ARI) and normalized mutual information (NMI) for
 every pair of partitions. The partition with the largest sum of pairwise
 AMI scores is selected as the medoid.
@@ -97,7 +97,7 @@ hg_communities(
   - `"infomap"` (default): Infomap on the pairwise projection specified
     by `method`.
 
-  - `"irmm"`: iteratively reweighted modularity maximisation. Applies
+  - `"irmm"`: iteratively reweighted modularity maximization. Applies
     Louvain community detection to the random-walk clique reduction \\A
     = H W (D_e - I)^{-1} H^T\\. Each hyperedge is then assigned a new
     weight \\w'(e) = \frac{1}{m}\sum\_{i=1}^{c} \frac{\delta(e) +

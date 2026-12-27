@@ -45,9 +45,15 @@ hg_measures(
 
   `"summary"`
 
-  :   Hypergraph-level measures. One row per measure, with columns
-      `measure` and `value`. The measures are `n_nodes`, `n_hyperedges`,
-      `density`, `avg_edge_size` and `pairwise_participation`.
+  :   Measures of the whole hypergraph, in one row. `n_nodes` and
+      `n_hyperedges` are the numbers of nodes and hyperedges. `density`
+      is the number of hyperedges divided by the number of possible
+      hyperedges of that size when all hyperedges have one size, and
+      otherwise the mean share of the nodes that a hyperedge holds.
+      `avg_edge_size` is the mean hyperedge size (`NA` without
+      hyperedges). `pairwise_participation` is the share of the pairs of
+      nodes that occur together in at least one hyperedge (`NA` for a
+      sparse hypergraph of more than 5,000 nodes).
 
   `"distribution"`
 
@@ -73,8 +79,8 @@ hg_measures(
 ## Value
 
 A base `data.frame` with one row per node, hyperedge, hyperedge pair,
-summary measure, distinct measure value or connected component,
-depending on `what`.
+distinct measure value or connected component, depending on `what`, or
+one row for the whole hypergraph with `what = "summary"`.
 
 ## Details
 
@@ -112,12 +118,8 @@ hg_measures(hg)
 #> 2    b           3        7             3           2
 #> 3    c           3        5             3           2
 hg_measures(hg, what = "summary")
-#>                  measure     value
-#> 1                n_nodes 3.0000000
-#> 2           n_hyperedges 6.0000000
-#> 3                density 0.5555556
-#> 4          avg_edge_size 1.6666667
-#> 5 pairwise_participation 1.0000000
+#>   n_nodes n_hyperedges   density avg_edge_size pairwise_participation
+#> 1       3            6 0.5555556      1.666667                      1
 hg_measures(hg, what = "components")
 #>   component n_nodes n_edges share diameter
 #> 1         1       3       6     1        1

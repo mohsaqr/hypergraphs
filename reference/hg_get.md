@@ -43,7 +43,7 @@ hg_get(x, what = c("edges", "nodes"), ..., sort_by = NULL, top = NULL)
 
   `split`
 
-  :   Select predictions for `"train"`, `"test"` or `"unlabelled"`
+  :   Select predictions for `"train"`, `"test"` or `"unlabeled"`
       documents.
 
   `correct`
@@ -437,29 +437,41 @@ hg_get(hg, what = "nodes", sort_by = "degree", top = 2)
 #> 1    a      2
 #> 2    b      1
 
-seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
+seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
+             c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 net <- hon(seqs, max_order = 2)
 hg_get(net, what = "rules", sort_by = "count", top = 2)
-#>     path from to count probability from_order to_order
-#> 1 a -> b    a  b     2         1.0          1        1
-#> 2 b -> c    b  c     2         0.5          1        1
+#>          path   from to count probability from_order to_order
+#> 1      a -> b      a  b     4           1          1        2
+#> 2 a -> b -> c a -> b  c     4           1          2        1
 hg_get(net, what = "pathways", min_count = 1, min_prob = 0.1)
-#> [1] pathway
-#> <0 rows> (or 0-length row.names)
+#>    pathway
+#> 1 a b -> c
+#> 2 x b -> d
 hg_get(mogen(seqs, max_order = 2), what = "paths", k = 2)
 #>   k   path count proportion
-#> 1 2 a -> b     2        0.2
-#> 2 2 b -> c     2        0.2
-#> 3 2 b -> d     2        0.2
-#> 4 2 x -> b     2        0.2
-#> 5 2 c -> a     1        0.1
-#> 6 2 d -> x     1        0.1
+#> 1 2 a -> b     4        0.2
+#> 2 2 b -> c     4        0.2
+#> 3 2 b -> d     4        0.2
+#> 4 2 x -> b     4        0.2
+#> 5 2 c -> a     2        0.1
+#> 6 2 d -> x     2        0.1
 
-groups <- hon(rep(seqs, 4), group = rep(c("A", "B"), 4), max_order = 2)
-test <- hg_compare(groups, n_perm = 19, seed = 1)
-hg_get(test, significant = TRUE, sort_by = "p_adj")
-#>  [1] from          to            order         count         count_A      
-#>  [6] count_B       probability_A probability_B diff          p_value      
-#> [11] p_adj         significant   n_perm_used  
-#> <0 rows> (or 0-length row.names)
+# two groups of sequences: random steps against a fixed cycle
+set.seed(1)
+random <- replicate(6, sample(c("a", "b", "c"), 12, replace = TRUE),
+                    simplify = FALSE)
+cycle <- replicate(6, rep(c("a", "b", "c", "b"), 3), simplify = FALSE)
+groups <- hon(c(random, cycle), group = rep(c("random", "cycle"), each = 6),
+              max_order = 2)
+test <- hg_compare(groups, n_perm = 99, seed = 1)
+hg_get(test, significant = TRUE, sort_by = "p_adj", top = 3)
+#>   from to order count count_cycle count_random probability_cycle
+#> 1    a  a     1     7           0            7                 0
+#> 2    a  b     1    23          18            5                 1
+#> 3    a  c     1     8           0            8                 0
+#>   probability_random  diff p_value      p_adj significant n_perm_used
+#> 1               0.35 -0.35    0.01 0.01333333        TRUE          99
+#> 2               0.25  0.75    0.01 0.01333333        TRUE          99
+#> 3               0.40 -0.40    0.01 0.01333333        TRUE          99
 ```

@@ -216,14 +216,14 @@ hg_cluster(hg, k = 2, type = "random_walk", seed = 1)
 #> 4   space_2 Cluster 2
 hg_cluster(hg, k = 2, seed = 1, what = "embedding")
 #>        node   cluster   pi      dim1       dim2
-#> 1 cooking_1 Cluster 1 0.20 0.5695852 -0.8219323
-#> 2 cooking_2 Cluster 1 0.30 0.8513708 -0.5245643
-#> 3   space_1 Cluster 2 0.25 0.6550598  0.7555770
-#> 4   space_2 Cluster 2 0.25 0.8037070  0.5950253
+#> 1 cooking_1 Cluster 1 0.20 0.5695852  0.8219323
+#> 2 cooking_2 Cluster 1 0.30 0.8513708  0.5245643
+#> 3   space_1 Cluster 2 0.25 0.6550598 -0.7555770
+#> 4   space_2 Cluster 2 0.25 0.8037070 -0.5950253
 hg_cluster(hg, k = 2, seed = 1, what = "eigenvalues", n = 5)
-#>   index         value        gap
-#> 1     1 -5.848599e-17 0.07162811
-#> 2     2  7.162811e-02 0.17318608
-#> 3     3  2.448142e-01 0.23041019
-#> 4     4  4.752244e-01         NA
+#>   index      value        gap
+#> 1     1 0.00000000 0.07162811
+#> 2     2 0.07162811 0.17318608
+#> 3     3 0.24481419 0.23041019
+#> 4     4 0.47522438         NA
 ```

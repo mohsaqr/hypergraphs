@@ -68,8 +68,10 @@ for a description of the columns.
 ``` r
 moves <- data.frame(
   message = rep(paste0("m", 1:16), each = 2),
-  code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-               "plan", "ask"), 4),
+  code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+           "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+           "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+           "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
   student = rep(paste0("s", 1:4), each = 8),
   level = rep(c("high", "high", "low", "low"), 8)
 )
@@ -77,12 +79,12 @@ messages <- hypergraph(moves, node = "code", hyperedge = "message")
 comparison <- hg_compare(messages, group = "level", cluster = "student",
                          n_perm = 99, n_boot = 99, seed = 1)
 hg_get(comparison, sort_by = "abs_diff", top = 3)
-#>   node  measure  high    low    diff   lower   upper p_value p_adj significant
-#> 1  ask   degree 1.000 0.5000  0.5000  0.5000  0.5000    0.15 0.225       FALSE
-#> 2 plan   degree 0.500 1.0000 -0.5000 -0.5000 -0.5000    0.12 0.225       FALSE
-#> 3  ask pagerank 0.475 0.2625  0.2125  0.2125  0.2125    0.03 0.135       FALSE
-#>   higher
-#> 1   high
-#> 2    low
-#> 3   high
+#>   node measure      high       low       diff      lower      upper p_value
+#> 1  ask  degree 1.0000000 0.3750000  0.6250000  0.5000000  0.8750000    0.01
+#> 2 plan  degree 0.5000000 1.0000000 -0.5000000 -0.5000000 -0.5000000    0.10
+#> 3  ask  clique 0.7071068 0.3638034  0.3433033  0.2071068  0.6071068    0.01
+#>   p_adj significant higher
+#> 1  0.03        TRUE   high
+#> 2  0.15       FALSE    low
+#> 3  0.03        TRUE   high
 ```

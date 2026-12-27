@@ -19,7 +19,7 @@ Bibliographic abstracts can contain HTML, citation markers, identifiers,
 and publisher notices.
 [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
 applies a defined set of text transformations: it decodes HTML entities,
-removes tags and selected non-content strings, and standardises
+removes tags and selected non-content strings, and standardizes
 typographic characters. It preserves the input row alignment. Text with
 an alphabetic-character share below `min_content` becomes an empty
 string. The additional `remove` pattern below removes Scopus’s
@@ -42,7 +42,7 @@ documents without retained tokens.
 
 With `construction = "bag"` and `nodes = "doc"`, each abstract is a node
 and each retained word is a hyperedge. The default `weight = "n"` stores
-the word count in each document–word incidence cell. Tokenisation uses
+the word count in each document–word incidence cell. Tokenization uses
 lower-case alphabetic strings. Repeated words contribute to the cell
 count, while word order is discarded. Documents without any retained
 token are excluded with a warning.
@@ -78,7 +78,7 @@ million; unobserved memberships are then not stored explicitly.
 
 ## Number of topics
 
-The spectrum of the normalised hypergraph Laplacian provides a
+The spectrum of the normalized hypergraph Laplacian provides a
 diagnostic for choosing a clustering resolution (Zhou et al. 2006).
 `what = "eigenvalues"` returns the smallest eigenvalues and the gap
 after each. A relatively large gap after the kth eigenvalue is a
@@ -177,7 +177,7 @@ hg_keywords(hg, topics)
 #> 160 rows in the returned long table (rank, score, share, n_docs)
 ```
 
-The default ranking emphasises common terms such as learning, students,
+The default ranking emphasizes common terms such as learning, students,
 education, online, and teaching. To inspect more concentrated
 vocabulary, rank by `share`, the fraction of each word’s corpus count
 occurring in the cluster. This is a word-level concentration measure,
@@ -352,8 +352,8 @@ indicate stronger co-occurrence among the selected words.
 
 FREX combines frequency and exclusivity ranks through a weighted
 harmonic mean (Bischof and Airoldi 2012). The topic summary sums these
-values over the selected top words. A larger value favours words that
-are both relatively frequent within the topic and concentrated in that
+values over the selected top words. A larger value favors words that are
+both relatively frequent within the topic and concentrated in that
 topic.
 
 ``` r
@@ -404,18 +404,18 @@ coherence and exclusivity indicate a concentrated, co-occurring
 vocabulary under these definitions, but do not establish thematic
 validity. Low coherence can indicate heterogeneous content, sparse
 occurrence, or preprocessing effects. `coherence = "npmi"` selects
-normalised pointwise mutual information; `words =` supplies word lists
+normalized pointwise mutual information; `words =` supplies word lists
 from another model.
 
 ## Soft membership
 
 [`hg_membership()`](https://pak.dynasite.org/hypergraphs/reference/hg_membership.md)
 provides a graded description of the hard partition in the spectral
-embedding. It computes each cluster centre as the mean of its document
+embedding. It computes each cluster center as the mean of its document
 positions, then assigns weights proportional to inverse squared distance
-and normalises them over clusters. This uses the fuzzy c-means weighting
-formula with fuzziness two (Bezdek 1981), with the partition centres
-held fixed. Coincident centres share the weight equally. These are
+and normalizes them over clusters. This uses the fuzzy c-means weighting
+formula with fuzziness two (Bezdek 1981), with the partition centers
+held fixed. Coincident centers share the weight equally. These are
 geometric membership weights, not estimated topic probabilities.
 
 ``` r
@@ -451,7 +451,7 @@ inverse-squared-distance weights, the square root of a membership ratio
 equals the inverse ratio of the corresponding distances. For the first
 document, the distance to Cluster 2 relative to Cluster 1 is 1.3, and
 the ratio for Cluster 3 is 2.3. The median relative separation between
-the nearest and second-nearest centres is 17%. These results describe
+the nearest and second-nearest centers is 17%. These results describe
 separation in the chosen embedding, not certainty about substantive
 topic membership. The boxplots show the distribution of weights assigned
 to each cluster by its own documents.
@@ -461,7 +461,7 @@ to each cluster by its own documents.
 [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
 compares clusters through their retained vocabulary. For each cluster,
 form a vector giving the number of documents containing each word. The
-unnormalised relation between two clusters is the dot product of these
+unnormalized relation between two clusters is the dot product of these
 vectors. With `similarity = "cosine"`, the relation is divided by the
 product of their vector norms. The result describes vocabulary
 similarity and ranges from zero to one for these nonnegative vectors.

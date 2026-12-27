@@ -12,14 +12,14 @@ Katz (2024) from their released data. It introduces temporal
 construction, snapshots, alternative representations, growth measures,
 null models, hyperedge centrality, motifs, and community detection. An
 additional analysis examines hypergraph modularity. Some simulation and
-optimisation settings are reduced for the tutorial and are stated
+optimization settings are reduced for the tutorial and are stated
 explicitly, so the results are not presented as an exact replication of
 every published estimate.
 
 ## Data
 
 The package includes data released by Coupette, Hartung, and Katz
-(2024), with source and licence information recorded in the dataset help
+(2024), with source and license information recorded in the dataset help
 pages. The release is archived as Zenodo record 8081507 under CC BY-NC
 4.0. `icsid_tribunals` contains one row per seat on an International
 Centre for Settlement of Investment Disputes (ICSID) tribunal. Rows
@@ -222,7 +222,8 @@ significance of the cited decisions.
 
 headscarf <- hg_subset(blocks_all, where = c(citing = "153-001"))
 headscarf
-#> Hypergraph: 85 nodes, 68 hyperedges (sizes 1: 28, 2: 16, 3: 9, 4: 7, 5: 2, 6: 3, 7: 1, 8: 1, 12: 1)
+#> Hypergraph: 85 nodes, 68 hyperedges
+#>   (sizes 1: 28, 2: 16, 3: 9, 4: 7, 5: 2, 6: 3, 7: 1, 8: 1, 12: 1)
 #> Source: group membership (node = cited, hyperedge = block)
 #>    hyperedge size                                              members
 #>  153-001:000    2                                     012-180, 078-214
@@ -240,7 +241,7 @@ headscarf
 
 The selected judgment cites 85 decisions in 68 blocks, including 28
 singleton blocks. The plot encloses the members of each block with at
-least two decisions and uses colour for block size. It follows the
+least two decisions and uses color for block size. It follows the
 representation used in Figure 3 of Coupette et al. (2024).
 
 ``` r
@@ -260,7 +261,7 @@ unless the cited decision also belongs to another displayed block.
 
 [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
 counts nodes, hyperedges, distinct member sets, and memberships on a
-measurement grid. With `mode = "cumulative"`, each row summarises all
+measurement grid. With `mode = "cumulative"`, each row summarizes all
 observations up to its time. Inspecting all four counts distinguishes
 growth in observations from growth in distinct combinations.
 
@@ -337,7 +338,7 @@ tribunal_counts <- hg_measures(tribunals_all, what = "distribution",
                                measure = "hyperdegree")
 ```
 
-The complementary cumulative plot summarises the distribution of
+The complementary cumulative plot summarizes the distribution of
 tribunal counts per arbitrator, corresponding to Figure 5a of Coupette
 et al. (2024).
 
@@ -398,28 +399,28 @@ inspected grid since 2007, the largest component contains between 91%
 and 100% of active arbitrators, with diameter between 6 and 9. These
 values describe concurrent structure under the recorded intervals.
 
-The external neighbourhood of a tribunal contains arbitrators outside
+The external neighborhood of a tribunal contains arbitrators outside
 that tribunal who share another tribunal with at least one of its
-members. `what = "summary"` reports the distribution of neighbourhood
+members. `what = "summary"` reports the distribution of neighborhood
 sizes across active tribunals at each measurement time.
 
 ``` r
 
-neighbourhood <- hg_edges(tribunals, what = "summary", measure = "n_neighbors")
+neighborhood <- hg_edges(tribunals, what = "summary", measure = "n_neighbors")
 ```
 
-Plot the mean and quartiles to examine changes in tribunal neighbourhood
+Plot the mean and quartiles to examine changes in tribunal neighborhood
 size, following Figure 5c of Coupette et al. (2024).
 
 ``` r
 
-plot(neighbourhood, columns = c("mean", "q25", "median", "q75"),
+plot(neighborhood, columns = c("mean", "q25", "median", "q75"),
      facets = FALSE)
 ```
 
-![](legal-hypergraphs_files/figure-html/icsid-neighbourhood-plot-1.png)
+![](legal-hypergraphs_files/figure-html/icsid-neighborhood-plot-1.png)
 
-The final snapshot has median neighbourhood size 24. Comparing its mean,
+The final snapshot has median neighborhood size 24. Comparing its mean,
 median, and quartiles describes location and spread. Similar mean and
 median values alone are insufficient to establish that the distribution
 is symmetric.
@@ -457,7 +458,7 @@ The observed additional pair count is 357, compared with a central 95%
 null interval from 275 to 323. The corresponding panel count is 20, with
 null interval 0 to 6. The table supplies the Monte Carlo p-values for
 the selected test. An excess indicates repetition beyond this assignment
-model; it does not identify the institutional or behavioural causes of
+model; it does not identify the institutional or behavioral causes of
 the repetition.
 
 ## Hyperedge centrality
@@ -467,11 +468,11 @@ vertices when their hyperedges share at least s members. Hyperedge
 s-betweenness counts shortest paths passing through a hyperedge, with
 fractional contributions when several shortest paths exist. Hyperedge
 s-closeness uses graph distances, with the Wasserman–Faust correction
-for disconnected line graphs when normalisation is enabled.
+for disconnected line graphs when normalization is enabled.
 
 At s = 1, two tribunals are adjacent when they share an arbitrator. The
 following analysis uses tribunals active at the observation endpoint and
-the normalisation convention used by NetworkX in the source study.
+the normalization convention used by NetworkX in the source study.
 
 ``` r
 
@@ -509,8 +510,8 @@ hg_edge_centrality(tribunals_active, s = 1, measure = "closeness", top = 10)
 
 Of the ten tribunals highest in betweenness, 6 also appear among the ten
 highest in closeness. Select the ten highest-betweenness tribunals with
-`hg_subset(edges = ...)` and colour them by economic sector. This
-follows the display in Figure 6a of Coupette et al. (2024).
+`hg_subset(edges = ...)` and color them by economic sector. This follows
+the display in Figure 6a of Coupette et al. (2024).
 
 ``` r
 
@@ -537,7 +538,7 @@ contain up to four distinct three-node hyperedges. The labels Y, T, and
 O denote configurations with exactly two, three, and four of these
 hyperedges. The census first collapses repeated identical tribunals.
 
-The configuration randomisation exchanges members between hyperedge
+The configuration randomization exchanges members between hyperedge
 pairs. It preserves degrees and edge sizes before duplicate-edge
 collapse; collapse can change the degrees in the simple hypergraphs used
 for the census. The following comparison uses 300 draws on the aggregate
@@ -570,7 +571,7 @@ plot(motifs)
 
 ![](legal-hypergraphs_files/figure-html/icsid-motifs-plot-1.png)
 
-The observed Y count is 478, with null mean 294 and standardised
+The observed Y count is 478, with null mean 294 and standardized
 deviation 8.9. The T count is 7, with null mean 0.7. An excess of Y
 indicates a concentration of induced four-arbitrator sets containing two
 tribunals that share a pair. This is related to repeated pair
@@ -609,12 +610,12 @@ Q = \frac{1}{W}\Big(\sum_A E_A - \sum_A T_A\Big),
 ```
 
 A single-community partition has modularity zero under this definition.
-Iteratively reweighted modularity maximisation (IRMM; Kumar et al. 2020)
+Iteratively reweighted modularity maximization (IRMM; Kumar et al. 2020)
 alternates a weighted clique projection, Louvain graph partitioning, and
 updates to hyperedge weights. It does not guarantee the global optimum
 of the reported hypergraph modularity.
 
-Use 20 seeds to examine optimisation variation. The reported medoid is
+Use 20 seeds to examine optimization variation. The reported medoid is
 the run with the greatest summed adjusted mutual information with the
 other runs. Graph modularity has a known resolution limit (Fortunato and
 Barthélemy 2007), so inspect the sizes and stability of the resulting
@@ -625,7 +626,8 @@ communities rather than treating one partition as uniquely determined.
 irmm <- hg_communities(tribunals_all, type = "irmm", seeds = 1:20,
                        n_runs = 20, max_iter = 300)
 irmm
-#> Hypergraph IRMM communities: 441 nodes, 17 communities (the medoid of 20 runs, run 2, seed 2)
+#> Hypergraph IRMM communities: 441 nodes, 17 communities
+#>   (the medoid of 20 runs, run 2, seed 2)
 #>                     node community
 #>    Abdulqawi Ahmed YUSUF         1
 #>          Achille NGWANZA         1
@@ -656,7 +658,7 @@ irmm_modularity
 #> 1          742
 ```
 
-The medoid’s normalised observed edge contribution is 0.58, and its
+The medoid’s normalized observed edge contribution is 0.58, and its
 reference contribution is 0.23. Their difference is the modularity,
 0.356. Across runs, modularity ranges from 0.338 to 0.362. The
 per-community table decomposes the total score.
@@ -691,7 +693,7 @@ does not establish that a group is an isolated tribunal or that its
 members have no other appointments.
 
 The following plot shows the previously selected central tribunals, with
-each arbitrator’s colour and shape indicating its IRMM community.
+each arbitrator’s color and shape indicating its IRMM community.
 
 ``` r
 
@@ -705,7 +707,7 @@ tribunals, 9 include members from more than one community. This compares
 a line-graph centrality ranking with a node partition; the two analyses
 describe different structural features.
 
-Infomap minimises the description length of a random walk on a graph
+Infomap minimizes the description length of a random walk on a graph
 (Rosvall and Bergstrom 2008). The default
 [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
 applies it to the association projection, where a hyperedge of size d
@@ -738,7 +740,7 @@ hg_agreement(irmm, infomap, method = c("ari", "ami"))
 The medoids agree with adjusted Rand index 0.07 and adjusted mutual
 information 0.37. The largest Infomap community contains 217
 arbitrators, compared with 68 for IRMM. These differences are outcomes
-of the specified objectives, projections, and optimisation settings;
+of the specified objectives, projections, and optimization settings;
 they do not identify a single objectively correct division of the
 arbitrators.
 
@@ -775,7 +777,7 @@ backward_all <- hg_snapshot(backward, mode = "cumulative")
 
 Each representation is fitted with five seeds and five Infomap trials
 per seed. The source study uses 50 seeds and 100 trials, so this
-tutorial explores a smaller optimisation ensemble. Use
+tutorial explores a smaller optimization ensemble. Use
 `method = "citation"` for citation graphs,
 `duplicate_edges = "collapse"` for collapsed repeated observations, and
 `self_association = TRUE` to include the citing-decision term.
@@ -831,7 +833,8 @@ comparison <- hg_compare_communities(
 #> Warning: fit(s) `bg`, `mg` ran on a directed citation graph; the quality scores
 #> are defined on undirected projections, so their quality row is NA.
 comparison
-#> Community comparison across 8 representations: bg, bgu, mg, mgu, bh, bhs, mh, mhs
+#> Community comparison across 8 representations: bg, bgu, mg, mgu, bh, bhs, mh,
+#>   mhs
 #>  model medoid_seed n_runs n_communities n_singletons n_nontrivial largest_size
 #>     bg           1      5           326          217          109          366
 #>    bgu           1      5           330          216          114          363
@@ -928,7 +931,7 @@ define different relations.
 
 Centrality, motifs, and community detection address separate structural
 questions. Their results depend on the snapshot, projection, null model,
-and optimisation objective. They should be interpreted as analyses of
+and optimization objective. They should be interpreted as analyses of
 recorded relationships, with substantive explanations requiring
 additional institutional evidence.
 
@@ -938,13 +941,13 @@ Observation ends on 15 June 2023. Pending cases are right-censored, and
 the recorded case interval is an approximation to the time during which
 tribunal membership is relevant. The assignment null preserves margins
 but does not sample uniformly over all matching hypergraphs. The motif
-randomisation also includes duplicate collapse, which changes the final
+randomization also includes duplicate collapse, which changes the final
 simple-hypergraph degree sequences.
 
 The tutorial uses 300 motif draws and five GFCC seeds with five trials,
 compared with 1,000 draws and 50 seeds with 100 trials in the source
 study. Smaller ensembles give less precise tail estimates and a more
-limited assessment of optimisation variability. Majority-based
+limited assessment of optimization variability. Majority-based
 hypergraph modularity counts a three-member tribunal split two-to-one as
 contributing to the majority community. This convention should accompany
 its reported score. None of these structural measures establishes the

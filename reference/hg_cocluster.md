@@ -2,7 +2,7 @@
 
 Partitions the nodes and hyperedges of a hypergraph simultaneously using
 spectral co-clustering. For a document-word hypergraph, each co-cluster
-consists of a set of documents and a set of words that characterise
+consists of a set of documents and a set of words that characterize
 them.
 
 ## Usage
@@ -86,7 +86,7 @@ An error of class `hypergraphs_bad_input` is raised if:
 - The embedding contains fewer than `k` distinct rows.
 
 - The hypergraph contains an empty node or hyperedge, for which the
-  normalisation is undefined because its degree is zero.
+  normalization is undefined because its degree is zero.
 
 ## Details
 
@@ -95,7 +95,7 @@ columns and entries given by the stored incidence weights (counts or
 tf-idf weights for a
 [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)).
 Let \\D_1\\ and \\D_2\\ be the diagonal matrices of row and column sums,
-respectively. The normalised incidence matrix \\A_n = D_1^{-1/2} A
+respectively. The normalized incidence matrix \\A_n = D_1^{-1/2} A
 D_2^{-1/2}\\ is decomposed using singular value decomposition (SVD).
 
 After discarding the leading singular pair, the next \\\ell = \lceil

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,11 +114,6 @@ row is one event, and the columns <code>vocabulary</code> and
 <span><span class="co">#&gt;   plot.net_mlvar    idiographic</span></span>
 <span><span class="co">#&gt;   print.net_mlvar   idiographic</span></span>
 <span><span class="co">#&gt;   summary.net_mlvar idiographic</span></span>
-<span><span class="co">#&gt; Registered S3 methods overwritten by 'cograph':</span></span>
-<span><span class="co">#&gt;   method                   from     </span></span>
-<span><span class="co">#&gt;   plot.net_bootstrap_group Nestimate</span></span>
-<span><span class="co">#&gt;   plot.netobject_group     Nestimate</span></span>
-<span><span class="co">#&gt;   plot.netobject_ml        Nestimate</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tutor_events</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   child session    step order   event                time vocabulary age</span></span>
 <span><span class="co">#&gt; 1     1    1-01 1-01-01     1 Attempt 2025-09-30 14:09:40        low   7</span></span>
@@ -138,7 +133,8 @@ once.</p>
 <code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"membership"</span>, node <span class="op">=</span> <span class="st">"event"</span>,</span>
 <span>                    hyperedge <span class="op">=</span> <span class="st">"step"</span><span class="op">)</span></span>
 <span><span class="va">steps</span></span>
-<span><span class="co">#&gt; Hypergraph: 11 nodes, 7350 hyperedges (sizes 3: 5230, 4: 11, 5: 650, 6: 1008, 7: 275, 8: 165, 9: 11)</span></span>
+<span><span class="co">#&gt; Hypergraph: 11 nodes, 7350 hyperedges</span></span>
+<span><span class="co">#&gt;   (sizes 3: 5230, 4: 11, 5: 650, 6: 1008, 7: 275, 8: 165, 9: 11)</span></span>
 <span><span class="co">#&gt; Source: group membership (node = event, hyperedge = step)</span></span>
 <span><span class="co">#&gt;  hyperedge size</span></span>
 <span><span class="co">#&gt;    1-01-01    3</span></span>
@@ -180,12 +176,8 @@ pairs of nodes that occur together in at least one hyperedge.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">step_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">steps</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
 <span><span class="va">step_summary</span></span>
-<span><span class="co">#&gt;                  measure        value</span></span>
-<span><span class="co">#&gt; 1                n_nodes   11.0000000</span></span>
-<span><span class="co">#&gt; 2           n_hyperedges 7350.0000000</span></span>
-<span><span class="co">#&gt; 3                density    0.3509709</span></span>
-<span><span class="co">#&gt; 4          avg_edge_size    3.8606803</span></span>
-<span><span class="co">#&gt; 5 pairwise_participation    0.9636364</span></span></code></pre></div>
+<span><span class="co">#&gt;   n_nodes n_hyperedges   density avg_edge_size pairwise_participation</span></span>
+<span><span class="co">#&gt; 1      11         7350 0.3509709       3.86068              0.9636364</span></span></code></pre></div>
 <p>A step holds 3.9 states on average, and 96% of the pairs of states
 occur together in some step. The size of a hyperedge is the number of
 states in a step.</p>
@@ -238,7 +230,7 @@ degree or larger.</p>
 </h2>
 <p>The figure plots the whole hypergraph. Steps with the same set of
 states are drawn once, so the 7,350 steps become one region for each
-distinct set, coloured by the number of steps with that set.</p>
+distinct set, colored by the number of steps with that set.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/whole-plot-1.png" class="r-plt" alt="" width="100%"></p>
@@ -294,7 +286,7 @@ without a question. The sixth and eighth sets hold <code>Quit</code>:
 the tutor offers to skip the step, reassures the child, and the child
 leaves without a right answer.</p>
 <p>The figure plots the eight sets as hyperedges. Each set is a region
-drawn around its states and coloured by the number of steps with that
+drawn around its states and colored by the number of steps with that
 set, and each state is a dot sized by the number of steps in which it
 occurs.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
@@ -628,7 +620,7 @@ solid, and the rarer sets are dashed, then dotted.</p>
 </h2>
 <p>A community is a set of nodes that share more hyperedges with each
 other than with the other nodes. Iteratively reweighted modularity
-maximisation finds communities from the hyperedges themselves (Kumar et
+maximization finds communities from the hyperedges themselves (Kumar et
 al. 2020). It gives more weight to a hyperedge whose nodes fall in one
 community and less to a hyperedge split between communities, and repeats
 until the weights settle. The result is the medoid partition of ten
@@ -636,7 +628,8 @@ runs. This section uses the optional <code>igraph</code> package.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_communities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">steps</span>, type <span class="op">=</span> <span class="st">"irmm"</span>, n_runs <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">state_communities</span></span>
-<span><span class="co">#&gt; Hypergraph IRMM communities: 11 nodes, 2 communities (the medoid of 10 runs, run 1, seed 1)</span></span>
+<span><span class="co">#&gt; Hypergraph IRMM communities: 11 nodes, 2 communities</span></span>
+<span><span class="co">#&gt;   (the medoid of 10 runs, run 1, seed 1)</span></span>
 <span><span class="co">#&gt;       node community</span></span>
 <span><span class="co">#&gt;    Attempt         1</span></span>
 <span><span class="co">#&gt;   Disprove         2</span></span>
@@ -728,7 +721,8 @@ k + 1 states, and the Betti numbers count the connected components
 <code class="sourceCode R"><span><span class="va">state_complex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simplicial.html">simplicial</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span>
 <span><span class="va">state_complex</span></span>
 <span><span class="co">#&gt; Simplicial closure of a hypergraph (min_count = 1)</span></span>
-<span><span class="co">#&gt;   11 nodes, 1183 simplices, dimension 8; f-vector (11, 53, 148, 264, 311, 241, 118, 33, 4); Betti (1, 0, 0, 0, 0, 0, 0, 0, 0)</span></span>
+<span><span class="co">#&gt;   11 nodes, 1183 simplices, dimension 8; f-vector</span></span>
+<span><span class="co">#&gt;     (11, 53, 148, 264, 311, 241, 118, 33, 4); Betti (1, 0, 0, 0, 0, 0, 0, 0, 0)</span></span>
 <span><span class="co">#&gt;  simplex dimension size   members</span></span>
 <span><span class="co">#&gt;        1         0    1   Attempt</span></span>
 <span><span class="co">#&gt;        2         0    1 SkipOffer</span></span>
@@ -754,7 +748,8 @@ its partners only (Serrano and Gómez 2020).</p>
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"gridExtra"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_complex</span>, type <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
 <span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_complex</span>, type <span class="op">=</span> <span class="st">"summary"</span>, combined <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, <span class="va">print</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">complex_panels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_complex</span>, type <span class="op">=</span> <span class="st">"summary"</span>, combined <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">complex_panels</span>, <span class="va">print</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/simplicial-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The complex has four maximal simplices, each of nine states, and each
@@ -766,7 +761,8 @@ held by at least 20 steps removes them.</p>
 <code class="sourceCode R"><span><span class="va">frequent_complex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simplicial.html">simplicial</a></span><span class="op">(</span><span class="va">steps</span>, min_count <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">frequent_complex</span></span>
 <span><span class="co">#&gt; Simplicial closure of a hypergraph (min_count = 20)</span></span>
-<span><span class="co">#&gt;   11 nodes, 527 simplices, dimension 7; f-vector (11, 48, 111, 151, 125, 62, 17, 2); Betti (1, 0, 0, 0, 0, 0, 0, 0)</span></span>
+<span><span class="co">#&gt;   11 nodes, 527 simplices, dimension 7; f-vector</span></span>
+<span><span class="co">#&gt;     (11, 48, 111, 151, 125, 62, 17, 2); Betti (1, 0, 0, 0, 0, 0, 0, 0)</span></span>
 <span><span class="co">#&gt;  simplex dimension size   members</span></span>
 <span><span class="co">#&gt;        1         0    1   Attempt</span></span>
 <span><span class="co">#&gt;        2         0    1 SkipOffer</span></span>

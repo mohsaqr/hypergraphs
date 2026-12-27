@@ -4,7 +4,7 @@ Performs semi-supervised classification of hypergraph nodes by
 propagating known class labels through the hypergraph. Given labels for
 a subset of nodes, the regularized label-spreading method computes the
 class scores `F = (1 - xi) * (I - xi * S)^{-1} Y`, where `S = I - L` is
-the normalised similarity operator derived from the chosen Laplacian and
+the normalized similarity operator derived from the chosen Laplacian and
 `Y` is the label indicator matrix. Each node is assigned the class with
 the highest score.
 
@@ -19,7 +19,7 @@ hg_classify(
   normalization = c("none", "class_mass"),
   edge_weights = NULL,
   holdout = NULL,
-  seed = 1L
+  seed = NULL
 )
 ```
 
@@ -104,8 +104,13 @@ hg_classify(
 
 - seed:
 
-  Random seed for selecting held-out labels. Defaults to `1`. The
-  caller's random-number stream is restored after sampling.
+  A whole number that seeds the selection of held-out labels, or `NULL`
+  (the default) to draw that number from the current random number
+  stream, so that a session seeded with
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) withholds the same
+  labels each time. Used only with `holdout`. With a seed supplied, the
+  caller's random number stream is restored after sampling. With `NULL`
+  it moves on by one draw.
 
 ## Value
 

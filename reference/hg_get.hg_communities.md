@@ -62,7 +62,7 @@ plot(x, ...)
 
   `node_fill`
 
-  :   Node fill colour (default `"#B3DDF5"`).
+  :   Node fill color (default `"#B3DDF5"`).
 
   `node_size`
 
@@ -70,7 +70,7 @@ plot(x, ...)
 
   `edge_color`
 
-  :   Edge colour (default `"#5A5A5A"`).
+  :   Edge color (default `"#5A5A5A"`).
 
   `edge_alpha`
 

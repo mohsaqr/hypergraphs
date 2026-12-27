@@ -39,7 +39,8 @@ dimension one or higher. The same table can be obtained with
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 hg_degree(simplicial(adj))
 #>   node d0 d1 d2 total
 #> 1    b  1  3  2     5

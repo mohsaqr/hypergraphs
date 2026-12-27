@@ -47,7 +47,7 @@ matrix is sparse if the incidence matrix of `hg` is sparse.
 
 With `s = 1`, the result is the ordinary line graph. Larger values of
 `s` require greater overlap between hyperedges and can be used to
-parametrise walk-based measures on hyperedges.
+parametrize walk-based measures on hyperedges.
 
 The ordinary line graph is the pairwise projection of the dual
 hypergraph. Thus, `hg_line_graph(hg, s = 1)` returns the same pairs as

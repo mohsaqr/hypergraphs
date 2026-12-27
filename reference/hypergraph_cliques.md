@@ -33,7 +33,7 @@ summary(object, ...)
 
   An object of class `netobject`, `cograph_network`, `tna`, or
   `simplicial_complex`, or a numeric adjacency or weight matrix (either
-  dense or a sparse `Matrix` object). Directed networks are symmetrised
+  dense or a sparse `Matrix` object). Directed networks are symmetrized
   during clique enumeration.
 
 - p:
@@ -45,7 +45,7 @@ summary(object, ...)
 - type:
 
   Method for enumerating hyperedges. The default, `"clique"`, converts
-  cliques in the binarised adjacency matrix into hyperedges. Metric
+  cliques in the binarized adjacency matrix into hyperedges. Metric
   Vietoris-Rips construction is **not implemented**. Although `"vr"` and
   `"rips"` are accepted by
   [`match.arg()`](https://rdrr.io/r/base/match.arg.html), both raise an
@@ -66,7 +66,7 @@ summary(object, ...)
 
 - threshold:
 
-  Numeric edge weight cutoff used to binarise the adjacency matrix
+  Numeric edge weight cutoff used to binarize the adjacency matrix
   before enumerating cliques. Default `0`, which treats any non-zero
   weight as an edge.
 

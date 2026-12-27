@@ -124,12 +124,12 @@ hg_subset(hg, nodes = c("b", "c", "d", "e"))
 #>         e2    3 b, c, d
 #>         e3    2    d, e
 hg_subset(hg, where = c(kind = "y"))
-#> Hypergraph: 2 nodes, 1 hyperedges (sizes 2: 1)
+#> Hypergraph: 2 nodes, 1 hyperedge (sizes 2: 1)
 #> Source: group membership (node = member, hyperedge = event)
 #>  hyperedge size members
 #>         e3    2    d, e
 hg_subset(hg, edges = c("e1", "e3"), component = "largest")
-#> Hypergraph: 3 nodes, 1 hyperedges (sizes 3: 1)
+#> Hypergraph: 3 nodes, 1 hyperedge (sizes 3: 1)
 #> Source: group membership (node = member, hyperedge = event)
 #>  hyperedge size members
 #>         e1    3 a, b, c

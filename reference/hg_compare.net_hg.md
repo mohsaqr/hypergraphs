@@ -151,9 +151,9 @@ warning `hypergraphs_dropped_rows`.
 The clique and PageRank centralities are computed as in
 [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md).
 
-All three measures are normalised within each group so that differences
+All three measures are normalized within each group so that differences
 in centrality do not simply reflect differences in the number of
-hyperedges. The unnormalised measures available in
+hyperedges. The unnormalized measures available in
 [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
 are therefore not supported. A node that does not occur in any hyperedge
 of a group receives a centrality value of zero in that group.
@@ -200,8 +200,10 @@ retained samples.
 ``` r
 moves <- data.frame(
   message = rep(paste0("m", 1:16), each = 2),
-  code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-               "plan", "ask"), 4),
+  code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+           "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+           "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+           "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
   student = rep(paste0("s", 1:4), each = 8),
   level = rep(c("high", "high", "low", "low"), 8)
 )
@@ -210,31 +212,36 @@ comparison <- hg_compare(messages, group = "level", cluster = "student",
                          n_perm = 99, n_boot = 99, seed = 1)
 comparison
 #> Hypergraph comparison of `level`: high (8 hyperedges) vs low (8 hyperedges)
-#>   99 permutations of units within clusters; 99 of 99 bootstrap draws (95% intervals)
-#>   Significant (BH, alpha = 0.05): 0 of 9 node-measure pairs
-#>   node  measure      high       low          diff         lower         upper
-#>    ask   degree 1.0000000 0.5000000  5.000000e-01  5.000000e-01  5.000000e-01
-#>  check   degree 0.5000000 0.5000000  0.000000e+00  0.000000e+00  0.000000e+00
-#>   plan   degree 0.5000000 1.0000000 -5.000000e-01 -5.000000e-01 -5.000000e-01
-#>    ask   clique 0.7071068 0.5000000  2.071068e-01  2.071068e-01  2.071068e-01
-#>  check   clique 0.5000000 0.5000000 -1.110223e-16 -1.110223e-16 -1.110223e-16
-#>   plan   clique 0.5000000 0.7071068 -2.071068e-01 -2.071068e-01 -2.071068e-01
-#>    ask pagerank 0.4750000 0.2625000  2.125000e-01  2.125000e-01  2.125000e-01
-#>  check pagerank 0.2625000 0.2625000  0.000000e+00  0.000000e+00  0.000000e+00
-#>   plan pagerank 0.2625000 0.4750000 -2.125000e-01 -2.125000e-01 -2.125000e-01
-#>  p_value p_adj significant higher
-#>     0.15 0.225       FALSE   high
-#>     1.00 1.000       FALSE  equal
-#>     0.12 0.225       FALSE    low
-#>     0.15 0.225       FALSE   high
-#>     1.00 1.000       FALSE  equal
-#>     0.12 0.225       FALSE    low
-#>     0.03 0.135       FALSE   high
-#>     1.00 1.000       FALSE  equal
-#>     0.03 0.135       FALSE    low
+#>   99 permutations of units within clusters; 99 of 99 bootstrap draws
+#>     (95% intervals)
+#>   Significant (BH, alpha = 0.05): 4 of 9 node-measure pairs
+#>   node  measure      high       low        diff      lower      upper p_value
+#>    ask   degree 1.0000000 0.3750000  0.62500000  0.5000000  0.8750000    0.01
+#>  check   degree 0.5000000 0.6250000 -0.12500000 -0.3750000  0.0000000    1.00
+#>   plan   degree 0.5000000 1.0000000 -0.50000000 -0.5000000 -0.5000000    0.10
+#>    ask   clique 0.7071068 0.3638034  0.34330334  0.2071068  0.6071068    0.01
+#>  check   clique 0.5000000 0.6063391 -0.10633906 -0.2000000  0.0000000    0.36
+#>   plan   clique 0.5000000 0.7071068 -0.20710678 -0.2071068 -0.2071068    0.10
+#>    ask pagerank 0.4750000 0.2186141  0.25638587  0.2125000  0.3441576    0.01
+#>  check pagerank 0.2625000 0.3063859 -0.04388587 -0.1316576  0.0000000    1.00
+#>   plan pagerank 0.2625000 0.4750000 -0.21250000 -0.2125000 -0.2125000    0.02
+#>      p_adj significant higher
+#>  0.0300000        TRUE   high
+#>  1.0000000       FALSE    low
+#>  0.1500000       FALSE    low
+#>  0.0300000        TRUE   high
+#>  0.4628571       FALSE    low
+#>  0.1500000       FALSE    low
+#>  0.0300000        TRUE   high
+#>  1.0000000       FALSE    low
+#>  0.0450000        TRUE    low
 hg_get(comparison, measure = "degree")
-#>    node measure high low diff lower upper p_value p_adj significant higher
-#> 1   ask  degree  1.0 0.5  0.5   0.5   0.5    0.15 0.225       FALSE   high
-#> 2 check  degree  0.5 0.5  0.0   0.0   0.0    1.00 1.000       FALSE  equal
-#> 3  plan  degree  0.5 1.0 -0.5  -0.5  -0.5    0.12 0.225       FALSE    low
+#>    node measure high   low   diff  lower  upper p_value p_adj significant
+#> 1   ask  degree  1.0 0.375  0.625  0.500  0.875    0.01  0.03        TRUE
+#> 2 check  degree  0.5 0.625 -0.125 -0.375  0.000    1.00  1.00       FALSE
+#> 3  plan  degree  0.5 1.000 -0.500 -0.500 -0.500    0.10  0.15       FALSE
+#>   higher
+#> 1   high
+#> 2    low
+#> 3    low
 ```

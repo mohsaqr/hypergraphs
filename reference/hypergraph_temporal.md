@@ -41,7 +41,7 @@ given select the format:
 Sequence data may be supplied as a wide table with one row per session
 and one column per state position, a list of character vectors, or a
 `tna` or `netobject` model constructed from such data. A table is
-automatically recognised as sequence data when no column roles are
+automatically recognized as sequence data when no column roles are
 specified, all columns are categorical, and the column names do not
 suggest relational or temporal data, such as `from`, `time`, or the
 combination of `actor` and `group`. Tables with such names require
@@ -103,7 +103,7 @@ intervals. Temporal strings that cannot be parsed raise a
 
 Additional columns whose values are constant within each hyperedge are
 retained as hyperedge attributes in the edge metadata. These attributes
-can be used to colour hyperedges in
+can be used to color hyperedges in
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) or to identify
 the source of a citation block in
 [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
@@ -324,19 +324,22 @@ hg_snapshot(thg, at = 3)
 #>          B    3 a1, a3, p2
 
 # a contact log on a calendar: instants at each date, cumulative on request
+contact_dates <- as.Date(c("2024-01-01", "2024-01-05", "2024-01-09"))
 contacts <- data.frame(from = c("a", "b", "c"), to = c("b", "c", "a"),
-                       date = as.Date(c("2024-01-01", "2024-01-05", "2024-01-09")))
-calls <- hypergraph_temporal(contacts, from = "from", to = "to", time = "date")
+                       date = contact_dates)
+calls <- hypergraph_temporal(contacts, from = "from", to = "to",
+                             time = "date")
 calls
 #> Temporal hypergraph: 3 nodes, 3 hyperedges, 3 event times
-#> Format: contact (a hyperedge is an instantaneous event; mode = "cumulative" keeps every hyperedge once it appears)
+#> Format: contact (a hyperedge is an instantaneous event; mode = "cumulative"
+#>   keeps every hyperedge once it appears)
 #> Time: days since 2024-01-01; observed from 2024-01-01 to 2024-01-09
 #>  edge      start members
 #>    e1 2024-01-01    a, b
 #>    e2 2024-01-05    b, c
 #>    e3 2024-01-09    c, a
 hg_snapshot(calls, at = as.Date("2024-01-05"))
-#> Hypergraph: 2 nodes, 1 hyperedges (sizes 2: 1)
+#> Hypergraph: 2 nodes, 1 hyperedge (sizes 2: 1)
 #> Source: group membership (node = node, hyperedge = edge)
 #>  hyperedge size members
 #>         e2    2    b, c

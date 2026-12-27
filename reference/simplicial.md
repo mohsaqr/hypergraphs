@@ -322,7 +322,7 @@ print(x, n = 10L, ...)
 
   `blob_colors`
 
-  :   Fill colours for the plotted simplices.
+  :   Fill colors for the plotted simplices.
 
   `title`
 
@@ -529,7 +529,8 @@ the coordinates of a set of points.
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 sc <- simplicial(adj)
 hg_get(sc)
 #>    simplex dimension size members

@@ -11,7 +11,7 @@ two representative-digraph clustering algorithms: spectral clustering
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -266,16 +266,16 @@ All results are returned as tidy data frames.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4   space_2 Cluster 2</span>
 <span class="r-in"><span><span class="fu">hg_cluster</span><span class="op">(</span><span class="va">hg</span>, k <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span>, what <span class="op">=</span> <span class="st">"embedding"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        node   cluster   pi      dim1       dim2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 cooking_1 Cluster 1 0.20 0.5695852 -0.8219323</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 cooking_2 Cluster 1 0.30 0.8513708 -0.5245643</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   space_1 Cluster 2 0.25 0.6550598  0.7555770</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   space_2 Cluster 2 0.25 0.8037070  0.5950253</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 cooking_1 Cluster 1 0.20 0.5695852  0.8219323</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 cooking_2 Cluster 1 0.30 0.8513708  0.5245643</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   space_1 Cluster 2 0.25 0.6550598 -0.7555770</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   space_2 Cluster 2 0.25 0.8037070 -0.5950253</span>
 <span class="r-in"><span><span class="fu">hg_cluster</span><span class="op">(</span><span class="va">hg</span>, k <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span>, what <span class="op">=</span> <span class="st">"eigenvalues"</span>, n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   index         value        gap</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 -5.848599e-17 0.07162811</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2  7.162811e-02 0.17318608</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3  2.448142e-01 0.23041019</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4  4.752244e-01         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   index      value        gap</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 0.00000000 0.07162811</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2 0.07162811 0.17318608</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3 0.24481419 0.23041019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4 0.47522438         NA</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

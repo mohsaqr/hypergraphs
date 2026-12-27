@@ -1,4 +1,4 @@
-# Summarise topic sizes
+# Summarize topic sizes
 
 Computes the number and proportion of clustered documents assigned to
 each cluster of a document hypergraph. If document weights are supplied,

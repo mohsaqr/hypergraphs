@@ -74,8 +74,8 @@ plot(order_test)
 For these 1,769 sessions the test selects order 3, the highest order
 tried. Each p-value is 1/201, the smallest possible with 200
 permutations. The AIC falls from 44,512 at order 1 to 38,052 at order 3.
-BIC favours order 2. Both criteria suggest that the immediately
-preceding event alone misses some of the structure in these paths.
+BIC favors order 2. Both criteria suggest that the immediately preceding
+event alone misses some of the structure in these paths.
 
 A chain of order 2 conditions the next state on the two states before
 it, so each prediction rests on three consecutive events. The sets of
@@ -91,7 +91,8 @@ frequent_windows <- hypergraph(tutor_events, type = "window",
                                window = 3, min_weight = 1000)
 frequent_windows
 #> Hypergraph: 11 nodes, 5 hyperedges (sizes 3: 5)
-#> Source: windowed sequences, window = 3, step = 1 (36535 windows from 1769 sequences)
+#> Source: windowed sequences, window = 3, step = 1
+#>   (36535 windows from 1769 sequences)
 #>  hyperedge size                  members weight
 #>         h1    3     Attempt, Hint, Wrong   3254
 #>         h2    3    Attempt, Order, Wrong   1235
@@ -129,7 +130,8 @@ memory_network <- hon(tutor_events, action = "event", actor = "child",
                       session = "session", time = "order",
                       max_order = 3, min_freq = 30)
 memory_network
-#> Higher-order network: 11 states, 45 nodes, 92 rules (highest order 3, min_freq 30, 1769 sequences)
+#> Higher-order network: 11 states, 45 nodes, 92 rules
+#>   (highest order 3, min_freq 30, 1769 sequences)
 #>                                     path                         from       to
 #>                         Attempt -> Right                      Attempt    Right
 #>                         Attempt -> Wrong                      Attempt    Wrong
@@ -212,7 +214,8 @@ anomalous_paths <- hypa(tutor_events, action = "event", actor = "child",
                         session = "session", time = "order", order = 2,
                         p_adjust = "BH")
 anomalous_paths
-#> Path anomalies (HYPA, order 2): 62 of 152 paths anomalous at alpha = 0.05 (26 over, 36 under, BH)
+#> Path anomalies (HYPA, order 2): 62 of 152 paths anomalous at alpha = 0.05
+#>   (26 over, 36 under; p-values adjusted by BH)
 #>                               path count  expected      ratio        p_adj
 #>     Wrong -> Reassure -> SkipOffer     2  188.7468 0.01059621 1.804561e-76
 #>   Reassure -> Reassure -> Reassure     0  163.8926 0.00000000 3.483837e-70
@@ -269,7 +272,7 @@ state.
 path_memory <- memory(tutor_events, action = "event", actor = "child",
                       session = "session", time = "order", order = 2)
 path_memory
-#> Memory of order 2: 36 contexts, 11 change the most likely next state
+#> Memory of order 2: 36 contexts, 11 of them change the most likely next state
 #>               context count entropy_first_order entropy_order_k entropy_drop
 #>     Order -> Reassure    13           1.3863796       0.0000000  1.386379565
 #>     Question -> Order    74           1.7056112       0.0000000  1.705611199
@@ -321,7 +324,8 @@ into one model of the paths and selects k by an information criterion
 order_model <- mogen(tutor_events, action = "event", actor = "child",
                      session = "session", time = "order", max_order = 3)
 order_model
-#> Multi-order generative model: order 3 selected by AIC (orders 0 to 3, 1769 paths)
+#> Multi-order generative model: order 3 selected by AIC
+#>   (orders 0 to 3, 1769 paths)
 #>  order log_likelihood       aic       bic  df layer_df p_value optimal
 #>      0      -74522.51 149065.01 149151.00  10       10      NA   FALSE
 #>      1      -22212.96  44511.91  44881.65  43       33      NA   FALSE
@@ -337,7 +341,7 @@ plot(order_model)
 ![](memory-networks_files/figure-html/mogen-plot-1.png)
 
 The AIC selects order 3. The likelihood-ratio tests for adding layers 2
-and 3 both give p-values below 0.001. The BIC, which penalises the 467
+and 3 both give p-values below 0.001. The BIC, which penalizes the 467
 parameters of the third layer more heavily, is lowest at order 2. Both
 criteria place the order of the paths above one, in agreement with the
 permutation test.
@@ -416,7 +420,7 @@ than one community.
 
 ``` r
 
-memory_communities <- hg_communities(memory_network)
+memory_communities <- hg_communities(memory_network, seed = 1)
 memory_communities
 #> Memory-network communities (map equation)
 #>   Memory nodes: 45 | states: 11 | communities: 3

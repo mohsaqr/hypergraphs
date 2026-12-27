@@ -150,7 +150,7 @@ row per displayed anomalous path, up to `top` paths. For each path, a
 line segment connects the expected count (open circle) to the observed
 count (filled point). Counts are displayed on a square-root scale.
 Over-represented and under-represented paths are distinguished by shape
-and colour.
+and color.
 
 ## Examples
 

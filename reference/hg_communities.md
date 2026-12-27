@@ -165,14 +165,17 @@ if (requireNamespace("igraph", quietly = TRUE)) {
 #> 1   1    1             2          8      TRUE       0.008300781       0.25
 #> 2   2    2             2          8      TRUE       0.008300781       0.25
 
-seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-             c("c", "h", "d", "c", "h", "d", "c"))
-comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
-hg_get(comm)
-#>   node state community      flow
-#> 1    a     a         1 0.1669582
-#> 2    b     b         1 0.1611273
-#> 3    c     c         1 0.1669582
-#> 4    d     d         1 0.1611273
-#> 5    h     h         1 0.3438290
+# sequences simulated with four planted communities
+ring_hon <- hon(ring_sequences, max_order = 2L)
+comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
+hg_get(comm, what = "modules")
+#>   community n_nodes n_states      flow   exit_flow  enter_flow
+#> 1         1       8        4 0.2603994 0.006126658 0.011853231
+#> 2         2       8        4 0.2512280 0.006850177 0.011201047
+#> 3         3       8        4 0.2454728 0.006344436 0.009832029
+#> 4         4       8        4 0.2428998 0.007792179 0.010893810
+#> 5         5       1        1 0.0000000 0.004166667 0.000000000
+#> 6         6       1        1 0.0000000 0.004166667 0.000000000
+#> 7         7       1        1 0.0000000 0.004166667 0.000000000
+#> 8         8       1        1 0.0000000 0.004166667 0.000000000
 ```

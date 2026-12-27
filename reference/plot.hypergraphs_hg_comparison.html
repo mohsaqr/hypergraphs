@@ -3,11 +3,11 @@
 for each node, together with its bootstrap confidence interval.
 Each centrality measure is displayed in a separate panel. Statistical
 significance, based on Benjamini-Hochberg-adjusted p-values, is
-indicated by both point colour and shape."><meta property="og:description" content="Plots the difference in centrality between the first and second groups
+indicated by both point color and shape."><meta property="og:description" content="Plots the difference in centrality between the first and second groups
 for each node, together with its bootstrap confidence interval.
 Each centrality measure is displayed in a separate panel. Statistical
 significance, based on Benjamini-Hochberg-adjusted p-values, is
-indicated by both point colour and shape."></head><body>
+indicated by both point color and shape."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ indicated by both point colour and shape."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@ indicated by both point colour and shape."></head><body>
 for each node, together with its bootstrap confidence interval.
 Each centrality measure is displayed in a separate panel. Statistical
 significance, based on Benjamini-Hochberg-adjusted p-values, is
-indicated by both point colour and shape.</p>
+indicated by both point color and shape.</p>
     </div>
 
     <div class="section level2">
@@ -94,8 +94,10 @@ indicated by both point colour and shape.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">moves</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  message <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"m"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">16</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>, <span class="st">"ask"</span>, <span class="st">"check"</span>,</span></span>
-<span class="r-in"><span>               <span class="st">"plan"</span>, <span class="st">"ask"</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  code <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>, <span class="st">"ask"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>,</span></span>
+<span class="r-in"><span>           <span class="st">"ask"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>,</span></span>
+<span class="r-in"><span>           <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"ask"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span>,</span></span>
+<span class="r-in"><span>           <span class="st">"ask"</span>, <span class="st">"check"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"ask"</span>, <span class="st">"plan"</span>, <span class="st">"check"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  student <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"s"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"high"</span>, <span class="st">"high"</span>, <span class="st">"low"</span>, <span class="st">"low"</span><span class="op">)</span>, <span class="fl">8</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>

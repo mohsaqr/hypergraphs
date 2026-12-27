@@ -178,7 +178,8 @@ seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 fit <- hypa(seqs, order = 2, min_count = 1, type = "over")
 fit
-#> Path anomalies (HYPA, order 2): 2 of 8 paths anomalous at alpha = 0.05 (2 over, 0 under, none)
+#> Path anomalies (HYPA, order 2): 2 of 8 paths anomalous at alpha = 0.05
+#>   (2 over, 0 under; p-values not adjusted)
 #>         path count expected ratio      p_adj direction
 #>  a -> b -> c     4        2     2 0.03548389      over
 #>  x -> b -> d     4        2     2 0.03548389      over

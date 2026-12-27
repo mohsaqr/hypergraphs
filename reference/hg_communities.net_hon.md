@@ -1,6 +1,6 @@
 # Memory-network communities with the map equation
 
-Identifies communities (modules) in a higher-order network by minimising
+Identifies communities (modules) in a higher-order network by minimizing
 the map equation for memory networks.
 
 The method assigns higher-order state nodes to modules while encoding
@@ -30,7 +30,7 @@ hg_communities(
   partition = NULL,
   trials = 10L,
   teleportation = 0.15,
-  seed = 1L,
+  seed = NULL,
   ...
 )
 ```
@@ -63,9 +63,13 @@ hg_communities(
 
 - seed:
 
-  A single whole number used to seed the random ordering of nodes during
-  the search. Defaults to `1`. The caller's random-number stream is
-  restored on exit.
+  A whole number that seeds the random ordering of nodes during the
+  search, or `NULL` (the default) to draw that number from the current
+  random number stream, so that a session seeded with
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) gives the same
+  communities each time. With a seed supplied, the caller's random
+  number stream is restored on exit. With `NULL` it moves on by one
+  draw. The seed that was used is printed with the result.
 
 - ...:
 
@@ -125,7 +129,7 @@ source of a link selected with probability proportional to its weight
 
 Teleportation is unrecorded: only transitions along network links
 contribute to the encoded flow. The link flows \\f\_{\alpha\beta} =
-\pi\_\alpha P\_{\alpha\beta}\\ are normalised to sum to one, and each
+\pi\_\alpha P\_{\alpha\beta}\\ are normalized to sum to one, and each
 state node's flow is given by the sum of its incoming link flows.
 
 This is the directed flow model used by Infomap. The resulting node
@@ -143,18 +147,18 @@ the flows of its state nodes assigned to that module.
 The map equation gives the codelength of a partition \\M\\ as \$\$L(M) =
 q^{in} H(Q) + \sum_m p_m H(P_m),\$\$ where \\q^{in} = \sum_m q^{in}\_m\\
 is the total module entry rate and \\H(Q)\\ is the entropy of the
-normalised module entry rates \\q^{in}\_m / q^{in}\\.
+normalized module entry rates \\q^{in}\_m / q^{in}\\.
 
 For each module, \\p_m = q^{out}\_m + \sum_i \pi\_{i \cap m}\\ is the
 rate of use of its codebook, and \\H(P_m)\\ is the entropy of the exit
-and physical-node flows \\\\q^{out}\_m, \pi\_{i \cap m}\\\\, normalised
+and physical-node flows \\\\q^{out}\_m, \pi\_{i \cap m}\\\\, normalized
 by \\p_m\\. The codelength of a partition containing a single module is
 the entropy of the physical-node flow distribution.
 
 **Search.** Initially, each state node is assigned to its own module.
 State nodes are then visited sequentially in random order and moved to
-the neighbouring module or a new module that yields the greatest
-decrease in codelength.
+the neighboring module or a new module that yields the greatest decrease
+in codelength.
 
 Modules are subsequently aggregated into nodes, and the procedure is
 repeated until the codelength no longer decreases. This multilevel
@@ -174,7 +178,7 @@ obtained with `hg_get(x, what = "trials")`.
 aggregated by physical node to construct a weighted first-order network:
 \$\$w\_{ij} = \sum\_{\alpha_i, \beta_j} f\_{\alpha\beta}.\$\$ Here, the
 sum is over state nodes representing physical nodes \\i\\ and \\j\\,
-respectively. The resulting network is analysed using the same flow
+respectively. The resulting network is analyzed using the same flow
 model and number of search trials as the memory network.
 
 ## Conditions
@@ -194,7 +198,7 @@ seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
              c("a", "h", "b", "a", "h", "b"),
              c("c", "h", "d", "c", "h", "d"))
 hon <- hon(seqs, max_order = 2L)
-comm <- hg_communities(hon, trials = 3L)
+comm <- hg_communities(hon, trials = 3L, seed = 1)
 comm
 #> Memory-network communities (map equation)
 #>   Memory nodes: 7 | states: 5 | communities: 3

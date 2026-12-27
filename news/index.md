@@ -1,5 +1,125 @@
 # Changelog
 
+## hypergraphs 0.8.1
+
+Speed. The results are identical unless stated.
+
+- The windows of
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
+  are cut without a data frame for each sequence. On the 20,626 trials
+  of `tutoring_events` the call takes under 1 s in place of 5 to 6 s.
+- The average Jaccard index of
+  [`hg_null_test()`](https://pak.dynasite.org/hypergraphs/reference/hg_null_test.md)
+  is taken over the distinct member sets, each counted with its number
+  of copies. On 7,350 hyperedges that hold 37 distinct sets the test
+  with 19 draws takes 1 s in place of 16 s. On a hypergraph with
+  repeated hyperedges the value changes after the tenth digit and now
+  equals the exact rational value. On a hypergraph without repeated
+  hyperedges it is unchanged.
+- The member lists of the hyperedges are sorted once for the whole
+  hypergraph, and an unweighted hypergraph takes its default hyperedge
+  weights of 1 without a pass over the hyperedges.
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
+  on 7,350 hyperedges with 199 permutations and 199 bootstrap draws
+  takes 4 s in place of 22 s.
+- `pairwise_network(type = "association")` and
+  [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+  scale the incidence matrix cell by cell. The earlier matrix product
+  allocated a square matrix of the hyperedge count, 3.4 GB for 20,000
+  hyperedges.
+- [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md)
+  on a temporal hypergraph with membership times sorts the memberships
+  once at each time point.
+
+Results that change.
+
+- `hg_cluster(what = "eigenvalues")` reports a numerically zero
+  eigenvalue of the Laplacian as 0. It was returned as rounding noise
+  such as `-5.8e-17`.
+- [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
+  on a hypergraph reports a difference that it labels `"equal"` as 0, in
+  the `diff` column and in the bootstrap draws behind `lower` and
+  `upper`. It was the rounding error of the subtraction, `-1.1e-16`.
+- The summary table of `hg_measures(what = "summary")` has one row for
+  the hypergraph, with the columns `n_nodes`, `n_hyperedges`, `density`,
+  `avg_edge_size` and `pairwise_participation`. It had one row per
+  measure in the columns `measure` and `value`, and the shared numeric
+  column printed a count as `3.0000000` or, beside a small density, as
+  `1.500000e+01`. The values are unchanged. A value is read as
+  `tab$density`.
+- The default of `seed` is `NULL` in
+  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md),
+  [`hg_topic_search()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_search.md),
+  [`hg_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_stability.md),
+  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
+  and
+  [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+  on a memory network. It was `1`. With `NULL` the seed is drawn from
+  the random number stream of the session, so that
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) before the call
+  reproduces the result and two calls in a row differ. `seed = 1` gives
+  the result of the earlier default. The layout seed of
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) on a
+  hypergraph stays at `1`, which keeps a figure in place from one call
+  to the next.
+- A document without a label has the `split` value `"unlabeled"` in the
+  table of
+  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
+  with `holdout`. The value was `"unlabelled"`.
+- [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
+  with `holdout` takes an unnamed vector of labels aligned with the
+  nodes, as it does without `holdout`. The call stopped with an error of
+  base R.
+
+Printed output.
+
+- A header line wider than the console is broken at a space and
+  continued with an indent, before an opening parenthesis where the rest
+  then fits on one line. In a console of 80 columns no header of the
+  examples runs past the edge. The header of
+  [`summary()`](https://rdrr.io/r/base/summary.html) follows the same
+  rule.
+- The header of
+  [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
+  is printed on five short lines.
+- A count of one is printed in the singular, as in “1 hyperedge” and “1
+  window from 1 sequence”.
+- The header of a path anomaly result names the adjustment of the
+  p-values in words, “p-values not adjusted” or “p-values adjusted by
+  BH”.
+- The printed table of
+  [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
+  shows the memberships to six digits. The table of
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+  keeps the fitted values.
+- A text hypergraph whose hyperedges share one size prints “size 3” in
+  place of “sizes 3-3, median 3”.
+- The plot of a distribution with one distinct value shows its point
+  without a message from ggplot2.
+
+Help pages and vignettes.
+
+- The examples of
+  [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md),
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md),
+  [`hg_null_test()`](https://pak.dynasite.org/hypergraphs/reference/hg_null_test.md),
+  [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md),
+  [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md),
+  [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
+  on a memory network and the dataset pages are replaced where the
+  output was empty, was a single community, had intervals of zero width
+  or was wider than the page.
+- The figures of the vignettes are stored at 80 to 90 dpi. The five
+  vignettes build in 49 s in place of 240 s, and the installed
+  documentation takes 4.6 MB in place of 8.3 MB.
+- The `Remotes` field is removed from DESCRIPTION. The required versions
+  of the dependencies are on CRAN.
+- The help pages, vignettes, README and messages are in American
+  spelling throughout, the spelling of the argument names
+  (`n_neighbors`, `normalization`, `color_by`).
+- The vignette on the constructions compares the four hypergraphs in one
+  table, one row for each.
+
 ## hypergraphs 0.8.0
 
 Help pages.
@@ -34,16 +154,16 @@ Results that change. Rerun analyses that used these.
   `method = "hon+"` for the earlier result.
 - `hg_communities(method = "citation", directed = TRUE)` returned
   igraph’s partition, which is searched on a flow with recorded
-  teleportation and need not minimise the codelength in the `"runs"`
+  teleportation and need not minimize the codelength in the `"runs"`
   table. Each run now improves that partition by node moves on the
   reported flow, and on a graph of up to 500 nodes also searches from
   one community per node. The reported codelength is never longer than
   before. Communities are numbered by decreasing flow.
 - A network returned by
   [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md),
-  and a `cograph_network` given as input, now carries a fill colour and
-  a label colour for each node, so a plot of it colours the nodes by
-  state without further arguments. No number changes.
+  and a `cograph_network` given as input, now carries a fill color and a
+  label color for each node, so a plot of it colors the nodes by state
+  without further arguments. No number changes.
 - `hypergraph_membership(threshold =)` with counted sets divides by
   every hyperedge observed, also one that `threshold` left without a
   node. The share of a set was too large before.
@@ -266,7 +386,7 @@ Fixed.
 - Pairwise networks have a theme, registered with cograph as
   `"hypergraphs"`: the nodes on an oval, ordered so that strongly tied
   nodes sit together, pale blue with a faint border and haloed names
-  inside, and grey edges scaled by the square root of the weight.
+  inside, and gray edges scaled by the square root of the weight.
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a pairwise
   network and of
   [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
@@ -385,7 +505,7 @@ Fixed.
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
   of a
   [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md)
-  fit that took the package’s own p-values or Xi as input are labelled
+  fit that took the package’s own p-values or Xi as input are labeled
   independent computations, not `stats` or a publication.
 - [`hg_representations()`](https://pak.dynasite.org/hypergraphs/reference/hg_representations.md)
   on the GFCC data: the multigraph edge count (77,279 against the
@@ -456,10 +576,10 @@ Fixed.
   uniform hyperedges no longer silently return a zero vector; 300-member
   sunflower hypergraphs reproduce the analytic hub-to-petal ratios.
 - Hayashi default edge weights agree on dense and sparse incidence with
-  large, nearly equal weights. Centred, scaled population standard
+  large, nearly equal weights. Centered, scaled population standard
   deviations avoid cancellation, overflow and underflow.
 - [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md)
-  normalises finite nonzero embeddings before squaring, preserving
+  normalizes finite nonzero embeddings before squaring, preserving
   cosine similarities under very small or large positive row scales.
   Matrices with no embedding dimensions raise a classed error.
 - Association projections, temporal distinct-edge counts and
@@ -485,7 +605,7 @@ Fixed.
   weights from sufficiency for avoiding graph reduction. HYPA help no
   longer promises false discovery rate control from applying BH to
   strict upper-tail scores. Topic-model help states the word-mass
-  adjustment used to obtain document topic shares from unnormalised NMF
+  adjustment used to obtain document topic shares from unnormalized NMF
   factors.
 
 ## hypergraphs 0.7.13
@@ -519,7 +639,7 @@ Fixed.
   documented default that a single varying numeric attribute, such as a
   `trials` column kept by
   [`group_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
-  coloured the hulls and wrote title boxes is removed: the plot cannot
+  colored the hulls and wrote title boxes is removed: the plot cannot
   tell a count from an identifier, and a `session` number was read as a
   count, or was skipped only because of its name. Name the column:
   `plot(hg, color_by = "trials", titles = "trials", unit = "trials")`.
@@ -563,7 +683,7 @@ Fixed.
   now defaults to `type = "clique"`. The `"Z"` and `"H"` centralities
   are defined by Benson (2019) for uniform hypergraphs only: with mixed
   hyperedge sizes the equation mixes polynomial degrees, so its solution
-  depends on the normalisation chosen inside the iteration. Requesting
+  depends on the normalization chosen inside the iteration. Requesting
   them on a non-uniform hypergraph raises
   `hypergraphs_nonuniform_hypergraph`;
   `hg_keywords(centrality = "Z" | "H")` does the same for non-uniform
@@ -571,8 +691,8 @@ Fixed.
   and PageRank for the trial hypergraph, whose trials hold two to six
   events.
 
-- The `"Z"` and `"H"` iterations normalise the tensor update before the
-  stabilising shift and require a small eigen-equation residual to count
+- The `"Z"` and `"H"` iterations normalize the tensor update before the
+  stabilizing shift and require a small eigen-equation residual to count
   as converged. On large uniform hyperedges the shift swamped the update
   and returned the uniform vector without a warning (a 20-member,
   3-petal sunflower gave a hub/petal ratio of 1 instead of sqrt(3)).

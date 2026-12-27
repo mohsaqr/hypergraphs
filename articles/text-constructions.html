@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -204,14 +204,15 @@ each run of consecutive retained tokens. Window positions remain within
 individual documents. Sliding windows advance by one token; tumbling
 windows advance by the window length and can include a shorter final
 segment. Identical member sets are combined. Their incidence weights
-summarise how often the retained set occurs across windows. This defines
+summarize how often the retained set occurs across windows. This defines
 local co-occurrence after preprocessing, rather than preserving the
 complete sequence within a hyperedge.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tumbling</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="va">docs</span>, construction <span class="op">=</span> <span class="st">"window"</span>, window <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>                            window_mode <span class="op">=</span> <span class="st">"tumbling"</span>, stop_words <span class="op">=</span> <span class="va">stops</span><span class="op">)</span></span>
 <span><span class="va">tumbling</span></span>
-<span><span class="co">#&gt; Text hypergraph: 3 documents, 13 words (windowed hyperedges: w = 3, tumbling, 9 windows)</span></span>
+<span><span class="co">#&gt; Text hypergraph: 3 documents, 13 words</span></span>
+<span><span class="co">#&gt;   (windowed hyperedges: w = 3, tumbling, 9 windows)</span></span>
 <span><span class="co">#&gt; Hyperedges: 8 (distinct windows); sizes 1-3, median 3</span></span>
 <span><span class="co">#&gt;                      edge       word weight</span></span>
 <span><span class="co">#&gt;  assess+students+teachers     assess      1</span></span>
@@ -272,16 +273,16 @@ construction therefore imposes a more local co-occurrence relation than
 the bag-of-words construction.</p>
 </div>
 <div class="section level3">
-<h3 id="nearest-neighbours-in-an-embedding-space">Nearest neighbours in an embedding space<a class="anchor" aria-label="anchor" href="#nearest-neighbours-in-an-embedding-space"></a>
+<h3 id="nearest-neighbors-in-an-embedding-space">Nearest neighbors in an embedding space<a class="anchor" aria-label="anchor" href="#nearest-neighbors-in-an-embedding-space"></a>
 </h3>
-<p>The k-nearest-neighbour construction uses document embeddings as its
+<p>The k-nearest-neighbor construction uses document embeddings as its
 input. It forms one hyperedge per document, containing that document and
-its <code>k</code> nearest neighbours by cosine similarity. The
-resulting relations depend on the encoder and neighbourhood size; cosine
-proximity is an operational measure of similarity, not a direct
-measurement of meaning. Feature-based hyperedge construction is also
-used in hypergraph neural networks (Feng et al. 2019). The corpus below
-provides precomputed embeddings.</p>
+its <code>k</code> nearest neighbors by cosine similarity. The resulting
+relations depend on the encoder and neighborhood size; cosine proximity
+is an operational measure of similarity, not a direct measurement of
+meaning. Feature-based hyperedge construction is also used in hypergraph
+neural networks (Feng et al. 2019). The corpus below provides
+precomputed embeddings.</p>
 </div>
 </div>
 <div class="section level2">
@@ -419,7 +420,7 @@ centrality is a general measure of phrase importance.</p>
 <p>For document clustering, compare the document-oriented bag with the
 embedding kNN hypergraph. Both have documents as nodes. The example uses
 the random-walk Laplacian of Hayashi et al. (2020) and requests four
-clusters. <code>seed = 1</code> makes the k-means initialisation
+clusters. <code>seed = 1</code> makes the k-means initialization
 reproducible. <code><a href="../reference/hg_topic_sizes.html">hg_topic_sizes()</a></code> then reports each cluster’s
 document count.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
@@ -456,7 +457,7 @@ parents); Cluster 3 (social, education, learning, global); Cluster 4
 (online, learning, distance, students). These terms suggest possible
 interpretations that should be checked against the abstracts. The
 clustering was computed from the supplied embeddings; its apparent
-thematic organisation depends on both those embeddings and the spectral
+thematic organization depends on both those embeddings and the spectral
 partition.</p>
 <p>Apply the same keyword calculation to the bag-based partition so that
 the cluster descriptions use a common text representation and score.</p>
@@ -522,9 +523,9 @@ token windows measure local co-occurrence after preprocessing; sentence
 segments define an intermediate textual unit. The document orientation
 supports document-level analysis, and the word orientation supports
 word-level measures. Embedding kNN hypergraphs instead measure proximity
-under a specified encoder and neighbourhood size.</p>
+under a specified encoder and neighborhood size.</p>
 <p>Report the construction, orientation, preprocessing, incidence
-weights, and any window or neighbourhood parameters. Where the
+weights, and any window or neighborhood parameters. Where the
 conclusions depend on these choices, compare alternative specifications.
 An embedding-based analysis should also consider sensitivity to the
 encoder.</p>

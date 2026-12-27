@@ -8,7 +8,7 @@ model’s representation of the text; they are not externally validated
 measurements of a document’s true subjects.
 
 This tutorial fits a topic model to COVID-19 education abstracts using
-nonnegative matrix factorisation with Kullback–Leibler divergence. It
+nonnegative matrix factorization with Kullback–Leibler divergence. It
 examines topic-count selection, variation across random starts, document
 mixtures, and combinations of topics. A final comparison distinguishes
 word-based topic mixtures from spectral clusters and their geometric
@@ -80,8 +80,8 @@ convention used by `stm`. Scores nearer zero indicate stronger
 co-occurrence; the score cannot be positive.
 
 FREX combines frequency and exclusivity ranks through a weighted
-harmonic mean, summarised over the top words (Bischof and Airoldi 2012).
-It favours terms that are frequent within a topic and relatively
+harmonic mean, summarized over the top words (Bischof and Airoldi 2012).
+It favors terms that are frequent within a topic and relatively
 concentrated there. A candidate is on the plotted frontier when no other
 candidate has larger values on both diagnostics. Frontier membership
 narrows the comparison but does not select a uniquely correct topic
@@ -91,12 +91,12 @@ count.
 fits models with 4, 8, 12, 16, and 20 topics, using two random starts
 per candidate. It reports mean coherence and mean exclusivity over the
 ten most probable words of each topic. More starts would provide a more
-informative assessment of optimisation variability.
+informative assessment of optimization variability.
 
 ``` r
 
 topic_search <- hg_topic_search(abstracts_hg, k = seq(4, 20, by = 4),
-                                nstart = 2, parallel = TRUE, n_cores = 2)
+                                nstart = 2, parallel = TRUE, n_cores = 2, seed = 1)
 topic_search
 #>    k coherence exclusivity divergence agreement converged frontier
 #> 1  4 -59.97282    8.438294   272805.0 0.5073987      TRUE     TRUE
@@ -125,15 +125,15 @@ established by the two diagnostics.
 [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
 approximates the document–word count matrix by the product of a
 document–topic factor and a topic–word factor. Both factors are
-nonnegative. The multiplicative updates of Lee and Seung (2001) minimise
-generalised Kullback–Leibler divergence. This objective is related to
+nonnegative. The multiplicative updates of Lee and Seung (2001) minimize
+generalized Kullback–Leibler divergence. This objective is related to
 the likelihood of probabilistic latent semantic analysis (Hofmann 1999;
-Gaussier and Goutte 2005); the numerical optimisation can reach a local
+Gaussier and Goutte 2005); the numerical optimization can reach a local
 solution.
 
-To obtain topic word probabilities, normalise each topic’s word weights.
+To obtain topic word probabilities, normalize each topic’s word weights.
 To obtain document topic shares, first multiply the document–topic
-weights by each topic’s total word mass, then normalise within
+weights by each topic’s total word mass, then normalize within
 documents. This adjustment makes the shares invariant to reciprocal
 rescaling of the two factors. Each document’s topic shares sum to one.
 
@@ -148,9 +148,10 @@ against known topics.
 ``` r
 
 topic_model <- hg_topics(abstracts_hg, k = 16, nstart = 5, parallel = TRUE,
-                         n_cores = 2)
+                         n_cores = 2, seed = 1)
 topic_model
-#> Topic model (KL factorization): 16 topics, 1000 documents, 3207 words; best of 5 starts (divergence 241508, converged)
+#> Topic model (KL factorization): 16 topics, 1000 documents, 3207 words; best of 5
+#>   starts (divergence 241508, converged)
 #>     topic prevalence documents agreement
 #>   Topic 1 0.08840038  88.40038 0.6861776
 #>   Topic 2 0.07518038  75.18038 0.6225615
@@ -349,9 +350,9 @@ threshold 0.1 and 21.8% at threshold 0.3. Report the threshold with the
 resulting counts.
 
 The plot displays the eight most frequent combinations containing at
-least three selected topics. Regions enclose topic sets, colour
-indicates the number of abstracts with that set, and node size
-summarises participation in the displayed combinations.
+least three selected topics. Regions enclose topic sets, color indicates
+the number of abstracts with that set, and node size summarizes
+participation in the displayed combinations.
 
 ``` r
 
@@ -388,7 +389,7 @@ With the same presence threshold,
 [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
 connects two topics with a weight equal to the number of abstracts in
 which both are selected. The plot retains weights at or above their
-upper quartile. This graph summarises pairwise co-occurrence, while the
+upper quartile. This graph summarizes pairwise co-occurrence, while the
 preceding hypergraph retains combinations of three or more topics as
 units.
 
@@ -481,11 +482,11 @@ partition is 0.12. This measures agreement between two hard summaries;
 it does not compare the complete topic mixtures or establish which model
 is more valid.
 
-Symmetric nonnegative matrix factorisation provides a different set of
+Symmetric nonnegative matrix factorization provides a different set of
 graded memberships by approximating the document-similarity matrix
 defined by the hypergraph Laplacian (Kuang et al. 2012; Hayashi et
-al. 2020). The resulting nonnegative document weights are normalised
-across clusters. They describe a factorisation of similarity rather than
+al. 2020). The resulting nonnegative document weights are normalized
+across clusters. They describe a factorization of similarity rather than
 a generative model of word counts, and should therefore be distinguished
 from the topic shares estimated above.
 

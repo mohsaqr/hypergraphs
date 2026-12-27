@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,7 +95,7 @@ and publication year for preprocessing and interpretation.</p>
 <p>Bibliographic abstracts can contain HTML, citation markers,
 identifiers, and publisher notices. <code><a href="../reference/clean_text.html">clean_text()</a></code> applies a
 defined set of text transformations: it decodes HTML entities, removes
-tags and selected non-content strings, and standardises typographic
+tags and selected non-content strings, and standardizes typographic
 characters. It preserves the input row alignment. Text with an
 alphabetic-character share below <code>min_content</code> becomes an
 empty string. The additional <code>remove</code> pattern below removes
@@ -116,7 +116,7 @@ subsequently excludes documents without retained tokens.</p>
 <p>With <code>construction = "bag"</code> and
 <code>nodes = "doc"</code>, each abstract is a node and each retained
 word is a hyperedge. The default <code>weight = "n"</code> stores the
-word count in each document–word incidence cell. Tokenisation uses
+word count in each document–word incidence cell. Tokenization uses
 lower-case alphabetic strings. Repeated words contribute to the cell
 count, while word order is discarded. Documents without any retained
 token are excluded with a warning.</p>
@@ -150,7 +150,7 @@ not stored explicitly.</p>
 <div class="section level2">
 <h2 id="number-of-topics">Number of topics<a class="anchor" aria-label="anchor" href="#number-of-topics"></a>
 </h2>
-<p>The spectrum of the normalised hypergraph Laplacian provides a
+<p>The spectrum of the normalized hypergraph Laplacian provides a
 diagnostic for choosing a clustering resolution (Zhou et al. 2006).
 <code>what = "eigenvalues"</code> returns the smallest eigenvalues and
 the gap after each. A relatively large gap after the kth eigenvalue is a
@@ -239,7 +239,7 @@ cluster.</p>
 <span><span class="co">#&gt;  mass Cluster 15 140  education, learning, research, online, teaching, stud...</span></span>
 <span><span class="co">#&gt;  mass Cluster 16 173  medical, students, education, health, clinical, learn...</span></span>
 <span><span class="co">#&gt; 160 rows in the returned long table (rank, score, share, n_docs)</span></span></code></pre></div>
-<p>The default ranking emphasises common terms such as learning,
+<p>The default ranking emphasizes common terms such as learning,
 students, education, online, and teaching. To inspect more concentrated
 vocabulary, rank by <code>share</code>, the fraction of each word’s
 corpus count occurring in the cluster. This is a word-level
@@ -394,8 +394,8 @@ Values nearer zero indicate stronger co-occurrence among the selected
 words.</p>
 <p>FREX combines frequency and exclusivity ranks through a weighted
 harmonic mean (Bischof and Airoldi 2012). The topic summary sums these
-values over the selected top words. A larger value favours words that
-are both relatively frequent within the topic and concentrated in that
+values over the selected top words. A larger value favors words that are
+both relatively frequent within the topic and concentrated in that
 topic.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">quality</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_topic_quality.html">hg_topic_quality</a></span><span class="op">(</span><span class="va">hg</span>, <span class="va">topics</span>, min_docs <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
@@ -441,7 +441,7 @@ coherence and exclusivity indicate a concentrated, co-occurring
 vocabulary under these definitions, but do not establish thematic
 validity. Low coherence can indicate heterogeneous content, sparse
 occurrence, or preprocessing effects. <code>coherence = "npmi"</code>
-selects normalised pointwise mutual information; <code>words =</code>
+selects normalized pointwise mutual information; <code>words =</code>
 supplies word lists from another model.</p>
 </div>
 <div class="section level2">
@@ -449,11 +449,11 @@ supplies word lists from another model.</p>
 </h2>
 <p><code><a href="../reference/hg_membership.html">hg_membership()</a></code> provides a graded description of the
 hard partition in the spectral embedding. It computes each cluster
-centre as the mean of its document positions, then assigns weights
-proportional to inverse squared distance and normalises them over
+center as the mean of its document positions, then assigns weights
+proportional to inverse squared distance and normalizes them over
 clusters. This uses the fuzzy c-means weighting formula with fuzziness
-two (Bezdek 1981), with the partition centres held fixed. Coincident
-centres share the weight equally. These are geometric membership
+two (Bezdek 1981), with the partition centers held fixed. Coincident
+centers share the weight equally. These are geometric membership
 weights, not estimated topic probabilities.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">membership</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_membership.html">hg_membership</a></span><span class="op">(</span><span class="va">hg</span>, <span class="va">topics</span><span class="op">)</span></span>
@@ -484,7 +484,7 @@ inverse-squared-distance weights, the square root of a membership ratio
 equals the inverse ratio of the corresponding distances. For the first
 document, the distance to Cluster 2 relative to Cluster 1 is 1.3, and
 the ratio for Cluster 3 is 2.3. The median relative separation between
-the nearest and second-nearest centres is 17%. These results describe
+the nearest and second-nearest centers is 17%. These results describe
 separation in the chosen embedding, not certainty about substantive
 topic membership. The boxplots show the distribution of weights assigned
 to each cluster by its own documents.</p>
@@ -494,7 +494,7 @@ to each cluster by its own documents.</p>
 </h2>
 <p><code><a href="../reference/topic_network.html">topic_network()</a></code> compares clusters through their retained
 vocabulary. For each cluster, form a vector giving the number of
-documents containing each word. The unnormalised relation between two
+documents containing each word. The unnormalized relation between two
 clusters is the dot product of these vectors. With
 <code>similarity = "cosine"</code>, the relation is divided by the
 product of their vector norms. The result describes vocabulary

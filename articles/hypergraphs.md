@@ -19,7 +19,7 @@ event types recorded within it. The analysis examines which events occur
 together within trials, how frequently they participate, and how they
 form communities. The examples introduce hypergraph construction,
 structural measures, centrality, clustering, and comparison with
-randomised hypergraphs using the `hypergraphs` R package.
+randomized hypergraphs using the `hypergraphs` R package.
 
 ## Data
 
@@ -69,7 +69,8 @@ a trial.
 
 trial_hg <- hypergraph(tutoring_events, action = "event", session = "trial")
 trial_hg
-#> Hypergraph: 15 nodes, 20626 hyperedges (sizes 2: 52, 3: 5734, 4: 11219, 5: 3551, 6: 70)
+#> Hypergraph: 15 nodes, 20626 hyperedges
+#>   (sizes 2: 52, 3: 5734, 4: 11219, 5: 3551, 6: 70)
 #> Source: group membership (node = event, hyperedge = trial)
 #>  hyperedge size                                  members
 #>    00001.1    5 Attempt, Begin, Completed, Correct, Task
@@ -109,8 +110,8 @@ regions](hypergraphs_files/figure-html/trials-plot-1.png)
 
 The 16 retained sets account for 95.17% of trials. Each enclosed region
 contains the event types in one set, and overlapping regions indicate
-shared event types. Colour indicates set frequency, and node size
-summarises event participation.
+shared event types. Color indicates set frequency, and node size
+summarizes event participation.
 
 A minimum support threshold selects sets by their individual
 frequencies. Here, support is the proportion of trials with exactly the
@@ -123,7 +124,8 @@ common_trials <- hypergraph(tutoring_events, action = "event",
                             session = "trial", min_share = 0.01)
 common_trials
 #> Hypergraph: 13 nodes, 14 hyperedges (sizes 3: 4, 4: 7, 5: 3)
-#> Source: sets of event per trial, counted over all of them (sets of at least 1% per group)
+#> Source: sets of event per trial, counted over all of them
+#>   (sets of at least 1% per group)
 #>                                              hyperedge size
 #>           Attempt + Begin + Completed + Correct + Task    5
 #>                     Attempt + Begin + Incorrect + Task    4
@@ -158,7 +160,7 @@ plot(common_trials)
 
 The 14 retained sets account for 93% of trials. The set containing
 `Comfort`, `GiveUp`, and `Stopped` describes a recorded termination
-pattern. Its position in the figure summarises shared membership;
+pattern. Its position in the figure summarizes shared membership;
 distances between plotted regions are not estimates of differences in
 learning outcomes.
 
@@ -313,7 +315,8 @@ window_hg <- hypergraph(tutoring_events, action = "event", actor = "step",
                         time = "position", window = 3)
 window_hg
 #> Hypergraph: 15 nodes, 103 hyperedges (sizes 1: 3, 2: 31, 3: 69)
-#> Source: windowed sequences, window = 3, step = 1 (57738 windows from 13309 sequences)
+#> Source: windowed sequences, window = 3, step = 1
+#>   (57738 windows from 13309 sequences)
 #>  hyperedge size                       members weight
 #>         h1    3          Attempt, Begin, Task   2848
 #>         h2    3   Attempt, Completed, Correct   9474
@@ -360,7 +363,8 @@ frequent_windows <- hypergraph(tutoring_events, action = "event",
 frequent_windows <- hg_subset(frequent_windows, size = 3)
 frequent_windows
 #> Hypergraph: 9 nodes, 8 hyperedges (sizes 3: 8)
-#> Source: windowed sequences, window = 3, step = 1 (57738 windows from 13309 sequences)
+#> Source: windowed sequences, window = 3, step = 1
+#>   (57738 windows from 13309 sequences)
 #>  hyperedge size                        members weight
 #>         h1    3           Attempt, Begin, Task   2848
 #>         h2    3    Attempt, Completed, Correct   9474
@@ -419,7 +423,7 @@ plot(trial_network)
 Edge width increases with the number of trials containing both events.
 The strong connections among `Task`, `Attempt`, `Correct`, and
 `Completed` reflect their frequent joint occurrence. The projection
-summarises pairwise counts, but it cannot identify which additional
+summarizes pairwise counts, but it cannot identify which additional
 event types accompanied each pair in a particular trial.
 
 A network can also generate a hypergraph through its cliques. A clique
@@ -473,7 +477,7 @@ trial. A cell is one when the event type occurs in the trial and zero
 otherwise. From this matrix,
 [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
 reports the hyperdegree (number of incident trials), strength (sum of
-the sizes of incident trials), and number of neighbours (distinct other
+the sizes of incident trials), and number of neighbors (distinct other
 event types sharing a trial). The strength definition is specific to
 this structural summary and should not be confused with event frequency.
 
@@ -499,17 +503,13 @@ node_measures
 #> 15      Task       13700    54418             6          14
 trial_summary <- hg_measures(trial_hg, what = "summary")
 trial_summary
-#>                  measure        value
-#> 1                n_nodes 1.500000e+01
-#> 2           n_hyperedges 2.062600e+04
-#> 3                density 2.597272e-01
-#> 4          avg_edge_size 3.895908e+00
-#> 5 pairwise_participation 6.476190e-01
+#>   n_nodes n_hyperedges   density avg_edge_size pairwise_participation
+#> 1      15        20626 0.2597272      3.895908               0.647619
 ```
 
 `Attempt` occurs in 13,309 trials and shares those trials with 5 other
 event types. Hyperdegree measures participation across trials, whereas
-neighbour count measures the range of co-occurring events. Pairwise
+neighbor count measures the range of co-occurring events. Pairwise
 participation is the proportion of all event-type pairs observed
 together at least once. Its value is 0.65, meaning that 35% of possible
 pairs never share a trial.
@@ -593,10 +593,10 @@ rankings should be examined rather than assumed.
 
 ## Communities and clusters
 
-Community detection partitions nodes according to an optimisation
+Community detection partitions nodes according to an optimization
 criterion. The default
 [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-applies Infomap to the association projection and minimises the
+applies Infomap to the association projection and minimizes the
 description length of a random walk. The following call uses 20 seeds
 and reports the medoid partition: the run with the greatest total
 adjusted mutual information with the other runs. This selects a
@@ -606,7 +606,8 @@ representative result from the ensemble.
 
 event_communities <- hg_communities(trial_hg, n_runs = 20, seeds = 1:20)
 event_communities
-#> Hypergraph Infomap communities: 15 nodes, 2 communities (the medoid of 20 runs, run 1, seed 1)
+#> Hypergraph Infomap communities: 15 nodes, 2 communities
+#>   (the medoid of 20 runs, run 1, seed 1)
 #>       node community
 #>    Attempt         1
 #>      Begin         1
@@ -622,9 +623,9 @@ event_communities
 ```
 
 Spectral clustering instead embeds nodes in eigenvectors of the
-normalised hypergraph Laplacian and partitions the embedding by k-means.
+normalized hypergraph Laplacian and partitions the embedding by k-means.
 The analyst specifies `k`, here three clusters. The seed makes the
-random initialisation of k-means reproducible; it does not establish
+random initialization of k-means reproducible; it does not establish
 that three clusters are the appropriate resolution.
 
 ``` r
@@ -681,7 +682,7 @@ are divided differently under the two objectives.
 To assess a structural statistic, specify a reference distribution. The
 swap null model used here preserves each node’s hyperdegree and each
 hyperedge’s size while changing their memberships. It generates
-successive randomised incidence matrices through checkerboard swaps. The
+successive randomized incidence matrices through checkerboard swaps. The
 example uses trials from stopped steps and compares their pairwise
 participation, mean Jaccard overlap, and number of repeated event sets
 with this null distribution.
@@ -716,14 +717,14 @@ Observed pairwise participation is 58%, compared with a null mean of
 3,003. Mean Jaccard overlap is 0.36 in the data and 0.31 under the null.
 These comparisons quantify structure beyond the preserved degrees and
 hyperedge sizes. They remain conditional on this particular
-randomisation model.
+randomization model.
 
 Only 19 draws are used to keep this example short. The smallest
 attainable Monte Carlo p-value is 1/20 = 0.05; the reported value for
 pairwise participation is 0.05. A larger number of draws, such as 999 or
-more, is needed to estimate smaller tail probabilities. The standardised
+more, is needed to estimate smaller tail probabilities. The standardized
 deviations are -34.1 for pairwise participation and 57.3 for repeated
-sets. These z-scores summarise distance from the null mean and do not
+sets. These z-scores summarize distance from the null mean and do not
 assume that the null distribution is normal.
 
 ## Other higher-order structures

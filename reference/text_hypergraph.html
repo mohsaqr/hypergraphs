@@ -11,7 +11,7 @@ text layer containing information about the corpus."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -369,8 +369,9 @@ from the corpus.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">win</span> <span class="op">&lt;-</span> <span class="fu">text_hypergraph</span><span class="op">(</span><span class="va">corpus</span>, construction <span class="op">=</span> <span class="st">"window"</span>, window <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">win</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Text hypergraph: 4 documents, 23 words (windowed hyperedges: w = 3, sliding, 21 windows)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Hyperedges: 20 (distinct windows); sizes 3-3, median 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Text hypergraph: 4 documents, 23 words</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (windowed hyperedges: w = 3, sliding, 21 windows)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Hyperedges: 20 (distinct windows); size 3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                edge     word weight</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    a+distant+galaxy        a      1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    a+distant+galaxy  distant      1</span>
@@ -390,7 +391,7 @@ from the corpus.</p>
 <span class="r-in"><span>              dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">corpus</span><span class="op">)</span>, <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">text_hypergraph</span><span class="op">(</span><span class="va">corpus</span>, construction <span class="op">=</span> <span class="st">"knn"</span>, k <span class="op">=</span> <span class="fl">1</span>, embeddings <span class="op">=</span> <span class="va">emb</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Text hypergraph: 4 documents (kNN embedding hyperedges: k = 1, cosine)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Hyperedges: 4 (kNN neighborhoods); sizes 2-2, median 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Hyperedges: 4 (kNN neighborhoods); size 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        doc      edge    weight</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_1 cooking_1 1.0000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_2 cooking_1 0.9938837</span>

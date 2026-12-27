@@ -64,13 +64,15 @@ hg_get(
 
   For
   [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-  on measures, choose `"nodes"` (default), `"edges"` or `"global"`. A
-  clustering fit has one table, `"assignments"`, with cluster labels,
-  stationary probabilities and embedding coordinates. For label
-  propagation, choose `"predictions"` (default) or `"scores"` for one
-  row per node and class. For a clustering plot, choose `"spectrum"`,
-  `"embedding"` or `"both"` (default). With no spectrum, the default
-  shows just the embedding.
+  on measures, choose `"nodes"` (default), `"edges"` or `"global"`, the
+  one row of
+  [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
+  with `what = "summary"`. A clustering fit has one table,
+  `"assignments"`, with cluster labels, stationary probabilities and
+  embedding coordinates. For label propagation, choose `"predictions"`
+  (default) or `"scores"` for one row per node and class. For a
+  clustering plot, choose `"spectrum"`, `"embedding"` or `"both"`
+  (default). With no spectrum, the default shows just the embedding.
 
 - top:
 

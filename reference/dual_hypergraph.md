@@ -43,9 +43,9 @@ opposite `nodes` setting. This identity is verified by tests and allows
 document-level and word-level analyses to use the same constructed
 hypergraph.
 
-Duals of window-based and k-nearest neighbour hypergraphs are returned
-as plain `net_hg` objects because their corpus bookkeeping does not have
-a meaningful interpretation in the dual.
+Duals of window-based and k-nearest neighbor hypergraphs are returned as
+plain `net_hg` objects because their corpus bookkeeping does not have a
+meaningful interpretation in the dual.
 
 ## Examples
 
@@ -54,7 +54,7 @@ hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"))
 dual <- dual_hypergraph(hg)
 dual
 #> Text hypergraph: 2 documents, 4 words (words as nodes, weight = n)
-#> Hyperedges: 2 (documents); sizes 3-3, median 3
+#> Hyperedges: 2 (documents); size 3
 #>  doc  word count weight
 #>    a   and     1      1
 #>    a  salt     1      1

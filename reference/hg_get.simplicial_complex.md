@@ -98,7 +98,8 @@ A data frame whose rows and columns depend on `what`:
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 sc <- simplicial(adj, type = "clique")
 hg_get(sc)
 #>    simplex dimension size members

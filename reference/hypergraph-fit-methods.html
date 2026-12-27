@@ -11,7 +11,7 @@ hg_measures(), hg_cluster() and hg_classify() to obtain tables."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,8 @@ hg_measures(), hg_cluster() and hg_classify() to obtain tables."></head><body>
 
 <dt id="arg-what">what<a class="anchor" aria-label="anchor" href="#arg-what"></a></dt>
 <dd><p>For <code><a href="hg_get.html">hg_get()</a></code> on measures, choose <code>"nodes"</code> (default),
-<code>"edges"</code> or <code>"global"</code>. A clustering fit has one table,
+<code>"edges"</code> or <code>"global"</code>, the one row of <code><a href="hg_measures.html">hg_measures()</a></code> with
+<code>what = "summary"</code>. A clustering fit has one table,
 <code>"assignments"</code>, with cluster labels, stationary probabilities and
 embedding coordinates. For label propagation, choose <code>"predictions"</code>
 (default) or <code>"scores"</code> for one row per node and class.

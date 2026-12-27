@@ -43,7 +43,7 @@ dataset). Zenodo.
 [doi:10.5281/zenodo.8081511](https://doi.org/10.5281/zenodo.8081511) ,
 via the replication archive
 [doi:10.5281/zenodo.8081507](https://doi.org/10.5281/zenodo.8081507) .
-Licence CC BY-NC 4.0. Built by `data-raw/legal_hypergraphs.R`.
+License CC BY-NC 4.0. Built by `data-raw/legal_hypergraphs.R`.
 
 ## Details
 
@@ -56,7 +56,7 @@ of whether it is ever cited.
 ## Examples
 
 ``` r
-head(gfcc_decisions)
+head(gfcc_decisions[c("decision", "date", "citation", "type")])
 #>   decision       date        citation      type
 #> 1  001-001 1951-09-09  BVerfGE 1, 1-3 Beschluss
 #> 2  001-003 1951-09-27    BVerfGE 1, 3 Beschluss
@@ -64,11 +64,4 @@ head(gfcc_decisions)
 #> 4  001-005 1951-09-27  BVerfGE 1, 5-7 Beschluss
 #> 5  001-007 1951-10-03  BVerfGE 1, 7-8 Beschluss
 #> 6  001-009 1951-10-11 BVerfGE 1, 9-10 Beschluss
-#>                                                                                                                                                                                       title
-#> 1 Neugliederung im Gebiet der Länder Baden, Württemberg-Baden und Württemberg-Hohenzollern gemäß Art. 118 GG ("Südweststaat" ): Aussetzung der Volksabstimmung durch einstweilige Anordnung
-#> 2                                                                                                           Keine Geltendmachung von Schadensersatzansprüchen mittels Verfassungsbeschwerde
-#> 3                                                                                                Voraussetzungen der Verfassungsbeschwerde gegen rechtskräftige gerichtliche Entscheidungen
-#> 4                                                                                         Keine Verfassungsbeschwerde gegen auf Grund der Entnazifizierungsgesetze ergangene Entscheidungen
-#> 5                                                                  Verfassungsbeschwerde gegen rechtskräftige Entscheidungen ordentlicher Gerichte: Umfang der Überprüfung durch das BVerfG
-#> 6                                                                   Keine Verfassungsbeschwerde gegen nichtbeschwerdefähige gerichtliche Entscheidungen, die der Urteilsfällung vorausgehen
 ```

@@ -48,7 +48,8 @@ to obtain Betti numbers over Z/2.
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 hg_betti(simplicial(adj))
 #> b0 b1 b2 
 #>  1  0  0 

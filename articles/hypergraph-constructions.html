@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,7 +123,8 @@ step.</p>
 <code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"membership"</span>, node <span class="op">=</span> <span class="st">"event"</span>,</span>
 <span>                    hyperedge <span class="op">=</span> <span class="st">"step"</span><span class="op">)</span></span>
 <span><span class="va">steps</span></span>
-<span><span class="co">#&gt; Hypergraph: 11 nodes, 7350 hyperedges (sizes 3: 5230, 4: 11, 5: 650, 6: 1008, 7: 275, 8: 165, 9: 11)</span></span>
+<span><span class="co">#&gt; Hypergraph: 11 nodes, 7350 hyperedges</span></span>
+<span><span class="co">#&gt;   (sizes 3: 5230, 4: 11, 5: 650, 6: 1008, 7: 275, 8: 165, 9: 11)</span></span>
 <span><span class="co">#&gt; Source: group membership (node = event, hyperedge = step)</span></span>
 <span><span class="co">#&gt;  hyperedge size</span></span>
 <span><span class="co">#&gt;    1-01-01    3</span></span>
@@ -162,7 +163,7 @@ it.</p>
 <span><span class="co">#&gt;   Max size:      9</span></span></code></pre></div>
 <p>The figure plots the step hypergraph. Steps with the same set of
 states are plotted once, as one region around the states of the set,
-coloured by the number of steps that hold it. Each state is a dot sized
+colored by the number of steps that hold it. Each state is a dot sized
 by the number of steps in which it occurs.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span></code></pre></div>
@@ -174,7 +175,8 @@ state of every step of that session.</p>
 <code class="sourceCode R"><span><span class="va">sessions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutor_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                       session <span class="op">=</span> <span class="st">"session"</span><span class="op">)</span></span>
 <span><span class="va">sessions</span></span>
-<span><span class="co">#&gt; Hypergraph: 11 nodes, 1769 hyperedges (sizes 3: 532, 5: 291, 6: 550, 7: 96, 8: 20, 9: 130, 10: 146, 11: 4)</span></span>
+<span><span class="co">#&gt; Hypergraph: 11 nodes, 1769 hyperedges</span></span>
+<span><span class="co">#&gt;   (sizes 3: 532, 5: 291, 6: 550, 7: 96, 8: 20, 9: 130, 10: 146, 11: 4)</span></span>
 <span><span class="co">#&gt; Source: group membership (node = event, hyperedge = session)</span></span>
 <span><span class="co">#&gt;  hyperedge size</span></span>
 <span><span class="co">#&gt;       1-01    6</span></span>
@@ -227,7 +229,8 @@ session (Siebert-Evenstone et al. 2017; Ding et al. 2020).</p>
 <span>                      window <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">windows</span></span>
 <span><span class="co">#&gt; Hypergraph: 11 nodes, 60 hyperedges (sizes 1: 2, 2: 19, 3: 39)</span></span>
-<span><span class="co">#&gt; Source: windowed sequences, window = 3, step = 1 (36535 windows from 1769 sequences)</span></span>
+<span><span class="co">#&gt; Source: windowed sequences, window = 3, step = 1</span></span>
+<span><span class="co">#&gt;   (36535 windows from 1769 sequences)</span></span>
 <span><span class="co">#&gt;  hyperedge size                  members weight</span></span>
 <span><span class="co">#&gt;         h1    2        Attempt, Disprove     23</span></span>
 <span><span class="co">#&gt;         h2    3  Attempt, Disprove, Hint    137</span></span>
@@ -252,7 +255,8 @@ many times.</p>
 <span>                               window <span class="op">=</span> <span class="fl">3</span>, min_weight <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
 <span><span class="va">frequent_windows</span></span>
 <span><span class="co">#&gt; Hypergraph: 11 nodes, 5 hyperedges (sizes 3: 5)</span></span>
-<span><span class="co">#&gt; Source: windowed sequences, window = 3, step = 1 (36535 windows from 1769 sequences)</span></span>
+<span><span class="co">#&gt; Source: windowed sequences, window = 3, step = 1</span></span>
+<span><span class="co">#&gt;   (36535 windows from 1769 sequences)</span></span>
 <span><span class="co">#&gt;  hyperedge size                  members weight</span></span>
 <span><span class="co">#&gt;         h1    3     Attempt, Hint, Wrong   3254</span></span>
 <span><span class="co">#&gt;         h2    3    Attempt, Order, Wrong   1235</span></span>
@@ -287,8 +291,10 @@ events share one timestamp has an interval of length zero.</p>
 <span>                          hyperedge <span class="op">=</span> <span class="st">"step"</span>, time <span class="op">=</span> <span class="st">"time"</span><span class="op">)</span></span>
 <span><span class="va">timed_steps</span></span>
 <span><span class="co">#&gt; Temporal hypergraph: 11 nodes, 7350 hyperedges, 24841 event times</span></span>
-<span><span class="co">#&gt; Format: interval; memberships carry their own times (a hyperedge spans its first to its last membership)</span></span>
-<span><span class="co">#&gt; Time: days since 2025-09-15 15:12:53; observed from 2025-09-15 15:12:53 to 2025-10-16 22:06:03</span></span>
+<span><span class="co">#&gt; Format: interval; memberships carry their own times</span></span>
+<span><span class="co">#&gt;   (a hyperedge spans its first to its last membership)</span></span>
+<span><span class="co">#&gt; Time: days since 2025-09-15 15:12:53; observed from 2025-09-15 15:12:53 to</span></span>
+<span><span class="co">#&gt;   2025-10-16 22:06:03</span></span>
 <span><span class="co">#&gt;     edge               start                 end members                       </span></span>
 <span><span class="co">#&gt;  1-01-01 2025-09-30 14:09:40 2025-09-30 14:09:40 Attempt, Right, Praise        </span></span>
 <span><span class="co">#&gt;  1-01-02 2025-09-30 14:09:49 2025-09-30 14:10:01 Attempt, Wrong, Order, Ques...</span></span>
@@ -424,37 +430,22 @@ their mean size. The steps have the most hyperedges, since every step is
 kept. The windows have the smallest hyperedges, since a window holds at
 most three states. The sessions have the largest.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">steps</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                  measure        value</span></span>
-<span><span class="co">#&gt; 1                n_nodes   11.0000000</span></span>
-<span><span class="co">#&gt; 2           n_hyperedges 7350.0000000</span></span>
-<span><span class="co">#&gt; 3                density    0.3509709</span></span>
-<span><span class="co">#&gt; 4          avg_edge_size    3.8606803</span></span>
-<span><span class="co">#&gt; 5 pairwise_participation    0.9636364</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">step_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">steps</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
+<span><span class="va">session_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">sessions</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
+<span><span class="va">window_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">windows</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
+<span><span class="va">clique_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">state_cliques</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span></code></pre></div>
+<p>The summary of a hypergraph is one row, so the four rows form one
+table.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">sessions</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                  measure        value</span></span>
-<span><span class="co">#&gt; 1                n_nodes   11.0000000</span></span>
-<span><span class="co">#&gt; 2           n_hyperedges 1769.0000000</span></span>
-<span><span class="co">#&gt; 3                density    0.5065522</span></span>
-<span><span class="co">#&gt; 4          avg_edge_size    5.5720746</span></span>
-<span><span class="co">#&gt; 5 pairwise_participation    1.0000000</span></span></code></pre></div>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">windows</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                  measure      value</span></span>
-<span><span class="co">#&gt; 1                n_nodes 11.0000000</span></span>
-<span><span class="co">#&gt; 2           n_hyperedges 60.0000000</span></span>
-<span><span class="co">#&gt; 3                density  0.2378788</span></span>
-<span><span class="co">#&gt; 4          avg_edge_size  2.6166667</span></span>
-<span><span class="co">#&gt; 5 pairwise_participation  0.7090909</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">state_cliques</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                  measure      value</span></span>
-<span><span class="co">#&gt; 1                n_nodes 11.0000000</span></span>
-<span><span class="co">#&gt; 2           n_hyperedges  6.0000000</span></span>
-<span><span class="co">#&gt; 3                density  0.2878788</span></span>
-<span><span class="co">#&gt; 4          avg_edge_size  3.1666667</span></span>
-<span><span class="co">#&gt; 5 pairwise_participation  0.1454545</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">construction_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">step_summary</span>, <span class="va">session_summary</span>, <span class="va">window_summary</span>,</span>
+<span>                              <span class="va">clique_summary</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">construction_summary</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"steps"</span>, <span class="st">"sessions"</span>, <span class="st">"windows"</span>, <span class="st">"cliques"</span><span class="op">)</span></span>
+<span><span class="va">construction_summary</span></span>
+<span><span class="co">#&gt;          n_nodes n_hyperedges   density avg_edge_size pairwise_participation</span></span>
+<span><span class="co">#&gt; steps         11         7350 0.3509709      3.860680              0.9636364</span></span>
+<span><span class="co">#&gt; sessions      11         1769 0.5065522      5.572075              1.0000000</span></span>
+<span><span class="co">#&gt; windows       11           60 0.2378788      2.616667              0.7090909</span></span>
+<span><span class="co">#&gt; cliques       11            6 0.2878788      3.166667              0.1454545</span></span></code></pre></div>
 <p>The step hypergraph records the sets of states the platform defined
 as one unit of work. The session hypergraph records a coarser unit, and
 the window hypergraph records closeness in the sequence regardless of

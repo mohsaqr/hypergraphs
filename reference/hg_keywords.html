@@ -15,7 +15,7 @@ hg_cluster() to be described in terms of their vocabulary."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -220,11 +220,11 @@ information, malformed external score tables, bag-of-words
 hypergraphs with <code>nodes = "word"</code> (whose hyperedges represent
 documents rather than words), and hypergraphs with
 <code>construction = "knn"</code> (whose hyperedges represent document
-neighbourhoods).</p>
+neighborhoods).</p>
 <p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns a ggplot object with horizontal bars representing
 <code>value</code> for each keyword. By default, panels are arranged by
 cluster in rows and score type in columns, with a separate word
-axis for each panel. Bars are coloured by score type using the
+axis for each panel. Bars are colored by score type using the
 Okabe-Ito palette. The method requires a long-format table and
 raises an error of class <code>hypergraphs_bad_input</code> if given a
 collapsed table.</p>
@@ -238,7 +238,7 @@ weights when <code>weight = "tfidf"</code> and token counts when
 <li><p><code>"frequency"</code>: the total number of occurrences of a word in the
 documents in the cluster, regardless of the incidence weighting.</p></li>
 <li><p><code>"ctfidf"</code>: class-based tf-idf, as used in BERTopic. The
-L1-normalised term frequency within the cluster is multiplied by
+L1-normalized term frequency within the cluster is multiplied by
 <code>log(A / f_w + 1)</code>, where <code>f_w</code> is the frequency of the word in
 the corpus and <code>A</code> is the average number of tokens per cluster,
 truncated to an integer.</p></li>

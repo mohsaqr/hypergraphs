@@ -4,7 +4,7 @@ This article compares recorded results for hypergraph label spreading on
 five text-classification datasets: R8, R52, MR, Ohsumed, and
 20-Newsgroups. A tf-idf nearest-centroid classifier provides a baseline,
 and published values from Ding et al. (2020) provide additional context.
-Label spreading solves a regularised system of class scores rather than
+Label spreading solves a regularized system of class scores rather than
 training a neural network. It still requires choices about
 preprocessing, the graph or hypergraph, the spreading coefficient, and
 the decision rule.
@@ -23,10 +23,10 @@ represented as a sparse document–word hypergraph. Document nodes include
 both training and test documents; only training labels are provided to
 the spreading calculation. This is a transductive protocol, in which
 test-document features are available during construction. The sparse
-implementation solves one regularised linear system per class using
+implementation solves one regularized linear system per class using
 conjugate gradients. The following calls illustrate the Zhou fit for a
 connected corpus. Name `docs` by document ID and `train_labels` by the
-IDs of labelled training documents. The full harness in
+IDs of labeled training documents. The full harness in
 `benchmarks/harness.R` also handles disconnected components.
 
 ``` r
@@ -41,7 +41,7 @@ The recorded train/test counts match the reference splits. Word
 hyperedge counts are 7,688 for R8 and 8,892 for R52. For MR, Ohsumed,
 and 20NG, the local vocabulary counts are 18,151, 13,349, and 36,970,
 compared with the published counts of 18,764, 14,157, and 42,757.
-Tokenisation differs, including its treatment of digits. The recorded MR
+Tokenization differs, including its treatment of digits. The recorded MR
 construction also excludes one disconnected training document. These
 differences limit exact comparability even when split identifiers are
 shared.
@@ -88,7 +88,7 @@ knitr::kable(
 | mr | hypergraph_zhou | 0.7414 | 0.7273 | 0.7561 | 0.7354 | 5.775 | 0.055 |
 | mr | tfidf_centroid | 0.6851 | 0.6708 | 0.7006 | 0.6850 | 3.045 | 0.007 |
 
-For these recorded splits, class-mass-normalised Zhou label spreading
+For these recorded splits, class-mass-normalized Zhou label spreading
 has accuracy 0.8477 on 20NG and 0.7684 on MR, compared with 0.7796 and
 0.6851 for the centroid baseline. On R8, R52, and Ohsumed, the centroid
 baseline is more accurate in this comparison. On R52, for example, the
@@ -97,15 +97,15 @@ vocabulary and class distribution as well as size, so these comparisons
 do not isolate an effect of class imbalance.
 
 Rows named `hypergraph_zhou` use the largest raw spreading score without
-class-mass normalisation. Their accuracies are 0.4947 on R8 and 0.1020
+class-mass normalization. Their accuracies are 0.4947 on R8 and 0.1020
 on 20NG. The `cmn` suffix identifies the alternative decision rule,
-which normalises each class-score column by its total mass before
+which normalizes each class-score column by its total mass before
 choosing the largest score (Zhu et al. 2003). This changes the
 predictions without changing the underlying linear solve.
 
 `hypergraph_random_walk_cmn` instead uses the weighted random-walk
 Laplacian (Chitra and Raphael 2019; Hayashi et al. 2020). On Ohsumed its
-accuracy is 0.5110, compared with 0.4702 for the normalised Zhou
+accuracy is 0.5110, compared with 0.4702 for the normalized Zhou
 variant. This is a within-dataset comparison of two specified operators,
 rather than a general ranking of Laplacian methods.
 
@@ -120,7 +120,7 @@ models.
 
 The published table quotes means over ten runs from Table 2 of Ding et
 al. (2020). The local spreading scores are deterministic conditional on
-the corpus representation, labelled split, and solver settings.
+the corpus representation, labeled split, and solver settings.
 Comparisons with inductive models have different information conditions
 because the local hypergraph uses the features of the test documents
 during construction.
@@ -162,7 +162,7 @@ The low-label experiment subsamples the training labels within classes,
 retaining at least one seed per class. Both local methods receive the
 same selected labels. Five draws are used at each fraction, and `sd`
 reports the standard deviation across those draws. The graph still
-includes unlabelled test-document features, so the experiment remains
+includes unlabeled test-document features, so the experiment remains
 transductive.
 
 ``` r
@@ -214,7 +214,7 @@ The specified cluster count matches R8’s eight reference classes, which
 is information used in the comparison design.
 
 Evaluate the resulting partitions using adjusted Rand index (ARI),
-adjusted mutual information (AMI), and normalised mutual information
+adjusted mutual information (AMI), and normalized mutual information
 (NMI). The first two include a chance adjustment. All three measure
 agreement with the reference labels, rather than intrinsic semantic
 quality. This experiment uses the stated clustering pipeline rather than
@@ -244,7 +244,7 @@ The recorded HDBSCAN pipeline produces more than eight groups and marks
 some documents as outliers. Its lower agreement with the reference
 labels therefore combines differences in resolution, outlier handling,
 and assignment. Against eight-cluster k-means, the mean ARI difference
-favouring the hypergraph solution is 0.0372, with paired bootstrap
+favoring the hypergraph solution is 0.0372, with paired bootstrap
 interval 0.0270 to 0.0478. The AMI and NMI differences have the opposite
 direction in the recorded results. Report all selected metrics rather
 than treating one as a complete ranking of the methods.
@@ -260,8 +260,8 @@ outliers reassigned by embedding similarity.
 Two hypergraph variants request eight clusters: a document–word tf-idf
 hypergraph and a document kNN hypergraph constructed from the same
 MiniLM embeddings. The embedding comparison holds the encoder output
-fixed while changing neighbourhood construction and clustering. This
-does not hold every downstream hyperparameter fixed.
+fixed while changing neighborhood construction and clustering. This does
+not hold every downstream hyperparameter fixed.
 
 ``` r
 
@@ -305,7 +305,7 @@ knitr::kable(
 Paired effects against the fully assigned eight-topic BERTopic {.table}
 
 Default BERTopic produces between 121 and 138 topics and leaves an
-average of 33% of documents labelled as outliers. Differences from the
+average of 33% of documents labeled as outliers. Differences from the
 fully assigned eight-cluster solutions therefore include both resolution
 and outlier treatment.
 
@@ -315,7 +315,7 @@ the embedding kNN hypergraph. Their paired intervals are 0.0176 to
 0.0230 and 0.0992 to 0.1050, respectively. The kNN AMI difference is
 0.0778.
 
-These intervals summarise seed variation in the recorded runs. They
+These intervals summarize seed variation in the recorded runs. They
 exclude uncertainty from corpus selection, encoder choice, and
 hyperparameter selection. Only document assignments are evaluated;
 BERTopic’s topic representations are outside this comparison.
@@ -330,7 +330,7 @@ split and report macro-F1 alongside accuracy when class balance matters.
 
 The recorded results support dataset-specific comparisons under the
 reported settings. They do not establish that one method is generally
-preferable for balanced, imbalanced, or sparsely labelled corpora. For a
+preferable for balanced, imbalanced, or sparsely labeled corpora. For a
 new study, evaluate on held-out data and assess sensitivity to label
 selection and model specification.
 

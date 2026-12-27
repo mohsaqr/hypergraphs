@@ -89,13 +89,28 @@ A base R data frame with the columns described under `what`.
 ## Examples
 
 ``` r
-seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-             c("c", "h", "d", "c", "h", "d", "c"))
-comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
+# sequences simulated with four planted communities
+ring_hon <- hon(ring_sequences, max_order = 2L)
+comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
 hg_get(comm, what = "modules")
-#>   community n_nodes n_states flow exit_flow enter_flow
-#> 1         1       5        5    1         0          0
+#>   community n_nodes n_states      flow   exit_flow  enter_flow
+#> 1         1       8        4 0.2603994 0.006126658 0.011853231
+#> 2         2       8        4 0.2512280 0.006850177 0.011201047
+#> 3         3       8        4 0.2454728 0.006344436 0.009832029
+#> 4         4       8        4 0.2428998 0.007792179 0.010893810
+#> 5         5       1        1 0.0000000 0.004166667 0.000000000
+#> 6         6       1        1 0.0000000 0.004166667 0.000000000
+#> 7         7       1        1 0.0000000 0.004166667 0.000000000
+#> 8         8       1        1 0.0000000 0.004166667 0.000000000
+# the states that two communities share
 hg_get(comm, what = "physical", overlapping = TRUE)
-#> [1] state         community     flow          share         n_communities
-#> <0 rows> (or 0-length row.names)
+#>   state community       flow     share n_communities
+#> 1    s1         1 0.06332948 0.5176364             2
+#> 2    s1         4 0.05901408 0.4823636             2
+#> 3    s2         1 0.06491652 0.5099546             2
+#> 4    s2         3 0.06238211 0.4900454             2
+#> 5    s3         2 0.06316929 0.5109690             2
+#> 6    s3         3 0.06045716 0.4890310             2
+#> 7    s4         2 0.06207761 0.5133584             2
+#> 8    s4         4 0.05884689 0.4866416             2
 ```

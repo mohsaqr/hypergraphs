@@ -49,7 +49,8 @@ is a group, and its hyperedge holds the distinct states of the step.
 steps <- hypergraph(tutor_events, type = "membership", node = "event",
                     hyperedge = "step")
 steps
-#> Hypergraph: 11 nodes, 7350 hyperedges (sizes 3: 5230, 4: 11, 5: 650, 6: 1008, 7: 275, 8: 165, 9: 11)
+#> Hypergraph: 11 nodes, 7350 hyperedges
+#>   (sizes 3: 5230, 4: 11, 5: 650, 6: 1008, 7: 275, 8: 165, 9: 11)
 #> Source: group membership (node = event, hyperedge = step)
 #>  hyperedge size
 #>    1-01-01    3
@@ -92,8 +93,8 @@ summary(steps)
 ```
 
 The figure plots the step hypergraph. Steps with the same set of states
-are plotted once, as one region around the states of the set, coloured
-by the number of steps that hold it. Each state is a dot sized by the
+are plotted once, as one region around the states of the set, colored by
+the number of steps that hold it. Each state is a dot sized by the
 number of steps in which it occurs.
 
 ``` r
@@ -112,7 +113,8 @@ that session.
 sessions <- hypergraph(tutor_events, action = "event", actor = "child",
                        session = "session")
 sessions
-#> Hypergraph: 11 nodes, 1769 hyperedges (sizes 3: 532, 5: 291, 6: 550, 7: 96, 8: 20, 9: 130, 10: 146, 11: 4)
+#> Hypergraph: 11 nodes, 1769 hyperedges
+#>   (sizes 3: 532, 5: 291, 6: 550, 7: 96, 8: 20, 9: 130, 10: 146, 11: 4)
 #> Source: group membership (node = event, hyperedge = session)
 #>  hyperedge size
 #>       1-01    6
@@ -172,7 +174,8 @@ windows <- hypergraph(tutor_events, type = "window", action = "event",
                       window = 3)
 windows
 #> Hypergraph: 11 nodes, 60 hyperedges (sizes 1: 2, 2: 19, 3: 39)
-#> Source: windowed sequences, window = 3, step = 1 (36535 windows from 1769 sequences)
+#> Source: windowed sequences, window = 3, step = 1
+#>   (36535 windows from 1769 sequences)
 #>  hyperedge size                  members weight
 #>         h1    2        Attempt, Disprove     23
 #>         h2    3  Attempt, Disprove, Hint    137
@@ -200,7 +203,8 @@ frequent_windows <- hypergraph(tutor_events, type = "window",
                                window = 3, min_weight = 1000)
 frequent_windows
 #> Hypergraph: 11 nodes, 5 hyperedges (sizes 3: 5)
-#> Source: windowed sequences, window = 3, step = 1 (36535 windows from 1769 sequences)
+#> Source: windowed sequences, window = 3, step = 1
+#>   (36535 windows from 1769 sequences)
 #>  hyperedge size                  members weight
 #>         h1    3     Attempt, Hint, Wrong   3254
 #>         h2    3    Attempt, Order, Wrong   1235
@@ -243,8 +247,10 @@ timed_steps <- hypergraph(tutor_events, type = "temporal", node = "event",
                           hyperedge = "step", time = "time")
 timed_steps
 #> Temporal hypergraph: 11 nodes, 7350 hyperedges, 24841 event times
-#> Format: interval; memberships carry their own times (a hyperedge spans its first to its last membership)
-#> Time: days since 2025-09-15 15:12:53; observed from 2025-09-15 15:12:53 to 2025-10-16 22:06:03
+#> Format: interval; memberships carry their own times
+#>   (a hyperedge spans its first to its last membership)
+#> Time: days since 2025-09-15 15:12:53; observed from 2025-09-15 15:12:53 to
+#>   2025-10-16 22:06:03
 #>     edge               start                 end members                       
 #>  1-01-01 2025-09-30 14:09:40 2025-09-30 14:09:40 Attempt, Right, Praise        
 #>  1-01-02 2025-09-30 14:09:49 2025-09-30 14:10:01 Attempt, Wrong, Order, Ques...
@@ -417,46 +423,25 @@ most three states. The sessions have the largest.
 
 ``` r
 
-hg_measures(steps, what = "summary")
-#>                  measure        value
-#> 1                n_nodes   11.0000000
-#> 2           n_hyperedges 7350.0000000
-#> 3                density    0.3509709
-#> 4          avg_edge_size    3.8606803
-#> 5 pairwise_participation    0.9636364
+step_summary <- hg_measures(steps, what = "summary")
+session_summary <- hg_measures(sessions, what = "summary")
+window_summary <- hg_measures(windows, what = "summary")
+clique_summary <- hg_measures(state_cliques, what = "summary")
 ```
+
+The summary of a hypergraph is one row, so the four rows form one table.
 
 ``` r
 
-hg_measures(sessions, what = "summary")
-#>                  measure        value
-#> 1                n_nodes   11.0000000
-#> 2           n_hyperedges 1769.0000000
-#> 3                density    0.5065522
-#> 4          avg_edge_size    5.5720746
-#> 5 pairwise_participation    1.0000000
-```
-
-``` r
-
-hg_measures(windows, what = "summary")
-#>                  measure      value
-#> 1                n_nodes 11.0000000
-#> 2           n_hyperedges 60.0000000
-#> 3                density  0.2378788
-#> 4          avg_edge_size  2.6166667
-#> 5 pairwise_participation  0.7090909
-```
-
-``` r
-
-hg_measures(state_cliques, what = "summary")
-#>                  measure      value
-#> 1                n_nodes 11.0000000
-#> 2           n_hyperedges  6.0000000
-#> 3                density  0.2878788
-#> 4          avg_edge_size  3.1666667
-#> 5 pairwise_participation  0.1454545
+construction_summary <- rbind(step_summary, session_summary, window_summary,
+                              clique_summary)
+rownames(construction_summary) <- c("steps", "sessions", "windows", "cliques")
+construction_summary
+#>          n_nodes n_hyperedges   density avg_edge_size pairwise_participation
+#> steps         11         7350 0.3509709      3.860680              0.9636364
+#> sessions      11         1769 0.5065522      5.572075              1.0000000
+#> windows       11           60 0.2378788      2.616667              0.7090909
+#> cliques       11            6 0.2878788      3.166667              0.1454545
 ```
 
 The step hypergraph records the sets of states the platform defined as

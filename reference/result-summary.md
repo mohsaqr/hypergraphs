@@ -1,4 +1,4 @@
-# Summarise estimator results
+# Summarize estimator results
 
 Collects all available tables from a result into a single summary
 object. The tables are named using the corresponding `what` values of
@@ -131,7 +131,7 @@ seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 fit_summary <- summary(memory(seqs, order = 2, min_count = 1))
 fit_summary
-#> Memory of order 2: 6 contexts, 1 change the most likely next state
+#> Memory of order 2: 6 contexts, 1 of them changes the most likely next state
 #> Tables: contexts, overall
 #> 
 #> contexts (6 rows)

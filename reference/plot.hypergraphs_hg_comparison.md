@@ -4,7 +4,7 @@ Plots the difference in centrality between the first and second groups
 for each node, together with its bootstrap confidence interval. Each
 centrality measure is displayed in a separate panel. Statistical
 significance, based on Benjamini-Hochberg-adjusted p-values, is
-indicated by both point colour and shape.
+indicated by both point color and shape.
 
 ## Usage
 
@@ -32,8 +32,10 @@ A `ggplot` object, invisibly.
 ``` r
 moves <- data.frame(
   message = rep(paste0("m", 1:16), each = 2),
-  code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-               "plan", "ask"), 4),
+  code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+           "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+           "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+           "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
   student = rep(paste0("s", 1:4), each = 8),
   level = rep(c("high", "high", "low", "low"), 8)
 )

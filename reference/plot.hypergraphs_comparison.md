@@ -2,7 +2,7 @@
 
 Plots the difference in probability between groups for each rule edge,
 with the largest absolute differences shown first. Statistical
-significance, based on BH-adjusted p-values, is indicated by both colour
+significance, based on BH-adjusted p-values, is indicated by both color
 and point shape.
 
 ## Usage

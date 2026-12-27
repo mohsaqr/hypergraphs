@@ -120,7 +120,7 @@ References.
   words, or words as nodes joined by shared documents. Constructor
   [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
   (bag of words, token windows, sentences or embedding nearest
-  neighbours), with
+  neighbors), with
   [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
   and
   [`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md)

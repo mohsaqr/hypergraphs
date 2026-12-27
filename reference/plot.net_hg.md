@@ -85,7 +85,7 @@ plot(
 
 - center:
 
-  Character vector of node names to place at the centre of the layout,
+  Character vector of node names to place at the center of the layout,
   such as outcome states shared by all hyperedges. In the `"bipartite"`
   and `"spring"` layouts, these nodes are fixed on a small central ring
   while the remaining nodes are arranged around them. In the `"circle"`
@@ -97,20 +97,22 @@ plot(
 
 - seed:
 
-  Random seed for force-directed layouts (default `1`). The caller's
-  random number stream is not modified.
+  A whole number that seeds the force-directed layouts (default `1`), so
+  that the same hypergraph is plotted the same way each time. Another
+  value gives another arrangement of the nodes. The caller's random
+  number stream is restored on exit.
 
 - color_by:
 
-  Variable determining hyperedge colours. One of:
+  Variable determining hyperedge colors. One of:
 
   - `NULL` (default): use the recorded frequencies of frequent sets,
     text hyperedges or windows created by
     [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
-    as described above. Otherwise, use a single colour.
+    as described above. Otherwise, use a single color.
 
-  - `"size"`: hyperedge cardinality, with a separate Okabe-Ito colour
-    for each size.
+  - `"size"`: hyperedge cardinality, with a separate Okabe-Ito color for
+    each size.
 
   - `"weight"`: hyperedge weights from
     [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
@@ -122,8 +124,8 @@ plot(
     hyperedge.
 
   Character and factor values use the Okabe-Ito palette. Numeric values
-  use a sequential colour scale derived from that palette. Hyperedges
-  with missing values are coloured grey.
+  use a sequential color scale derived from that palette. Hyperedges
+  with missing values are colored gray.
 
 - linetype_by:
 
@@ -134,7 +136,7 @@ plot(
   two-dashed lines, respectively. If there are more than six distinct
   values, ranks are divided into six classes. No separate line type
   legend is displayed for numeric values, as the values are shown by the
-  colour scale.
+  color scale.
 
 - labels:
 
@@ -144,7 +146,7 @@ plot(
 - label_size:
 
   Node label size in mm. With `NULL` (default), the size depends on the
-  number of labelled nodes, `n`: `3.2` for up to 12 labels, and
+  number of labeled nodes, `n`: `3.2` for up to 12 labels, and
   `3.2 * sqrt(12 / n)` thereafter, subject to a minimum of `2.2`,
   reached at 25 labels. This scales the text size according to the area
   available per label. A supplied numeric value is used unchanged. For
@@ -159,7 +161,7 @@ plot(
 
   In the bipartite layout, labels appear at the positions of their
   hyperedges. In projection layouts, labels are placed just beyond the
-  member farthest from the centre, away from overlapping hulls.
+  member farthest from the center, away from overlapping hulls.
 
 - edge_label_size:
 
@@ -196,12 +198,12 @@ plot(
 
 - outline:
 
-  Hyperedge outline colour. The default, `"white"`, separates
-  overlapping hyperedges with white borders. When `linetype_by` is
-  supplied, the default is translucent dark grey to make the different
-  line types visible. Use `"fill"` to match each outline to its
-  hyperedge's fill colour, preferably with a lower `alpha` such as
-  `0.15`. Other colour specifications are used unchanged.
+  Hyperedge outline color. The default, `"white"`, separates overlapping
+  hyperedges with white borders. When `linetype_by` is supplied, the
+  default is translucent dark gray to make the different line types
+  visible. Use `"fill"` to match each outline to its hyperedge's fill
+  color, preferably with a lower `alpha` such as `0.15`. Other color
+  specifications are used unchanged.
 
 - alpha:
 
@@ -222,7 +224,7 @@ plot(
 
 - legend_title:
 
-  Title of the colour legend. Defaults to the name of the variable
+  Title of the color legend. Defaults to the name of the variable
   specified by `color_by`.
 
 - node_sizes:
@@ -278,12 +280,12 @@ plot(
 
 - node_fill:
 
-  Fill colour of node circles when both `node_sizes` and `direction` are
+  Fill color of node circles when both `node_sizes` and `direction` are
   supplied (default black).
 
 - arrow_fill:
 
-  Fill colour of the directional markers. `NULL` (default) uses dark
+  Fill color of the directional markers. `NULL` (default) uses dark
   slate (`"#1F3A44"`) for `arrow_style = "inside"` and `node_fill` for
   `arrow_style = "outside"`.
 
@@ -297,7 +299,7 @@ plot(
   hypergraph are ignored.
 
   If `unit` is supplied, the line width legend is titled with the
-  capitalised unit followed by "making the transition". Otherwise, the
+  capitalized unit followed by "making the transition". Otherwise, the
   title is "Transition weight".
 
 - size_title:
@@ -312,7 +314,7 @@ plot(
 - titles:
 
   Title boxes displayed beside hyperedges, just outside their hulls on
-  the side facing away from the centre of the plot.
+  the side facing away from the center of the plot.
 
   - `NULL` (default): display the recorded counts for the hypergraphs
     described above, except when `dismantled = TRUE`. Otherwise, omit
@@ -349,7 +351,7 @@ plot(
 - unit:
 
   Character string identifying the quantity counted, such as `"trials"`
-  or `"steps"`. Used in the colour legend title (capitalised, unless
+  or `"steps"`. Used in the color legend title (capitalized, unless
   `legend_title` is supplied), after numeric values in title boxes, and
   in descriptions of node areas and transition weights.
 
@@ -368,7 +370,7 @@ plot(
   were plotted separately, then arranges the frames horizontally at
   intervals of 1.4 frame widths. Components are ordered according to
   their most prominent hyperedges (see `titles`). A component containing
-  a single node is centred within its frame. This argument applies only
+  a single node is centered within its frame. This argument applies only
   to the bipartite layout. Using `"row"` with another layout raises an
   error.
 
@@ -389,7 +391,7 @@ plot(
 
   For clustered sequences, nodes are sized by the number of sequences in
   the selected group containing them, unless `node_sizes` is supplied.
-  Each set is labelled by the states it contains in addition to those
+  Each set is labeled by the states it contains in addition to those
   common to all displayed sets. The common states are listed in the
   subtitle. The plot title identifies the group and its number of
   sequences, `titles` defaults to `FALSE`, and legends are stacked.
@@ -399,8 +401,8 @@ plot(
 
 - node_groups:
 
-  Group assignments used to distinguish nodes by colour and shape.
-  Supply a fitted object from
+  Group assignments used to distinguish nodes by color and shape. Supply
+  a fitted object from
   [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md),
   [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md)
   or
@@ -415,9 +417,9 @@ plot(
   [`hg_agreement()`](https://pak.dynasite.org/hypergraphs/reference/hg_agreement.md).
 
   Groups, taken in the natural order of their labels, receive the
-  Okabe-Ito colours and a separate point shape. Unassigned nodes are
-  drawn as small grey points. Unless `color_by` is supplied, all hulls
-  are coloured grey to emphasise the node groups. `NULL` (default) draws
+  Okabe-Ito colors and a separate point shape. Unassigned nodes are
+  drawn as small gray points. Unless `color_by` is supplied, all hulls
+  are colored gray to emphasize the node groups. `NULL` (default) draws
   all nodes in the same style.
 
   Cannot be combined with `node_sizes`, `direction`, `transitions`,
@@ -474,7 +476,7 @@ plot(
 
   `spacing`
 
-  :   Spacing between neighbouring node lines. `"even"` (default)
+  :   Spacing between neighboring node lines. `"even"` (default)
       separates lines by one row. `"strength"` reduces the separation
       between nodes that share more hyperedges, with a minimum
       separation of 0.35 rows for the strongest overlap. Node order
@@ -505,10 +507,10 @@ plot layer.
 The default layout positions the nodes and hyperedges together using the
 bipartite star expansion. Giving each hyperedge its own position helps
 separate overlapping hulls and provides a location for its label.
-Hyperedges can be coloured or assigned line types according to their
+Hyperedges can be colored or assigned line types according to their
 size, edge metadata or user-supplied values.
 
-By default, hyperedge colours and legend titles reflect frequencies
+By default, hyperedge colors and legend titles reflect frequencies
 recorded when the hypergraph was constructed: the counts of frequent
 sets, windows in a window hypergraph or occurrences of text hyperedges.
 Text hypergraphs and frequent sets identified within several groups also
@@ -518,17 +520,17 @@ columns are used only when explicitly selected, for example
 `color_by`, `titles` and `unit` arguments override these defaults.
 
 Node labels are bold with a white halo. Legends appear below the plot,
-with colour bars measuring 2.5 cm per key and discrete legends
-containing at most four keys per row. The plot margins (40, 130, 30 and
-130 pt) accommodate title boxes outside the hulls. To approximate the
-appearance of earlier versions, use `alpha = 0.45` and `label_size = 3`.
-Legend positions and margins can be changed by adding
+with color bars measuring 2.5 cm per key and discrete legends containing
+at most four keys per row. The plot margins (40, 130, 30 and 130 pt)
+accommodate title boxes outside the hulls. To approximate the appearance
+of earlier versions, use `alpha = 0.45` and `label_size = 3`. Legend
+positions and margins can be changed by adding
 [`ggplot2::theme()`](https://ggplot2.tidyverse.org/reference/theme.html)
 to the returned plot.
 
 When several hyperedges have identical member sets, as in a hypergraph
 constructed from an event log, each distinct set is drawn once and
-coloured by its frequency. Nodes are sized according to the number of
+colored by its frequency. Nodes are sized according to the number of
 hyperedges containing them. All hyperedges are drawn separately when
 `titles`, `color_by`, `linetype_by`, `edge_labels`, `notes`,
 `dismantled` or `node_groups` is used to specify individual hyperedge or
@@ -567,14 +569,14 @@ each set's share of its group, allowing comparison between groups of
 different sizes. For other hypergraphs, the bars show hyperedge sizes
 when these vary.
 
-Empty incidence matrix cells are represented by grey points when the
+Empty incidence matrix cells are represented by gray points when the
 matrix contains at most 20,000 cells. Every hyperedge occupies a
 separate column, including repeated member sets. The figure grows
 linearly with the number of hyperedges, providing an alternative when
 overlapping hulls become difficult to distinguish. This view accepts
 `color_by`, `legend_title`, `labels`, `edge_labels` (the column names),
 `label_size` and `edge_label_size`. Discrete values of `color_by` are
-distinguished by both colour and point shape. Row and column label sizes
+distinguished by both color and point shape. Row and column label sizes
 are specified in mm and default to 8 and 7 pt, respectively.
 
 ## Conditions
@@ -667,7 +669,7 @@ plot(hg, node_sizes = counts, direction = moves, transitions = moves,
      arrow_style = "outside")
 
 
-# groups of events with their trial counts: named, the count colours the
+# groups of events with their trial counts: named, the count colors the
 # pebbles and writes a title box per group; points sized by how many trials
 # contain each event
 members <- data.frame(
@@ -675,7 +677,8 @@ members <- data.frame(
   state = c("Wrong", "Hint", "Retry", "Wrong", "Question", "Retry"),
   trials = c(120, 120, 120, 80, 80, 80)
 )
-trial_groups <- hypergraph_membership(members, node = "state", hyperedge = "group")
+trial_groups <- hypergraph_membership(members, node = "state",
+                                      hyperedge = "group")
 event_trials <- data.frame(state = c("Wrong", "Hint", "Question", "Retry"),
                            trials = c(200, 120, 80, 190))
 plot(trial_groups, color_by = "trials", titles = "trials", unit = "trials",

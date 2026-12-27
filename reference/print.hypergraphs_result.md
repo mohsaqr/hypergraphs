@@ -78,7 +78,7 @@ plot(x, y, what = c("states", "passage_time"), state = NULL, type = NULL, ...)
   :   Text size of the values displayed in a passage-time heatmap.
       Defaults to `2.5`. Other styling arguments are described in
       [`cograph::plot_heatmap()`](https://sonsoles.me/cograph/reference/plot_heatmap.html).
-      The method sets the colours, value precision, axis titles and
+      The method sets the colors, value precision, axis titles and
       legend title.
 
   Higher-order network plots, Markov state panels, barcodes and
@@ -131,7 +131,7 @@ right on a logarithmic axis when all filtration values are positive.
 For a persistence landscape,
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
 ggplot showing all landscapes that are not identically zero,
-distinguished by colour and line type.
+distinguished by color and line type.
 
 For a Markov stability result,
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
@@ -153,12 +153,14 @@ estimator's plotting method.
 ## Examples
 
 ``` r
-seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
+seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
+             c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 print(hon(seqs, max_order = 2), n = 3)
-#> Higher-order network: 5 states, 5 nodes, 6 rules (highest order 1, min_freq 1, 2 sequences)
-#>    path from to count probability from_order to_order
-#>  a -> b    a  b     2         1.0          1        1
-#>  b -> c    b  c     2         0.5          1        1
-#>  b -> d    b  d     2         0.5          1        1
-#> ... 3 more rows
+#> Higher-order network: 5 states, 7 nodes, 8 rules
+#>   (highest order 2, min_freq 1, 4 sequences)
+#>         path   from to count probability from_order to_order
+#>       a -> b      a  b     4         1.0          1        2
+#>  a -> b -> c a -> b  c     4         1.0          2        1
+#>       b -> c      b  c     4         0.5          1        1
+#> ... 5 more rows
 ```

@@ -39,11 +39,6 @@ library(hypergraphs)
 #>   plot.net_mlvar    idiographic
 #>   print.net_mlvar   idiographic
 #>   summary.net_mlvar idiographic
-#> Registered S3 methods overwritten by 'cograph':
-#>   method                   from     
-#>   plot.net_bootstrap_group Nestimate
-#>   plot.netobject_group     Nestimate
-#>   plot.netobject_ml        Nestimate
 head(tutor_events)
 #>   child session    step order   event                time vocabulary age
 #> 1     1    1-01 1-01-01     1 Attempt 2025-09-30 14:09:40        low   7
@@ -64,7 +59,8 @@ that occur in it. A state that occurs twice in a step counts once.
 steps <- hypergraph(tutor_events, type = "membership", node = "event",
                     hyperedge = "step")
 steps
-#> Hypergraph: 11 nodes, 7350 hyperedges (sizes 3: 5230, 4: 11, 5: 650, 6: 1008, 7: 275, 8: 165, 9: 11)
+#> Hypergraph: 11 nodes, 7350 hyperedges
+#>   (sizes 3: 5230, 4: 11, 5: 650, 6: 1008, 7: 275, 8: 165, 9: 11)
 #> Source: group membership (node = event, hyperedge = step)
 #>  hyperedge size
 #>    1-01-01    3
@@ -112,12 +108,8 @@ nodes that occur together in at least one hyperedge.
 
 step_summary <- hg_measures(steps, what = "summary")
 step_summary
-#>                  measure        value
-#> 1                n_nodes   11.0000000
-#> 2           n_hyperedges 7350.0000000
-#> 3                density    0.3509709
-#> 4          avg_edge_size    3.8606803
-#> 5 pairwise_participation    0.9636364
+#>   n_nodes n_hyperedges   density avg_edge_size pairwise_participation
+#> 1      11         7350 0.3509709       3.86068              0.9636364
 ```
 
 A step holds 3.9 states on average, and 96% of the pairs of states occur
@@ -187,7 +179,7 @@ plot(degree_distribution)
 
 The figure plots the whole hypergraph. Steps with the same set of states
 are drawn once, so the 7,350 steps become one region for each distinct
-set, coloured by the number of steps with that set.
+set, colored by the number of steps with that set.
 
 ``` r
 
@@ -253,7 +245,7 @@ skip the step, reassures the child, and the child leaves without a right
 answer.
 
 The figure plots the eight sets as hyperedges. Each set is a region
-drawn around its states and coloured by the number of steps with that
+drawn around its states and colored by the number of steps with that
 set, and each state is a dot sized by the number of steps in which it
 occurs.
 
@@ -635,7 +627,7 @@ plot(group_sets, group = "low", layout = "fan", linetype_by = "count")
 
 A community is a set of nodes that share more hyperedges with each other
 than with the other nodes. Iteratively reweighted modularity
-maximisation finds communities from the hyperedges themselves (Kumar et
+maximization finds communities from the hyperedges themselves (Kumar et
 al. 2020). It gives more weight to a hyperedge whose nodes fall in one
 community and less to a hyperedge split between communities, and repeats
 until the weights settle. The result is the medoid partition of ten
@@ -645,7 +637,8 @@ runs. This section uses the optional `igraph` package.
 
 state_communities <- hg_communities(steps, type = "irmm", n_runs = 10)
 state_communities
-#> Hypergraph IRMM communities: 11 nodes, 2 communities (the medoid of 10 runs, run 1, seed 1)
+#> Hypergraph IRMM communities: 11 nodes, 2 communities
+#>   (the medoid of 10 runs, run 1, seed 1)
 #>       node community
 #>    Attempt         1
 #>   Disprove         2
@@ -760,7 +753,8 @@ k + 1 states, and the Betti numbers count the connected components
 state_complex <- simplicial(steps)
 state_complex
 #> Simplicial closure of a hypergraph (min_count = 1)
-#>   11 nodes, 1183 simplices, dimension 8; f-vector (11, 53, 148, 264, 311, 241, 118, 33, 4); Betti (1, 0, 0, 0, 0, 0, 0, 0, 0)
+#>   11 nodes, 1183 simplices, dimension 8; f-vector
+#>     (11, 53, 148, 264, 311, 241, 118, 33, 4); Betti (1, 0, 0, 0, 0, 0, 0, 0, 0)
 #>  simplex dimension size   members
 #>        1         0    1   Attempt
 #>        2         0    1 SkipOffer
@@ -790,7 +784,8 @@ its partners only (Serrano and Gómez 2020).
 if (requireNamespace("gridExtra", quietly = TRUE)) {
   plot(state_complex, type = "summary")
 } else {
-  invisible(lapply(plot(state_complex, type = "summary", combined = FALSE), print))
+  complex_panels <- plot(state_complex, type = "summary", combined = FALSE)
+  invisible(lapply(complex_panels, print))
 }
 ```
 
@@ -807,7 +802,8 @@ held by at least 20 steps removes them.
 frequent_complex <- simplicial(steps, min_count = 20)
 frequent_complex
 #> Simplicial closure of a hypergraph (min_count = 20)
-#>   11 nodes, 527 simplices, dimension 7; f-vector (11, 48, 111, 151, 125, 62, 17, 2); Betti (1, 0, 0, 0, 0, 0, 0, 0)
+#>   11 nodes, 527 simplices, dimension 7; f-vector
+#>     (11, 48, 111, 151, 125, 62, 17, 2); Betti (1, 0, 0, 0, 0, 0, 0, 0)
 #>  simplex dimension size   members
 #>        1         0    1   Attempt
 #>        2         0    1 SkipOffer

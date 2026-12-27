@@ -35,7 +35,7 @@ hg_get(
 
 - ...:
 
-  Must be empty. Unrecognised arguments raise a `hypergraphs_bad_input`
+  Must be empty. Unrecognized arguments raise a `hypergraphs_bad_input`
   error.
 
 - significant:

@@ -114,19 +114,25 @@ to extract the comparison results. Unsupported inputs raise a
 ``` r
 moves <- data.frame(
   message = rep(paste0("m", 1:16), each = 2),
-  code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-               "plan", "ask"), 4),
+  code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+           "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+           "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+           "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
+  student = rep(paste0("s", 1:4), each = 8),
   level = rep(c("high", "high", "low", "low"), 8)
 )
-moves$student <- rep(paste0("s", 1:8), each = 4)
 messages <- hypergraph(moves, node = "code", hyperedge = "message")
 fit <- hg_compare(messages, group = "level", groups = c("high", "low"),
                   cluster = "student", n_perm = 99, n_boot = 99, seed = 1)
 hg_get(fit, measure = "degree")
-#>    node measure high low diff    lower   upper p_value p_adj significant higher
-#> 1   ask  degree  1.0 0.5  0.5  0.18125  0.8750    0.11 0.165       FALSE   high
-#> 2 check  degree  0.5 0.5  0.0 -0.75000  0.6375    1.00 1.000       FALSE  equal
-#> 3  plan  degree  0.5 1.0 -0.5 -0.81875 -0.1250    0.11 0.165       FALSE    low
+#>    node measure high   low   diff  lower  upper p_value p_adj significant
+#> 1   ask  degree  1.0 0.375  0.625  0.500  0.875    0.01  0.03        TRUE
+#> 2 check  degree  0.5 0.625 -0.125 -0.375  0.000    1.00  1.00       FALSE
+#> 3  plan  degree  0.5 1.000 -0.500 -0.500 -0.500    0.10  0.15       FALSE
+#>   higher
+#> 1   high
+#> 2    low
+#> 3    low
 
 paths <- c(rep(list(c("a", "b", "c", "a")), 4),
            rep(list(c("a", "b", "d", "a")), 4))

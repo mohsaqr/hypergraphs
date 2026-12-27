@@ -13,7 +13,7 @@ documents table."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -175,7 +175,7 @@ to prevent sequences from being silently shortened.</p></li>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="hg_cluster.html">hg_cluster()</a></code> for obtaining document partitions, <code><a href="hon.html">hon()</a></code> and
-<code><a href="hg_bootstrap.html">hg_bootstrap()</a></code> for analysing state sequences, and
+<code><a href="hg_bootstrap.html">hg_bootstrap()</a></code> for analyzing state sequences, and
 <code><a href="hypergraph_window.html">hypergraph_window()</a></code> for constructing hypergraphs from sequences.</p></div>
     </div>
 
@@ -227,7 +227,8 @@ to prevent sequences from being silently shortened.</p></li>
 <span class="r-in"><span><span class="co"># Into the memory family: every memory verb reads the long table.</span></span></span>
 <span class="r-in"><span><span class="va">seqs</span> <span class="op">&lt;-</span> <span class="fu">hg_sequences</span><span class="op">(</span><span class="va">hg</span>, <span class="va">topics</span>, actor <span class="op">=</span> <span class="st">"student"</span>, order_by <span class="op">=</span> <span class="st">"turn"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">seqs</span>, action <span class="op">=</span> <span class="st">"action"</span>, actor <span class="op">=</span> <span class="st">"actor"</span>, time <span class="op">=</span> <span class="st">"time"</span>, max_order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Higher-order network: 2 states, 2 nodes, 4 rules (highest order 1, min_freq 1, 2 sequences)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Higher-order network: 2 states, 2 nodes, 4 rules</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (highest order 1, min_freq 1, 2 sequences)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    path      from        to count probability from_order</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Cluster 1 -&gt; Cluster 1 Cluster 1 Cluster 1     2         0.5          1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Cluster 1 -&gt; Cluster 2 Cluster 1 Cluster 2     2         0.5          1</span>

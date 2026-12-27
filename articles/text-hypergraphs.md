@@ -17,7 +17,7 @@ evidence about predictive performance.
 
 ## From corpus to hypergraph
 
-First, tokenise the abstracts and define the vocabulary. The stop list
+First, tokenize the abstracts and define the vocabulary. The stop list
 removes common function words and selected terms that are frequent in
 research abstracts. `min_count = 3` retains a word only if its total
 count across the corpus is at least three. These preprocessing choices
@@ -66,16 +66,12 @@ to rare ones. Their final weights also depend on within-document counts.
 ``` r
 
 hg_measures(hg, what = "summary")
-#>                  measure        value
-#> 1                n_nodes 1.650000e+02
-#> 2           n_hyperedges 1.453000e+03
-#> 3                density 4.330434e-02
-#> 4          avg_edge_size 7.145217e+00
-#> 5 pairwise_participation 9.957132e-01
+#>   n_nodes n_hyperedges    density avg_edge_size pairwise_participation
+#> 1     165         1453 0.04330434      7.145217              0.9957132
 ```
 
 Pairwise participation is the proportion of document pairs sharing at
-least one retained word. Its value is 0.996. This summarises overlap but
+least one retained word. Its value is 0.996. This summarizes overlap but
 is not, by itself, a test of connectivity. The clustering function
 checks that the document hypergraph is connected before applying the
 spectral method.
@@ -85,7 +81,7 @@ spectral method.
 To rank words, reverse the orientation so that words become nodes and
 abstracts become hyperedges. Clique-motif centrality then measures a
 word’s position in the binary co-occurrence projection. The score
-depends on shared document memberships and the scores of neighbouring
+depends on shared document memberships and the scores of neighboring
 words; it does not use the magnitudes of the tf-idf incidence weights.
 
 ``` r
@@ -219,7 +215,7 @@ fits.
 
 ## Classification from six labels
 
-Label spreading propagates information from labelled documents through
+Label spreading propagates information from labeled documents through
 the hypergraph (Zhou et al. 2006). For an illustrative task, label the
 first three document identifiers from 2020 as `"early"` and the first
 three from 2024 as `"late"`. This deliberately small training set
@@ -258,7 +254,7 @@ hg_agreement(predictions, covid_abstracts, label = c("predicted", "year"),
 #> 6    late    2024  5
 ```
 
-Of the 159 unlabelled abstracts, 0 receive the label `"early"`; only 37
+Of the 159 unlabeled abstracts, 0 receive the label `"early"`; only 37
 were published in 2020. The predictions therefore do not reproduce the
 year labels under this seed selection. Assessing year prediction would
 require a defined target for intermediate years, representative training
@@ -269,8 +265,7 @@ labels, and evaluation on held-out documents.
 PageRank provides a document ranking from the damped walk with
 edge-dependent vertex weights (Chitra and Raphael 2019). The ranking
 uses both hyperedge selection and tf-idf incidence weights, so it cannot
-be interpreted simply as the number of words or neighbours of a
-document.
+be interpreted simply as the number of words or neighbors of a document.
 
 ``` r
 
@@ -285,7 +280,7 @@ The `personalized` argument specifies the documents at which the walk
 restarts. This produces a ranking relative to those restart preferences.
 The dual hypergraph exchanges nodes and hyperedges by transposing the
 incidence matrix, giving the word orientation without repeating
-tokenisation.
+tokenization.
 
 ``` r
 
@@ -306,7 +301,7 @@ dual_hypergraph(hg)
 #> ... 10372 more rows
 ```
 
-A null model assesses a statistic relative to a specified randomisation.
+A null model assesses a statistic relative to a specified randomization.
 The swap model changes binary memberships while preserving each
 document’s hyperdegree and each word hyperedge’s size (Gotelli 2000).
 The example uses the abstracts published in 2020. It tests the structure
@@ -340,9 +335,9 @@ null_2020
 
 Observed pairwise participation is 0.988, with a Monte Carlo p-value of
 0.87 under the swap model. Mean Jaccard overlap between word hyperedges
-has a standardised deviation of 1.35 and a p-value of 0.22. Interpret
+has a standardized deviation of 1.35 and a p-value of 0.22. Interpret
 each statistic against its own null distribution. A result close to the
-null does not prove random organisation, and an overlap departure does
+null does not prove random organization, and an overlap departure does
 not establish the substantive validity of the document clusters.
 
 ## Input from quanteda or tidytext

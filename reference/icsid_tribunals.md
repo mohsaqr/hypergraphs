@@ -63,7 +63,7 @@ Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs
 [doi:10.5281/zenodo.8081513](https://doi.org/10.5281/zenodo.8081513) ,
 via the replication archive
 [doi:10.5281/zenodo.8081507](https://doi.org/10.5281/zenodo.8081507) .
-Licence CC BY-NC 4.0. Built by `data-raw/legal_hypergraphs.R`.
+License CC BY-NC 4.0. Built by `data-raw/legal_hypergraphs.R`.
 
 ## Details
 
@@ -75,28 +75,15 @@ active from its constitution to the conclusion of the case. See
 ## Examples
 
 ``` r
-head(icsid_tribunals)
-#>       case         seat             arbitrator registered constituted
-#> 1 ARB/74/1 arbitrator_1 Jacques Michel GROSSEN 1974-03-06  1974-10-07
-#> 2 ARB/74/1 arbitrator_2       Dominique PONCET 1974-03-06  1974-10-07
-#> 3 ARB/74/1    president           Pierre CAVIN 1974-03-06  1974-10-07
-#> 4 ARB/74/2 arbitrator_1           Michael KERR 1974-06-21  1974-12-16
-#> 5 ARB/74/2 arbitrator_2           Fuad ROUHANI 1974-06-21  1974-12-16
-#> 6 ARB/74/2    president          Jørgen TROLLE 1974-06-21  1974-12-16
-#>    concluded is_concluded   economic_sector                           subject
-#> 1 1977-08-29         TRUE    Other Industry Production of fibers and textiles
-#> 2 1977-08-29         TRUE    Other Industry Production of fibers and textiles
-#> 3 1977-08-29         TRUE    Other Industry Production of fibers and textiles
-#> 4 1977-02-27         TRUE Oil, Gas & Mining                    Bauxite mining
-#> 5 1977-02-27         TRUE Oil, Gas & Mining                    Bauxite mining
-#> 6 1977-02-27         TRUE Oil, Gas & Mining                    Bauxite mining
-#>      respondent
-#> 1 Côte d'Ivoire
-#> 2 Côte d'Ivoire
-#> 3 Côte d'Ivoire
-#> 4       Jamaica
-#> 5       Jamaica
-#> 6       Jamaica
+head(icsid_tribunals[c("case", "seat", "arbitrator", "constituted",
+                       "concluded")])
+#>       case         seat             arbitrator constituted  concluded
+#> 1 ARB/74/1 arbitrator_1 Jacques Michel GROSSEN  1974-10-07 1977-08-29
+#> 2 ARB/74/1 arbitrator_2       Dominique PONCET  1974-10-07 1977-08-29
+#> 3 ARB/74/1    president           Pierre CAVIN  1974-10-07 1977-08-29
+#> 4 ARB/74/2 arbitrator_1           Michael KERR  1974-12-16 1977-02-27
+#> 5 ARB/74/2 arbitrator_2           Fuad ROUHANI  1974-12-16 1977-02-27
+#> 6 ARB/74/2    president          Jørgen TROLLE  1974-12-16 1977-02-27
 tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
                                  hyperedge = "case", start = "constituted",
                                  end = "concluded")

@@ -32,7 +32,8 @@ A single integer giving the Euler characteristic.
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 hg_euler(simplicial(adj))
 #> [1] 1
 ```

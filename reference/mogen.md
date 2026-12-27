@@ -91,7 +91,7 @@ counts (`what = "paths"`, with `k` specified), or pathways
 
 ## Details
 
-The implementation follows the multi-order modelling approach used by
+The implementation follows the multi-order modeling approach used by
 pathpy's `MultiOrderModel`. Unlike the MOGen formulation with explicit
 start and end states, this implementation does not add such states to
 the model.

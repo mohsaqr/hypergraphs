@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,21 +84,25 @@
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">seqs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"h"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"h"</span>, <span class="st">"b"</span>, <span class="st">"a"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"c"</span>, <span class="st">"h"</span>, <span class="st">"d"</span>, <span class="st">"c"</span>, <span class="st">"h"</span>, <span class="st">"d"</span>, <span class="st">"c"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">seqs</span>, max_order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span>, trials <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># sequences simulated with four planted communities</span></span></span>
+<span class="r-in"><span><span class="va">ring_hon</span> <span class="op">&lt;-</span> <span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">ring_sequences</span>, max_order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">comm</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">ring_hon</span>, trials <span class="op">=</span> <span class="fl">2L</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comm</span>, n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Memory-network communities (map equation)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Memory nodes: 5 | states: 5 | communities: 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   States in more than one community: 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Codelength memory:      2.2406 bits (one module 2.2406)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Codelength first-order: 2.2505 bits (one module 2.2505; communities: 1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Memory nodes: 36 | states: 12 | communities: 8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (4 communities hold only nodes with zero flow, reached by teleportation alone)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   States in more than one community: 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Codelength memory:      2.2676 bits (one module 3.5052)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Codelength first-order: 3.4960 bits (one module 3.4960; communities: 1)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Runs: 2 (teleportation 0.15, seed 1)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  node state community      flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     a     a         1 0.1669582</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     b     b         1 0.1611273</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     c     c         1 0.1669582</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     d     d         1 0.1611273</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     h     h         1 0.3438290</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        node state community       flow</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        p1_1  p1_1         1 0.06489573</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  p1_1 -&gt; s1    s1         1 0.01883070</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  p1_1 -&gt; s2    s2         1 0.01996508</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        p1_2  p1_2         1 0.06725765</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  p1_2 -&gt; s1    s1         1 0.02150731</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  p1_2 -&gt; s2    s2         1 0.02036936</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ... 30 more rows</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

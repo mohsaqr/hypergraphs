@@ -337,8 +337,9 @@ hg_get(hg)
 
 win <- text_hypergraph(corpus, construction = "window", window = 3)
 win
-#> Text hypergraph: 4 documents, 23 words (windowed hyperedges: w = 3, sliding, 21 windows)
-#> Hyperedges: 20 (distinct windows); sizes 3-3, median 3
+#> Text hypergraph: 4 documents, 23 words
+#>   (windowed hyperedges: w = 3, sliding, 21 windows)
+#> Hyperedges: 20 (distinct windows); size 3
 #>                edge     word weight
 #>    a+distant+galaxy        a      1
 #>    a+distant+galaxy  distant      1
@@ -358,7 +359,7 @@ emb <- matrix(c(1, 0,  0.9, 0.1,  0, 1,  0.1, 0.9),
               dimnames = list(names(corpus), NULL))
 text_hypergraph(corpus, construction = "knn", k = 1, embeddings = emb)
 #> Text hypergraph: 4 documents (kNN embedding hyperedges: k = 1, cosine)
-#> Hyperedges: 4 (kNN neighborhoods); sizes 2-2, median 2
+#> Hyperedges: 4 (kNN neighborhoods); size 2
 #>        doc      edge    weight
 #>  cooking_1 cooking_1 1.0000000
 #>  cooking_2 cooking_1 0.9938837

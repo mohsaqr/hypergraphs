@@ -17,7 +17,7 @@ alone."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -145,7 +145,7 @@ of their members, and the supplied coordinates are used unchanged.</p></dd>
 
 
 <dt id="arg-center">center<a class="anchor" aria-label="anchor" href="#arg-center"></a></dt>
-<dd><p>Character vector of node names to place at the centre of
+<dd><p>Character vector of node names to place at the center of
 the layout, such as outcome states shared by all hyperedges. In the
 <code>"bipartite"</code> and <code>"spring"</code> layouts, these nodes are fixed on a small
 central ring while the remaining nodes are arranged around them.
@@ -157,15 +157,17 @@ positions unconstrained. Ignored when <code>layout</code> is a data frame.</p></
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Random seed for force-directed layouts (default <code>1</code>).
-The caller's random number stream is not modified.</p></dd>
+<dd><p>A whole number that seeds the force-directed layouts
+(default <code>1</code>), so that the same hypergraph is plotted the same way
+each time. Another value gives another arrangement of the nodes. The
+caller's random number stream is restored on exit.</p></dd>
 
 
 <dt id="arg-color-by">color_by<a class="anchor" aria-label="anchor" href="#arg-color-by"></a></dt>
-<dd><p>Variable determining hyperedge colours. One of:</p><ul><li><p><code>NULL</code> (default): use the recorded frequencies of frequent sets,
+<dd><p>Variable determining hyperedge colors. One of:</p><ul><li><p><code>NULL</code> (default): use the recorded frequencies of frequent sets,
 text hyperedges or windows created by <code><a href="hypergraph_window.html">hypergraph_window()</a></code>, as
-described above. Otherwise, use a single colour.</p></li>
-<li><p><code>"size"</code>: hyperedge cardinality, with a separate Okabe-Ito colour
+described above. Otherwise, use a single color.</p></li>
+<li><p><code>"size"</code>: hyperedge cardinality, with a separate Okabe-Ito color
 for each size.</p></li>
 <li><p><code>"weight"</code>: hyperedge weights from <code><a href="hypergraph_window.html">hypergraph_window()</a></code>, representing
 the number of windows associated with each hyperedge.</p></li>
@@ -173,8 +175,8 @@ the number of windows associated with each hyperedge.</p></li>
 <li><p>A vector named by hyperedge, or a vector containing one value per
 hyperedge.</p></li>
 </ul><p>Character and factor values use the Okabe-Ito palette. Numeric values
-use a sequential colour scale derived from that palette. Hyperedges
-with missing values are coloured grey.</p></dd>
+use a sequential color scale derived from that palette. Hyperedges
+with missing values are colored gray.</p></dd>
 
 
 <dt id="arg-linetype-by">linetype_by<a class="anchor" aria-label="anchor" href="#arg-linetype-by"></a></dt>
@@ -185,7 +187,7 @@ in decreasing order and assigned solid, dashed, dotted, dot-dashed,
 long-dashed and two-dashed lines, respectively. If there are more than
 six distinct values, ranks are divided into six classes. No separate
 line type legend is displayed for numeric values, as the values are
-shown by the colour scale.</p></dd>
+shown by the color scale.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
@@ -196,7 +198,7 @@ labels.</p></dd>
 
 <dt id="arg-label-size">label_size<a class="anchor" aria-label="anchor" href="#arg-label-size"></a></dt>
 <dd><p>Node label size in mm. With <code>NULL</code> (default), the size
-depends on the number of labelled nodes, <code>n</code>: <code>3.2</code> for up to 12
+depends on the number of labeled nodes, <code>n</code>: <code>3.2</code> for up to 12
 labels, and <code>3.2 * sqrt(12 / n)</code> thereafter, subject to a minimum of
 <code>2.2</code>, reached at 25 labels. This scales the text size according to
 the area available per label. A supplied numeric value is used
@@ -211,7 +213,7 @@ use <code>FALSE</code> (default) to omit labels, <code>TRUE</code> to display hy
 or a vector named by hyperedge to supply custom labels.</p>
 <p>In the bipartite layout, labels appear at the positions of their
 hyperedges. In projection layouts, labels are placed just beyond the
-member farthest from the centre, away from overlapping hulls.</p></dd>
+member farthest from the center, away from overlapping hulls.</p></dd>
 
 
 <dt id="arg-edge-label-size">edge_label_size<a class="anchor" aria-label="anchor" href="#arg-edge-label-size"></a></dt>
@@ -248,12 +250,12 @@ Use <code>Inf</code> to draw the rounded hull without smoothing.</p></dd>
 
 
 <dt id="arg-outline">outline<a class="anchor" aria-label="anchor" href="#arg-outline"></a></dt>
-<dd><p>Hyperedge outline colour. The default, <code>"white"</code>, separates
+<dd><p>Hyperedge outline color. The default, <code>"white"</code>, separates
 overlapping hyperedges with white borders. When <code>linetype_by</code> is
-supplied, the default is translucent dark grey to make the different
+supplied, the default is translucent dark gray to make the different
 line types visible. Use <code>"fill"</code> to match each outline to its hyperedge's
-fill colour, preferably with a lower <code>alpha</code> such as <code>0.15</code>.
-Other colour specifications are used unchanged.</p></dd>
+fill color, preferably with a lower <code>alpha</code> such as <code>0.15</code>.
+Other color specifications are used unchanged.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -274,7 +276,7 @@ suggesting shared membership where none exists.</p></dd>
 
 
 <dt id="arg-legend-title">legend_title<a class="anchor" aria-label="anchor" href="#arg-legend-title"></a></dt>
-<dd><p>Title of the colour legend. Defaults to the name
+<dd><p>Title of the color legend. Defaults to the name
 of the variable specified by <code>color_by</code>.</p></dd>
 
 
@@ -324,12 +326,12 @@ the circle.</p></dd>
 
 
 <dt id="arg-node-fill">node_fill<a class="anchor" aria-label="anchor" href="#arg-node-fill"></a></dt>
-<dd><p>Fill colour of node circles when both <code>node_sizes</code>
+<dd><p>Fill color of node circles when both <code>node_sizes</code>
 and <code>direction</code> are supplied (default black).</p></dd>
 
 
 <dt id="arg-arrow-fill">arrow_fill<a class="anchor" aria-label="anchor" href="#arg-arrow-fill"></a></dt>
-<dd><p>Fill colour of the directional markers.
+<dd><p>Fill color of the directional markers.
 <code>NULL</code> (default) uses dark slate (<code>"#1F3A44"</code>) for
 <code>arrow_style = "inside"</code> and <code>node_fill</code> for
 <code>arrow_style = "outside"</code>.</p></dd>
@@ -343,7 +345,7 @@ widths vary according to transition weights. Self-transitions are
 represented by small loops below the corresponding nodes. Rows
 referring to nodes absent from the hypergraph are ignored.</p>
 <p>If <code>unit</code> is supplied, the line width legend is titled with the
-capitalised unit followed by "making the transition". Otherwise, the
+capitalized unit followed by "making the transition". Otherwise, the
 title is "Transition weight".</p></dd>
 
 
@@ -358,7 +360,7 @@ indicates that circle area is proportional to the event value.</p></dd>
 
 <dt id="arg-titles">titles<a class="anchor" aria-label="anchor" href="#arg-titles"></a></dt>
 <dd><p>Title boxes displayed beside hyperedges, just outside
-their hulls on the side facing away from the centre of the plot.</p><ul><li><p><code>NULL</code> (default): display the recorded counts for the hypergraphs
+their hulls on the side facing away from the center of the plot.</p><ul><li><p><code>NULL</code> (default): display the recorded counts for the hypergraphs
 described above, except when <code>dismantled = TRUE</code>. Otherwise, omit
 title boxes.</p></li>
 <li><p><code>FALSE</code>: omit title boxes.</p></li>
@@ -390,8 +392,8 @@ Requires <code>titles</code>.</p></dd>
 
 <dt id="arg-unit">unit<a class="anchor" aria-label="anchor" href="#arg-unit"></a></dt>
 <dd><p>Character string identifying the quantity counted, such
-as <code>"trials"</code> or <code>"steps"</code>. Used in the colour legend title
-(capitalised, unless <code>legend_title</code> is supplied), after numeric values
+as <code>"trials"</code> or <code>"steps"</code>. Used in the color legend title
+(capitalized, unless <code>legend_title</code> is supplied), after numeric values
 in title boxes, and in descriptions of node areas and transition
 weights.</p>
 <p><code>NULL</code> (default) uses the unit recorded in the hypergraph, such as
@@ -407,7 +409,7 @@ proportion to their sizes. <code>"row"</code> lays out each component in its
 own frame as if it were plotted separately, then arranges the frames
 horizontally at intervals of 1.4 frame widths. Components are ordered
 according to their most prominent hyperedges (see <code>titles</code>). A
-component containing a single node is centred within its frame.
+component containing a single node is centered within its frame.
 This argument applies only to the bipartite layout. Using <code>"row"</code>
 with another layout raises an error.</p></dd>
 
@@ -427,7 +429,7 @@ A hypergraph of counted sets containing only one group is displayed
 as that group without explicitly supplying this argument.</p>
 <p>For clustered sequences, nodes are sized by the number of sequences
 in the selected group containing them, unless <code>node_sizes</code> is
-supplied. Each set is labelled by the states it contains in addition
+supplied. Each set is labeled by the states it contains in addition
 to those common to all displayed sets. The common states are listed
 in the subtitle. The plot title identifies the group and its number
 of sequences, <code>titles</code> defaults to <code>FALSE</code>, and legends are stacked.</p>
@@ -436,16 +438,16 @@ raises <code>hypergraphs_bad_input</code>. <code>NULL</code> (default) plots all
 
 
 <dt id="arg-node-groups">node_groups<a class="anchor" aria-label="anchor" href="#arg-node-groups"></a></dt>
-<dd><p>Group assignments used to distinguish nodes by colour
+<dd><p>Group assignments used to distinguish nodes by color
 and shape. Supply a fitted object from <code><a href="hg_communities.html">hg_communities()</a></code>, <code><a href="hg_mmsbm.html">hg_mmsbm()</a></code>
 or <code><a href="hg_topics.html">hg_topics()</a></code>, a result from <code><a href="hg_cluster.html">hg_cluster()</a></code> or <code><a href="hg_classify.html">hg_classify()</a></code>, or
 a data frame containing a <code>node</code> column and a <code>community</code>, <code>cluster</code>,
 <code>predicted</code>, <code>topic</code>, <code>block</code> or <code>label</code> column. Group assignments are
 interpreted in the same way as by <code><a href="hg_agreement.html">hg_agreement()</a></code>.</p>
 <p>Groups, taken in the natural order of their labels, receive the
-Okabe-Ito colours and a separate point shape. Unassigned nodes are drawn as small
-grey points. Unless <code>color_by</code> is supplied, all hulls are coloured
-grey to emphasise the node groups. <code>NULL</code> (default) draws all nodes
+Okabe-Ito colors and a separate point shape. Unassigned nodes are drawn as small
+gray points. Unless <code>color_by</code> is supplied, all hulls are colored
+gray to emphasize the node groups. <code>NULL</code> (default) draws all nodes
 in the same style.</p>
 <p>Cannot be combined with <code>node_sizes</code>, <code>direction</code>, <code>transitions</code>,
 <code>dismantled = TRUE</code> or <code>outline = "fill"</code>. Such combinations raise
@@ -487,7 +489,7 @@ hyperdegree (default <code>8</code>). Use <code>NULL</code> to display all nodes
 <dd><p>Size of the membership points (default <code>2.5</code>).</p></dd>
 
 <dt><code>spacing</code></dt>
-<dd><p>Spacing between neighbouring node lines.
+<dd><p>Spacing between neighboring node lines.
 <code>"even"</code> (default) separates lines by one row.
 <code>"strength"</code> reduces the separation between nodes that share
 more hyperedges, with a minimum separation of 0.35 rows for
@@ -521,9 +523,9 @@ plot layer.</p>
     <p>The default layout positions the nodes and hyperedges together using the
 bipartite star expansion. Giving each hyperedge its own position helps
 separate overlapping hulls and provides a location for its label.
-Hyperedges can be coloured or assigned line types according to their size,
+Hyperedges can be colored or assigned line types according to their size,
 edge metadata or user-supplied values.</p>
-<p>By default, hyperedge colours and legend titles reflect frequencies
+<p>By default, hyperedge colors and legend titles reflect frequencies
 recorded when the hypergraph was constructed: the counts of frequent sets,
 windows in a window hypergraph or occurrences of text hyperedges. Text
 hypergraphs and frequent sets identified within several groups also display
@@ -532,7 +534,7 @@ only when explicitly selected, for example
 <code>plot(hg, color_by = "trials", titles = "trials", unit = "trials")</code>.
 The <code>color_by</code>, <code>titles</code> and <code>unit</code> arguments override these defaults.</p>
 <p>Node labels are bold with a white halo. Legends appear below the plot,
-with colour bars measuring 2.5 cm per key and discrete legends containing
+with color bars measuring 2.5 cm per key and discrete legends containing
 at most four keys per row. The plot margins (40, 130, 30 and 130 pt)
 accommodate title boxes outside the hulls. To approximate the appearance
 of earlier versions, use <code>alpha = 0.45</code> and <code>label_size = 3</code>.
@@ -540,7 +542,7 @@ Legend positions and margins can be changed by adding
 <code><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">ggplot2::theme()</a></code> to the returned plot.</p>
 <p>When several hyperedges have identical member sets, as in a hypergraph
 constructed from an event log, each distinct set is drawn once and
-coloured by its frequency. Nodes are sized according to the number of
+colored by its frequency. Nodes are sized according to the number of
 hyperedges containing them. All hyperedges are drawn separately when
 <code>titles</code>, <code>color_by</code>, <code>linetype_by</code>, <code>edge_labels</code>, <code>notes</code>, <code>dismantled</code>
 or <code>node_groups</code> is used to specify individual hyperedge or node
@@ -572,14 +574,14 @@ is supplied. When sets are counted within several groups, the bars show
 each set's share of its group, allowing comparison between groups of
 different sizes. For other hypergraphs, the bars show hyperedge sizes
 when these vary.</p>
-<p>Empty incidence matrix cells are represented by grey points when the
+<p>Empty incidence matrix cells are represented by gray points when the
 matrix contains at most 20,000 cells. Every hyperedge occupies a separate
 column, including repeated member sets. The figure grows linearly with
 the number of hyperedges, providing an alternative when overlapping
 hulls become difficult to distinguish. This view accepts <code>color_by</code>,
 <code>legend_title</code>, <code>labels</code>, <code>edge_labels</code> (the column names), <code>label_size</code> and
 <code>edge_label_size</code>. Discrete values of <code>color_by</code> are distinguished by
-both colour and point shape. Row and column label sizes are specified
+both color and point shape. Row and column label sizes are specified
 in mm and default to 8 and 7 pt, respectively.</p>
     </div>
     <div class="section level2">
@@ -660,7 +662,7 @@ with <code>type = "incidence"</code>.</p></li>
 <span class="r-in"><span>     arrow_style <span class="op">=</span> <span class="st">"outside"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot.net_hg-10.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># groups of events with their trial counts: named, the count colours the</span></span></span>
+<span class="r-in"><span><span class="co"># groups of events with their trial counts: named, the count colors the</span></span></span>
 <span class="r-in"><span><span class="co"># pebbles and writes a title box per group; points sized by how many trials</span></span></span>
 <span class="r-in"><span><span class="co"># contain each event</span></span></span>
 <span class="r-in"><span><span class="va">members</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
@@ -668,7 +670,8 @@ with <code>type = "incidence"</code>.</p></li>
 <span class="r-in"><span>  state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Wrong"</span>, <span class="st">"Hint"</span>, <span class="st">"Retry"</span>, <span class="st">"Wrong"</span>, <span class="st">"Question"</span>, <span class="st">"Retry"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  trials <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">120</span>, <span class="fl">120</span>, <span class="fl">80</span>, <span class="fl">80</span>, <span class="fl">80</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">trial_groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">members</span>, node <span class="op">=</span> <span class="st">"state"</span>, hyperedge <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">trial_groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">members</span>, node <span class="op">=</span> <span class="st">"state"</span>,</span></span>
+<span class="r-in"><span>                                      hyperedge <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">event_trials</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Wrong"</span>, <span class="st">"Hint"</span>, <span class="st">"Question"</span>, <span class="st">"Retry"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                           trials <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">120</span>, <span class="fl">80</span>, <span class="fl">190</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">trial_groups</span>, color_by <span class="op">=</span> <span class="st">"trials"</span>, titles <span class="op">=</span> <span class="st">"trials"</span>, unit <span class="op">=</span> <span class="st">"trials"</span>,</span></span>

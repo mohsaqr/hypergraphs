@@ -2,7 +2,7 @@
 
 Computes the modularity of a node partition in a hypergraph. Modularity
 is the weighted contribution of hyperedges to communities minus the
-contribution expected under a generalised Chung-Lu null model that
+contribution expected under a generalized Chung-Lu null model that
 preserves weighted node degrees and hyperedge sizes. Only hyperedge
 membership and hyperedge weights are used; incidence matrix values are
 ignored.
@@ -59,7 +59,7 @@ hg_modularity(
 A base data frame. For `what = "score"`, returns one row with columns
 `type`, `modularity`, `edge_contribution`, `degree_tax`,
 `n_communities`, `n_edges` (the number of non-empty hyperedges) and
-`total_weight`. Both `edge_contribution` and `degree_tax` are normalised
+`total_weight`. Both `edge_contribution` and `degree_tax` are normalized
 by `total_weight`, so that
 `modularity = edge_contribution - degree_tax`.
 

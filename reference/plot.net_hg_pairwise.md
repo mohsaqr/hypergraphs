@@ -35,7 +35,7 @@ plot(x, overlay = FALSE, top = 4L, ...)
   Named arguments overriding the plotting defaults described below. See
   [`cograph::splot()`](https://sonsoles.me/cograph/reference/splot.html)
   for additional plotting options. When `overlay = TRUE`, the plotting
-  method supplies the overlay regions, colours, and outlines.
+  method supplies the overlay regions, colors, and outlines.
 
   **Node and edge styles**
 
@@ -55,7 +55,7 @@ plot(x, overlay = FALSE, top = 4L, ...)
 
   `node_fill`
 
-  :   Node fill colour (default `"#B3DDF5"`).
+  :   Node fill color (default `"#B3DDF5"`).
 
   `node_size`
 
@@ -63,7 +63,7 @@ plot(x, overlay = FALSE, top = 4L, ...)
 
   `edge_color`
 
-  :   Edge colour (default `"#5A5A5A"`).
+  :   Edge color (default `"#5A5A5A"`).
 
   `edge_alpha`
 
@@ -83,7 +83,7 @@ plot(x, overlay = FALSE, top = 4L, ...)
 
 By default, nodes are arranged on an oval and drawn in opaque pale blue
 (Okabe-Ito sky blue mixed with white), with subtle borders and node
-names surrounded by white halos. Edges are grey, with widths scaled by
+names surrounded by white halos. Edges are gray, with widths scaled by
 the square root of their weights.
 
 The order of nodes around the oval is determined by their angles in a

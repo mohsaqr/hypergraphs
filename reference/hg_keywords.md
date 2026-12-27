@@ -170,14 +170,14 @@ names, scoring methods requiring unavailable token-level information,
 malformed external score tables, bag-of-words hypergraphs with
 `nodes = "word"` (whose hyperedges represent documents rather than
 words), and hypergraphs with `construction = "knn"` (whose hyperedges
-represent document neighbourhoods).
+represent document neighborhoods).
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
 ggplot object with horizontal bars representing `value` for each
 keyword. By default, panels are arranged by cluster in rows and score
 type in columns, with a separate word axis for each panel. Bars are
-coloured by score type using the Okabe-Ito palette. The method requires
-a long-format table and raises an error of class `hypergraphs_bad_input`
+colored by score type using the Okabe-Ito palette. The method requires a
+long-format table and raises an error of class `hypergraphs_bad_input`
 if given a collapsed table.
 
 ## Details
@@ -192,7 +192,7 @@ The following scoring methods are available:
 - `"frequency"`: the total number of occurrences of a word in the
   documents in the cluster, regardless of the incidence weighting.
 
-- `"ctfidf"`: class-based tf-idf, as used in BERTopic. The L1-normalised
+- `"ctfidf"`: class-based tf-idf, as used in BERTopic. The L1-normalized
   term frequency within the cluster is multiplied by `log(A / f_w + 1)`,
   where `f_w` is the frequency of the word in the corpus and `A` is the
   average number of tokens per cluster, truncated to an integer.

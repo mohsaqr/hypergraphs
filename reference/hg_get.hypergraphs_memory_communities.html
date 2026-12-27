@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,15 +139,30 @@ that belong to more than one community. Applies only when
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">seqs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"h"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"h"</span>, <span class="st">"b"</span>, <span class="st">"a"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"c"</span>, <span class="st">"h"</span>, <span class="st">"d"</span>, <span class="st">"c"</span>, <span class="st">"h"</span>, <span class="st">"d"</span>, <span class="st">"c"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">comm</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">seqs</span>, max_order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span>, trials <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># sequences simulated with four planted communities</span></span></span>
+<span class="r-in"><span><span class="va">ring_hon</span> <span class="op">&lt;-</span> <span class="fu"><a href="hon.html">hon</a></span><span class="op">(</span><span class="va">ring_sequences</span>, max_order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">comm</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">ring_hon</span>, trials <span class="op">=</span> <span class="fl">2L</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">comm</span>, what <span class="op">=</span> <span class="st">"modules"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   community n_nodes n_states flow exit_flow enter_flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1       5        5    1         0          0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   community n_nodes n_states      flow   exit_flow  enter_flow</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1       8        4 0.2603994 0.006126658 0.011853231</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         2       8        4 0.2512280 0.006850177 0.011201047</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         3       8        4 0.2454728 0.006344436 0.009832029</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         4       8        4 0.2428998 0.007792179 0.010893810</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         5       1        1 0.0000000 0.004166667 0.000000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         6       1        1 0.0000000 0.004166667 0.000000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7         7       1        1 0.0000000 0.004166667 0.000000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8         8       1        1 0.0000000 0.004166667 0.000000000</span>
+<span class="r-in"><span><span class="co"># the states that two communities share</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">comm</span>, what <span class="op">=</span> <span class="st">"physical"</span>, overlapping <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] state         community     flow          share         n_communities</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   state community       flow     share n_communities</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    s1         1 0.06332948 0.5176364             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    s1         4 0.05901408 0.4823636             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    s2         1 0.06491652 0.5099546             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    s2         3 0.06238211 0.4900454             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    s3         2 0.06316929 0.5109690             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    s3         3 0.06045716 0.4890310             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7    s4         2 0.06207761 0.5133584             2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8    s4         4 0.05884689 0.4866416             2</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

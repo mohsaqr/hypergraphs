@@ -207,7 +207,8 @@ hg <- hypergraph_window(human_long, action = "code",
                         window = 3L)
 hg
 #> Hypergraph: 9 nodes, 129 hyperedges (sizes 1: 9, 2: 36, 3: 84)
-#> Source: windowed sequences, window = 3, step = 1 (9762 windows from 526 sequences)
+#> Source: windowed sequences, window = 3, step = 1
+#>   (9762 windows from 526 sequences)
 #>  hyperedge size                     members weight
 #>         h1    1                     Command    163
 #>         h2    2            Command, Correct    140
@@ -246,14 +247,16 @@ hypergraph_window(wide, window = 2L, step = 2L)
 # Coded chat messages: one row per message, one column per code
 chat <- data.frame(
   group = c("g1", "g1", "g1", "g1", "g2", "g2"),
-  sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") + c(0, 60, 90, 200, 0, 30),
+  sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") +
+    c(0, 60, 90, 200, 0, 30),
   plan = c(1, 0, 1, 0, 1, 0), monitor = c(1, 1, 0, 0, 0, 1),
   emotion = c(0, 0, 1, 1, 0, 1)
 )
 hypergraph_window(chat, codes = c("plan", "monitor", "emotion"),
                   actor = "group", time = "sent", window = 2)
 #> Hypergraph: 3 nodes, 3 hyperedges (sizes 2: 2, 3: 1)
-#> Source: windows of rows, window = 2, non-overlapping (3 windows from 2 sequences)
+#> Source: windows of rows, window = 2, non-overlapping
+#>   (3 windows from 2 sequences)
 #>  hyperedge size                members weight
 #>         h1    3 emotion, monitor, plan      1
 #>         h2    2          emotion, plan      1

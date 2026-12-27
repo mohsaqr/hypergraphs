@@ -110,7 +110,7 @@ One reader for every object.
   [`summary(`*`<hypergraphs_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<net_hg_topics>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
-  : Summarise estimator results
+  : Summarize estimator results
 - [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`plot(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`hg_get(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
@@ -292,7 +292,7 @@ An arbitrary set of nodes bound as a unit.
 
 ## Text hypergraphs
 
-A corpus as a weighted document-word hypergraph, analysed with tidy
+A corpus as a weighted document-word hypergraph, analyzed with tidy
 verbs.
 
 - [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
@@ -318,7 +318,7 @@ verbs.
   : Network of topics
 - [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
   [`plot(`*`<hypergraphs_topic_sizes>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
-  : Summarise topic sizes
+  : Summarize topic sizes
 - [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
   [`hg_get(`*`<net_hg_topics>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
   [`print(`*`<net_hg_topics>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
@@ -436,7 +436,7 @@ verbs.
   [`summary(`*`<hypergraphs_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
   [`summary(`*`<net_hg_topics>`*`)`](https://pak.dynasite.org/hypergraphs/reference/result-summary.md)
-  : Summarise estimator results
+  : Summarize estimator results
 - [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`plot(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
   [`hg_get(`*`<hypergraphs_simplicial>`*`)`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
@@ -456,7 +456,7 @@ verbs.
   : Compare topic models by coherence and exclusivity
 - [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
   [`plot(`*`<hypergraphs_topic_sizes>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
-  : Summarise topic sizes
+  : Summarize topic sizes
 - [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
   [`plot(`*`<hypergraphs_hypa>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
   : Hypergeometric anomaly detection for paths and node pairs

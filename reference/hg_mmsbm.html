@@ -11,7 +11,7 @@ from a likelihood model of the entire hypergraph."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -150,7 +150,7 @@ by <code>k</code> for <code>w</code> and by the number of nodes for <code>u</cod
 and dividing <code>w</code> by \(c^2\). With the default <code>w_prior</code> and no
 <code>u_prior</code>, the parameters keep drifting along this scaling
 direction (<code>w</code> decreases and <code>u</code> increases), even after the memberships
-and log-likelihood have stabilised. Consequently, the <code>"parameters"</code>
+and log-likelihood have stabilized. Consequently, the <code>"parameters"</code>
 criterion is rarely satisfied under these settings.</p></dd>
 
 
@@ -161,13 +161,13 @@ respectively, for maximum a posteriori (MAP) estimation. A rate of
 gives maximum likelihood estimation. The defaults, <code>w_prior = 1</code>
 and <code>u_prior = 0</code>, follow the half-Bayesian specification intended
 to fix the scale of the parameters. The prior on <code>w</code> is applied to
-\(C w\), the parameterisation used during fitting.</p></dd>
+\(C w\), the parameterization used during fitting.</p></dd>
 
 
 <dt id="arg-max-size">max_size<a class="anchor" aria-label="anchor" href="#arg-max-size"></a></dt>
 <dd><p>Maximum size of the hyperedges to include in the model.
 Corresponds to the <code>--max_hye_size</code> option in the original
-implementation. This value also defines \(D\) in the normalisation
+implementation. This value also defines \(D\) in the normalization
 constant \(C\). If <code>NULL</code> (the default), no upper size limit is
 imposed and \(D\) is the largest hyperedge size in the data.</p></dd>
 
@@ -212,7 +212,7 @@ See the Value section for available tables.</p></dd>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments. Must be empty for <code><a href="hg_get.html">hg_get()</a></code>;
-unrecognised arguments raise a <code>hypergraphs_bad_input</code> error.
+unrecognized arguments raise a <code>hypergraphs_bad_input</code> error.
 Ignored by the other methods documented on this page.</p></dd>
 
 
@@ -229,7 +229,7 @@ If <code>NULL</code> (the default), return all rows.</p></dd>
 <dd><p>Character string specifying the type of plot:</p><ul><li><p><code>"membership"</code> (default): a stacked bar chart of community
 memberships for each node, with separate panels for the
 hard-assigned communities.</p></li>
-<li><p><code>"affinity"</code>: a labelled tile plot of the community affinity
+<li><p><code>"affinity"</code>: a labeled tile plot of the community affinity
 matrix <code>w</code>.</p></li>
 <li><p><code>"restarts"</code>: a plot of the log-likelihood of each random start,
 with point shapes indicating convergence status.</p></li>
@@ -247,9 +247,9 @@ when there are at most 40 nodes.</p></dd>
     <p>An object of class <code>net_hg_mmsbm</code>, stored as a list.
 Tables can be extracted using <code><a href="hg_get.html">hg_get()</a></code> with the following values
 of <code>what</code>:</p><ul><li><p><code>"membership"</code> (default): one row per node and community, with
-columns <code>node</code>, <code>community</code>, <code>membership</code> (normalised membership,
+columns <code>node</code>, <code>community</code>, <code>membership</code> (normalized membership,
 summing to one across communities for each node with defined
-memberships) and <code>membership_weight</code> (the fitted, unnormalised
+memberships) and <code>membership_weight</code> (the fitted, unnormalized
 membership parameter \(u\)).</p></li>
 <li><p><code>"nodes"</code>: one row per node, with columns <code>node</code>, <code>community</code>
 (the community with the largest membership) and <code>membership</code>
@@ -266,7 +266,7 @@ returns one row per community, with columns <code>community</code>, <code>size</
 (number of hard-assigned nodes), <code>mass</code> (total membership),
 <code>mean_membership</code> (mean membership among hard-assigned nodes) and
 <code>w_within</code> (within-community affinity). The <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method
-visualises the memberships, community affinities or random starts.</p>
+visualizes the memberships, community affinities or random starts.</p>
 <p>A <code>hypergraphs_bad_input</code> error is raised if <code>hg</code> is not a
 hypergraph, an argument is invalid, or no hyperedge of size two
 or more remains.</p>
@@ -278,16 +278,16 @@ with mean \(\lambda_e / \kappa_{|e|}\), where
 $$\lambda_e = \sum_{i &lt; j \in e} u_i^\top w\, u_j,$$
 \(u\) is the non-negative \(N \times k\) membership matrix, \(w\)
 is the symmetric, non-negative \(k \times k\) community affinity matrix,
-and \(\kappa_n = \frac{n(n-1)}{2}\binom{N-2}{n-2}\) normalises the
+and \(\kappa_n = \frac{n(n-1)}{2}\binom{N-2}{n-2}\) normalizes the
 contribution of a hyperedge of size \(n\). Here, \(N\) is the number
 of nodes and \(D\) is the maximum hyperedge size.</p>
 <p>Summing over all possible hyperedges of sizes 2 through \(D\) gives
-the normalisation constant
+the normalization constant
 \(C = \sum_{n=2}^{D} 2 / (n(n-1)) = 2(1 - 1/D)\).
 The resulting log-likelihood, up to additive constants independent of
 \(u\) and \(w\), is
 $$\mathcal{L} = -C \sum_{i&lt;j} u_i^\top w\, u_j + \sum_e A_e \log \lambda_e.$$</p>
-<p>The model is fitted by expectation-maximisation (EM), with optional
+<p>The model is fitted by expectation-maximization (EM), with optional
 exponential priors on the model parameters. The algorithm is ported from
 the original implementation. Each iteration updates \(w\) followed by
 \(u\). The constant \(C\) is absorbed into \(w\) during fitting and
@@ -317,7 +317,7 @@ first EM iteration. Their memberships are reported as <code>NA</code>, and a
 weights reduced to zero, or to subnormal values, by the multiplicative
 EM updates. If the sum of a row of \(u\) falls below the numerical
 precision of the largest row total, its memberships are reported as
-<code>NA</code> rather than normalising numerical remnants into apparently valid
+<code>NA</code> rather than normalizing numerical remnants into apparently valid
 memberships. Such nodes are reported with a
 <code>hypergraphs_collapsed_membership</code> warning.</p>
 <p>Membership collapse is a property of the model rather than a failure
@@ -365,19 +365,21 @@ spectral partition.</p></div>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">hg_mmsbm</span><span class="op">(</span><span class="va">hg</span>, k <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Hy-MMSBM mixed-membership communities (full affinity), k = 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Nodes: 7 | Hyperedges fitted: 9 (left out: 9 of size 1, 0 above max_size) | D = 4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Log-likelihood: -5.43538 | Starts: 10 (10 converged) | Kept start: 1, 31 steps, converged</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       node   community    membership membership_weight</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       both Community 1  9.999990e-01      1.406661e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       both Community 2  9.776189e-07      1.375179e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_1 Community 1  9.889336e-39      7.809211e-38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_1 Community 2  1.000000e+00      7.896598e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_2 Community 1  9.296310e-39      7.361566e-38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_2 Community 2  1.000000e+00      7.918805e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_3 Community 1  1.643378e-34      4.208042e-38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_3 Community 2  1.000000e+00      2.560604e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    space_1 Community 1  1.000000e+00      7.461251e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    space_1 Community 2 7.973192e-100      5.948999e-99</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Nodes: 7 | Hyperedges fitted: 9 | D = 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Hyperedges left out: 9 of size 1, 0 above max_size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Log-likelihood: -5.43538 | Starts: 10 (10 converged)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Kept start: 1 (31 steps, converged)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       node   community membership membership_weight</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       both Community 1   0.999999           1.40666</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       both Community 2   0.000001           0.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_1 Community 1   0.000000           0.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_1 Community 2   1.000000           7.89660</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_2 Community 1   0.000000           0.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_2 Community 2   1.000000           7.91880</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_3 Community 1   0.000000           0.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  cooking_3 Community 2   1.000000           0.00026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    space_1 Community 1   1.000000           7.46125</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    space_1 Community 2   0.000000           0.00000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ... 4 more rows</span>
 <span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">fit</span>, what <span class="op">=</span> <span class="st">"nodes"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        node   community membership</span>

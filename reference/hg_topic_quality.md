@@ -135,7 +135,7 @@ per topic and the following columns:
 - `exclusivity_type`: exclusivity measure used.
 
 The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
-plots exclusivity against coherence, with one labelled point per topic.
+plots exclusivity against coherence, with one labeled point per topic.
 
 Raises an error of class `hypergraphs_bad_input` if node names are
 unknown, `words` is malformed, supplied words are outside the hypergraph
@@ -196,7 +196,7 @@ The available coherence measures are:
   instead adds 1 to the numerator only. Values are non-positive, with
   values closer to zero indicating greater coherence.
 
-- `"npmi"`: mean normalised pointwise mutual information (NPMI) over all
+- `"npmi"`: mean normalized pointwise mutual information (NPMI) over all
   word pairs. For a pair of words, NPMI is calculated as \\\log\\p(v,u)
   / (p(v)p(u))\\ / -\log p(v,u)\\, where \\p(v) = D(v)/N\\ and \\p(v,u)
   = D(v,u)/N\\ are document occurrence and co-occurrence probabilities

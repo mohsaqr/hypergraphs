@@ -191,7 +191,8 @@ hg_agreement(fit, topics, what = "mapping")
 #> 1 Cluster 1 2 Cluster 1       2     1
 #> 2 Cluster 2 2 Cluster 2       2     1
 # a labeling read from any table: name its label column
-known <- data.frame(doc = c("cooking_1", "space_2"), theme = c("cooking", "space"))
+known <- data.frame(doc = c("cooking_1", "space_2"),
+                    theme = c("cooking", "space"))
 hg_agreement(topics, known, label = c("cluster", "theme"), what = "table")
 #>     label_x label_y n
 #> 1 Cluster 1 cooking 1

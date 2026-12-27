@@ -142,7 +142,7 @@ A `hypergraphs_bad_input` error is raised if:
 for obtaining document partitions,
 [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md) and
 [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
-for analysing state sequences, and
+for analyzing state sequences, and
 [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
 for constructing hypergraphs from sequences.
 
@@ -195,7 +195,8 @@ hg_sequences(hg, actor = "student", order_by = "turn", state = "phase")
 # Into the memory family: every memory verb reads the long table.
 seqs <- hg_sequences(hg, topics, actor = "student", order_by = "turn")
 hon(seqs, action = "action", actor = "actor", time = "time", max_order = 2L)
-#> Higher-order network: 2 states, 2 nodes, 4 rules (highest order 1, min_freq 1, 2 sequences)
+#> Higher-order network: 2 states, 2 nodes, 4 rules
+#>   (highest order 1, min_freq 1, 2 sequences)
 #>                    path      from        to count probability from_order
 #>  Cluster 1 -> Cluster 1 Cluster 1 Cluster 1     2         0.5          1
 #>  Cluster 1 -> Cluster 2 Cluster 1 Cluster 2     2         0.5          1

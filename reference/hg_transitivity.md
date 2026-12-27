@@ -68,23 +68,23 @@ The available coefficients differ in how they measure clustering:
 
 - `"projection"`: The ordinary local clustering coefficient of the
   unweighted clique expansion. It is the proportion of unordered pairs
-  of a node's neighbours that are themselves neighbours. Any hyperedge
-  can connect a pair of neighbours, so a single hyperedge with three
-  members is sufficient to form a triangle.
+  of a node's neighbors that are themselves neighbors. Any hyperedge can
+  connect a pair of neighbors, so a single hyperedge with three members
+  is sufficient to form a triangle.
 
 - `"extra_overlap"`: Measures clustering between pairs of hyperedges
   containing a node. For an unordered pair of hyperedges \\e, f\\, their
   extra overlap is defined as \$\$EO(e, f) = \frac{\|N(D\_{e,f}) \cap
   D\_{f,e}\| + \|N(D\_{f,e}) \cap D\_{e,f}\|}{\|D\_{e,f}\| +
   \|D\_{f,e}\|},\qquad D\_{e,f} = e \setminus f,\$\$ where \\N(S)\\ is
-  the union of the hypergraph neighbourhoods of the nodes in \\S\\.
-  Extra overlap is the proportion of members belonging to exactly one of
-  the two hyperedges that are connected to non-shared members of the
-  other hyperedge through a third hyperedge. If \\e = f\\, extra overlap
-  is defined as zero. For a node belonging to \\k\\ hyperedges, the
-  local coefficient is the mean extra overlap over all \\k(k-1)/2\\
-  unordered hyperedge pairs. This coefficient reduces to the ordinary
-  local clustering coefficient for graphs and does not count triangles
+  the union of the hypergraph neighborhoods of the nodes in \\S\\. Extra
+  overlap is the proportion of members belonging to exactly one of the
+  two hyperedges that are connected to non-shared members of the other
+  hyperedge through a third hyperedge. If \\e = f\\, extra overlap is
+  defined as zero. For a node belonging to \\k\\ hyperedges, the local
+  coefficient is the mean extra overlap over all \\k(k-1)/2\\ unordered
+  hyperedge pairs. This coefficient reduces to the ordinary local
+  clustering coefficient for graphs and does not count triangles
   contained within a single hyperedge.
 
 - `"two_node_union"`, `"two_node_min"` and `"two_node_max"`: Two-mode
@@ -96,18 +96,18 @@ The available coefficients differ in how they measure clustering:
   denominator is replaced by \\\min(\|M(u)\|, \|M(v)\|)\\ and
   \\\max(\|M(u)\|, \|M(v)\|)\\, respectively. The local coefficient of
   node \\u\\ is the mean of the pairwise coefficients over all its
-  hypergraph neighbours \\v\\.
+  hypergraph neighbors \\v\\.
 
 Undefined coefficients are returned as `NA`:
 
-- `"projection"` is undefined for nodes with fewer than two neighbours
-  in the clique expansion.
+- `"projection"` is undefined for nodes with fewer than two neighbors in
+  the clique expansion.
 
 - `"extra_overlap"` is undefined for nodes belonging to no hyperedges.
   For nodes belonging to exactly one hyperedge, the coefficient is zero.
 
 - `"two_node_union"`, `"two_node_min"` and `"two_node_max"` are
-  undefined for nodes without neighbours.
+  undefined for nodes without neighbors.
 
 XGI 0.10.2 returns zero instead of `NA` for undefined coefficients. The
 results agree otherwise. Validation tests replace `NA` with zero before

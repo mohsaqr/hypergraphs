@@ -42,10 +42,9 @@ plot(x, y, ...)
   Character string specifying the table to return:
 
   - `"predictions"` (default): one row per document, with columns
-    `node`, `label` (the true label, or `NA` if unlabelled),
-    `predicted`, `score`, `margin`, `split` (`"train"`, `"test"` or
-    `"unlabelled"`) and `correct` (prediction correctness for test
-    documents).
+    `node`, `label` (the true label, or `NA` if unlabeled), `predicted`,
+    `score`, `margin`, `split` (`"train"`, `"test"` or `"unlabeled"`)
+    and `correct` (prediction correctness for test documents).
 
   - `"accuracy"`: one row with columns `n_test`, `accuracy`,
     `balanced_accuracy` (mean recall across classes) and `chance` (the
@@ -64,9 +63,8 @@ plot(x, y, ...)
 - split:
 
   When `what = "predictions"`, restrict the results to `"train"`,
-  `"test"` or `"unlabelled"` documents. Unlabelled documents have no
-  known true label; their predicted labels are assigned by the
-  classifier.
+  `"test"` or `"unlabeled"` documents. Unlabeled documents have no known
+  true label; their predicted labels are assigned by the classifier.
 
 - correct:
 
@@ -128,9 +126,9 @@ counts of true against predicted labels on the test documents.
 
 ``` r
 hg <- text_hypergraph(head(forum_posts, 60), column = "text")
-fit <- hg_classify(hg, labels = "topic", holdout = 0.25)
+fit <- hg_classify(hg, labels = "topic", holdout = 0.25, seed = 1)
 fit
-#> Classification (hg_classify): 60 documents, 15 held out (25% of the labelled)
+#> Classification (hg_classify): 60 documents, 15 held out (25% of the labeled)
 #> Held-out accuracy 0.933, balanced accuracy 0.917 (chance 0.333)
 #> 
 #>      class n_test correct recall precision

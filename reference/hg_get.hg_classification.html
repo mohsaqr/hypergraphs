@@ -15,7 +15,7 @@ correct."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,9 +101,9 @@ correct.</p>
 
 <dt id="arg-what">what<a class="anchor" aria-label="anchor" href="#arg-what"></a></dt>
 <dd><p>Character string specifying the table to return:</p><ul><li><p><code>"predictions"</code> (default): one row per document, with columns
-<code>node</code>, <code>label</code> (the true label, or <code>NA</code> if unlabelled),
+<code>node</code>, <code>label</code> (the true label, or <code>NA</code> if unlabeled),
 <code>predicted</code>, <code>score</code>, <code>margin</code>, <code>split</code> (<code>"train"</code>, <code>"test"</code> or
-<code>"unlabelled"</code>) and <code>correct</code> (prediction correctness for test
+<code>"unlabeled"</code>) and <code>correct</code> (prediction correctness for test
 documents).</p></li>
 <li><p><code>"accuracy"</code>: one row with columns <code>n_test</code>, <code>accuracy</code>,
 <code>balanced_accuracy</code> (mean recall across classes) and <code>chance</code>
@@ -121,7 +121,7 @@ classes, with columns <code>label</code>, <code>predicted</code> and <code>n</co
 
 <dt id="arg-split">split<a class="anchor" aria-label="anchor" href="#arg-split"></a></dt>
 <dd><p>When <code>what = "predictions"</code>, restrict the results to
-<code>"train"</code>, <code>"test"</code> or <code>"unlabelled"</code> documents. Unlabelled
+<code>"train"</code>, <code>"test"</code> or <code>"unlabeled"</code> documents. Unlabeled
 documents have no known true label; their predicted labels are
 assigned by the classifier.</p></dd>
 
@@ -180,9 +180,9 @@ the test documents.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">hg</span> <span class="op">&lt;-</span> <span class="fu"><a href="text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">forum_posts</span>, <span class="fl">60</span><span class="op">)</span>, column <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_classify.html">hg_classify</a></span><span class="op">(</span><span class="va">hg</span>, labels <span class="op">=</span> <span class="st">"topic"</span>, holdout <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_classify.html">hg_classify</a></span><span class="op">(</span><span class="va">hg</span>, labels <span class="op">=</span> <span class="st">"topic"</span>, holdout <span class="op">=</span> <span class="fl">0.25</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Classification (hg_classify): 60 documents, 15 held out (25% of the labelled)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Classification (hg_classify): 60 documents, 15 held out (25% of the labeled)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Held-out accuracy 0.933, balanced accuracy 0.917 (chance 0.333)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      class n_test correct recall precision</span>

@@ -1,6 +1,6 @@
 # Simulated event log of children using an AI mathematics tutor
 
-A simulated event log of 200 children practising mathematics skills with
+A simulated event log of 200 children practicing mathematics skills with
 an AI tutor, with one row per event.
 
 ## Usage
@@ -52,7 +52,7 @@ A data frame with 40,073 rows and 8 columns:
 ## Source
 
 Simulated by `data-raw/tutor_events.R` from the event log of the Levebee
-mathematics application (<https://levebee.com>).
+mathematics application (<https://www.levebee.com/>).
 
 ## Details
 

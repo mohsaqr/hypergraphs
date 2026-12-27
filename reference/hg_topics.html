@@ -9,7 +9,7 @@ of topics and each topic as a probability distribution over words."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@ of topics and each topic as a probability distribution over words.</p>
 <span>  max_iter <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">1e-05</span>,</span>
 <span>  depth <span class="op">=</span> <span class="fl">10L</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  parallel <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  n_cores <span class="op">=</span> <span class="fl">2L</span></span>
 <span><span class="op">)</span></span>
@@ -126,9 +126,12 @@ random starts (default <code>10</code>).</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Random seed for the first start (default <code>1</code>). Start <code>r</code>
-uses <code>seed + r - 1</code>. The caller's random-number stream is restored
-on exit.</p></dd>
+<dd><p>A whole number that seeds the first start, or <code>NULL</code> (the
+default) to draw that number from the current random number stream, so
+that a session seeded with <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> gives the same fit each time.
+Start <code>r</code> uses <code>seed + r - 1</code>. With a seed supplied, the caller's
+random number stream is restored on exit. With <code>NULL</code> it moves on by
+one draw. The seed that was used is stored in the result.</p></dd>
 
 
 <dt id="arg-parallel">parallel<a class="anchor" aria-label="anchor" href="#arg-parallel"></a></dt>
@@ -177,7 +180,7 @@ Using <code>topic</code> with any other value of <code>what</code> raises
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
 <dd><p>Document grouping for <code>what = "prevalence"</code>. Specify
 groups as the name of a column in the document table of the
-modelled text hypergraph (e.g. <code>group = "period"</code>), a named
+modeled text hypergraph (e.g. <code>group = "period"</code>), a named
 character vector whose names are document IDs, or a data frame
 containing a <code>node</code> column and a <code>label</code>, <code>cluster</code>, <code>community</code>
 or <code>predicted</code> column. Documents without an assigned group are
@@ -246,24 +249,24 @@ default.</p>
 <code>type = "words"</code>, the plot shows the <code>n</code> most probable words
 of each topic in a separate panel. With <code>type = "prevalence"</code>,
 the plot shows one bar per topic and document group, with topics
-labelled by their top words.</p>
+labeled by their top words.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The document-word count matrix \(X\) is approximated by the product
 \(W H\), where \(W\) is a non-negative document-by-topic matrix
 and \(H\) is a non-negative topic-by-word matrix. Multiplicative
-updates minimise the generalised Kullback-Leibler divergence between
+updates minimize the generalized Kullback-Leibler divergence between
 \(X\) and \(W H\). This formulation corresponds to maximum-likelihood
 estimation in probabilistic latent semantic analysis.</p>
 <p>To obtain the document-specific topic shares \(P(z \mid d)\), each
 column of \(W\) is multiplied by the corresponding topic's total
-word mass \(\sum_w H_{zw}\), and the resulting rows are normalised
-to sum to one. Normalising the rows of \(H\) gives the topic-specific
+word mass \(\sum_w H_{zw}\), and the resulting rows are normalized
+to sum to one. Normalizing the rows of \(H\) gives the topic-specific
 word probabilities \(P(w \mid z)\). Unlike this model, latent
 Dirichlet allocation (LDA) places Dirichlet priors on these
 distributions.</p>
-<p>Because the fit depends on its random initialisation, the model is
+<p>Because the fit depends on its random initialization, the model is
 fitted from <code>nstart</code> random starts. The fit with the lowest divergence
 is retained. The topics from each remaining fit are matched one-to-one
 to those of the retained fit using the Hungarian method, with the
@@ -300,24 +303,27 @@ clusters.</p></div>
 <span class="r-in"><span>  a <span class="op">=</span> <span class="st">"soup salt onion soup broth"</span>, b <span class="op">=</span> <span class="st">"salt soup broth onion"</span>,</span></span>
 <span class="r-in"><span>  c <span class="op">=</span> <span class="st">"stars sky moon night"</span>, d <span class="op">=</span> <span class="st">"sky stars night moon moon"</span>,</span></span>
 <span class="r-in"><span>  e <span class="op">=</span> <span class="st">"soup stars salt sky night broth"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">hg_topics</span><span class="op">(</span><span class="fu"><a href="text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="va">corpus</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">2</span>, nstart <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">hg_topics</span><span class="op">(</span><span class="fu"><a href="text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="va">corpus</span><span class="op">)</span>, k <span class="op">=</span> <span class="fl">2</span>, nstart <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Topic model (KL factorization): 2 topics, 5 documents, 8 words; best of 3 starts (divergence 1.92745, converged)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Topic model (KL factorization): 2 topics, 5 documents, 8 words; best of 3 starts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (divergence 1.92745, converged)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    topic prevalence documents agreement                      top_words</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Topic 1        0.5       2.5 0.8809524  soup, salt, broth, onion, sky</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Topic 2        0.5       2.5 0.8020833 moon, night, stars, sky, broth</span>
-<span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">fit</span>, what <span class="op">=</span> <span class="st">"shares"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    node   topic         share</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     a Topic 1  1.000000e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     a Topic 2 3.864335e-202</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     b Topic 1  1.000000e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     b Topic 2 1.851001e-200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     c Topic 1 4.254015e-196</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     c Topic 2  1.000000e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     d Topic 1 7.006930e-199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8     d Topic 2  1.000000e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9     e Topic 1  5.000000e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10    e Topic 2  5.000000e-01</span>
+<span class="r-in"><span><span class="va">shares</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">fit</span>, what <span class="op">=</span> <span class="st">"shares"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">shares</span><span class="op">$</span><span class="va">share</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">shares</span><span class="op">$</span><span class="va">share</span>, <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">shares</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    node   topic share</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     a Topic 1   1.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     a Topic 2   0.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     b Topic 1   1.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     b Topic 2   0.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     c Topic 1   0.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     c Topic 2   1.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     d Topic 1   0.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     d Topic 2   1.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9     e Topic 1   0.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10    e Topic 2   0.5</span>
 <span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">fit</span>, what <span class="op">=</span> <span class="st">"words"</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     topic rank  word probability</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 Topic 1    1  soup   0.3333333</span>

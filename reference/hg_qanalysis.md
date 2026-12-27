@@ -37,7 +37,8 @@ of each node (`what = "nodes"`).
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 hg_get(hg_qanalysis(simplicial(adj)))
 #>   q components
 #> 1 2          2

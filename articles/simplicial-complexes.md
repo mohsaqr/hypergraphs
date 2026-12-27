@@ -57,7 +57,8 @@ steps <- hypergraph(tutor_events, type = "membership", node = "event",
 step_complex <- simplicial(steps, min_count = 200)
 step_complex
 #> Simplicial closure of a hypergraph (min_count = 200)
-#>   11 nodes, 99 simplices, dimension 5; f-vector (11, 20, 30, 25, 11, 2); Betti (5, 0, 0, 0, 0, 0)
+#>   11 nodes, 99 simplices, dimension 5; f-vector (11, 20, 30, 25, 11, 2); Betti
+#>     (5, 0, 0, 0, 0, 0)
 #>  simplex dimension size        members
 #>        1         0    1        Attempt
 #>        2         0    1          Wrong
@@ -292,7 +293,8 @@ window_complex_four <- simplicial(tutor_events, type = "window",
                                   window = 4)
 window_complex_four
 #> Window co-occurrence complex (window = 4, min_count = 1)
-#>   11 nodes, 211 simplices, dimension 3; f-vector (11, 55, 95, 50); Betti (1, 0, 0, 0)
+#>   11 nodes, 211 simplices, dimension 3; f-vector (11, 55, 95, 50); Betti
+#>     (1, 0, 0, 0)
 #>  simplex dimension size   members
 #>        1         0    1   Attempt
 #>        2         0    1 SkipOffer

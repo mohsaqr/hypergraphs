@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,7 @@ education to receive weight on more than one topic. The estimated
 weights describe the fitted model’s representation of the text; they are
 not externally validated measurements of a document’s true subjects.</p>
 <p>This tutorial fits a topic model to COVID-19 education abstracts
-using nonnegative matrix factorisation with Kullback–Leibler divergence.
+using nonnegative matrix factorization with Kullback–Leibler divergence.
 It examines topic-count selection, variation across random starts,
 document mixtures, and combinations of topics. A final comparison
 distinguishes word-based topic mixtures from spectral clusters and their
@@ -151,8 +151,8 @@ earlier-ranked word, then sums the logarithms of their ratios. This
 follows the smoothing convention used by <code>stm</code>. Scores nearer
 zero indicate stronger co-occurrence; the score cannot be positive.</p>
 <p>FREX combines frequency and exclusivity ranks through a weighted
-harmonic mean, summarised over the top words (Bischof and Airoldi 2012).
-It favours terms that are frequent within a topic and relatively
+harmonic mean, summarized over the top words (Bischof and Airoldi 2012).
+It favors terms that are frequent within a topic and relatively
 concentrated there. A candidate is on the plotted frontier when no other
 candidate has larger values on both diagnostics. Frontier membership
 narrows the comparison but does not select a uniquely correct topic
@@ -160,11 +160,11 @@ count.</p>
 <p><code><a href="../reference/hg_topic_search.html">hg_topic_search()</a></code> fits models with 4, 8, 12, 16, and 20
 topics, using two random starts per candidate. It reports mean coherence
 and mean exclusivity over the ten most probable words of each topic.
-More starts would provide a more informative assessment of optimisation
+More starts would provide a more informative assessment of optimization
 variability.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">topic_search</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_topic_search.html">hg_topic_search</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">20</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
-<span>                                nstart <span class="op">=</span> <span class="fl">2</span>, parallel <span class="op">=</span> <span class="cn">TRUE</span>, n_cores <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>                                nstart <span class="op">=</span> <span class="fl">2</span>, parallel <span class="op">=</span> <span class="cn">TRUE</span>, n_cores <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">topic_search</span></span>
 <span><span class="co">#&gt;    k coherence exclusivity divergence agreement converged frontier</span></span>
 <span><span class="co">#&gt; 1  4 -59.97282    8.438294   272805.0 0.5073987      TRUE     TRUE</span></span>
@@ -188,13 +188,13 @@ conclusion established by the two diagnostics.</p>
 <p><code><a href="../reference/hg_topics.html">hg_topics()</a></code> approximates the document–word count matrix
 by the product of a document–topic factor and a topic–word factor. Both
 factors are nonnegative. The multiplicative updates of Lee and Seung
-(2001) minimise generalised Kullback–Leibler divergence. This objective
+(2001) minimize generalized Kullback–Leibler divergence. This objective
 is related to the likelihood of probabilistic latent semantic analysis
-(Hofmann 1999; Gaussier and Goutte 2005); the numerical optimisation can
+(Hofmann 1999; Gaussier and Goutte 2005); the numerical optimization can
 reach a local solution.</p>
-<p>To obtain topic word probabilities, normalise each topic’s word
+<p>To obtain topic word probabilities, normalize each topic’s word
 weights. To obtain document topic shares, first multiply the
-document–topic weights by each topic’s total word mass, then normalise
+document–topic weights by each topic’s total word mass, then normalize
 within documents. This adjustment makes the shares invariant to
 reciprocal rescaling of the two factors. Each document’s topic shares
 sum to one.</p>
@@ -207,9 +207,10 @@ top-word description across these starts; it does not measure accuracy
 against known topics.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">topic_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_topics.html">hg_topics</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, k <span class="op">=</span> <span class="fl">16</span>, nstart <span class="op">=</span> <span class="fl">5</span>, parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>                         n_cores <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>                         n_cores <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">topic_model</span></span>
-<span><span class="co">#&gt; Topic model (KL factorization): 16 topics, 1000 documents, 3207 words; best of 5 starts (divergence 241508, converged)</span></span>
+<span><span class="co">#&gt; Topic model (KL factorization): 16 topics, 1000 documents, 3207 words; best of 5</span></span>
+<span><span class="co">#&gt;   starts (divergence 241508, converged)</span></span>
 <span><span class="co">#&gt;     topic prevalence documents agreement</span></span>
 <span><span class="co">#&gt;   Topic 1 0.08840038  88.40038 0.6861776</span></span>
 <span><span class="co">#&gt;   Topic 2 0.07518038  75.18038 0.6225615</span></span>
@@ -383,9 +384,9 @@ topics, forming 220 distinct combinations. This proportion changes to
 87.6% at threshold 0.1 and 21.8% at threshold 0.3. Report the threshold
 with the resulting counts.</p>
 <p>The plot displays the eight most frequent combinations containing at
-least three selected topics. Regions enclose topic sets, colour
-indicates the number of abstracts with that set, and node size
-summarises participation in the displayed combinations.</p>
+least three selected topics. Regions enclose topic sets, color indicates
+the number of abstracts with that set, and node size summarizes
+participation in the displayed combinations.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">frequent_triples</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">topic_model</span>, threshold <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>                                     min_size <span class="op">=</span> <span class="fl">3</span>, top <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
@@ -414,7 +415,7 @@ combinations within each publication year.</p>
 <p>With the same presence threshold, <code><a href="../reference/topic_network.html">topic_network()</a></code>
 connects two topics with a weight equal to the number of abstracts in
 which both are selected. The plot retains weights at or above their
-upper quartile. This graph summarises pairwise co-occurrence, while the
+upper quartile. This graph summarizes pairwise co-occurrence, while the
 preceding hypergraph retains combinations of three or more topics as
 units.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
@@ -492,11 +493,11 @@ Rand index between the cluster partition and the dominant-topic
 partition is 0.12. This measures agreement between two hard summaries;
 it does not compare the complete topic mixtures or establish which model
 is more valid.</p>
-<p>Symmetric nonnegative matrix factorisation provides a different set
+<p>Symmetric nonnegative matrix factorization provides a different set
 of graded memberships by approximating the document-similarity matrix
 defined by the hypergraph Laplacian (Kuang et al. 2012; Hayashi et
-al. 2020). The resulting nonnegative document weights are normalised
-across clusters. They describe a factorisation of similarity rather than
+al. 2020). The resulting nonnegative document weights are normalized
+across clusters. They describe a factorization of similarity rather than
 a generative model of word counts, and should therefore be distinguished
 from the topic shares estimated above.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">

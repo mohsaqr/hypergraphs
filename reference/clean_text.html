@@ -15,7 +15,7 @@ Individual operations can be enabled or disabled."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,7 +112,7 @@ decoding rules.</p></dd>
 <dd><p>Logical. Repair garbled text (mojibake) caused by
 interpreting UTF-8 as Latin-1, such as three-character sequences
 representing curly apostrophes or four-character sequences
-representing emoji. Also normalise typographic quotation marks,
+representing emoji. Also normalize typographic quotation marks,
 dashes and non-breaking spaces to their ASCII equivalents.
 Defaults to <code>TRUE</code>.</p></dd>
 
@@ -157,7 +157,7 @@ Society and its Division of Chemical Education.</p></li>
 <li><p>Company suffixes: Inc, Ltd, LLC, B.V. and GmbH.</p></li>
 <li><p>Licensing and rights-related expressions, including "all rights
 reserved", "under exclusive licence", "the author(s)", "published
-by", "open access", "Creative Commons", CC licence codes and
+by", "open access", "Creative Commons", CC license codes and
 "copyright".</p></li>
 </ul><p>Publisher notices vary over time. Retaining them in abstracts
 causes a classifier to learn patterns associated with the publisher
@@ -168,7 +168,7 @@ and publication year rather than the content of the documents.</p></dd>
 <dd><p>Logical. Remove standalone numbers, percentages and
 years. Defaults to <code>TRUE</code>. Numbers attached to letters, as in
 <code>covid19</code>, <code>p53</code> and <code>covid-19</code>, are retained as part of the word.
-Because the text hypergraph tokeniser retains alphabetic tokens,
+Because the text hypergraph tokenizer retains alphabetic tokens,
 numbers do not enter its vocabulary. This option therefore affects
 the displayed text and the <code>min_content</code> calculation.</p></dd>
 

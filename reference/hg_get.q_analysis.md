@@ -44,7 +44,8 @@ node, with columns `node` and `max_q`.
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 qa <- hg_qanalysis(simplicial(adj, type = "clique"))
 hg_get(qa)
 #>   q components

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -144,8 +144,8 @@ several sessions.</p>
 <p>For these 1,769 sessions the test selects order 3, the highest order
 tried. Each p-value is 1/201, the smallest possible with 200
 permutations. The AIC falls from 44,512 at order 1 to 38,052 at order 3.
-BIC favours order 2. Both criteria suggest that the immediately
-preceding event alone misses some of the structure in these paths.</p>
+BIC favors order 2. Both criteria suggest that the immediately preceding
+event alone misses some of the structure in these paths.</p>
 <p>A chain of order 2 conditions the next state on the two states before
 it, so each prediction rests on three consecutive events. The sets of
 states held by windows of three events show which states that memory
@@ -159,7 +159,8 @@ many windows.</p>
 <span>                               window <span class="op">=</span> <span class="fl">3</span>, min_weight <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
 <span><span class="va">frequent_windows</span></span>
 <span><span class="co">#&gt; Hypergraph: 11 nodes, 5 hyperedges (sizes 3: 5)</span></span>
-<span><span class="co">#&gt; Source: windowed sequences, window = 3, step = 1 (36535 windows from 1769 sequences)</span></span>
+<span><span class="co">#&gt; Source: windowed sequences, window = 3, step = 1</span></span>
+<span><span class="co">#&gt;   (36535 windows from 1769 sequences)</span></span>
 <span><span class="co">#&gt;  hyperedge size                  members weight</span></span>
 <span><span class="co">#&gt;         h1    3     Attempt, Hint, Wrong   3254</span></span>
 <span><span class="co">#&gt;         h2    3    Attempt, Order, Wrong   1235</span></span>
@@ -192,7 +193,8 @@ to count.</p>
 <span>                      session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>,</span>
 <span>                      max_order <span class="op">=</span> <span class="fl">3</span>, min_freq <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="va">memory_network</span></span>
-<span><span class="co">#&gt; Higher-order network: 11 states, 45 nodes, 92 rules (highest order 3, min_freq 30, 1769 sequences)</span></span>
+<span><span class="co">#&gt; Higher-order network: 11 states, 45 nodes, 92 rules</span></span>
+<span><span class="co">#&gt;   (highest order 3, min_freq 30, 1769 sequences)</span></span>
 <span><span class="co">#&gt;                                     path                         from       to</span></span>
 <span><span class="co">#&gt;                         Attempt -&gt; Right                      Attempt    Right</span></span>
 <span><span class="co">#&gt;                         Attempt -&gt; Wrong                      Attempt    Wrong</span></span>
@@ -263,7 +265,8 @@ as leads for inspection.</p>
 <span>                        session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>, order <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                        p_adjust <span class="op">=</span> <span class="st">"BH"</span><span class="op">)</span></span>
 <span><span class="va">anomalous_paths</span></span>
-<span><span class="co">#&gt; Path anomalies (HYPA, order 2): 62 of 152 paths anomalous at alpha = 0.05 (26 over, 36 under, BH)</span></span>
+<span><span class="co">#&gt; Path anomalies (HYPA, order 2): 62 of 152 paths anomalous at alpha = 0.05</span></span>
+<span><span class="co">#&gt;   (26 over, 36 under; p-values adjusted by BH)</span></span>
 <span><span class="co">#&gt;                               path count  expected      ratio        p_adj</span></span>
 <span><span class="co">#&gt;     Wrong -&gt; Reassure -&gt; SkipOffer     2  188.7468 0.01059621 1.804561e-76</span></span>
 <span><span class="co">#&gt;   Reassure -&gt; Reassure -&gt; Reassure     0  163.8926 0.00000000 3.483837e-70</span></span>
@@ -315,7 +318,7 @@ last state.</p>
 <code class="sourceCode R"><span><span class="va">path_memory</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/memory.html">memory</a></span><span class="op">(</span><span class="va">tutor_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                      session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>, order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">path_memory</span></span>
-<span><span class="co">#&gt; Memory of order 2: 36 contexts, 11 change the most likely next state</span></span>
+<span><span class="co">#&gt; Memory of order 2: 36 contexts, 11 of them change the most likely next state</span></span>
 <span><span class="co">#&gt;               context count entropy_first_order entropy_order_k entropy_drop</span></span>
 <span><span class="co">#&gt;     Order -&gt; Reassure    13           1.3863796       0.0000000  1.386379565</span></span>
 <span><span class="co">#&gt;     Question -&gt; Order    74           1.7056112       0.0000000  1.705611199</span></span>
@@ -362,7 +365,8 @@ into one model of the paths and selects k by an information criterion
 <code class="sourceCode R"><span><span class="va">order_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mogen.html">mogen</a></span><span class="op">(</span><span class="va">tutor_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                     session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>, max_order <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">order_model</span></span>
-<span><span class="co">#&gt; Multi-order generative model: order 3 selected by AIC (orders 0 to 3, 1769 paths)</span></span>
+<span><span class="co">#&gt; Multi-order generative model: order 3 selected by AIC</span></span>
+<span><span class="co">#&gt;   (orders 0 to 3, 1769 paths)</span></span>
 <span><span class="co">#&gt;  order log_likelihood       aic       bic  df layer_df p_value optimal</span></span>
 <span><span class="co">#&gt;      0      -74522.51 149065.01 149151.00  10       10      NA   FALSE</span></span>
 <span><span class="co">#&gt;      1      -22212.96  44511.91  44881.65  43       33      NA   FALSE</span></span>
@@ -372,7 +376,7 @@ into one model of the paths and selects k by an information criterion
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">order_model</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/mogen-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The AIC selects order 3. The likelihood-ratio tests for adding layers
-2 and 3 both give p-values below 0.001. The BIC, which penalises the 467
+2 and 3 both give p-values below 0.001. The BIC, which penalizes the 467
 parameters of the third layer more heavily, is lowest at order 2. Both
 criteria place the order of the paths above one, in agreement with the
 permutation test.</p>
@@ -444,7 +448,7 @@ that walk (Rosvall et al. 2014). A state belongs to the community of its
 memory nodes, so a state reached by different paths can belong to more
 than one community.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">memory_communities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">memory_network</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">memory_communities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">memory_network</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">memory_communities</span></span>
 <span><span class="co">#&gt; Memory-network communities (map equation)</span></span>
 <span><span class="co">#&gt;   Memory nodes: 45 | states: 11 | communities: 3</span></span>

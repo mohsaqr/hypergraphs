@@ -16,7 +16,7 @@ hg_stability(
   resample = c("subset", "seeds"),
   n_boot = 100L,
   fraction = 0.5,
-  seed = 1L,
+  seed = NULL,
   what = c("k", "clusters"),
   seeds = c(1L, 99L),
   nstart = 25L
@@ -57,8 +57,12 @@ hg_stability(
 
 - seed:
 
-  The random seed used for subsampling and for the k-means starts in
-  each fit (default `1L`).
+  A whole number that seeds the subsampling and the k-means starts of
+  every fit, or `NULL` (the default) to draw that number from the
+  current random number stream, so that a session seeded with
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) gives the same
+  table each time. With a seed supplied, the caller's random number
+  stream is restored on exit. With `NULL` it moves on by one draw.
 
 - what:
 
@@ -195,12 +199,12 @@ hg <- text_hypergraph(head(covid_abstracts, 40), column = "abstract",
                       id = "doc", stop_words = stop_words_en(),
                       min_count = 3)
 #> vocabulary pruned to 360 of 1652 words, retaining 58.59% of tokens
-hg_stability(hg, k = 2:4, n_boot = 20)
+hg_stability(hg, k = 2:4, n_boot = 20, seed = 1)
 #>   k n_runs n_failed mean_jaccard min_jaccard n_stable n_dissolved   eigengap
 #> 1 2     20        0    0.6010900   0.5806215        0           0 0.01302486
 #> 2 3     20        0    0.5524471   0.4963394        0           1 0.01858627
 #> 3 4     20        0    0.5950212   0.4436508        0           1 0.01636168
-hg_stability(hg, k = 3, n_boot = 20, what = "clusters")
+hg_stability(hg, k = 3, n_boot = 20, what = "clusters", seed = 1)
 #>   k   cluster size   jaccard n_dissolved n_recovered n_runs
 #> 1 3 Cluster 1   16 0.5814574          10           5     20
 #> 2 3 Cluster 2   13 0.5795446           9           5     20

@@ -147,7 +147,7 @@ each run of consecutive retained tokens. Window positions remain within
 individual documents. Sliding windows advance by one token; tumbling
 windows advance by the window length and can include a shorter final
 segment. Identical member sets are combined. Their incidence weights
-summarise how often the retained set occurs across windows. This defines
+summarize how often the retained set occurs across windows. This defines
 local co-occurrence after preprocessing, rather than preserving the
 complete sequence within a hyperedge.
 
@@ -156,7 +156,8 @@ complete sequence within a hyperedge.
 tumbling <- text_hypergraph(docs, construction = "window", window = 3,
                             window_mode = "tumbling", stop_words = stops)
 tumbling
-#> Text hypergraph: 3 documents, 13 words (windowed hyperedges: w = 3, tumbling, 9 windows)
+#> Text hypergraph: 3 documents, 13 words
+#>   (windowed hyperedges: w = 3, tumbling, 9 windows)
 #> Hyperedges: 8 (distinct windows); sizes 1-3, median 3
 #>                      edge       word weight
 #>  assess+students+teachers     assess      1
@@ -231,12 +232,12 @@ share a segment, whereas `teachers` and `feedback` share a document but
 not a segment. The sentence construction therefore imposes a more local
 co-occurrence relation than the bag-of-words construction.
 
-### Nearest neighbours in an embedding space
+### Nearest neighbors in an embedding space
 
-The k-nearest-neighbour construction uses document embeddings as its
+The k-nearest-neighbor construction uses document embeddings as its
 input. It forms one hyperedge per document, containing that document and
-its `k` nearest neighbours by cosine similarity. The resulting relations
-depend on the encoder and neighbourhood size; cosine proximity is an
+its `k` nearest neighbors by cosine similarity. The resulting relations
+depend on the encoder and neighborhood size; cosine proximity is an
 operational measure of similarity, not a direct measurement of meaning.
 Feature-based hyperedge construction is also used in hypergraph neural
 networks (Feng et al. 2019). The corpus below provides precomputed
@@ -393,7 +394,7 @@ importance.
 For document clustering, compare the document-oriented bag with the
 embedding kNN hypergraph. Both have documents as nodes. The example uses
 the random-walk Laplacian of Hayashi et al. (2020) and requests four
-clusters. `seed = 1` makes the k-means initialisation reproducible.
+clusters. `seed = 1` makes the k-means initialization reproducible.
 [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
 then reports each cluster’s document count.
 
@@ -442,7 +443,7 @@ Cluster 3 (social, education, learning, global); Cluster 4 (online,
 learning, distance, students). These terms suggest possible
 interpretations that should be checked against the abstracts. The
 clustering was computed from the supplied embeddings; its apparent
-thematic organisation depends on both those embeddings and the spectral
+thematic organization depends on both those embeddings and the spectral
 partition.
 
 Apply the same keyword calculation to the bag-based partition so that
@@ -516,10 +517,10 @@ token windows measure local co-occurrence after preprocessing; sentence
 segments define an intermediate textual unit. The document orientation
 supports document-level analysis, and the word orientation supports
 word-level measures. Embedding kNN hypergraphs instead measure proximity
-under a specified encoder and neighbourhood size.
+under a specified encoder and neighborhood size.
 
 Report the construction, orientation, preprocessing, incidence weights,
-and any window or neighbourhood parameters. Where the conclusions depend
+and any window or neighborhood parameters. Where the conclusions depend
 on these choices, compare alternative specifications. An embedding-based
 analysis should also consider sensitivity to the encoder.
 

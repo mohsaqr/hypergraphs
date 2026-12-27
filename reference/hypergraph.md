@@ -183,7 +183,7 @@ sequence. When it is omitted, the original row order is used. If a time
 column is supplied, `time_threshold` determines the maximum permitted
 gap between consecutive events before a new sequence is started. Its
 default value is 900 seconds. Setting it to `FALSE` disables this
-splitting behaviour.
+splitting behavior.
 
 By default, identical hyperedges generated from different windows are
 collapsed into one hyperedge, with their frequency recorded as a weight.
@@ -455,7 +455,8 @@ hypergraph(
   min_weight = 1000
 )
 #> Hypergraph: 15 nodes, 10 hyperedges (sizes 2: 1, 3: 9)
-#> Source: windowed sequences, window = 3, step = 1 (43104 windows from 20626 sequences)
+#> Source: windowed sequences, window = 3, step = 1
+#>   (43104 windows from 20626 sequences)
 #>  hyperedge size                        members weight
 #>         h1    3           Attempt, Begin, Task   2848
 #>         h2    3    Attempt, Completed, Correct   9474
@@ -544,7 +545,7 @@ hypergraph(
   weights,
   include_pairwise = FALSE
 )
-#> Hypergraph: 3 nodes, 1 hyperedges (sizes 3: 1)
+#> Hypergraph: 3 nodes, 1 hyperedge (sizes 3: 1)
 #> Source: network cliques (p = 1.00, include_pairwise = FALSE, max_size = 3)
 #>  hyperedge size members
 #>         h1    3 x, y, z

@@ -13,7 +13,7 @@ hg_topics(
   max_iter = 1000L,
   tol = 1e-05,
   depth = 10L,
-  seed = 1L,
+  seed = NULL,
   parallel = FALSE,
   n_cores = 2L
 )
@@ -69,8 +69,13 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 
 - seed:
 
-  Random seed for the first start (default `1`). Start `r` uses
-  `seed + r - 1`. The caller's random-number stream is restored on exit.
+  A whole number that seeds the first start, or `NULL` (the default) to
+  draw that number from the current random number stream, so that a
+  session seeded with [`set.seed()`](https://rdrr.io/r/base/Random.html)
+  gives the same fit each time. Start `r` uses `seed + r - 1`. With a
+  seed supplied, the caller's random number stream is restored on exit.
+  With `NULL` it moves on by one draw. The seed that was used is stored
+  in the result.
 
 - parallel:
 
@@ -118,7 +123,7 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 - group:
 
   Document grouping for `what = "prevalence"`. Specify groups as the
-  name of a column in the document table of the modelled text hypergraph
+  name of a column in the document table of the modeled text hypergraph
   (e.g. `group = "period"`), a named character vector whose names are
   document IDs, or a data frame containing a `node` column and a
   `label`, `cluster`, `community` or `predicted` column. Documents
@@ -193,25 +198,25 @@ The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
 returns a ggplot object. With `type = "words"`, the plot shows the `n`
 most probable words of each topic in a separate panel. With
 `type = "prevalence"`, the plot shows one bar per topic and document
-group, with topics labelled by their top words.
+group, with topics labeled by their top words.
 
 ## Details
 
 The document-word count matrix \\X\\ is approximated by the product \\W
 H\\, where \\W\\ is a non-negative document-by-topic matrix and \\H\\ is
-a non-negative topic-by-word matrix. Multiplicative updates minimise the
-generalised Kullback-Leibler divergence between \\X\\ and \\W H\\. This
+a non-negative topic-by-word matrix. Multiplicative updates minimize the
+generalized Kullback-Leibler divergence between \\X\\ and \\W H\\. This
 formulation corresponds to maximum-likelihood estimation in
 probabilistic latent semantic analysis.
 
 To obtain the document-specific topic shares \\P(z \mid d)\\, each
 column of \\W\\ is multiplied by the corresponding topic's total word
-mass \\\sum_w H\_{zw}\\, and the resulting rows are normalised to sum to
-one. Normalising the rows of \\H\\ gives the topic-specific word
+mass \\\sum_w H\_{zw}\\, and the resulting rows are normalized to sum to
+one. Normalizing the rows of \\H\\ gives the topic-specific word
 probabilities \\P(w \mid z)\\. Unlike this model, latent Dirichlet
 allocation (LDA) places Dirichlet priors on these distributions.
 
-Because the fit depends on its random initialisation, the model is
+Because the fit depends on its random initialization, the model is
 fitted from `nstart` random starts. The fit with the lowest divergence
 is retained. The topics from each remaining fit are matched one-to-one
 to those of the retained fit using the Hungarian method, with the
@@ -248,24 +253,27 @@ corpus <- c(
   a = "soup salt onion soup broth", b = "salt soup broth onion",
   c = "stars sky moon night", d = "sky stars night moon moon",
   e = "soup stars salt sky night broth")
-fit <- hg_topics(text_hypergraph(corpus), k = 2, nstart = 3)
+fit <- hg_topics(text_hypergraph(corpus), k = 2, nstart = 3, seed = 1)
 fit
-#> Topic model (KL factorization): 2 topics, 5 documents, 8 words; best of 3 starts (divergence 1.92745, converged)
+#> Topic model (KL factorization): 2 topics, 5 documents, 8 words; best of 3 starts
+#>   (divergence 1.92745, converged)
 #>    topic prevalence documents agreement                      top_words
 #>  Topic 1        0.5       2.5 0.8809524  soup, salt, broth, onion, sky
 #>  Topic 2        0.5       2.5 0.8020833 moon, night, stars, sky, broth
-hg_get(fit, what = "shares")
-#>    node   topic         share
-#> 1     a Topic 1  1.000000e+00
-#> 2     a Topic 2 3.864335e-202
-#> 3     b Topic 1  1.000000e+00
-#> 4     b Topic 2 1.851001e-200
-#> 5     c Topic 1 4.254015e-196
-#> 6     c Topic 2  1.000000e+00
-#> 7     d Topic 1 7.006930e-199
-#> 8     d Topic 2  1.000000e+00
-#> 9     e Topic 1  5.000000e-01
-#> 10    e Topic 2  5.000000e-01
+shares <- hg_get(fit, what = "shares")
+shares$share <- round(shares$share, 3)
+shares
+#>    node   topic share
+#> 1     a Topic 1   1.0
+#> 2     a Topic 2   0.0
+#> 3     b Topic 1   1.0
+#> 4     b Topic 2   0.0
+#> 5     c Topic 1   0.0
+#> 6     c Topic 2   1.0
+#> 7     d Topic 1   0.0
+#> 8     d Topic 2   1.0
+#> 9     e Topic 1   0.5
+#> 10    e Topic 2   0.5
 hg_get(fit, what = "words", n = 4)
 #>     topic rank  word probability
 #> 1 Topic 1    1  soup   0.3333333

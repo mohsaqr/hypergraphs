@@ -147,7 +147,7 @@ following columns:
 
 - `z`:
 
-  Standardised difference between the observed and expected counts.
+  Standardized difference between the observed and expected counts.
 
 - `p_value`:
 
@@ -159,7 +159,7 @@ following columns:
 
 - `normalized_delta`:
 
-  Normalised relative abundance, as used in the HypergraphX motif
+  Normalized relative abundance, as used in the HypergraphX motif
   profile.
 
 - `n_null`:

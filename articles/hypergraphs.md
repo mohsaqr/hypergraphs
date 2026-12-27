@@ -453,9 +453,33 @@ clique_hg
 #> ... 391 more rows
 ```
 
+The cliques of six event types are the largest. The figure shows them on
+their own, because the regions of all the cliques together cover one
+another.
+
 ``` r
 
-plot(clique_hg)
+largest_cliques <- hg_subset(clique_hg, size = 6)
+largest_cliques
+#> Hypergraph: 12 nodes, 26 hyperedges (sizes 6: 26)
+#> Source: network cliques (p = 1.00, include_pairwise = FALSE, max_size = 6)
+#>  hyperedge size                                                  members
+#>       h113    6     Completed, Correct, Order, Question, Reattempt, Task
+#>       h115    6     Correct, Incorrect, Order, Question, Reattempt, Task
+#>       h125    6      GiveUp, Incorrect, Order, Question, Reattempt, Task
+#>       h176    6      Completed, Correct, Order, Reattempt, Reflect, Task
+#>       h178    6      Correct, Incorrect, Order, Reattempt, Reflect, Task
+#>       h188    6       GiveUp, Incorrect, Order, Reattempt, Reflect, Task
+#>       h239    6 Completed, Correct, Guidance, Order, Question, Reattempt
+#>       h240    6 Correct, Guidance, Incorrect, Order, Question, Reattempt
+#>       h241    6      Correct, Guidance, Order, Question, Reattempt, Task
+#>       h243    6      Completed, Correct, Guidance, Order, Question, Task
+#> ... 16 more rows
+```
+
+``` r
+
+plot(largest_cliques)
 ```
 
 ![](hypergraphs_files/figure-html/project-back-plot-1.png)
@@ -467,8 +491,7 @@ event types, of which 54 are recovered among these cliques. A further
 observed match can be contained in a larger observed set or can combine
 pairwise connections from different trials. Pairwise connectivity
 therefore does not establish that a clique occurred as a complete trial
-event set. The dense overlap of regions also limits the value of this
-plot as a display of individual cliques.
+event set.
 
 ## Node measures
 

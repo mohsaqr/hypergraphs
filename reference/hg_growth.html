@@ -15,7 +15,7 @@ binary hypergraph representations to be compared."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -127,10 +127,12 @@ See <code><a href="hg_snapshot.html">hg_snapshot()</a></code> for details.</p></
 <dt id="arg-components">components<a class="anchor" aria-label="anchor" href="#arg-components"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, also compute the number of
 connected components, the proportion of nodes in the largest
-component, and the diameter (the longest shortest path between
-nodes connected through a chain of hyperedges). Defaults to <code>FALSE</code>.
-These computations require a breadth-first search from each node
-at each measurement time.</p></dd>
+component, and the diameter. Two nodes are in one component when a
+chain of hyperedges connects them, and the diameter is the longest
+shortest path between two nodes of one component, whichever
+component holds it. The components are taken over the nodes that
+<code>n_nodes</code> counts. Defaults to <code>FALSE</code>. These computations require a
+breadth-first search from each node at each measurement time.</p></dd>
 
 
 <dt id="arg-columns">columns<a class="anchor" aria-label="anchor" href="#arg-columns"></a></dt>
@@ -164,8 +166,8 @@ are counted separately, as in <code><a href="https://rdrr.io/r/base/summary.html
 <code>n_edges_distinct_cumulative</code>.</p>
 <p>With <code>components = TRUE</code>, the result additionally contains
 <code>n_components</code> (the number of connected components),
-<code>largest_component</code> (the proportion of active nodes in the largest
-component), and <code>diameter</code>.</p>
+<code>largest_component</code> (the proportion of the <code>n_nodes</code> counted nodes
+that are in the largest component), and <code>diameter</code>.</p>
 <p>The <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method displays the measurements over time, using
 calendar dates when the hypergraph has a calendar time scale.</p>
 <p>The <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method returns a ggplot object.</p>

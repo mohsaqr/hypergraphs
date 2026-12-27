@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,8 +93,8 @@ number of groups.</p>
 <p>This tutorial builds the hypergraph of the steps of an AI-tutoring
 event log and analyses it in the order of a network analysis:
 description, plotting, the structure that exceeds chance, the importance
-of each state, the comparison of two groups of children, communities and
-the pairwise network.</p>
+of each state, the backbone, the comparison of two groups of children,
+communities and the pairwise network.</p>
 <div class="section level2">
 <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
@@ -497,22 +497,94 @@ state and the number of states in each step, and exchanges states
 between steps by checkerboard swaps (Gotelli 2000). The mean Jaccard
 similarity of pairs of steps measures how much their sets of states
 overlap, and the number of repeated hyperedges counts the steps whose
-set already occurred in an earlier step. The test is run with 99 draws
-of the null.</p>
+set already occurred in an earlier step. The test is run with 19 draws
+of the null, which keeps the example short; an analysis would use
+several hundred.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">step_null</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_null_test.html">hg_null_test</a></span><span class="op">(</span><span class="va">steps</span>, statistic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"avg_jaccard"</span>,</span>
 <span>                                               <span class="st">"repeated_edges"</span><span class="op">)</span>,</span>
-<span>                          n <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<span>                          n <span class="op">=</span> <span class="fl">19</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">step_null</span></span>
-<span><span class="co">#&gt;        statistic     observed    null_mean      null_lo      null_hi        z</span></span>
-<span><span class="co">#&gt; 1    avg_jaccard    0.7517189    0.7070242    0.7065659    0.7075781 179.6288</span></span>
-<span><span class="co">#&gt; 2 repeated_edges 7313.0000000 7156.3838384 7146.4500000 7166.5500000  30.0421</span></span>
+<span><span class="co">#&gt;        statistic     observed    null_mean      null_lo      null_hi         z</span></span>
+<span><span class="co">#&gt; 1    avg_jaccard    0.7517189    0.7069171    0.7065669    0.7072879 243.31528</span></span>
+<span><span class="co">#&gt; 2 repeated_edges 7313.0000000 7156.3684211 7145.1500000 7167.2000000  24.82741</span></span>
 <span><span class="co">#&gt;   p_value  n method</span></span>
-<span><span class="co">#&gt; 1    0.01 99   swap</span></span>
-<span><span class="co">#&gt; 2    0.01 99   swap</span></span></code></pre></div>
+<span><span class="co">#&gt; 1    0.05 19   swap</span></span>
+<span><span class="co">#&gt; 2    0.05 19   swap</span></span></code></pre></div>
 <p>Both statistics lie above every draw of the null. The steps repeat a
 few compositions far more often than random steps with the same states
 and sizes would.</p>
+</div>
+<div class="section level2">
+<h2 id="the-backbone-of-the-steps">The backbone of the steps<a class="anchor" aria-label="anchor" href="#the-backbone-of-the-steps"></a>
+</h2>
+<p>Many steps hold the states of another step and a few more. The
+backbone of a hypergraph is a set of its hyperedges from which the
+remaining hyperedges are described with few bits (Kirkley et al. 2026).
+A hyperedge of the backbone is described on its own, by its size and its
+nodes. Each remaining hyperedge is described from one hyperedge of the
+backbone that shares nodes with it, by the nodes that the two share and
+the nodes that they do not share. This description is short when the
+overlap is large, and it is shortest when one hyperedge is nested in the
+other. The backbone that is kept gives the shortest total description
+found by a greedy search, and the method sets no threshold.</p>
+<p>The description length is computed on the distinct sets of states.
+The summary gives the number of distinct sets, the number of sets in the
+backbone, the length of the description with the backbone and the length
+when every set is described on its own, both in bits. The compression is
+the first length divided by the second.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">step_backbone</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_backbone.html">hg_backbone</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span>
+<span><span class="va">backbone_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">step_backbone</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
+<span><span class="va">backbone_summary</span></span>
+<span><span class="co">#&gt;   n_hyperedges n_backbone   length baseline compression</span></span>
+<span><span class="co">#&gt; 1           37          8 317.3176 401.8822   0.7895787</span></span></code></pre></div>
+<p>The table of roles has one row for each distinct set, named after the
+first step with that set. A set of the backbone is a parent. Every other
+set is a child, and the table gives the set it is described from, the
+number of states that the two share and the bits that this saves.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">backbone_roles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">step_backbone</span>, what <span class="op">=</span> <span class="st">"roles"</span>, top <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">backbone_roles</span></span>
+<span><span class="co">#&gt;   hyperedge size weight   role    parent overlap      bits    saved</span></span>
+<span><span class="co">#&gt; 1   1-01-01    3      1  child 117-10-05       3  6.392317 3.781360</span></span>
+<span><span class="co">#&gt; 2   1-01-02    6      1  child  85-04-03       6  8.199672 3.459432</span></span>
+<span><span class="co">#&gt; 3   1-02-02    8      1  child 101-04-05       7  7.614710 2.558967</span></span>
+<span><span class="co">#&gt; 4   1-02-04    6      1 parent      &lt;NA&gt;      NA 11.659104 0.000000</span></span>
+<span><span class="co">#&gt; 5   1-07-03    7      1  child 128-08-04       6  7.714246 3.459432</span></span></code></pre></div>
+<p>The first row is the step solved at once (<code>Attempt</code>,
+<code>Praise</code>, <code>Right</code>). It is described from a set
+that holds its three states and <code>Wrong</code>. The figure plots the
+sets of the backbone, each in its own panel.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">step_backbone</span>, dismantled <span class="op">=</span> <span class="cn">TRUE</span>, ncol <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<p><img src="hypergraph-membership_files/figure-html/backbone-plot-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The backbone holds large sets, because a small set takes few bits
+when it is described from a larger set that contains it. The number of
+steps with each set plays no part in this description. With
+<code>edge_weights = "count"</code> each distinct set is weighted by the
+number of steps that hold it, and the weight of a set is described
+together with its states. A large weight takes more bits in a child than
+in a parent, so a set that occurs often stays in the backbone. The
+argument <code>gamma</code> sets the size of this difference, and
+smaller values keep more of the frequent sets.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">weighted_backbone</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_backbone.html">hg_backbone</a></span><span class="op">(</span><span class="va">steps</span>, edge_weights <span class="op">=</span> <span class="st">"count"</span><span class="op">)</span></span>
+<span><span class="va">weighted_roles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">weighted_backbone</span>, what <span class="op">=</span> <span class="st">"roles"</span>,</span>
+<span>                         sort_by <span class="op">=</span> <span class="st">"weight"</span>, top <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">weighted_roles</span></span>
+<span><span class="co">#&gt;   hyperedge size weight   role  parent overlap     bits    saved</span></span>
+<span><span class="co">#&gt; 1   1-01-01    3   5230 parent    &lt;NA&gt;      NA 46.79279 0.000000</span></span>
+<span><span class="co">#&gt; 2   1-02-04    6    549 parent    &lt;NA&gt;      NA 22.70073 0.000000</span></span>
+<span><span class="co">#&gt; 3  10-05-02    5    483 parent    &lt;NA&gt;      NA 22.34010 0.000000</span></span>
+<span><span class="co">#&gt; 4   1-01-02    6    294 parent    &lt;NA&gt;      NA 21.30738 0.000000</span></span>
+<span><span class="co">#&gt; 5 102-02-02    5    153 parent    &lt;NA&gt;      NA 20.53694 0.000000</span></span>
+<span><span class="co">#&gt; 6   1-02-02    8    114 parent    &lt;NA&gt;      NA 18.83842 0.000000</span></span>
+<span><span class="co">#&gt; 7  10-01-01    6    108 parent    &lt;NA&gt;      NA 20.29106 0.000000</span></span>
+<span><span class="co">#&gt; 8   1-07-03    7     99  child 1-02-02       7 16.73639 3.020062</span></span></code></pre></div>
+<p>The seven most frequent sets are parents in the weighted backbone.
+The eighth is described from a set that holds its seven states and one
+more.</p>
 </div>
 <div class="section level2">
 <h2 id="comparing-groups-of-children">Comparing groups of children<a class="anchor" aria-label="anchor" href="#comparing-groups-of-children"></a>
@@ -527,35 +599,35 @@ across children, since the steps of one child are not independent. The
 intervals are percentile intervals of a bootstrap that resamples
 children, and the p-values are adjusted with the method of Benjamini and
 Hochberg (1995).</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_vocabulary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_compare.html">hg_compare</a></span><span class="op">(</span><span class="va">steps</span>, group <span class="op">=</span> <span class="st">"vocabulary"</span>, cluster <span class="op">=</span> <span class="st">"child"</span>,</span>
-<span>                            n_perm <span class="op">=</span> <span class="fl">199</span>, n_boot <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<span>                            n_perm <span class="op">=</span> <span class="fl">99</span>, n_boot <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">vocabulary_differences</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">by_vocabulary</span>, significant <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                                 sort_by <span class="op">=</span> <span class="st">"abs_diff"</span>, top <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">vocabulary_differences</span></span>
 <span><span class="co">#&gt;        node measure      high       low        diff       lower        upper</span></span>
-<span><span class="co">#&gt; 1     Wrong  degree 0.2287840 0.3725812 -0.14379717 -0.17764919 -0.108278615</span></span>
-<span><span class="co">#&gt; 2      Hint  degree 0.1592653 0.2882912 -0.12902596 -0.15748294 -0.095376510</span></span>
-<span><span class="co">#&gt; 3     Wrong  clique 0.1882348 0.2861347 -0.09789986 -0.11921727 -0.075781209</span></span>
-<span><span class="co">#&gt; 4      Hint  clique 0.1352404 0.2308585 -0.09561809 -0.11640847 -0.070292885</span></span>
-<span><span class="co">#&gt; 5  Question  degree 0.1406650 0.2171204 -0.07645541 -0.10262565 -0.047325457</span></span>
-<span><span class="co">#&gt; 6  Question  clique 0.1179271 0.1764316 -0.05850453 -0.07771249 -0.035197437</span></span>
-<span><span class="co">#&gt; 7    Praise  clique 0.5530704 0.5171732  0.03589711  0.02703126  0.044599780</span></span>
-<span><span class="co">#&gt; 8     Right  clique 0.5532254 0.5175141  0.03571129  0.02700130  0.044641124</span></span>
-<span><span class="co">#&gt; 9     Order  degree 0.0916066 0.1239751 -0.03236847 -0.05534847 -0.004445757</span></span>
-<span><span class="co">#&gt; 10  Attempt  clique 0.5592224 0.5327015  0.02652086  0.02006373  0.033129656</span></span>
-<span><span class="co">#&gt;    p_value       p_adj significant higher</span></span>
-<span><span class="co">#&gt; 1    0.005 0.007173913        TRUE    low</span></span>
-<span><span class="co">#&gt; 2    0.005 0.007173913        TRUE    low</span></span>
-<span><span class="co">#&gt; 3    0.005 0.007173913        TRUE    low</span></span>
-<span><span class="co">#&gt; 4    0.005 0.007173913        TRUE    low</span></span>
-<span><span class="co">#&gt; 5    0.005 0.007173913        TRUE    low</span></span>
-<span><span class="co">#&gt; 6    0.005 0.007173913        TRUE    low</span></span>
-<span><span class="co">#&gt; 7    0.005 0.007173913        TRUE   high</span></span>
-<span><span class="co">#&gt; 8    0.005 0.007173913        TRUE   high</span></span>
-<span><span class="co">#&gt; 9    0.015 0.020625000        TRUE    low</span></span>
-<span><span class="co">#&gt; 10   0.005 0.007173913        TRUE   high</span></span></code></pre></div>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; 1     Wrong  degree 0.2287840 0.3725812 -0.14379717 -0.17776135 -0.108193109</span></span>
+<span><span class="co">#&gt; 2      Hint  degree 0.1592653 0.2882912 -0.12902596 -0.16813009 -0.091077018</span></span>
+<span><span class="co">#&gt; 3     Wrong  clique 0.1882348 0.2861347 -0.09789986 -0.11823115 -0.074159942</span></span>
+<span><span class="co">#&gt; 4      Hint  clique 0.1352404 0.2308585 -0.09561809 -0.11966470 -0.069681469</span></span>
+<span><span class="co">#&gt; 5  Question  degree 0.1406650 0.2171204 -0.07645541 -0.10379760 -0.043115779</span></span>
+<span><span class="co">#&gt; 6  Question  clique 0.1179271 0.1764316 -0.05850453 -0.07874502 -0.033417877</span></span>
+<span><span class="co">#&gt; 7    Praise  clique 0.5530704 0.5171732  0.03589711  0.02607443  0.045466897</span></span>
+<span><span class="co">#&gt; 8     Right  clique 0.5532254 0.5175141  0.03571129  0.02589945  0.045363448</span></span>
+<span><span class="co">#&gt; 9     Order  degree 0.0916066 0.1239751 -0.03236847 -0.05307170 -0.007548212</span></span>
+<span><span class="co">#&gt; 10  Attempt  clique 0.5592224 0.5327015  0.02652086  0.01935357  0.032053589</span></span>
+<span><span class="co">#&gt;    p_value      p_adj significant higher</span></span>
+<span><span class="co">#&gt; 1     0.01 0.01434783        TRUE    low</span></span>
+<span><span class="co">#&gt; 2     0.01 0.01434783        TRUE    low</span></span>
+<span><span class="co">#&gt; 3     0.01 0.01434783        TRUE    low</span></span>
+<span><span class="co">#&gt; 4     0.01 0.01434783        TRUE    low</span></span>
+<span><span class="co">#&gt; 5     0.01 0.01434783        TRUE    low</span></span>
+<span><span class="co">#&gt; 6     0.01 0.01434783        TRUE    low</span></span>
+<span><span class="co">#&gt; 7     0.01 0.01434783        TRUE   high</span></span>
+<span><span class="co">#&gt; 8     0.01 0.01434783        TRUE   high</span></span>
+<span><span class="co">#&gt; 9     0.02 0.02750000        TRUE    low</span></span>
+<span><span class="co">#&gt; 10    0.01 0.01434783        TRUE   high</span></span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">by_vocabulary</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/compare-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>In the simulated low group <code>Hint</code>, <code>Wrong</code> and
@@ -567,7 +639,7 @@ against 29% for the low group.</p>
 themselves. With <code>group</code>, the sets are counted within each
 value of <code>vocabulary</code>, and a bar above a column of the
 incidence view is the share of the group’s steps with that set.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">group_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"membership"</span>, node <span class="op">=</span> <span class="st">"event"</span>,</span>
 <span>                         hyperedge <span class="op">=</span> <span class="st">"step"</span>, group <span class="op">=</span> <span class="st">"vocabulary"</span>, top <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">group_sets</span></span>
@@ -595,7 +667,7 @@ incidence view is the share of the group’s steps with that set.</p>
 <span><span class="co">#&gt;  Attempt, Order, Praise, Question, Right, Wrong</span></span>
 <span><span class="co">#&gt;            Attempt, Order, Praise, Right, Wrong</span></span>
 <span><span class="co">#&gt;                          Attempt, Praise, Right</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">group_sets</span>, type <span class="op">=</span> <span class="st">"incidence"</span>, color_by <span class="op">=</span> <span class="st">"group"</span>,</span>
 <span>     legend_title <span class="op">=</span> <span class="st">"Vocabulary"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/group-incidence-1.png" class="r-plt" alt="" width="100%"></p>
@@ -608,10 +680,10 @@ row, each row above holds states of fewer sets, and a state points to
 the side of the sets that hold it, so that each set opens upwards from
 the base (Sugiyama et al. 1981). The outline of the most frequent set is
 solid, and the rarer sets are dashed, then dotted.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">group_sets</span>, group <span class="op">=</span> <span class="st">"high"</span>, layout <span class="op">=</span> <span class="st">"fan"</span>, linetype_by <span class="op">=</span> <span class="st">"count"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/group-high-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">group_sets</span>, group <span class="op">=</span> <span class="st">"low"</span>, layout <span class="op">=</span> <span class="st">"fan"</span>, linetype_by <span class="op">=</span> <span class="st">"count"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/group-low-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
@@ -625,7 +697,7 @@ al. 2020). It gives more weight to a hyperedge whose nodes fall in one
 community and less to a hyperedge split between communities, and repeats
 until the weights settle. The result is the medoid partition of ten
 runs. This section uses the optional <code>igraph</code> package.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_communities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">steps</span>, type <span class="op">=</span> <span class="st">"irmm"</span>, n_runs <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">state_communities</span></span>
 <span><span class="co">#&gt; Hypergraph IRMM communities: 11 nodes, 2 communities</span></span>
@@ -651,11 +723,11 @@ states shares a step.</p>
 <p>The figure plots the eight most frequent sets of states as regions
 and marks each state by its community. The sets come from the table of
 frequent steps, with each set split back into its states.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">frequent_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">frequent_steps</span>, type <span class="op">=</span> <span class="st">"membership"</span>,</span>
 <span>                            node <span class="op">=</span> <span class="st">"set"</span>, hyperedge <span class="op">=</span> <span class="st">"hyperedge"</span>,</span>
 <span>                            separator <span class="op">=</span> <span class="st">" + "</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">frequent_sets</span>, node_groups <span class="op">=</span> <span class="va">state_communities</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/communities-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The smallest region holds the first community alone. Every other
@@ -668,7 +740,7 @@ region adds states of the second community to it.</p>
 weighted by the number of such steps. A step with six states adds
 fifteen edges, and the network keeps no record of which pairs came from
 the same step.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_network</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pairwise_network.html">pairwise_network</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span>
 <span><span class="va">state_network</span></span>
 <span><span class="co">#&gt; Pairwise network of a hypergraph: 11 nodes, 53 edges (undirected)</span></span>
@@ -689,12 +761,12 @@ the same step.</p>
 <p>The plot places the states on an oval, ordered so that states that
 share many steps sit next to each other, and the width of an edge grows
 with the number of steps the pair shares.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_network</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/pairwise-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The heatmap plots the same weights as a matrix, one cell for each
 pair of states.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">cograph</span><span class="fu">::</span><span class="fu"><a href="https://sonsoles.me/cograph/reference/plot_heatmap.html" class="external-link">plot_heatmap</a></span><span class="op">(</span><span class="va">state_network</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/pairwise-heatmap-1.png" class="r-plt" alt="" width="100%"></p>
 <p>In the network <code>Hint</code> is connected to both
@@ -717,7 +789,7 @@ share steps, whether or not a step held the whole group. The f-vector
 counts the simplices of each dimension, a simplex of dimension k holding
 k + 1 states, and the Betti numbers count the connected components
 (dimension 0) and the holes of each higher dimension.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_complex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simplicial.html">simplicial</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span>
 <span><span class="va">state_complex</span></span>
 <span><span class="co">#&gt; Simplicial closure of a hypergraph (min_count = 1)</span></span>
@@ -744,7 +816,7 @@ or more that hold it, and that degree split by dimension. The simplicial
 degree is a higher-order centrality: a state counts once for every group
 of states it belongs to, where the degree of the pairwise network counts
 its partners only (Serrano and Gómez 2020).</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"gridExtra"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_complex</span>, type <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
 <span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
@@ -757,7 +829,7 @@ is held by between one and five steps. Most of the simplices are faces
 of these four rare steps, so the simplicial degree of the complex mostly
 reflects which states those steps hold. Keeping only the sets of states
 held by at least 20 steps removes them.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">frequent_complex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simplicial.html">simplicial</a></span><span class="op">(</span><span class="va">steps</span>, min_count <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">frequent_complex</span></span>
 <span><span class="co">#&gt; Simplicial closure of a hypergraph (min_count = 20)</span></span>
@@ -775,7 +847,7 @@ held by at least 20 steps removes them.</p>
 <span><span class="co">#&gt;        9         0    1      Quit</span></span>
 <span><span class="co">#&gt;       10         0    1  Reassure</span></span>
 <span><span class="co">#&gt; ... 517 more rows</span></span></code></pre></div>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_degree</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_degree.html">hg_degree</a></span><span class="op">(</span><span class="va">frequent_complex</span><span class="op">)</span></span>
 <span><span class="va">state_degree</span></span>
 <span><span class="co">#&gt;         node d0 d1 d2 d3 d4 d5 d6 d7 total</span></span>
@@ -810,7 +882,7 @@ and Carlsson 2005). Read this way, the counts of the sets form a
 filtration of the complex (Petri et al. 2013). The barcode shows the
 range of counts over which each feature survives. Counts decrease from
 left to right on a logarithmic scale.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_homology</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_homology.html">hg_homology</a></span><span class="op">(</span><span class="va">state_complex</span><span class="op">)</span></span>
 <span><span class="va">state_homology</span></span>
 <span><span class="co">#&gt; Persistent homology: 9 features in dimension 0</span></span>
@@ -824,7 +896,7 @@ left to right on a logarithmic scale.</p>
 <span><span class="co">#&gt;          0  5230   549        4681</span></span>
 <span><span class="co">#&gt;          0  5230   549        4681</span></span>
 <span><span class="co">#&gt;          0  5230   549        4681</span></span></code></pre></div>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_homology</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/homology-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Every feature is a component. At 5,230 steps the complex holds
@@ -860,6 +932,8 @@ Topological persistence and simplification. <em>Discrete &amp;
 Computational Geometry</em>, 28(4), 511–533.</p>
 <p>Gotelli, N. J. (2000). Null model analysis of species co-occurrence
 patterns. <em>Ecology</em>, 81(9), 2606–2621.</p>
+<p>Kirkley, A., Felippe, H., Malizia, F., &amp; Battiston, F. (2026).
+Hypergraph backboning. <em>arXiv</em>, 2606.00893.</p>
 <p>Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy,
 S., &amp; Ravindran, B. (2020). Hypergraph clustering by iteratively
 reweighted modularity maximization. <em>Applied Network Science</em>, 5,

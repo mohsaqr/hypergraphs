@@ -37,6 +37,11 @@ hg_classify(
 
   - A named character vector whose names are node identifiers (document
     identifiers when `nodes = "doc"`) and whose values are class labels.
+    A name that is no node of the hypergraph raises
+    `hypergraphs_bad_input`.
+
+  - An unnamed vector with one label per node, in the order of the
+    nodes, with `NA` for a node whose label is unknown.
 
   - A tidy `data.frame` with a `node` column and a `label`, `cluster` or
     `predicted` column containing class labels.
@@ -97,7 +102,10 @@ hg_classify(
   default), all supplied labels are used and the predictions are
   returned. A numeric value in `(0, 1)` withholds that proportion of
   labels within each class and predicts them using the remaining labels.
-  The result is an
+  The number withheld in a class is `round(holdout * n)` of its `n`
+  labels, at least one and at most `n - 1`, so in a small class the
+  share withheld differs from `holdout`; the printed output gives the
+  share that was withheld. The result is an
   [hg_classification](https://pak.dynasite.org/hypergraphs/reference/hg_get.hg_classification.md)
   object whose printed output includes held-out accuracy and balanced
   accuracy.
@@ -120,9 +128,11 @@ A base `data.frame` with one row per node and columns `node`, `label`
 
 If `holdout` is supplied, an `hg_classification` object containing the
 same table, with the true labels in `label` and additional columns
-`split` (`"train"` or `"test"`) and `correct`, indicating whether the
-predictions for held-out documents are correct. Evaluation results can
-be retrieved with
+`split` and `correct`. `split` is `"train"` for a label used in the fit,
+`"test"` for a withheld label and `"unlabeled"` for a node without a
+label. `correct` indicates whether the prediction for a withheld label
+is right, and is `NA` in the other rows. Evaluation results can be
+retrieved with
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
 using `what = "accuracy"`, `"classes"` or `"confusion"`.
 

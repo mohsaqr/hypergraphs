@@ -79,10 +79,20 @@ hg_subset(
 
 A `net_hg` object whose incidence matrix is the selected submatrix of
 the original incidence matrix. The result remains sparse if the original
-incidence matrix is sparse. Hyperedge metadata (`edge_data`), duplicate
-hyperedge multiplicities (`edge_multiplicity`), and window counts from
+incidence matrix is sparse. Hyperedge metadata (`edge_data`), the
+multiplicities recorded by
+[`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md),
+and window counts from
 [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
 are subset accordingly.
+
+For a text hypergraph, the weight, document, sentence and vocabulary
+tables are subset as well. With the bag and sentence constructions their
+token counts (`n_tokens`, `n_types`, `count`, `doc_freq`) are taken
+again over the retained memberships, so they describe the subset. The
+window and nearest-neighbor constructions do not record the tokens of a
+document, and their tables keep the counts of the corpus as it was
+tokenized.
 
 When labels for removed nodes are subsequently supplied to
 [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md),

@@ -15,9 +15,8 @@ represent a corpus as a hypergraph.
 | Hypergraphs | an arbitrary set of nodes | group memberships, sliding windows over sequences, network cliques, interval or contact records, or embedding neighbors |
 | Text hypergraphs | a document and the words it contains, or a word and its documents | a corpus: bag of words, token windows, sentences or sentence embeddings |
 
-The package requires R 4.4 or newer and uses Nestimate, ggplot2, Matrix,
-cograph and RSpectra. You can supply an embedding matrix or use the
-optional `sbert` package to compute sentence embeddings.
+The package requires R 4.4 or newer. You can supply an embedding matrix
+or use the optional `sbert` package to compute sentence embeddings.
 
 ## Functions
 
@@ -60,6 +59,7 @@ optional `sbert` package to compute sentence embeddings.
 | [`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md) | Exchange of the roles of nodes and hyperedges | Berge (1989) |
 | [`random_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/random_hypergraph.md) | Uniform, regular, G(n, p) and stochastic block random hypergraphs | Marchette (2021) |
 | [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md) | Sub-hypergraph by hyperedges, nodes, hyperedge attributes, size or component | Coupette, Hartung & Katz (2024) |
+| [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md) | Backbone by minimum description length: the hyperedges from which the others are described with the fewest bits, with or without hyperedge weights | Kirkley et al. (2026) |
 | [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md), [`hg_edges()`](https://pak.dynasite.org/hypergraphs/reference/hg_edges.md) | Node, hyperedge and overlap measures, and hyperedge distributions | Lee et al. (2025); Do et al. (2020); Coupette, Hartung & Katz (2024) |
 | [`hg_representations()`](https://pak.dynasite.org/hypergraphs/reference/hg_representations.md) | Graph and hypergraph representations of the same data, compared by size | Coupette, Hartung & Katz (2024) |
 | [`hg_transitivity()`](https://pak.dynasite.org/hypergraphs/reference/hg_transitivity.md), [`hg_assortativity()`](https://pak.dynasite.org/hypergraphs/reference/hg_assortativity.md), [`hg_degree_correlation()`](https://pak.dynasite.org/hypergraphs/reference/hg_degree_correlation.md) | Clustering coefficients, degree assortativity and degree correlation | Klimm, Deane & Reinert (2021); Chodrow (2020); Lotito et al. (2023) |

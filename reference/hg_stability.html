@@ -11,7 +11,7 @@ the nodes or by repeating the clustering with different random seeds."></head><b
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -168,7 +168,7 @@ including their cluster labels.</p></li>
 </ul><p>An error of class <code>hypergraphs_bad_input</code> is raised if <code>fraction</code>
 is outside the open interval (0, 1), a subsample is too small to
 contain <code>k</code> clusters, <code>n_boot</code> is non-positive, <code>seeds</code> does not
-contain two distinct finite numbers, or <code>what = "clusters"</code> is
+contain two distinct whole numbers, or <code>what = "clusters"</code> is
 used with <code>resample = "seeds"</code>.</p>
     </div>
     <div class="section level2">
@@ -192,7 +192,8 @@ A stability of 0.5 or less indicates a dissolved cluster, whereas
 a stability of 0.75 or greater indicates a stable cluster.</p>
 <p>Subsamples are drawn once after calling <code>set.seed(seed)</code> and are
 reused for all values of <code>k</code>. The draws are identical to those from
-<code>fpc::clusterboot(bootmethod = "subset", subtuning = floor(fraction * n), seed = seed)</code>. The caller's random number stream is restored on exit.</p>
+<code>fpc::clusterboot(bootmethod = "subset", subtuning = floor(fraction * n), seed = seed)</code>. See <code>seed</code> for the effect on the caller's random number
+stream. With <code>resample = "seeds"</code>, <code>seed</code> is not used.</p>
 <p>Subsampling may produce a disconnected hypergraph, for example, by
 leaving out a word that tied two groups of documents.
 Because <code><a href="hg_cluster.html">hg_cluster()</a></code> cannot partition disconnected hypergraphs,

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,56 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.0" id="hypergraphs-090">hypergraphs 0.9.0<a class="anchor" aria-label="anchor" href="#hypergraphs-090"></a></h2>
+<ul><li>
+<code><a href="../reference/hg_backbone.html">hg_backbone()</a></code> finds the backbone of a hypergraph by minimum description length (Kirkley, Felippe, Malizia and Battiston 2026, <a href="doi:10.48550/arXiv.2606.00893" class="uri">doi:10.48550/arXiv.2606.00893</a>). The backbone is the set of hyperedges from which the remaining hyperedges are described with the fewest bits, each from one hyperedge of the backbone that it overlaps. The result is a hypergraph of class <code>net_hg_backbone</code>, and it is analyzed and plotted as any other hypergraph. <code>hg_get(x, what = "summary")</code> gives the two description lengths and their ratio, and <code>hg_get(x, what = "roles")</code> gives the role of every distinct hyperedge, the hyperedge a child is described from and the bits saved. With <code>edge_weights</code> a hyperedge that occurs often is kept in the backbone, under a geometric or a Poisson prior on the weights. The search is the greedy search over pairs of overlapping hyperedges of the method’s authors, and equal savings are taken in the order of the node names.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.2" id="hypergraphs-082">hypergraphs 0.8.2<a class="anchor" aria-label="anchor" href="#hypergraphs-082"></a></h2>
+<p>Results that change.</p>
+<ul><li>
+<code><a href="../reference/hg_compare.html">hg_compare()</a></code> on a hypergraph sets a difference to 0 and labels it <code>"equal"</code> when it lies within the numerical precision of the measure. For the degree and the clique centrality the precision is the rounding error of a value of that size, and for PageRank it is the error left by the iteration. A fixed tolerance of <code>1.5e-8</code> was applied to every measure, so that two degree shares of <code>1/10000</code> and <code>1/10001</code> were reported as equal. PageRank is iterated to <code>1e-12</code> within the comparison, and its values agree with those of <code><a href="../reference/hg_centrality.html">hg_centrality()</a></code> to about seven decimals.</li>
+<li>
+<code><a href="../reference/hg_classify.html">hg_classify()</a></code> with <code>holdout</code> checks the labels before the split. A label whose name is no node of the hypergraph raises <code>hypergraphs_bad_input</code> on every seed. The check covered the training part only, so the same call stopped on some seeds and ran on others.</li>
+<li>A snapshot with <code>multiedges = FALSE</code> keeps the membership weights. A hyperedge without a copy keeps its weights, and a hyperedge that replaces several copies has the mean of their weights. Every weight was set to 1. The number of hyperedges that a hyperedge replaces is the new column <code>multiplicity</code> of <code>hg_get(snapshot, what = "edges")</code>.</li>
+<li>The times of a temporal hypergraph are compared exactly when they are whole numbers, and within four units of the floating-point resolution otherwise. The tolerance was <code>1e-12</code> times the time, which is one time unit at <code>1e12</code>, so that a snapshot at a timestamp in milliseconds also held the hyperedges of the neighboring millisecond.</li>
+<li>The grid of <code>hg_growth(step = )</code> covers a period that is short beside the size of its times, such as three microseconds counted from 1970. The grid held the first time only.</li>
+<li>
+<code>hg_growth(components = TRUE)</code> takes the components over the nodes that <code>n_nodes</code> counts, and <code>diameter</code> is the longest shortest path in any component. A node in no active hyperedge was counted as a component of its own, and the diameter was that of the largest component.</li>
+<li>
+<code><a href="../reference/hg_subset.html">hg_subset()</a></code> of a text hypergraph recounts the document, sentence and vocabulary tables of the bag and sentence constructions from the weights that remain. The tables kept the counts of the full corpus.</li>
+<li>
+<code>pairwise_network(type = "citation", duplicate_edges = "collapse")</code> gives two nodes that cite each other the weight 1 in the undirected network. The weight was 2.</li>
+<li>Spectral clustering of a sparse hypergraph into <code>n - 1</code> clusters gives the warning <code>hypergraphs_tied_spectrum</code> when eigenvalue <code>k</code> equals eigenvalue <code>k + 1</code>, as the dense computation does. The sparse solver returns <code>n - 1</code> eigenvalues, and the last one is taken from the trace.</li>
+<li>
+<code>hg_cluster(what = "eigenvalues")</code> returns after the eigenvalues are computed. It draws no random number and gives no warning about the partition.</li>
+</ul><p>Arguments.</p>
+<ul><li>A <code>seed</code> whose consecutive seeds would pass the largest integer raises <code>hypergraphs_bad_input</code> in <code><a href="../reference/hg_topics.html">hg_topics()</a></code>, <code><a href="../reference/hg_topic_search.html">hg_topic_search()</a></code>, <code>hg_cluster(algorithm = "symnmf")</code> and <code><a href="../reference/hg_motifs.html">hg_motifs()</a></code> on a temporal hypergraph. The call stopped with an error of base R.</li>
+<li>
+<code>hg_stability(resample = "seeds")</code> takes two distinct whole numbers and compares them exactly. The seeds <code>1e9</code> and <code>1e9 + 1</code> were refused as equal.</li>
+<li>
+<code><a href="../reference/hypergraph_window.html">hypergraph_window()</a></code> raises <code>hypergraphs_dense_too_large</code> when the dense incidence matrix would hold more cells than the largest integer.</li>
+<li>The argument checks that stopped with a plain error raise <code>hypergraphs_bad_input</code>. Their messages are unchanged.</li>
+<li>
+<code>print(x, n = )</code> refuses an <code>n</code> that is no whole number.</li>
+</ul><p>Printed output.</p>
+<ul><li>The width of a printed line is counted in display columns, so that a header with wide characters stays within the console. A word longer than the console is broken.</li>
+<li>The header of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> is whole when a label in it holds a line break or the header is wider than 10,000 columns. A line break in a label is shown as a space. The header ended at the break.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> of the result of <code><a href="../reference/hg_classify.html">hg_classify()</a></code> with <code>holdout</code> gives the share of the labeled nodes that was held out. It gave the share that was asked for.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> of a text hypergraph without hyperedges prints <code>Hyperedges: 0</code>. The call stopped with an error.</li>
+</ul><p>Documentation.</p>
+<ul><li>
+<code><a href="../reference/hypergraphs-package.html">?hypergraphs</a></code> has a section on random numbers. A call with <code>seed</code> restores the random number stream of the session, with one limit: the spare value that the Box-Muller normal generator keeps is discarded.</li>
+<li>The vignette on constructions states that a membership holds at the time of its event, and reports the periods of the growth table as 24-hour periods counted from the first event.</li>
+<li>The help of <code><a href="../reference/hg_classify.html">hg_classify()</a></code> describes the size of the held-out part and the values of <code>split</code>, and the help of <code><a href="../reference/pairwise_network.html">pairwise_network()</a></code> gives the contribution of a weighted hyperedge to a pair.</li>
+</ul><p>Check time.</p>
+<ul><li>The vignettes run their null model with 19 draws, their permutation tests with 99 permutations and their bootstraps with 99 or 100 resamples. The clique figure of the overview shows the 26 cliques of six nodes. The five vignettes take 47 s of processor time in place of 65 s.</li>
+<li>The example of <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> on a hypergraph has seven figures in place of eleven.</li>
+<li>The 63 tests that take more than 0.1 s are skipped on CRAN, which leaves 19 s of processor time in place of 36 s.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.1" id="hypergraphs-081">hypergraphs 0.8.1<a class="anchor" aria-label="anchor" href="#hypergraphs-081"></a></h2>
 <p>Speed. The results are identical unless stated.</p>
 <ul><li>The windows of <code><a href="../reference/hypergraph_window.html">hypergraph_window()</a></code> are cut without a data frame for each sequence. On the 20,626 trials of <code>tutoring_events</code> the call takes under 1 s in place of 5 to 6 s.</li>
@@ -66,7 +116,7 @@
 <li>
 <code><a href="../reference/hg_compare.html">hg_compare()</a></code> on a hypergraph reports a difference that it labels <code>"equal"</code> as 0, in the <code>diff</code> column and in the bootstrap draws behind <code>lower</code> and <code>upper</code>. It was the rounding error of the subtraction, <code>-1.1e-16</code>.</li>
 <li>The summary table of <code>hg_measures(what = "summary")</code> has one row for the hypergraph, with the columns <code>n_nodes</code>, <code>n_hyperedges</code>, <code>density</code>, <code>avg_edge_size</code> and <code>pairwise_participation</code>. It had one row per measure in the columns <code>measure</code> and <code>value</code>, and the shared numeric column printed a count as <code>3.0000000</code> or, beside a small density, as <code>1.500000e+01</code>. The values are unchanged. A value is read as <code>tab$density</code>.</li>
-<li>The default of <code>seed</code> is <code>NULL</code> in <code><a href="../reference/hg_topics.html">hg_topics()</a></code>, <code><a href="../reference/hg_topic_search.html">hg_topic_search()</a></code>, <code><a href="../reference/hg_stability.html">hg_stability()</a></code>, <code><a href="../reference/hg_classify.html">hg_classify()</a></code> and <code><a href="../reference/hg_communities.html">hg_communities()</a></code> on a memory network. It was <code>1</code>. With <code>NULL</code> the seed is drawn from the random number stream of the session, so that <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call reproduces the result and two calls in a row differ. <code>seed = 1</code> gives the result of the earlier default. The layout seed of <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> on a hypergraph stays at <code>1</code>, which keeps a figure in place from one call to the next.</li>
+<li>The default of <code>seed</code> is <code>NULL</code> in <code><a href="../reference/hg_topics.html">hg_topics()</a></code>, <code><a href="../reference/hg_topic_search.html">hg_topic_search()</a></code>, <code><a href="../reference/hg_stability.html">hg_stability()</a></code>, <code><a href="../reference/hg_classify.html">hg_classify()</a></code> and <code><a href="../reference/hg_communities.html">hg_communities()</a></code> on a memory network. It was <code>1</code>. With <code>NULL</code> the seed is drawn from the random number stream of the session, so that <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call reproduces the result and two calls in a row run on different seeds. <code>seed = 1</code> gives the result of the earlier default. The layout seed of <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> on a hypergraph stays at <code>1</code>, which keeps a figure in place from one call to the next.</li>
 <li>A document without a label has the <code>split</code> value <code>"unlabeled"</code> in the table of <code><a href="../reference/hg_classify.html">hg_classify()</a></code> with <code>holdout</code>. The value was <code>"unlabelled"</code>.</li>
 <li>
 <code><a href="../reference/hg_classify.html">hg_classify()</a></code> with <code>holdout</code> takes an unnamed vector of labels aligned with the nodes, as it does without <code>holdout</code>. The call stopped with an error of base R.</li>
@@ -205,7 +255,7 @@
 <div class="section level3">
 <h3 id="equivalence-evidence-testsequivalence-not-in-the-built-package-0-7-18">Equivalence evidence (tests/equivalence, not in the built package)<a class="anchor" aria-label="anchor" href="#equivalence-evidence-testsequivalence-not-in-the-built-package-0-7-18"></a></h3>
 <ul><li>
-<code><a href="../reference/hypa.html">hypa()</a></code>: the expected counts and hypergeometric tails are now compared with an independent fit of the HYPA null written in the test (the de Bruijn support built from the sequences, Sinkhorn-Knopp scaling of s_out(v) s_in(w)); they agree to 1.4e-14 and 0. The rounding of Xi in every sweep that Nestimate documents for the authors’ Python code is declared as a known difference (expected counts shift by up to 7.4e-4 on the test data). No outside program computes HYPA here (pathpy 2.2.0 has no HYPA module), so the checks of <code><a href="../reference/hypa.html">hypa()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of its result, <code><a href="../reference/hg_compare.html">hg_compare()</a></code> and <code><a href="../reference/hg_get.html">hg_get()</a></code> of a <code><a href="../reference/markov_order.html">markov_order()</a></code> fit that took the package’s own p-values or Xi as input are labeled independent computations, not <code>stats</code> or a publication.</li>
+<code><a href="../reference/hypa.html">hypa()</a></code>: the expected counts and hypergeometric tails are now compared with an independent fit of the HYPA null written in the test (the de Bruijn support built from the sequences, Sinkhorn-Knopp scaling of s_out(v) s_in(w)); they agree to 1.4e-14 and 0. The rounding of Xi in every sweep that is documented for the authors’ Python code is declared as a known difference (expected counts shift by up to 7.4e-4 on the test data). No outside program computes HYPA here (pathpy 2.2.0 has no HYPA module), so the checks of <code><a href="../reference/hypa.html">hypa()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of its result, <code><a href="../reference/hg_compare.html">hg_compare()</a></code> and <code><a href="../reference/hg_get.html">hg_get()</a></code> of a <code><a href="../reference/markov_order.html">markov_order()</a></code> fit that took the package’s own p-values or Xi as input are labeled independent computations, not <code>stats</code> or a publication.</li>
 <li>
 <code><a href="../reference/hg_representations.html">hg_representations()</a></code> on the GFCC data: the multigraph edge count (77,279 against the paper’s 77,284; five citations cite the same decision twice in one block) is declared a defect pending the owner’s decision; the binary hypergraph count (13,539 against 13,541) stays a known difference.</li>
 </ul></div>

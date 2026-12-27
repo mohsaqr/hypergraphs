@@ -82,9 +82,11 @@ columns `from`, `to`, and `weight`, sorted by `from` and then by `to`.
 
 ## Details
 
-With `type = "clique"`, each hyperedge of size \\\|e\|\\ contributes to
-all \\\|e\|(\|e\|-1)/2\\ unordered pairs of its members equally. When
-only membership is used, the weight of an edge is the number of
+With `type = "clique"`, each hyperedge of size \\\|e\|\\ joins all
+\\\|e\|(\|e\|-1)/2\\ unordered pairs of its members. The contribution of
+a hyperedge to a pair is the product of the two members' incidence
+weights. In an unweighted hypergraph, or with `weighted = FALSE`, every
+contribution is one, and the weight of an edge is the number of
 hyperedges containing both nodes.
 
 With `type = "association"`, the contribution of each hyperedge is
@@ -104,7 +106,9 @@ blocks into an ordinary citation network. Repeated edges are either
 counted to obtain edge weights (`duplicate_edges = "count"`) or
 collapsed to obtain a binary network (`duplicate_edges = "collapse"`).
 The network is undirected by default; set `directed = TRUE` to retain
-the direction from source to member.
+the direction from source to member. In the undirected network, two
+nodes that cite each other are joined by the sum of both counts with
+`"count"` and by a weight of one with `"collapse"`.
 
 The resulting network can be plotted with cograph. It can also be passed
 to

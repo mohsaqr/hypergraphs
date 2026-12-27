@@ -13,7 +13,7 @@ their event times."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,9 +103,13 @@ Use <code>"all"</code> to cover the entire observation period.</p></dd>
 
 <dt id="arg-multiedges">multiedges<a class="anchor" aria-label="anchor" href="#arg-multiedges"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, retain distinct hyperedges with
-identical member sets, as in a multi-hypergraph. If <code>FALSE</code>, collapse
-them into a single hyperedge and record their multiplicity in
-<code>edge_multiplicity</code>.</p></dd>
+identical member sets, as in a multi-hypergraph. If <code>FALSE</code>, combine
+them into a single hyperedge, named after the first of them. The
+number of hyperedges it replaces is the column <code>multiplicity</code> of
+<code>hg_get(snapshot, what = "edges")</code>. A hyperedge that is combined with
+no other keeps its membership weights; in a combined hyperedge the
+weight of a member is the mean of its weights in the hyperedges it
+replaces, so the snapshot of an unweighted hypergraph is unweighted.</p></dd>
 
 </dl></div>
     <div class="section level2">

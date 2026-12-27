@@ -19,7 +19,7 @@ References."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,8 +102,9 @@ its simplices. Constructor <code><a href="simplicial.html">simplicial()</a></cod
 subsets need not be hyperedges. The main constructor <code><a href="hypergraph.html">hypergraph()</a></code>
 selects one of <code><a href="hypergraph_membership.html">hypergraph_membership()</a></code>, <code><a href="hypergraph_window.html">hypergraph_window()</a></code>,
 <code><a href="hypergraph_cliques.html">hypergraph_cliques()</a></code> and <code><a href="hypergraph_temporal.html">hypergraph_temporal()</a></code> from its input;
-<code><a href="knn_hypergraph.html">knn_hypergraph()</a></code>, <code><a href="dual_hypergraph.html">dual_hypergraph()</a></code>, <code><a href="random_hypergraph.html">random_hypergraph()</a></code> and
-<code><a href="hg_subset.html">hg_subset()</a></code> build further hypergraphs. Descriptive measures
+<code><a href="knn_hypergraph.html">knn_hypergraph()</a></code>, <code><a href="dual_hypergraph.html">dual_hypergraph()</a></code>, <code><a href="random_hypergraph.html">random_hypergraph()</a></code>,
+<code><a href="hg_subset.html">hg_subset()</a></code> and <code><a href="hg_backbone.html">hg_backbone()</a></code> build further hypergraphs.
+Descriptive measures
 <code><a href="hg_measures.html">hg_measures()</a></code>, <code><a href="hg_representations.html">hg_representations()</a></code>, <code><a href="hg_edges.html">hg_edges()</a></code>,
 <code><a href="hg_line_graph.html">hg_line_graph()</a></code>, <code><a href="hg_transitivity.html">hg_transitivity()</a></code>, <code><a href="hg_assortativity.html">hg_assortativity()</a></code>,
 <code><a href="hg_degree_correlation.html">hg_degree_correlation()</a></code> and <code><a href="hg_motifs.html">hg_motifs()</a></code>; group comparison
@@ -157,6 +158,25 @@ from a memory network, and <code><a href="hypergraph_window.html">hypergraph_win
 the same sequences. <code><a href="pairwise_network.html">pairwise_network()</a></code> projects a hypergraph to a
 pairwise network. <code><a href="hg_sequences.html">hg_sequences()</a></code> turns a clustered corpus into
 sequences for the memory family.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="random-numbers">Random numbers<a class="anchor" aria-label="anchor" href="#random-numbers"></a></h2>
+
+
+
+<p>A function that draws random numbers takes a <code>seed</code>. With a seed
+supplied, the function seeds itself and restores <code>.Random.seed</code> when it
+returns, so the random numbers of the session continue as if the
+function had not been called. With <code>seed = NULL</code>, most functions draw
+from the stream of the session, and <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before the call
+reproduces the result; the help page of each function states which
+applies.</p>
+<p>One state of the generator lies outside <code>.Random.seed</code>. The Box-Muller
+normal generator, selected with <code>RNGkind(normal.kind = "Box-Muller")</code>,
+produces two values at a time and keeps the second, and <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>
+discards it. After a call with a seed, the next normal deviate of the
+session can therefore differ under that generator. The default normal
+generator keeps no such value.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

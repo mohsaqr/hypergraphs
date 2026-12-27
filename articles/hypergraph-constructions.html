@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -283,9 +283,13 @@ active at any time within it.</p>
 <p>The interval can be recorded in the data, with one column for the
 start and one for the end, as for a meeting that begins and ends at
 known times. The event log records one time per event and no end. Each
-event then gives the time at which its state joined the step, and the
+event is then a membership that holds at the time of the event, and the
 interval of a step runs from its first event to its last. A step whose
-events share one timestamp has an interval of length zero.</p>
+events share one timestamp has an interval of length zero. A step with
+events at two times has its first states at the first time and its later
+states at the second, and no state in between: at an instant, or in a
+window of time, the step is counted with the states whose events fall
+there.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">timed_steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"temporal"</span>, node <span class="op">=</span> <span class="st">"event"</span>,</span>
 <span>                          hyperedge <span class="op">=</span> <span class="st">"step"</span>, time <span class="op">=</span> <span class="st">"time"</span><span class="op">)</span></span>
@@ -334,8 +338,10 @@ within a step.</p>
 hypergraph built with <code>hyperedge = "session"</code> would make each
 sitting one hyperedge, active from its first event to its last.</p>
 <p>The growth of the hypergraph counts the hyperedges active in each
-period. With a step and a window of one day, each row counts the steps
-of one day, the distinct sets among them and the running totals.</p>
+period. With a step and a window of one day, each row covers 24 hours
+counted from the first event of the log, at 15:12:53, and gives the
+steps with an event in those 24 hours, the distinct sets among them and
+the running totals.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">daily_steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_growth.html">hg_growth</a></span><span class="op">(</span><span class="va">timed_steps</span>, step <span class="op">=</span> <span class="fl">1</span>, window <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">daily_steps</span><span class="op">)</span></span>
@@ -356,9 +362,10 @@ of one day, the distinct sets among them and the running totals.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">daily_steps</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-constructions_files/figure-html/growth-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The steps fall on the twenty days from 15 September to 4 October,
-between 115 and 636 steps a day, and 17 more steps fall on 16 October,
-the last day of observation.</p>
+<p>The steps fall in the first twenty of these periods, the last of
+which ends at 15:12:53 on 5 October, with between 115 and 636 steps in a
+period. A further 17 steps fall in the last period, which begins on 16
+October, the last day of observation.</p>
 <p>The remaining figures use the steps of the first child.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first_child</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">tutor_events</span>, <span class="va">child</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>

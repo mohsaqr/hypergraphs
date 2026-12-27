@@ -17,7 +17,7 @@ bootstrapping provides confidence intervals."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -174,13 +174,15 @@ following columns:</p><ul><li><p><code>node</code>: node identifier.</p></li>
 <li><p>Two columns named after the groups, containing the node's
 centrality in each group.</p></li>
 <li><p><code>diff</code>: centrality in the first group minus centrality in the
-second group.</p></li>
+second group. A difference within the precision of the two scores
+is <code>0</code>: their rounding error, and for PageRank also the error that
+its iteration leaves (about <code>1e-11</code> at the default damping).</p></li>
 <li><p><code>lower</code>, <code>upper</code>: lower and upper bootstrap confidence limits.</p></li>
 <li><p><code>p_value</code>: permutation p-value.</p></li>
 <li><p><code>p_adj</code>: Benjamini-Hochberg-adjusted p-value.</p></li>
 <li><p><code>significant</code>: whether the adjusted p-value is below <code>alpha</code>.</p></li>
 <li><p><code>higher</code>: the name of the group with the higher centrality, or
-<code>"equal"</code> if both values are equal.</p></li>
+<code>"equal"</code> if <code>diff</code> is <code>0</code>.</p></li>
 </ul><p>An error of class <code>hypergraphs_bad_input</code> is raised if a specified
 attribute is missing, <code>groups</code> does not identify two groups defined
 by <code>group</code>, group labels vary within a unit, or a unit spans multiple
@@ -193,7 +195,10 @@ the warning <code>hypergraphs_dropped_rows</code>.</p>
 the node.</p></li>
 <li><p><code>"clique"</code>: clique-motif eigenvector centrality, scaled to unit length.</p></li>
 <li><p><code>"pagerank"</code>: EDVW hypergraph PageRank, scaled to sum to one.</p></li>
-</ul><p>The clique and PageRank centralities are computed as in <code><a href="hg_centrality.html">hg_centrality()</a></code>.</p>
+</ul><p>The clique and PageRank centralities are those of <code><a href="hg_centrality.html">hg_centrality()</a></code>.
+PageRank is iterated further here, to a tolerance of <code>1e-12</code>, so that two
+scores can be compared; its values agree with <code><a href="hg_centrality.html">hg_centrality()</a></code> to about
+seven decimal places.</p>
 <p>All three measures are normalized within each group so that differences
 in centrality do not simply reflect differences in the number of
 hyperedges. The unnormalized measures available in <code><a href="hg_centrality.html">hg_centrality()</a></code>

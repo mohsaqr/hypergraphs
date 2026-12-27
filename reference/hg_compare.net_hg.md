@@ -117,7 +117,9 @@ measure and the following columns:
   in each group.
 
 - `diff`: centrality in the first group minus centrality in the second
-  group.
+  group. A difference within the precision of the two scores is `0`:
+  their rounding error, and for PageRank also the error that its
+  iteration leaves (about `1e-11` at the default damping).
 
 - `lower`, `upper`: lower and upper bootstrap confidence limits.
 
@@ -128,7 +130,7 @@ measure and the following columns:
 - `significant`: whether the adjusted p-value is below `alpha`.
 
 - `higher`: the name of the group with the higher centrality, or
-  `"equal"` if both values are equal.
+  `"equal"` if `diff` is `0`.
 
 An error of class `hypergraphs_bad_input` is raised if a specified
 attribute is missing, `groups` does not identify two groups defined by
@@ -148,8 +150,12 @@ warning `hypergraphs_dropped_rows`.
 
 - `"pagerank"`: EDVW hypergraph PageRank, scaled to sum to one.
 
-The clique and PageRank centralities are computed as in
+The clique and PageRank centralities are those of
 [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md).
+PageRank is iterated further here, to a tolerance of `1e-12`, so that
+two scores can be compared; its values agree with
+[`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
+to about seven decimal places.
 
 All three measures are normalized within each group so that differences
 in centrality do not simply reflect differences in the number of

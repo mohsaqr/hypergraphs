@@ -11,7 +11,7 @@ member nodes, attribute values, or size."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,9 +132,16 @@ that belong to no retained hyperedge. Ignored when <code>nodes</code> is supplie
     <p>A <code>net_hg</code> object whose incidence matrix is the selected
 submatrix of the original incidence matrix. The result remains
 sparse if the original incidence matrix is sparse. Hyperedge
-metadata (<code>edge_data</code>), duplicate hyperedge multiplicities
-(<code>edge_multiplicity</code>), and window counts from <code><a href="hypergraph_window.html">hypergraph_window()</a></code>
+metadata (<code>edge_data</code>), the multiplicities recorded by
+<code><a href="hg_snapshot.html">hg_snapshot()</a></code>, and window counts from <code><a href="hypergraph_window.html">hypergraph_window()</a></code>
 are subset accordingly.</p>
+<p>For a text hypergraph, the weight, document, sentence and vocabulary
+tables are subset as well. With the bag and sentence constructions
+their token counts (<code>n_tokens</code>, <code>n_types</code>, <code>count</code>, <code>doc_freq</code>) are
+taken again over the retained memberships, so they describe the
+subset. The window and nearest-neighbor constructions do not record
+the tokens of a document, and their tables keep the counts of the
+corpus as it was tokenized.</p>
 <p>When labels for removed nodes are subsequently supplied to
 <code><a href="hg_classify.html">hg_classify()</a></code>, <code><a href="hg_keywords.html">hg_keywords()</a></code>, or other functions that accept
 labels, those labels are set aside and a

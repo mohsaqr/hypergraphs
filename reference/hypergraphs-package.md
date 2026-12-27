@@ -69,9 +69,10 @@ References.
   from its input;
   [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md),
   [`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md),
-  [`random_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/random_hypergraph.md)
-  and
+  [`random_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/random_hypergraph.md),
   [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md)
+  and
+  [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
   build further hypergraphs. Descriptive measures
   [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md),
   [`hg_representations()`](https://pak.dynasite.org/hypergraphs/reference/hg_representations.md),
@@ -184,6 +185,25 @@ builds a hypergraph from the same sequences.
 projects a hypergraph to a pairwise network.
 [`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md)
 turns a clustered corpus into sequences for the memory family.
+
+## Random numbers
+
+A function that draws random numbers takes a `seed`. With a seed
+supplied, the function seeds itself and restores `.Random.seed` when it
+returns, so the random numbers of the session continue as if the
+function had not been called. With `seed = NULL`, most functions draw
+from the stream of the session, and
+[`set.seed()`](https://rdrr.io/r/base/Random.html) before the call
+reproduces the result; the help page of each function states which
+applies.
+
+One state of the generator lies outside `.Random.seed`. The Box-Muller
+normal generator, selected with `RNGkind(normal.kind = "Box-Muller")`,
+produces two values at a time and keeps the second, and
+[`set.seed()`](https://rdrr.io/r/base/Random.html) discards it. After a
+call with a seed, the next normal deviate of the session can therefore
+differ under that generator. The default normal generator keeps no such
+value.
 
 ## See also
 

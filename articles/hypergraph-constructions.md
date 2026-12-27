@@ -237,9 +237,13 @@ any time within it.
 The interval can be recorded in the data, with one column for the start
 and one for the end, as for a meeting that begins and ends at known
 times. The event log records one time per event and no end. Each event
-then gives the time at which its state joined the step, and the interval
-of a step runs from its first event to its last. A step whose events
-share one timestamp has an interval of length zero.
+is then a membership that holds at the time of the event, and the
+interval of a step runs from its first event to its last. A step whose
+events share one timestamp has an interval of length zero. A step with
+events at two times has its first states at the first time and its later
+states at the second, and no state in between: at an instant, or in a
+window of time, the step is counted with the states whose events fall
+there.
 
 ``` r
 
@@ -298,8 +302,10 @@ names the sitting that holds the step. A temporal hypergraph built with
 from its first event to its last.
 
 The growth of the hypergraph counts the hyperedges active in each
-period. With a step and a window of one day, each row counts the steps
-of one day, the distinct sets among them and the running totals.
+period. With a step and a window of one day, each row covers 24 hours
+counted from the first event of the log, at 15:12:53, and gives the
+steps with an event in those 24 hours, the distinct sets among them and
+the running totals.
 
 ``` r
 
@@ -328,9 +334,10 @@ plot(daily_steps)
 
 ![](hypergraph-constructions_files/figure-html/growth-plot-1.png)
 
-The steps fall on the twenty days from 15 September to 4 October,
-between 115 and 636 steps a day, and 17 more steps fall on 16 October,
-the last day of observation.
+The steps fall in the first twenty of these periods, the last of which
+ends at 15:12:53 on 5 October, with between 115 and 636 steps in a
+period. A further 17 steps fall in the last period, which begins on 16
+October, the last day of observation.
 
 The remaining figures use the steps of the first child.
 

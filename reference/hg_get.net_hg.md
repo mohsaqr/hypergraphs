@@ -40,11 +40,11 @@ hg_get(
 - sort_by:
 
   Character string specifying the column by which to sort rows in
-  decreasing order. Valid values are `"size"`, or `"weight"` where that
-  column exists, for `"edges"`, `"degree"` for `"nodes"`, and `"weight"`
-  for `"memberships"`. The default, `NULL`, preserves the construction
-  order. The `"sets"`, `"state_counts"` and `"edge_data"` tables have a
-  fixed order.
+  decreasing order. Valid values are `"size"`, or `"weight"` and
+  `"multiplicity"` where those columns exist, for `"edges"`, `"degree"`
+  for `"nodes"`, and `"weight"` for `"memberships"`. The default,
+  `NULL`, preserves the construction order. The `"sets"`,
+  `"state_counts"` and `"edge_data"` tables have a fixed order.
 
 - top:
 
@@ -61,7 +61,11 @@ A `data.frame` whose rows and columns depend on `what`:
   (comma-separated member nodes). Hypergraphs constructed with
   [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
   also have `weight`, the number of windows with exactly that member
-  set. The other constructors give no `weight` column.
+  set. The other constructors give no `weight` column. A snapshot taken
+  by
+  [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md)
+  with `multiedges = FALSE` also has `multiplicity`, the number of
+  hyperedges with that member set that were combined into the row.
 
 - `"nodes"`: One row per node, with columns `node` and `degree` (the
   number of hyperedges containing the node). Also includes `block` for

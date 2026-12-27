@@ -49,19 +49,19 @@ several sessions.
 
 order_test <- markov_order(tutor_events, action = "event", actor = "child",
                            session = "session", time = "order",
-                           max_order = 3, n_perm = 200, seed = 1)
+                           max_order = 3, n_perm = 99, seed = 1)
 order_test
-#> Markov order test: order 3 selected (1769 sequences, 200 permutations)
-#>  order log_likelihood       aic       bic  df         g2     p_value
-#>      0      -74522.51 149065.01 149151.00  NA         NA          NA
-#>      1      -22212.96  44511.91  44881.65 100 104430.835 0.004975124
-#>      2      -20196.12  40706.24  42056.20  76   4030.091 0.004975124
-#>      3      -18401.90  38051.79  43417.23 143   3552.098 0.004975124
-#>  p_asymptotic significant
-#>            NA          NA
-#>             0        TRUE
-#>             0        TRUE
-#>             0        TRUE
+#> Markov order test: order 3 selected (1769 sequences, 99 permutations)
+#>  order log_likelihood       aic       bic  df         g2 p_value p_asymptotic
+#>      0      -74522.51 149065.01 149151.00  NA         NA      NA           NA
+#>      1      -22212.96  44511.91  44881.65 100 104430.835    0.01            0
+#>      2      -20196.12  40706.24  42056.20  76   4030.091    0.01            0
+#>      3      -18401.90  38051.79  43417.23 143   3552.098    0.01            0
+#>  significant
+#>           NA
+#>         TRUE
+#>         TRUE
+#>         TRUE
 ```
 
 ``` r
@@ -72,7 +72,7 @@ plot(order_test)
 ![](memory-networks_files/figure-html/markov-order-plot-1.png)
 
 For these 1,769 sessions the test selects order 3, the highest order
-tried. Each p-value is 1/201, the smallest possible with 200
+tried. Each p-value is 1/100, the smallest possible with 99
 permutations. The AIC falls from 44,512 at order 1 to 38,052 at order 3.
 BIC favors order 2. Both criteria suggest that the immediately preceding
 event alone misses some of the structure in these paths.
@@ -364,33 +364,33 @@ by_child <- lapply(split(tutor_events, tutor_events$child), function(d) {
   unlist(lapply(sessions, function(x) c(x, NA_character_)), use.names = FALSE)
 })
 rule_intervals <- hg_bootstrap(by_child, max_order = 3, min_freq = 30,
-                               n_boot = 200, seed = 1)
+                               n_boot = 100, seed = 1)
 rule_intervals
 #> Memory-network bootstrap: 92 rule edges (61 higher-order) from 200 sequences
-#>   200 replicates, 95% percentile CIs
-#>   Higher-order rule support: min 0.37, median 1.00, max 1.00
+#>   100 replicates, 95% percentile CIs
+#>   Higher-order rule support: min 0.39, median 1.00, max 1.00
 #>      from       to order count probability   ci_lower   ci_upper support
-#>   Attempt    Right     1  8244  0.67013494 0.64441917 0.68753299       1
-#>   Attempt    Wrong     1  4058  0.32986506 0.31246701 0.35558083       1
-#>  Disprove  Attempt     1   113  0.37293729 0.31496205 0.45064135       1
-#>  Disprove Disprove     1    55  0.18151815 0.14184091 0.21769266       1
-#>  Disprove     Hint     1   135  0.44554455 0.37311453 0.51360777       1
-#>      Hint  Attempt     1  1208  0.57826711 0.54364041 0.60797788       1
-#>      Hint Disprove     1   127  0.06079464 0.04685685 0.07905203       1
-#>      Hint     Hint     1   188  0.08999521 0.07386221 0.10387525       1
-#>      Hint Question     1   566  0.27094303 0.24435374 0.29798875       1
-#>     Order  Attempt     1   525  0.39954338 0.37895429 0.43087687       1
+#>   Attempt    Right     1  8244  0.67013494 0.64572609 0.69011462       1
+#>   Attempt    Wrong     1  4058  0.32986506 0.30988538 0.35427391       1
+#>  Disprove  Attempt     1   113  0.37293729 0.32732243 0.44535247       1
+#>  Disprove Disprove     1    55  0.18151815 0.13869048 0.21351515       1
+#>  Disprove     Hint     1   135  0.44554455 0.37607792 0.50720587       1
+#>      Hint  Attempt     1  1208  0.57826711 0.54350968 0.61100886       1
+#>      Hint Disprove     1   127  0.06079464 0.04952104 0.07822476       1
+#>      Hint     Hint     1   188  0.08999521 0.07355924 0.10536755       1
+#>      Hint Question     1   566  0.27094303 0.24809706 0.29812048       1
+#>     Order  Attempt     1   525  0.39954338 0.37715636 0.42469531       1
 #>  n_boot_used
-#>          200
-#>          200
-#>          200
-#>          200
-#>          200
-#>          200
-#>          200
-#>          200
-#>          200
-#>          200
+#>          100
+#>          100
+#>          100
+#>          100
+#>          100
+#>          100
+#>          100
+#>          100
+#>          100
+#>          100
 #> ... 82 more rows
 rules <- hg_get(rule_intervals)
 right <- subset(rules, from == "Attempt" & to == "Right")
@@ -405,8 +405,8 @@ plot(rule_intervals)
 ![](memory-networks_files/figure-html/bootstrap-plot-1.png)
 
 For `Attempt -> Right` the fitted probability is 0.67 with a 95%
-interval from 0.64 to 0.69. The context `Disprove -> Disprove -> Hint`
-is selected in 37% of resamples. Its single retained transition has
+interval from 0.65 to 0.69. The context `Disprove -> Disprove -> Hint`
+is selected in 42% of resamples. Its single retained transition has
 probability one in the original network, yet the context is sensitive to
 which children enter the sample.
 

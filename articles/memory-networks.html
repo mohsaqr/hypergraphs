@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -125,24 +125,24 @@ several sessions.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">order_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/markov_order.html">markov_order</a></span><span class="op">(</span><span class="va">tutor_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
 <span>                           session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>,</span>
-<span>                           max_order <span class="op">=</span> <span class="fl">3</span>, n_perm <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>                           max_order <span class="op">=</span> <span class="fl">3</span>, n_perm <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">order_test</span></span>
-<span><span class="co">#&gt; Markov order test: order 3 selected (1769 sequences, 200 permutations)</span></span>
-<span><span class="co">#&gt;  order log_likelihood       aic       bic  df         g2     p_value</span></span>
-<span><span class="co">#&gt;      0      -74522.51 149065.01 149151.00  NA         NA          NA</span></span>
-<span><span class="co">#&gt;      1      -22212.96  44511.91  44881.65 100 104430.835 0.004975124</span></span>
-<span><span class="co">#&gt;      2      -20196.12  40706.24  42056.20  76   4030.091 0.004975124</span></span>
-<span><span class="co">#&gt;      3      -18401.90  38051.79  43417.23 143   3552.098 0.004975124</span></span>
-<span><span class="co">#&gt;  p_asymptotic significant</span></span>
-<span><span class="co">#&gt;            NA          NA</span></span>
-<span><span class="co">#&gt;             0        TRUE</span></span>
-<span><span class="co">#&gt;             0        TRUE</span></span>
-<span><span class="co">#&gt;             0        TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; Markov order test: order 3 selected (1769 sequences, 99 permutations)</span></span>
+<span><span class="co">#&gt;  order log_likelihood       aic       bic  df         g2 p_value p_asymptotic</span></span>
+<span><span class="co">#&gt;      0      -74522.51 149065.01 149151.00  NA         NA      NA           NA</span></span>
+<span><span class="co">#&gt;      1      -22212.96  44511.91  44881.65 100 104430.835    0.01            0</span></span>
+<span><span class="co">#&gt;      2      -20196.12  40706.24  42056.20  76   4030.091    0.01            0</span></span>
+<span><span class="co">#&gt;      3      -18401.90  38051.79  43417.23 143   3552.098    0.01            0</span></span>
+<span><span class="co">#&gt;  significant</span></span>
+<span><span class="co">#&gt;           NA</span></span>
+<span><span class="co">#&gt;         TRUE</span></span>
+<span><span class="co">#&gt;         TRUE</span></span>
+<span><span class="co">#&gt;         TRUE</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">order_test</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/markov-order-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>For these 1,769 sessions the test selects order 3, the highest order
-tried. Each p-value is 1/201, the smallest possible with 200
+tried. Each p-value is 1/100, the smallest possible with 99
 permutations. The AIC falls from 44,512 at order 1 to 38,052 at order 3.
 BIC favors order 2. Both criteria suggest that the immediately preceding
 event alone misses some of the structure in these paths.</p>
@@ -398,33 +398,33 @@ resamples in which the model selects its context (Efron and Tibshirani
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">sessions</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">x</span>, <span class="cn">NA_character_</span><span class="op">)</span><span class="op">)</span>, use.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">rule_intervals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_bootstrap.html">hg_bootstrap</a></span><span class="op">(</span><span class="va">by_child</span>, max_order <span class="op">=</span> <span class="fl">3</span>, min_freq <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>                               n_boot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>                               n_boot <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">rule_intervals</span></span>
 <span><span class="co">#&gt; Memory-network bootstrap: 92 rule edges (61 higher-order) from 200 sequences</span></span>
-<span><span class="co">#&gt;   200 replicates, 95% percentile CIs</span></span>
-<span><span class="co">#&gt;   Higher-order rule support: min 0.37, median 1.00, max 1.00</span></span>
+<span><span class="co">#&gt;   100 replicates, 95% percentile CIs</span></span>
+<span><span class="co">#&gt;   Higher-order rule support: min 0.39, median 1.00, max 1.00</span></span>
 <span><span class="co">#&gt;      from       to order count probability   ci_lower   ci_upper support</span></span>
-<span><span class="co">#&gt;   Attempt    Right     1  8244  0.67013494 0.64441917 0.68753299       1</span></span>
-<span><span class="co">#&gt;   Attempt    Wrong     1  4058  0.32986506 0.31246701 0.35558083       1</span></span>
-<span><span class="co">#&gt;  Disprove  Attempt     1   113  0.37293729 0.31496205 0.45064135       1</span></span>
-<span><span class="co">#&gt;  Disprove Disprove     1    55  0.18151815 0.14184091 0.21769266       1</span></span>
-<span><span class="co">#&gt;  Disprove     Hint     1   135  0.44554455 0.37311453 0.51360777       1</span></span>
-<span><span class="co">#&gt;      Hint  Attempt     1  1208  0.57826711 0.54364041 0.60797788       1</span></span>
-<span><span class="co">#&gt;      Hint Disprove     1   127  0.06079464 0.04685685 0.07905203       1</span></span>
-<span><span class="co">#&gt;      Hint     Hint     1   188  0.08999521 0.07386221 0.10387525       1</span></span>
-<span><span class="co">#&gt;      Hint Question     1   566  0.27094303 0.24435374 0.29798875       1</span></span>
-<span><span class="co">#&gt;     Order  Attempt     1   525  0.39954338 0.37895429 0.43087687       1</span></span>
+<span><span class="co">#&gt;   Attempt    Right     1  8244  0.67013494 0.64572609 0.69011462       1</span></span>
+<span><span class="co">#&gt;   Attempt    Wrong     1  4058  0.32986506 0.30988538 0.35427391       1</span></span>
+<span><span class="co">#&gt;  Disprove  Attempt     1   113  0.37293729 0.32732243 0.44535247       1</span></span>
+<span><span class="co">#&gt;  Disprove Disprove     1    55  0.18151815 0.13869048 0.21351515       1</span></span>
+<span><span class="co">#&gt;  Disprove     Hint     1   135  0.44554455 0.37607792 0.50720587       1</span></span>
+<span><span class="co">#&gt;      Hint  Attempt     1  1208  0.57826711 0.54350968 0.61100886       1</span></span>
+<span><span class="co">#&gt;      Hint Disprove     1   127  0.06079464 0.04952104 0.07822476       1</span></span>
+<span><span class="co">#&gt;      Hint     Hint     1   188  0.08999521 0.07355924 0.10536755       1</span></span>
+<span><span class="co">#&gt;      Hint Question     1   566  0.27094303 0.24809706 0.29812048       1</span></span>
+<span><span class="co">#&gt;     Order  Attempt     1   525  0.39954338 0.37715636 0.42469531       1</span></span>
 <span><span class="co">#&gt;  n_boot_used</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
-<span><span class="co">#&gt;          200</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
+<span><span class="co">#&gt;          100</span></span>
 <span><span class="co">#&gt; ... 82 more rows</span></span>
 <span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">rule_intervals</span><span class="op">)</span></span>
 <span><span class="va">right</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">rules</span>, <span class="va">from</span> <span class="op">==</span> <span class="st">"Attempt"</span> <span class="op">&amp;</span> <span class="va">to</span> <span class="op">==</span> <span class="st">"Right"</span><span class="op">)</span></span>
@@ -433,8 +433,8 @@ resamples in which the model selects its context (Efron and Tibshirani
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">rule_intervals</span><span class="op">)</span></span></code></pre></div>
 <p><img src="memory-networks_files/figure-html/bootstrap-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>For <code>Attempt -&gt; Right</code> the fitted probability is 0.67
-with a 95% interval from 0.64 to 0.69. The context
-<code>Disprove -&gt; Disprove -&gt; Hint</code> is selected in 37% of
+with a 95% interval from 0.65 to 0.69. The context
+<code>Disprove -&gt; Disprove -&gt; Hint</code> is selected in 42% of
 resamples. Its single retained transition has probability one in the
 original network, yet the context is sensitive to which children enter
 the sample.</p>

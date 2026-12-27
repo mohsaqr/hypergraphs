@@ -67,10 +67,13 @@ plot(x, columns = NULL, facets = TRUE, ...)
 - components:
 
   Logical. If `TRUE`, also compute the number of connected components,
-  the proportion of nodes in the largest component, and the diameter
-  (the longest shortest path between nodes connected through a chain of
-  hyperedges). Defaults to `FALSE`. These computations require a
-  breadth-first search from each node at each measurement time.
+  the proportion of nodes in the largest component, and the diameter.
+  Two nodes are in one component when a chain of hyperedges connects
+  them, and the diameter is the longest shortest path between two nodes
+  of one component, whichever component holds it. The components are
+  taken over the nodes that `n_nodes` counts. Defaults to `FALSE`. These
+  computations require a breadth-first search from each node at each
+  measurement time.
 
 - columns:
 
@@ -111,8 +114,8 @@ With `mode = "active"`, the result also contains `n_nodes_cumulative`,
 
 With `components = TRUE`, the result additionally contains
 `n_components` (the number of connected components), `largest_component`
-(the proportion of active nodes in the largest component), and
-`diameter`.
+(the proportion of the `n_nodes` counted nodes that are in the largest
+component), and `diameter`.
 
 The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
 displays the measurements over time, using calendar dates when the

@@ -9,7 +9,7 @@ of topics and each topic as a probability distribution over words."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,7 +129,8 @@ random starts (default <code>10</code>).</p></dd>
 <dd><p>A whole number that seeds the first start, or <code>NULL</code> (the
 default) to draw that number from the current random number stream, so
 that a session seeded with <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> gives the same fit each time.
-Start <code>r</code> uses <code>seed + r - 1</code>. With a seed supplied, the caller's
+Start <code>r</code> uses <code>seed + r - 1</code>, which must not pass the largest
+integer. With a seed supplied, the caller's
 random number stream is restored on exit. With <code>NULL</code> it moves on by
 one draw. The seed that was used is stored in the result.</p></dd>
 

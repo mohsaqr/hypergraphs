@@ -17,7 +17,7 @@ alone."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -615,40 +615,19 @@ with <code>type = "incidence"</code>.</p></li>
 <span class="r-in"><span><span class="va">hg</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">dat</span>, node <span class="op">=</span> <span class="st">"member"</span>, hyperedge <span class="op">=</span> <span class="st">"event"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hg</span>, color_by <span class="op">=</span> <span class="st">"size"</span>, edge_labels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot.net_hg-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hg</span>, detail <span class="op">=</span> <span class="cn">Inf</span>, outline <span class="op">=</span> <span class="st">"fill"</span>, alpha <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hg</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-3.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot.net_hg-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hg</span>, dismantled <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-4.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot.net_hg-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hg</span>, type <span class="op">=</span> <span class="st">"incidence"</span>, edge_labels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-5.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot.net_hg-4.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the windows of one sequence, in order, as a storyline</span></span></span>
 <span class="r-in"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plan"</span>, <span class="st">"monitor"</span>, <span class="st">"discuss"</span>, <span class="st">"plan"</span>, <span class="st">"adapt"</span>, <span class="st">"monitor"</span>,</span></span>
 <span class="r-in"><span>                <span class="st">"discuss"</span>, <span class="st">"consensus"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">windows</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_window.html">hypergraph_window</a></span><span class="op">(</span><span class="va">steps</span>, window <span class="op">=</span> <span class="fl">3</span>, collapse <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">windows</span>, type <span class="op">=</span> <span class="st">"storyline"</span>, top <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-6.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># tribunals in claims against Argentina, one column per tribunal by date</span></span></span>
-<span class="r-in"><span><span class="va">tribunals</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">icsid_tribunals</span>, node <span class="op">=</span> <span class="st">"arbitrator"</span>,</span></span>
-<span class="r-in"><span>                              hyperedge <span class="op">=</span> <span class="st">"case"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">argentina</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_subset.html">hg_subset</a></span><span class="op">(</span><span class="va">tribunals</span>,</span></span>
-<span class="r-in"><span>                       where <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>respondent <span class="op">=</span> <span class="st">"Argentine Republic"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                       component <span class="op">=</span> <span class="st">"largest"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">argentina</span>, type <span class="op">=</span> <span class="st">"incidence"</span>, color_by <span class="op">=</span> <span class="st">"economic_sector"</span>,</span></span>
-<span class="r-in"><span>     sort_by <span class="op">=</span> <span class="st">"constituted"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-7.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># disconnected pieces are laid out separately and packed</span></span></span>
-<span class="r-in"><span><span class="va">apart</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>member <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"z"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>             event <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"e1"</span>, <span class="st">"e1"</span>, <span class="st">"e1"</span>, <span class="st">"e2"</span>, <span class="st">"e2"</span>, <span class="st">"e2"</span>, <span class="st">"e3"</span>, <span class="st">"e3"</span>, <span class="st">"e3"</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  node <span class="op">=</span> <span class="st">"member"</span>, hyperedge <span class="op">=</span> <span class="st">"event"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">apart</span>, color_by <span class="op">=</span> <span class="st">"size"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-8.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot.net_hg-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># circles sized by how often each node occurs, pointing where it goes next</span></span></span>
 <span class="r-in"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">40</span>, b <span class="op">=</span> <span class="fl">25</span>, c <span class="op">=</span> <span class="fl">12</span>, d <span class="op">=</span> <span class="fl">30</span>, e <span class="op">=</span> <span class="fl">5</span>, f <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
@@ -657,10 +636,7 @@ with <code>type = "incidence"</code>.</p></li>
 <span class="r-in"><span>                    weight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">9</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hg</span>, node_sizes <span class="op">=</span> <span class="va">counts</span>, direction <span class="op">=</span> <span class="va">moves</span>,</span></span>
 <span class="r-in"><span>     size_title <span class="op">=</span> <span class="st">"occurrences of the node"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-9.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">hg</span>, node_sizes <span class="op">=</span> <span class="va">counts</span>, direction <span class="op">=</span> <span class="va">moves</span>, transitions <span class="op">=</span> <span class="va">moves</span>,</span></span>
-<span class="r-in"><span>     arrow_style <span class="op">=</span> <span class="st">"outside"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-10.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot.net_hg-6.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># groups of events with their trial counts: named, the count colors the</span></span></span>
 <span class="r-in"><span><span class="co"># pebbles and writes a title box per group; points sized by how many trials</span></span></span>
@@ -676,7 +652,7 @@ with <code>type = "incidence"</code>.</p></li>
 <span class="r-in"><span>                           trials <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">120</span>, <span class="fl">80</span>, <span class="fl">190</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">trial_groups</span>, color_by <span class="op">=</span> <span class="st">"trials"</span>, titles <span class="op">=</span> <span class="st">"trials"</span>, unit <span class="op">=</span> <span class="st">"trials"</span>,</span></span>
 <span class="r-in"><span>     node_sizes <span class="op">=</span> <span class="va">event_trials</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot.net_hg-11.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot.net_hg-7.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

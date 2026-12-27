@@ -11,7 +11,7 @@ with its identifier, size, member states and weight."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,8 +97,9 @@ constructor.</p></dd>
 
 <dt id="arg-sort-by">sort_by<a class="anchor" aria-label="anchor" href="#arg-sort-by"></a></dt>
 <dd><p>Character string specifying the column by which to sort
-rows in decreasing order. Valid values are <code>"size"</code>, or <code>"weight"</code> where
-that column exists, for <code>"edges"</code>, <code>"degree"</code> for <code>"nodes"</code>, and <code>"weight"</code> for <code>"memberships"</code>.
+rows in decreasing order. Valid values are <code>"size"</code>, or <code>"weight"</code> and
+<code>"multiplicity"</code> where those columns exist, for <code>"edges"</code>, <code>"degree"</code>
+for <code>"nodes"</code>, and <code>"weight"</code> for <code>"memberships"</code>.
 The default, <code>NULL</code>, preserves the construction order. The <code>"sets"</code>,
 <code>"state_counts"</code> and <code>"edge_data"</code> tables have a fixed order.</p></dd>
 
@@ -116,7 +117,9 @@ sorting. Combine with <code>sort_by</code> to retrieve the highest-ranked rows.<
 <code>members</code> (comma-separated member nodes). Hypergraphs constructed
 with <code><a href="hypergraph_window.html">hypergraph_window()</a></code> also have <code>weight</code>, the number of windows
 with exactly that member set. The other constructors give no
-<code>weight</code> column.</p></li>
+<code>weight</code> column. A snapshot taken by <code><a href="hg_snapshot.html">hg_snapshot()</a></code> with
+<code>multiedges = FALSE</code> also has <code>multiplicity</code>, the number of
+hyperedges with that member set that were combined into the row.</p></li>
 <li><p><code>"nodes"</code>: One row per node, with columns <code>node</code> and <code>degree</code>
 (the number of hyperedges containing the node). Also includes
 <code>block</code> for hypergraphs with planted blocks constructed with

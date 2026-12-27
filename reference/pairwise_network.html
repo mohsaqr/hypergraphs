@@ -11,7 +11,7 @@ determined by type."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,10 +141,12 @@ then by <code>to</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>With <code>type = "clique"</code>, each hyperedge of size \(|e|\) contributes to
-all \(|e|(|e|-1)/2\) unordered pairs of its members equally. When only
-membership is used, the weight of an edge is the number of hyperedges
-containing both nodes.</p>
+    <p>With <code>type = "clique"</code>, each hyperedge of size \(|e|\) joins all
+\(|e|(|e|-1)/2\) unordered pairs of its members. The contribution of
+a hyperedge to a pair is the product of the two members' incidence
+weights. In an unweighted hypergraph, or with <code>weighted = FALSE</code>, every
+contribution is one, and the weight of an edge is the number of
+hyperedges containing both nodes.</p>
 <p>With <code>type = "association"</code>, the contribution of each hyperedge is
 divided by its size minus one. The weight of an edge between nodes
 \(u\) and \(v\) is</p>
@@ -159,7 +161,9 @@ blocks into an ordinary citation network. Repeated edges are either
 counted to obtain edge weights (<code>duplicate_edges = "count"</code>) or
 collapsed to obtain a binary network (<code>duplicate_edges = "collapse"</code>).
 The network is undirected by default; set <code>directed = TRUE</code> to retain
-the direction from source to member.</p>
+the direction from source to member. In the undirected network, two
+nodes that cite each other are joined by the sum of both counts with
+<code>"count"</code> and by a weight of one with <code>"collapse"</code>.</p>
 <p>The resulting network can be plotted with cograph. It can also be passed
 to <code><a href="hypergraph.html">hypergraph()</a></code> to construct hyperedges from its cliques. Use
 <code><a href="hg_get.html">hg_get()</a></code> to extract its edges.</p>

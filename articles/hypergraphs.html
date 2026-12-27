@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -462,8 +462,28 @@ excludes size-two hyperedges.</p>
 <span><span class="co">#&gt;         h9    3            GiveUp, Incorrect, Task</span></span>
 <span><span class="co">#&gt;        h10    3          Begin, Completed, Correct</span></span>
 <span><span class="co">#&gt; ... 391 more rows</span></span></code></pre></div>
+<p>The cliques of six event types are the largest. The figure shows them
+on their own, because the regions of all the cliques together cover one
+another.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">clique_hg</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">largest_cliques</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_subset.html">hg_subset</a></span><span class="op">(</span><span class="va">clique_hg</span>, size <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">largest_cliques</span></span>
+<span><span class="co">#&gt; Hypergraph: 12 nodes, 26 hyperedges (sizes 6: 26)</span></span>
+<span><span class="co">#&gt; Source: network cliques (p = 1.00, include_pairwise = FALSE, max_size = 6)</span></span>
+<span><span class="co">#&gt;  hyperedge size                                                  members</span></span>
+<span><span class="co">#&gt;       h113    6     Completed, Correct, Order, Question, Reattempt, Task</span></span>
+<span><span class="co">#&gt;       h115    6     Correct, Incorrect, Order, Question, Reattempt, Task</span></span>
+<span><span class="co">#&gt;       h125    6      GiveUp, Incorrect, Order, Question, Reattempt, Task</span></span>
+<span><span class="co">#&gt;       h176    6      Completed, Correct, Order, Reattempt, Reflect, Task</span></span>
+<span><span class="co">#&gt;       h178    6      Correct, Incorrect, Order, Reattempt, Reflect, Task</span></span>
+<span><span class="co">#&gt;       h188    6       GiveUp, Incorrect, Order, Reattempt, Reflect, Task</span></span>
+<span><span class="co">#&gt;       h239    6 Completed, Correct, Guidance, Order, Question, Reattempt</span></span>
+<span><span class="co">#&gt;       h240    6 Correct, Guidance, Incorrect, Order, Question, Reattempt</span></span>
+<span><span class="co">#&gt;       h241    6      Correct, Guidance, Order, Question, Reattempt, Task</span></span>
+<span><span class="co">#&gt;       h243    6      Completed, Correct, Guidance, Order, Question, Task</span></span>
+<span><span class="co">#&gt; ... 16 more rows</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">largest_cliques</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraphs_files/figure-html/project-back-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The projected network has 68 connected pairs and 401 cliques of sizes
 three to 6. The trial data contain 54 distinct sets of at least three
@@ -472,8 +492,7 @@ event types, of which 54 are recovered among these cliques. A further
 observed match can be contained in a larger observed set or can combine
 pairwise connections from different trials. Pairwise connectivity
 therefore does not establish that a clique occurred as a complete trial
-event set. The dense overlap of regions also limits the value of this
-plot as a display of individual cliques.</p>
+event set.</p>
 </div>
 <div class="section level2">
 <h2 id="node-measures">Node measures<a class="anchor" aria-label="anchor" href="#node-measures"></a>
@@ -485,7 +504,7 @@ hyperdegree (number of incident trials), strength (sum of the sizes of
 incident trials), and number of neighbors (distinct other event types
 sharing a trial). The strength definition is specific to this structural
 summary and should not be confused with event frequency.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">node_measures</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">trial_hg</span><span class="op">)</span></span>
 <span><span class="va">node_measures</span></span>
 <span><span class="co">#&gt;         node hyperdegree strength max_edge_size n_neighbors</span></span>
@@ -523,7 +542,7 @@ types connected to other high-scoring event types. It is computed from
 the binary-membership clique projection, whose weights count shared
 hyperedges (Benson 2019). Use <code>sort_by = "clique"</code> to inspect
 the ranking.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_centrality</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_centrality.html">hg_centrality</a></span><span class="op">(</span><span class="va">trial_hg</span>, sort_by <span class="op">=</span> <span class="st">"clique"</span><span class="op">)</span></span>
 <span><span class="va">event_centrality</span></span>
 <span><span class="co">#&gt;         node       clique</span></span>
@@ -560,7 +579,7 @@ weights determine these probabilities. With the default damping factor
 of 0.85, the walker follows this transition with probability 0.85 and
 restarts uniformly with probability 0.15. The stationary probabilities
 form a ranking of the nodes (Chitra and Raphael 2019).</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_pagerank</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_pagerank.html">hg_pagerank</a></span><span class="op">(</span><span class="va">trial_hg</span>, sort_by <span class="op">=</span> <span class="st">"pagerank"</span><span class="op">)</span></span>
 <span><span class="va">event_pagerank</span></span>
 <span><span class="co">#&gt;         node   pagerank</span></span>
@@ -596,7 +615,7 @@ random walk. The following call uses 20 seeds and reports the medoid
 partition: the run with the greatest total adjusted mutual information
 with the other runs. This selects a representative result from the
 ensemble.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_communities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">trial_hg</span>, n_runs <span class="op">=</span> <span class="fl">20</span>, seeds <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">event_communities</span></span>
 <span><span class="co">#&gt; Hypergraph Infomap communities: 15 nodes, 2 communities</span></span>
@@ -618,7 +637,7 @@ normalized hypergraph Laplacian and partitions the embedding by k-means.
 The analyst specifies <code>k</code>, here three clusters. The seed
 makes the random initialization of k-means reproducible; it does not
 establish that three clusters are the appropriate resolution.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_clusters</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_cluster.html">hg_cluster</a></span><span class="op">(</span><span class="va">trial_hg</span>, k <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">event_clusters</span></span>
 <span><span class="co">#&gt;         node   cluster</span></span>
@@ -644,7 +663,7 @@ Incorrect, Order, Question, Reattempt, Reflect and Refute). Compare
 these groups with the Infomap partition using the adjusted Rand index.
 This index equals one for identical partitions and has an expected value
 near zero under its chance model; it can also be negative.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">partition_agreement</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_agreement.html">hg_agreement</a></span><span class="op">(</span><span class="va">event_communities</span>, <span class="va">event_clusters</span><span class="op">)</span></span>
 <span><span class="va">partition_agreement</span></span>
 <span><span class="co">#&gt;    n agreement aligned      ari</span></span>
@@ -670,12 +689,12 @@ successive randomized incidence matrices through checkerboard swaps. The
 example uses trials from stopped steps and compares their pairwise
 participation, mean Jaccard overlap, and number of repeated event sets
 with this null distribution.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stopped_events</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">tutoring_events</span>, <span class="va">outcome</span> <span class="op">==</span> <span class="st">"stopped"</span><span class="op">)</span></span>
 <span><span class="va">stopped_hg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">stopped_events</span>, action <span class="op">=</span> <span class="st">"event"</span>, session <span class="op">=</span> <span class="st">"trial"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">stopped_hg</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraphs_files/figure-html/null-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stopped_null</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_null_test.html">hg_null_test</a></span><span class="op">(</span><span class="va">stopped_hg</span>, n <span class="op">=</span> <span class="fl">19</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>                          statistic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pairwise_participation"</span>,</span>
 <span>                                        <span class="st">"avg_jaccard"</span>, <span class="st">"repeated_edges"</span><span class="op">)</span><span class="op">)</span></span>

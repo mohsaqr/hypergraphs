@@ -17,8 +17,8 @@ number of groups.
 This tutorial builds the hypergraph of the steps of an AI-tutoring event
 log and analyses it in the order of a network analysis: description,
 plotting, the structure that exceeds chance, the importance of each
-state, the comparison of two groups of children, communities and the
-pairwise network.
+state, the backbone, the comparison of two groups of children,
+communities and the pairwise network.
 
 ## Data
 
@@ -480,25 +480,112 @@ and the number of states in each step, and exchanges states between
 steps by checkerboard swaps (Gotelli 2000). The mean Jaccard similarity
 of pairs of steps measures how much their sets of states overlap, and
 the number of repeated hyperedges counts the steps whose set already
-occurred in an earlier step. The test is run with 99 draws of the null.
+occurred in an earlier step. The test is run with 19 draws of the null,
+which keeps the example short; an analysis would use several hundred.
 
 ``` r
 
 step_null <- hg_null_test(steps, statistic = c("avg_jaccard",
                                                "repeated_edges"),
-                          n = 99, seed = 2026)
+                          n = 19, seed = 2026)
 step_null
-#>        statistic     observed    null_mean      null_lo      null_hi        z
-#> 1    avg_jaccard    0.7517189    0.7070242    0.7065659    0.7075781 179.6288
-#> 2 repeated_edges 7313.0000000 7156.3838384 7146.4500000 7166.5500000  30.0421
+#>        statistic     observed    null_mean      null_lo      null_hi         z
+#> 1    avg_jaccard    0.7517189    0.7069171    0.7065669    0.7072879 243.31528
+#> 2 repeated_edges 7313.0000000 7156.3684211 7145.1500000 7167.2000000  24.82741
 #>   p_value  n method
-#> 1    0.01 99   swap
-#> 2    0.01 99   swap
+#> 1    0.05 19   swap
+#> 2    0.05 19   swap
 ```
 
 Both statistics lie above every draw of the null. The steps repeat a few
 compositions far more often than random steps with the same states and
 sizes would.
+
+## The backbone of the steps
+
+Many steps hold the states of another step and a few more. The backbone
+of a hypergraph is a set of its hyperedges from which the remaining
+hyperedges are described with few bits (Kirkley et al. 2026). A
+hyperedge of the backbone is described on its own, by its size and its
+nodes. Each remaining hyperedge is described from one hyperedge of the
+backbone that shares nodes with it, by the nodes that the two share and
+the nodes that they do not share. This description is short when the
+overlap is large, and it is shortest when one hyperedge is nested in the
+other. The backbone that is kept gives the shortest total description
+found by a greedy search, and the method sets no threshold.
+
+The description length is computed on the distinct sets of states. The
+summary gives the number of distinct sets, the number of sets in the
+backbone, the length of the description with the backbone and the length
+when every set is described on its own, both in bits. The compression is
+the first length divided by the second.
+
+``` r
+
+step_backbone <- hg_backbone(steps)
+backbone_summary <- hg_get(step_backbone, what = "summary")
+backbone_summary
+#>   n_hyperedges n_backbone   length baseline compression
+#> 1           37          8 317.3176 401.8822   0.7895787
+```
+
+The table of roles has one row for each distinct set, named after the
+first step with that set. A set of the backbone is a parent. Every other
+set is a child, and the table gives the set it is described from, the
+number of states that the two share and the bits that this saves.
+
+``` r
+
+backbone_roles <- hg_get(step_backbone, what = "roles", top = 5)
+backbone_roles
+#>   hyperedge size weight   role    parent overlap      bits    saved
+#> 1   1-01-01    3      1  child 117-10-05       3  6.392317 3.781360
+#> 2   1-01-02    6      1  child  85-04-03       6  8.199672 3.459432
+#> 3   1-02-02    8      1  child 101-04-05       7  7.614710 2.558967
+#> 4   1-02-04    6      1 parent      <NA>      NA 11.659104 0.000000
+#> 5   1-07-03    7      1  child 128-08-04       6  7.714246 3.459432
+```
+
+The first row is the step solved at once (`Attempt`, `Praise`, `Right`).
+It is described from a set that holds its three states and `Wrong`. The
+figure plots the sets of the backbone, each in its own panel.
+
+``` r
+
+plot(step_backbone, dismantled = TRUE, ncol = 4)
+```
+
+![](hypergraph-membership_files/figure-html/backbone-plot-1.png)
+
+The backbone holds large sets, because a small set takes few bits when
+it is described from a larger set that contains it. The number of steps
+with each set plays no part in this description. With
+`edge_weights = "count"` each distinct set is weighted by the number of
+steps that hold it, and the weight of a set is described together with
+its states. A large weight takes more bits in a child than in a parent,
+so a set that occurs often stays in the backbone. The argument `gamma`
+sets the size of this difference, and smaller values keep more of the
+frequent sets.
+
+``` r
+
+weighted_backbone <- hg_backbone(steps, edge_weights = "count")
+weighted_roles <- hg_get(weighted_backbone, what = "roles",
+                         sort_by = "weight", top = 8)
+weighted_roles
+#>   hyperedge size weight   role  parent overlap     bits    saved
+#> 1   1-01-01    3   5230 parent    <NA>      NA 46.79279 0.000000
+#> 2   1-02-04    6    549 parent    <NA>      NA 22.70073 0.000000
+#> 3  10-05-02    5    483 parent    <NA>      NA 22.34010 0.000000
+#> 4   1-01-02    6    294 parent    <NA>      NA 21.30738 0.000000
+#> 5 102-02-02    5    153 parent    <NA>      NA 20.53694 0.000000
+#> 6   1-02-02    8    114 parent    <NA>      NA 18.83842 0.000000
+#> 7  10-01-01    6    108 parent    <NA>      NA 20.29106 0.000000
+#> 8   1-07-03    7     99  child 1-02-02       7 16.73639 3.020062
+```
+
+The seven most frequent sets are parents in the weighted backbone. The
+eighth is described from a set that holds its seven states and one more.
 
 ## Comparing groups of children
 
@@ -516,32 +603,32 @@ Hochberg (1995).
 ``` r
 
 by_vocabulary <- hg_compare(steps, group = "vocabulary", cluster = "child",
-                            n_perm = 199, n_boot = 199, seed = 2026)
+                            n_perm = 99, n_boot = 99, seed = 2026)
 vocabulary_differences <- hg_get(by_vocabulary, significant = TRUE,
                                  sort_by = "abs_diff", top = 10)
 vocabulary_differences
 #>        node measure      high       low        diff       lower        upper
-#> 1     Wrong  degree 0.2287840 0.3725812 -0.14379717 -0.17764919 -0.108278615
-#> 2      Hint  degree 0.1592653 0.2882912 -0.12902596 -0.15748294 -0.095376510
-#> 3     Wrong  clique 0.1882348 0.2861347 -0.09789986 -0.11921727 -0.075781209
-#> 4      Hint  clique 0.1352404 0.2308585 -0.09561809 -0.11640847 -0.070292885
-#> 5  Question  degree 0.1406650 0.2171204 -0.07645541 -0.10262565 -0.047325457
-#> 6  Question  clique 0.1179271 0.1764316 -0.05850453 -0.07771249 -0.035197437
-#> 7    Praise  clique 0.5530704 0.5171732  0.03589711  0.02703126  0.044599780
-#> 8     Right  clique 0.5532254 0.5175141  0.03571129  0.02700130  0.044641124
-#> 9     Order  degree 0.0916066 0.1239751 -0.03236847 -0.05534847 -0.004445757
-#> 10  Attempt  clique 0.5592224 0.5327015  0.02652086  0.02006373  0.033129656
-#>    p_value       p_adj significant higher
-#> 1    0.005 0.007173913        TRUE    low
-#> 2    0.005 0.007173913        TRUE    low
-#> 3    0.005 0.007173913        TRUE    low
-#> 4    0.005 0.007173913        TRUE    low
-#> 5    0.005 0.007173913        TRUE    low
-#> 6    0.005 0.007173913        TRUE    low
-#> 7    0.005 0.007173913        TRUE   high
-#> 8    0.005 0.007173913        TRUE   high
-#> 9    0.015 0.020625000        TRUE    low
-#> 10   0.005 0.007173913        TRUE   high
+#> 1     Wrong  degree 0.2287840 0.3725812 -0.14379717 -0.17776135 -0.108193109
+#> 2      Hint  degree 0.1592653 0.2882912 -0.12902596 -0.16813009 -0.091077018
+#> 3     Wrong  clique 0.1882348 0.2861347 -0.09789986 -0.11823115 -0.074159942
+#> 4      Hint  clique 0.1352404 0.2308585 -0.09561809 -0.11966470 -0.069681469
+#> 5  Question  degree 0.1406650 0.2171204 -0.07645541 -0.10379760 -0.043115779
+#> 6  Question  clique 0.1179271 0.1764316 -0.05850453 -0.07874502 -0.033417877
+#> 7    Praise  clique 0.5530704 0.5171732  0.03589711  0.02607443  0.045466897
+#> 8     Right  clique 0.5532254 0.5175141  0.03571129  0.02589945  0.045363448
+#> 9     Order  degree 0.0916066 0.1239751 -0.03236847 -0.05307170 -0.007548212
+#> 10  Attempt  clique 0.5592224 0.5327015  0.02652086  0.01935357  0.032053589
+#>    p_value      p_adj significant higher
+#> 1     0.01 0.01434783        TRUE    low
+#> 2     0.01 0.01434783        TRUE    low
+#> 3     0.01 0.01434783        TRUE    low
+#> 4     0.01 0.01434783        TRUE    low
+#> 5     0.01 0.01434783        TRUE    low
+#> 6     0.01 0.01434783        TRUE    low
+#> 7     0.01 0.01434783        TRUE   high
+#> 8     0.01 0.01434783        TRUE   high
+#> 9     0.02 0.02750000        TRUE    low
+#> 10    0.01 0.01434783        TRUE   high
 ```
 
 ``` r
@@ -913,6 +1000,9 @@ persistence and simplification. *Discrete & Computational Geometry*,
 
 Gotelli, N. J. (2000). Null model analysis of species co-occurrence
 patterns. *Ecology*, 81(9), 2606–2621.
+
+Kirkley, A., Felippe, H., Malizia, F., & Battiston, F. (2026).
+Hypergraph backboning. *arXiv*, 2606.00893.
 
 Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy, S.,
 & Ravindran, B. (2020). Hypergraph clustering by iteratively reweighted

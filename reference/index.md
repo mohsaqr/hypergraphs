@@ -12,6 +12,11 @@ One reader for every object.
 
 - [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
   : Extract tables from hypergraphs objects
+- [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`hg_get(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`print(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`summary(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  : Backbone of a hypergraph by minimum description length
 - [`hg_compare_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)
   [`print(`*`<hypergraphs_community_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)
   [`hg_get(`*`<hypergraphs_community_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)
@@ -215,6 +220,11 @@ An arbitrary set of nodes bound as a unit.
   : Extract a sequence of snapshots of a temporal hypergraph
 - [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md)
   : Subset a hypergraph
+- [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`hg_get(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`print(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`summary(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  : Backbone of a hypergraph by minimum description length
 - [`random_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/random_hypergraph.md)
   : Generate random hypergraphs
 
@@ -351,6 +361,11 @@ verbs.
 
 ## Methods
 
+- [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`hg_get(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`print(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  [`summary(`*`<net_hg_backbone>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
+  : Backbone of a hypergraph by minimum description length
 - [`hg_compare_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)
   [`print(`*`<hypergraphs_community_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)
   [`hg_get(`*`<hypergraphs_community_comparison>`*`)`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md)

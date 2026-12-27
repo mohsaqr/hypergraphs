@@ -72,10 +72,10 @@ plot(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
   A whole number that seeds the first start, or `NULL` (the default) to
   draw that number from the current random number stream, so that a
   session seeded with [`set.seed()`](https://rdrr.io/r/base/Random.html)
-  gives the same fit each time. Start `r` uses `seed + r - 1`. With a
-  seed supplied, the caller's random number stream is restored on exit.
-  With `NULL` it moves on by one draw. The seed that was used is stored
-  in the result.
+  gives the same fit each time. Start `r` uses `seed + r - 1`, which
+  must not pass the largest integer. With a seed supplied, the caller's
+  random number stream is restored on exit. With `NULL` it moves on by
+  one draw. The seed that was used is stored in the result.
 
 - parallel:
 

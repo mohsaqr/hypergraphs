@@ -72,8 +72,13 @@ hg_get(x, what = NULL, ...)
 - multiedges:
 
   Logical. If `TRUE`, retain distinct hyperedges with identical member
-  sets, as in a multi-hypergraph. If `FALSE`, collapse them into a
-  single hyperedge and record their multiplicity in `edge_multiplicity`.
+  sets, as in a multi-hypergraph. If `FALSE`, combine them into a single
+  hyperedge, named after the first of them. The number of hyperedges it
+  replaces is the column `multiplicity` of
+  `hg_get(snapshot, what = "edges")`. A hyperedge that is combined with
+  no other keeps its membership weights; in a combined hyperedge the
+  weight of a member is the mean of its weights in the hyperedges it
+  replaces, so the snapshot of an unweighted hypergraph is unweighted.
 
 - n:
 

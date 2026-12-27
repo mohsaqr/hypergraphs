@@ -136,7 +136,7 @@ columns:
 An error of class `hypergraphs_bad_input` is raised if `fraction` is
 outside the open interval (0, 1), a subsample is too small to contain
 `k` clusters, `n_boot` is non-positive, `seeds` does not contain two
-distinct finite numbers, or `what = "clusters"` is used with
+distinct whole numbers, or `what = "clusters"` is used with
 `resample = "seeds"`.
 
 ## Details
@@ -163,7 +163,8 @@ of 0.5 or less indicates a dissolved cluster, whereas a stability of
 Subsamples are drawn once after calling `set.seed(seed)` and are reused
 for all values of `k`. The draws are identical to those from
 `fpc::clusterboot(bootmethod = "subset", subtuning = floor(fraction * n), seed = seed)`.
-The caller's random number stream is restored on exit.
+See `seed` for the effect on the caller's random number stream. With
+`resample = "seeds"`, `seed` is not used.
 
 Subsampling may produce a disconnected hypergraph, for example, by
 leaving out a word that tied two groups of documents. Because

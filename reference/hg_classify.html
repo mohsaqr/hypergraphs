@@ -21,7 +21,7 @@ is assigned the class with the highest score."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,10 @@ is assigned the class with the highest score.</p>
 <dd><p>Known class labels, specified in one of the following
 forms:</p><ul><li><p>A named character vector whose names are node identifiers
 (document identifiers when <code>nodes = "doc"</code>) and whose values
-are class labels.</p></li>
+are class labels. A name that is no node of the hypergraph raises
+<code>hypergraphs_bad_input</code>.</p></li>
+<li><p>An unnamed vector with one label per node, in the order of the
+nodes, with <code>NA</code> for a node whose label is unknown.</p></li>
 <li><p>A tidy <code>data.frame</code> with a <code>node</code> column and a <code>label</code>, <code>cluster</code>
 or <code>predicted</code> column containing class labels.</p></li>
 <li><p>The name of a column in the hypergraph's document table.
@@ -158,9 +161,12 @@ this also gives unit weights.</p></dd>
 If <code>NULL</code> (the default), all supplied labels are used and the
 predictions are returned. A numeric value in <code>(0, 1)</code> withholds
 that proportion of labels within each class and predicts them using
-the remaining labels. The result is an
-<a href="hg_get.hg_classification.html">hg_classification</a> object whose printed
-output includes held-out accuracy and balanced accuracy.</p></dd>
+the remaining labels. The number withheld in a class is
+<code>round(holdout * n)</code> of its <code>n</code> labels, at least one and at most
+<code>n - 1</code>, so in a small class the share withheld differs from
+<code>holdout</code>; the printed output gives the share that was withheld. The
+result is an <a href="hg_get.hg_classification.html">hg_classification</a> object
+whose printed output includes held-out accuracy and balanced accuracy.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -179,8 +185,10 @@ sampling. With <code>NULL</code> it moves on by one draw.</p></dd>
 <code>score</code> and <code>margin</code>.</p>
 <p>If <code>holdout</code> is supplied, an <code>hg_classification</code> object containing
 the same table, with the true labels in <code>label</code> and additional
-columns <code>split</code> (<code>"train"</code> or <code>"test"</code>) and <code>correct</code>, indicating
-whether the predictions for held-out documents are correct.
+columns <code>split</code> and <code>correct</code>. <code>split</code> is <code>"train"</code> for a label used
+in the fit, <code>"test"</code> for a withheld label and <code>"unlabeled"</code> for a
+node without a label. <code>correct</code> indicates whether the prediction for
+a withheld label is right, and is <code>NA</code> in the other rows.
 Evaluation results can be retrieved with <code><a href="hg_get.html">hg_get()</a></code> using
 <code>what = "accuracy"</code>, <code>"classes"</code> or <code>"confusion"</code>.</p>
     </div>

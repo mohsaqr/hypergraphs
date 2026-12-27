@@ -89,9 +89,9 @@ test_that("codelength reproduces Edler et al. (2017) Eq. 31 and Eq. 32", {
   for (r in c(1, 0.5, 0.1)) {
     hon <- .cm_fake_hon(.cm_edler(r))
     one <- hg_communities(hon, partition = c(a = 1, b = 1, "b -> i" = 1,
-                                              c = 1, d = 1, "d -> i" = 1))
+                                              c = 1, d = 1, "d -> i" = 1), seed = 1)
     two <- hg_communities(hon, partition = c(a = 1, b = 1, "b -> i" = 1,
-                                              c = 2, d = 2, "d -> i" = 2))
+                                              c = 2, d = 2, "d -> i" = 2), seed = 1)
     cl1 <- hg_get(one, what = "codelength")
     cl2 <- hg_get(two, what = "codelength")
     # Eq. 31: shared codewords for the centre give H(1/6,1/6,1/6,1/6,2/6)
@@ -106,7 +106,7 @@ test_that("codelength reproduces Edler et al. (2017) Eq. 31 and Eq. 32", {
   expect_equal(round(.cm_H(c(1, 1, 1, 1, 2) / 6), 2), 2.25)
   two_r1 <- hg_communities(.cm_fake_hon(.cm_edler(1)),
                             partition = c(a = 1, b = 1, "b -> i" = 1,
-                                          c = 2, d = 2, "d -> i" = 2))
+                                          c = 2, d = 2, "d -> i" = 2), seed = 1)
   expect_equal(round(hg_get(two_r1, what = "codelength")$codelength[1L],
                      2), 2.44)
 })
@@ -164,7 +164,7 @@ test_that("flows are distributions and the one-module code is H(physical flow)",
   expect_equal(sum(fl$node_flow), 1, tolerance = 1e-12)
   expect_true(all(fl$flow >= 0))
   comm <- hg_communities(hon, partition = stats::setNames(
-    rep(1L, nrow(hon$weights)), rownames(hon$weights)))
+    rep(1L, nrow(hon$weights)), rownames(hon$weights)), seed = 1)
   phys <- hg_get(comm, what = "physical")
   cl <- hg_get(comm, what = "codelength")
   expect_equal(cl$codelength[1L], .cm_H(phys$flow), tolerance = 1e-12)
@@ -202,7 +202,7 @@ test_that("the search finds the brute-force optimum on a small memory network", 
   brute <- min(vapply(parts, function(p) {
     hypergraphs:::.hcm_codelength(fl, phys, p)$codelength
   }, numeric(1L)))
-  comm <- hg_communities(hon, trials = 5L)
+  comm <- hg_communities(hon, trials = 5L, seed = 1)
   found <- hg_get(comm, what = "codelength")$codelength[1L]
   expect_equal(found, brute, tolerance = 1e-10)
 })
@@ -249,7 +249,7 @@ test_that("planted memory modules are recovered where first order fails", {
 test_that("overlap: shared physical nodes sit in two modules", {
   skip_on_cran()
   hon <- hon(.cm_sim_ring(seed = 1L), max_order = 2L)
-  comm <- hg_communities(hon, trials = 3L)
+  comm <- hg_communities(hon, trials = 3L, seed = 1)
   over <- hg_get(comm, what = "physical", overlapping = TRUE)
   expect_setequal(unique(over$state), c("s1", "s2", "s3", "s4"))
   expect_true(all(over$n_communities == 2L))
@@ -276,7 +276,7 @@ test_that("trials are seeded, reproducible, and restore the caller's RNG", {
 
 test_that("hg_get returns tidy tables for every `what`", {
   hon <- hon(.cm_toy_seqs, max_order = 2L)
-  comm <- hg_communities(hon, trials = 2L)
+  comm <- hg_communities(hon, trials = 2L, seed = 1)
   expect_named(hg_get(comm), c("node", "state", "community", "flow"))
   expect_named(hg_get(comm, what = "physical"),
                c("state", "community", "flow", "share", "n_communities"))
@@ -298,7 +298,7 @@ test_that("hg_get returns tidy tables for every `what`", {
 
 test_that("print and summary are stable", {
   hon <- hon(.cm_toy_seqs, max_order = 2L)
-  comm <- hg_communities(hon, trials = 2L)
+  comm <- hg_communities(hon, trials = 2L, seed = 1)
   expect_snapshot(print(comm))
   out <- summary(comm)
   expect_s3_class(out, "hypergraphs_summary")
@@ -318,7 +318,7 @@ test_that("print and summary are stable", {
 test_that("the physical view is a community hypergraph with flow circles", {
   skip_on_cran()
   hon <- hon(.cm_sim_ring(seed = 1L), max_order = 2L)
-  comm <- hg_communities(hon, trials = 3L)
+  comm <- hg_communities(hon, trials = 3L, seed = 1)
   spec <- hypergraphs:::.hcm_physical_plot_data(comm)
   phys <- hg_get(comm, what = "physical")
   expect_setequal(spec$hypergraph$nodes, unique(phys$state))
@@ -403,7 +403,7 @@ test_that("the physical view of human_long names its one-node community", {
   ord <- order(human_long$session_id, human_long$order_in_session)
   seqs <- split(human_long$code[ord], human_long$session_id[ord])
   human <- hon(seqs, max_order = 2L, min_freq = 10L)
-  comm <- hg_communities(human, trials = 3L)
+  comm <- hg_communities(human, trials = 3L, seed = 1)
   p <- plot(comm)
   expect_s3_class(p, "ggplot")
   lone <- hg_get(comm, what = "modules")
@@ -420,7 +420,7 @@ test_that("the physical view of human_long names its one-node community", {
 test_that("the state view draws memory nodes inside community pebbles", {
   skip_on_cran()
   hon <- hon(.cm_sim_ring(seed = 1L), max_order = 2L)
-  comm <- hg_communities(hon, trials = 3L)
+  comm <- hg_communities(hon, trials = 3L, seed = 1)
   states <- hg_get(comm)
   zero <- states$flow <= 0
   spec <- hypergraphs:::.hcm_state_plot_data(comm, FALSE)
@@ -442,7 +442,7 @@ test_that("the state view draws memory nodes inside community pebbles", {
 test_that("the network views draw the TNA plot with community overlays", {
   skip_on_cran()
   hon <- hon(.cm_sim_ring(seed = 1L), max_order = 2L)
-  comm <- hg_communities(hon, trials = 3L)
+  comm <- hg_communities(hon, trials = 3L, seed = 1)
   okabe <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2",
              "#D55E00", "#CC79A7", "#999999")
   physical <- hypergraphs:::.hcm_overlay_args(comm, "network", FALSE)$args
@@ -510,7 +510,7 @@ test_that("teleportation = 0 on a reducible walk is hypergraphs_not_ergodic", {
   expect_error(hg_communities(.cm_fake_hon(W), teleportation = 0),
                class = "hypergraphs_not_ergodic")
   # with teleportation the flow exists and splits into the two cycles
-  comm <- hg_communities(.cm_fake_hon(W), trials = 2L)
+  comm <- hg_communities(.cm_fake_hon(W), trials = 2L, seed = 1)
   expect_equal(nrow(hg_get(comm, what = "modules")), 2L)
 })
 
@@ -531,7 +531,7 @@ test_that("hg_communities() refuses a network whose states hold the arrow", {
 
 test_that("savings are 0, not NaN, when the walk needs no bits", {
   comm <- hg_communities(hon(list(c("a", "a", "a")), max_order = 1L),
-                         trials = 1L)
+                         trials = 1L, seed = 1)
   cl <- hg_get(comm, what = "codelength")
   expect_identical(cl$one_level_codelength, c(0, 0))
   expect_identical(cl$savings_pct, c(0, 0))
@@ -556,7 +556,7 @@ test_that("a partition naming a node twice is refused in either form", {
 
 test_that("hg_get() refuses a fractional community identifier", {
   comm <- hg_communities(hon(list(c("a", "b", "a", "c", "a", "b")),
-                             max_order = 1L), trials = 1L)
+                             max_order = 1L), trials = 1L, seed = 1)
   expect_error(hg_get(comm, community = 1.5),
                class = "hypergraphs_bad_input")
   expect_identical(nrow(hg_get(comm, community = 1)),

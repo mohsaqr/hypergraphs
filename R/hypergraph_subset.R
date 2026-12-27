@@ -76,11 +76,21 @@
     j <- triplet@j[nz] + 1L
   } else {
     nz <- which(incidence != 0, arr.ind = TRUE)
-    i <- nz[, 1L]
-    j <- nz[, 2L]
+    i <- unname(nz[, 1L])
+    j <- unname(nz[, 2L])
   }
-  members <- split(i, factor(j, levels = seq_len(m)))
-  lapply(unname(members), function(v) .ho_sort(unique(v)))
+  # sorted and distinct within each column by one sort of the cells, in
+  # place of one sort per hyperedge
+  in_order <- .ho_order(j, i)
+  i <- i[in_order]
+  j <- j[in_order]
+  n <- length(i)
+  if (n > 1L) {
+    repeated <- c(FALSE, i[-1L] == i[-n] & j[-1L] == j[-n])
+    i <- i[!repeated]
+    j <- j[!repeated]
+  }
+  unname(split(i, factor(j, levels = seq_len(m))))
 }
 
 #' Subset a hypergraph

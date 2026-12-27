@@ -370,7 +370,8 @@ test_that("the default applies no correction, as LaRock et al. (2020)", {
   expect_identical(h$p_adjust, "none")
   expect_identical(h$scores$p_adjusted_under, h$scores$p_under)
   expect_identical(h$scores$p_adjusted_over, h$scores$p_over)
-  expect_match(capture.output(print(h))[1L], "none\\)$")
+  # the header is wider than the console, so its bracket is on line 2
+  expect_match(capture.output(print(h))[2L], "p-values not adjusted\\)$")
 })
 
 test_that("BH adjustment produces p_adjusted columns in scores", {
@@ -492,18 +493,18 @@ test_that("print.net_hypa shows p_adjust", {
   trajs <- list(c("A", "B", "C"), c("B", "C", "A"))
   h <- hypa(trajs, order = 1L, p_adjust = "BH")
   out <- capture.output(print(h))
-  expect_match(out[1L], "BH\\)$")
+  expect_match(out[2L], "p-values adjusted by BH\\)$")
 
   h_none <- hypa(trajs, order = 1L, p_adjust = "none")
   out_none <- capture.output(print(h_none))
-  expect_match(out_none[1L], "none\\)$")
+  expect_match(out_none[2L], "p-values not adjusted\\)$")
 })
 
 test_that("summary.net_hypa shows p_adjust", {
   trajs <- list(c("A", "B", "C"), c("B", "C", "A"), c("A", "C", "B"))
   h <- hypa(trajs, order = 1L, p_adjust = "bonferroni")
   out <- capture.output(print(summary(h)))
-  expect_match(out[1L], "bonferroni\\)$")
+  expect_match(out[2L], "p-values adjusted by bonferroni\\)$")
 })
 
 test_that("two-sided correction adjusts under and over separately", {
@@ -619,6 +620,7 @@ test_that("an unobserved possible path is scored and can be under-represented", 
 })
 
 test_that("memoryless sequences give few anomalies across 20 seeds", {
+  skip_on_cran()
   fits <- lapply(seq_len(20L), \(seed) .hypa_markov_seqs(seed))
   counts <- vapply(fits, \(s) {
     raw <- hypa(s, order = 2L)

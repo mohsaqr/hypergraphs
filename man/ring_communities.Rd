@@ -31,6 +31,7 @@ community. First-order nodes representing shared actions, such as
 excluded.
 }
 \examples{
-ring_communities
+head(ring_communities)
+table(ring_communities$community)
 }
 \keyword{datasets}

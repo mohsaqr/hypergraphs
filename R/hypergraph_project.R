@@ -7,13 +7,18 @@
 # Membership pattern of an incidence matrix, sparse or dense, weights dropped.
 .thg_binary <- function(x) (x != 0) * 1
 
-# Scale columns of an incidence matrix by `coef`, sparse or dense. diag() with
-# a length-one `coef` would build an identity of that size, hence `nrow=`.
+# Scale columns of an incidence matrix by `coef`, sparse or dense. The dense
+# product is taken cell by cell: a matrix product with diag(coef) gives the
+# same cells but builds a square matrix of the hyperedge count (3.4 GB for
+# 20,000 hyperedges). The column names are dropped, as that product drops
+# them.
 .thg_scale_cols <- function(x, coef) {
   if (methods::is(x, "sparseMatrix")) {
     x %*% Matrix::Diagonal(x = coef)
   } else {
-    x %*% diag(x = coef, nrow = length(coef))
+    scaled <- x * rep(as.numeric(coef), each = nrow(x))
+    colnames(scaled) <- NULL
+    scaled
   }
 }
 
@@ -246,17 +251,17 @@ hg_get.net_hg_pairwise <- function(x, what = c("edges", "nodes"), ...,
 #' @export
 print.net_hg_pairwise <- function(x, n = 10L, ...) {
   edges <- hg_get(x, sort_by = "weight")
-  cat(sprintf("Pairwise network of a hypergraph: %d nodes, %d edges (%s)\n",
-              nrow(x$weights), nrow(edges),
-              if (isTRUE(x$directed)) "directed" else "undirected"))
+  .ho_cat(sprintf("Pairwise network of a hypergraph: %s, %s (%s)\n",
+                  .ho_n(nrow(x$weights), "node"), .ho_n(nrow(edges), "edge"),
+                  if (isTRUE(x$directed)) "directed" else "undirected"))
   if (nrow(edges)) {
-    cat(sprintf("Weights: %s to %s\n", .thg_comma(min(edges$weight)),
-                .thg_comma(max(edges$weight))))
+    .ho_cat(sprintf("Weights: %s to %s\n", .thg_comma(min(edges$weight)),
+                    .thg_comma(max(edges$weight))))
     shown <- utils::head(edges, n)
-    cat(sprintf("Strongest edges (%d of %d):\n", nrow(shown), nrow(edges)))
+    .ho_cat(sprintf("Strongest edges (%d of %d):\n", nrow(shown), nrow(edges)))
     print(shown, row.names = FALSE)
   }
-  cat("hg_get() lists every edge; hg_get(what = \"nodes\") the nodes.\n")
+  .ho_cat("hg_get() lists every edge; hg_get(what = \"nodes\") the nodes.\n")
   invisible(x)
 }
 
@@ -267,7 +272,7 @@ print.net_hg_pairwise <- function(x, n = 10L, ...) {
 #'
 #' By default, nodes are arranged on an oval and drawn in opaque pale blue
 #' (Okabe-Ito sky blue mixed with white), with subtle borders and node
-#' names surrounded by white halos. Edges are grey, with widths scaled
+#' names surrounded by white halos. Edges are gray, with widths scaled
 #' by the square root of their weights.
 #'
 #' The order of nodes around the oval is determined by their angles in a
@@ -290,7 +295,7 @@ print.net_hg_pairwise <- function(x, n = 10L, ...) {
 #' @param ... Named arguments overriding the plotting defaults described
 #'   below. See [cograph::splot()] for additional plotting options. When
 #'   `overlay = TRUE`, the plotting method supplies the overlay regions,
-#'   colours, and outlines.
+#'   colors, and outlines.
 #'
 #'   **Node and edge styles**
 #'   \describe{
@@ -300,9 +305,9 @@ print.net_hg_pairwise <- function(x, n = 10L, ...) {
 #'       hypergraphs with white halos. Set to `TRUE` to use the default
 #'       labels provided by [cograph::splot()].}
 #'     \item{`layout`}{Node layout (default `"oval"`).}
-#'     \item{`node_fill`}{Node fill colour (default `"#B3DDF5"`).}
+#'     \item{`node_fill`}{Node fill color (default `"#B3DDF5"`).}
 #'     \item{`node_size`}{Node size (default `7.5`).}
-#'     \item{`edge_color`}{Edge colour (default `"#5A5A5A"`).}
+#'     \item{`edge_color`}{Edge color (default `"#5A5A5A"`).}
 #'     \item{`edge_alpha`}{Edge opacity (default `0.55`).}
 #'     \item{`edge_width_range`}{Minimum and maximum edge widths
 #'       (default `c(0.4, 6)`). With the default
@@ -649,7 +654,7 @@ plot.net_hg_pairwise <- function(x, overlay = FALSE, top = 4L, ...) {
 #' vertices.
 #'
 #' With `s = 1`, the result is the ordinary line graph. Larger values of `s`
-#' require greater overlap between hyperedges and can be used to parametrise
+#' require greater overlap between hyperedges and can be used to parametrize
 #' walk-based measures on hyperedges.
 #'
 #' The ordinary line graph is the pairwise projection of the dual hypergraph.

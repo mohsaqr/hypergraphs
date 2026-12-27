@@ -161,7 +161,7 @@ rather than the underlying data.}
 Sequence data may be supplied as a wide table with one row per session
 and one column per state position, a list of character vectors, or a
 \code{tna} or \code{netobject} model constructed from such data. A table is
-automatically recognised as sequence data when no column roles are
+automatically recognized as sequence data when no column roles are
 specified, all columns are categorical, and the column names do not
 suggest relational or temporal data, such as \code{from}, \code{time}, or the
 combination of \code{actor} and \code{group}. Tables with such names require
@@ -222,7 +222,7 @@ intervals. Temporal strings that cannot be parsed raise a
 
 Additional columns whose values are constant within each hyperedge are
 retained as hyperedge attributes in the edge metadata. These attributes
-can be used to colour hyperedges in \code{plot()} or to identify the source
+can be used to color hyperedges in \code{plot()} or to identify the source
 of a citation block in \code{\link[=pairwise_network]{pairwise_network()}}. Columns whose values vary
 within a hyperedge are not retained.
 }
@@ -239,9 +239,11 @@ thg
 hg_snapshot(thg, at = 3)
 
 # a contact log on a calendar: instants at each date, cumulative on request
+contact_dates <- as.Date(c("2024-01-01", "2024-01-05", "2024-01-09"))
 contacts <- data.frame(from = c("a", "b", "c"), to = c("b", "c", "a"),
-                       date = as.Date(c("2024-01-01", "2024-01-05", "2024-01-09")))
-calls <- hypergraph_temporal(contacts, from = "from", to = "to", time = "date")
+                       date = contact_dates)
+calls <- hypergraph_temporal(contacts, from = "from", to = "to",
+                             time = "date")
 calls
 hg_snapshot(calls, at = as.Date("2024-01-05"))
 hg_snapshot(calls, at = as.Date("2024-01-05"), mode = "cumulative")

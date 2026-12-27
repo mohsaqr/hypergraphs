@@ -54,7 +54,7 @@ test_that("observed values match hg_measures and p stays in bounds", {
   summary_tab <- hg_measures(hg, what = "summary")
   expect_equal(
     out$observed[out$statistic == "pairwise_participation"],
-    summary_tab$value[summary_tab$measure == "pairwise_participation"]
+    summary_tab$pairwise_participation
   )
   expect_true(all(out$p_value >= 1 / 30 & out$p_value <= 1))
   expect_identical(names(out),
@@ -94,12 +94,34 @@ test_that("direct null statistics equal the delegated measures path", {
                                         hyperedge = "edge", weight = "w")
   s_tab <- hg_measures(ref_hg, what = "summary")
   expect_equal(unname(fast["pairwise_participation"]),
-               subset(s_tab, measure == "pairwise_participation")$value,
+               s_tab$pairwise_participation,
                tolerance = 1e-12)
   overlap_tab <- hg_measures(ref_hg, what = "overlap")
   expect_equal(unname(fast["avg_jaccard"]),
                mean(overlap_tab$jaccard),
                tolerance = 1e-12)
+})
+
+test_that("the average Jaccard counts repeated hyperedges by hand", {
+  # {1, 2, 3} three times, {1, 2, 4} twice, {5} once: 15 pairs. Copies of
+  # one set score 1 (3 + 1 pairs); the 6 pairs of {1, 2, 3} with {1, 2, 4}
+  # score 2 / 4; {5} shares nothing. (4 + 6 * 0.5) / 15 = 7 / 15.
+  members <- list(c(1, 2, 3), c(1, 2, 4), c(1, 2, 3), 5, c(1, 2, 4),
+                  c(1, 2, 3))
+  m <- matrix(0L, 5, length(members))
+  m[cbind(unlist(members), rep(seq_along(members), lengths(members)))] <- 1L
+  got <- .thg_null_statistics(m, c("avg_jaccard", "repeated_edges"))
+  expect_equal(unname(got), c(7 / 15, 3), tolerance = 1e-15)
+  # the same number as the table of every pair of hyperedges
+  dimnames(m) <- list(paste0("v", 1:5), paste0("e", seq_along(members)))
+  nz <- which(m > 0, arr.ind = TRUE)
+  long <- data.frame(vertex = rownames(m)[nz[, "row"]],
+                     edge = colnames(m)[nz[, "col"]])
+  pairs <- hg_measures(hypergraph_membership(long, node = "vertex",
+                                             hyperedge = "edge"),
+                       what = "overlap")
+  expect_equal(unname(got["avg_jaccard"]), mean(pairs$jaccard),
+               tolerance = 1e-15)
 })
 
 test_that("the configuration null runs and reports itself", {
@@ -219,6 +241,7 @@ test_that("REGRESSION A03: a sole stub is permuted, never multiplied", {
 })
 
 test_that("INVARIANT A03: configuration margins never exceed the input", {
+  skip_on_cran()
   # singleton hyperedges and isolated vertices included
   fixtures <- list(
     matrix(c(0L, 0L, 1L), 3, 1),
@@ -261,7 +284,7 @@ test_that("REGRESSION A09: null pairwise participation is the hg_measures() valu
                         seed = 2)
     summary_tab <- hg_measures(hg, what = "summary")
     expect_equal(out$observed,
-                 subset(summary_tab, measure == "pairwise_participation")$value,
+                 summary_tab$pairwise_participation,
                  tolerance = 1e-12, info = nm)
   }
 })

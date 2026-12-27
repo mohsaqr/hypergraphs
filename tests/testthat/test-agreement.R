@@ -124,7 +124,7 @@ test_that("subsampling stability recovers planted topics and the eigengap", {
   hg <- planted_hg()
   # three planted topics of the same size: their symmetry ties the
   # spectrum at k = 2, 4, 5, which the stability check reports once
-  expect_warning(out <- quiet_kmeans(hg_stability(hg, k = 2:5, n_boot = 20)),
+  expect_warning(out <- quiet_kmeans(hg_stability(hg, k = 2:5, n_boot = 20, seed = 1)),
                  class = "hypergraphs_tied_spectrum")
   expect_named(out, c("k", "n_runs", "n_failed", "mean_jaccard",
                       "min_jaccard", "n_stable", "n_dissolved", "eigengap"))
@@ -142,7 +142,7 @@ test_that("subsampling stability recovers planted topics and the eigengap", {
                                      what = "eigenvalues"))
   expect_equal(out$eigengap, spectrum$gap[2:5])
   clusters <- quiet_kmeans(hg_stability(hg, k = 3, n_boot = 20,
-                                        what = "clusters"))
+                                        what = "clusters", seed = 1))
   expect_named(clusters, c("k", "cluster", "size", "jaccard", "n_dissolved",
                            "n_recovered", "n_runs"))
   expect_identical(clusters$size, rep(12L, 3))
@@ -197,7 +197,7 @@ test_that("a subsample that disconnects the hypergraph is counted and warned", {
   )
   hg <- text_hypergraph(docs)
   expect_warning(
-    out <- hg_stability(hg, k = 2, n_boot = 30, fraction = 0.6),
+    out <- hg_stability(hg, k = 2, n_boot = 30, fraction = 0.6, seed = 1),
     class = "hypergraphs_hypergraph_disconnected"
   )
   expect_gt(out$n_failed, 0L)

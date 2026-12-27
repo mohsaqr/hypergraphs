@@ -22,7 +22,7 @@ testthat::skip_on_cran()
     hypa = hypa(seqs, order = 2L),
     bootstrap = hg_bootstrap(seqs, n_boot = 5L, max_order = 2L, seed = 1L),
     compare = hg_compare(by_group, n_perm = 19L, seed = 1L),
-    hon_communities = hg_communities(hon_fit, trials = 2L),
+    hon_communities = hg_communities(hon_fit, trials = 2L, seed = 1),
     group = by_group,
     complex = simplicial(w, threshold = 0.5),
     homology = homology,

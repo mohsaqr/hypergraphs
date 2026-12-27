@@ -301,7 +301,8 @@
 #' hg_agreement(fit, topics, what = "table")
 #' hg_agreement(fit, topics, what = "mapping")
 #' # a labeling read from any table: name its label column
-#' known <- data.frame(doc = c("cooking_1", "space_2"), theme = c("cooking", "space"))
+#' known <- data.frame(doc = c("cooking_1", "space_2"),
+#'                     theme = c("cooking", "space"))
 #' hg_agreement(topics, known, label = c("cluster", "theme"), what = "table")
 #' @export
 hg_agreement <- function(x, y, what = c("summary", "table", "mapping"),
@@ -443,8 +444,12 @@ hg_agreement <- function(x, y, what = c("summary", "table", "mapping"),
 #' @param n_boot The number of subsamples (default `100L`).
 #' @param fraction The proportion of nodes to include in each subsample,
 #'   strictly between 0 and 1 (default `0.5`, as in `fpc::clusterboot()`).
-#' @param seed The random seed used for subsampling and for the k-means
-#'   starts in each fit (default `1L`).
+#' @param seed A whole number that seeds the subsampling and the k-means
+#'   starts of every fit, or `NULL` (the default) to draw that number from
+#'   the current random number stream, so that a session seeded with
+#'   `set.seed()` gives the same table each time. With a seed supplied, the
+#'   caller's random number stream is restored on exit. With `NULL` it
+#'   moves on by one draw.
 #' @param what For `resample = "subset"`, the level of aggregation:
 #'   `"k"` (default) for one row per resolution or `"clusters"` for
 #'   one row per cluster at each resolution.
@@ -500,13 +505,13 @@ hg_agreement <- function(x, y, what = c("summary", "table", "mapping"),
 #' hg <- text_hypergraph(head(covid_abstracts, 40), column = "abstract",
 #'                       id = "doc", stop_words = stop_words_en(),
 #'                       min_count = 3)
-#' hg_stability(hg, k = 2:4, n_boot = 20)
-#' hg_stability(hg, k = 3, n_boot = 20, what = "clusters")
+#' hg_stability(hg, k = 2:4, n_boot = 20, seed = 1)
+#' hg_stability(hg, k = 3, n_boot = 20, what = "clusters", seed = 1)
 #' hg_stability(hg, k = 2, resample = "seeds")
 #' @export
 hg_stability <- function(hg, k, type = c("zhou", "random_walk"),
                          resample = c("subset", "seeds"), n_boot = 100L,
-                         fraction = 0.5, seed = 1L,
+                         fraction = 0.5, seed = NULL,
                          what = c("k", "clusters"),
                          seeds = c(1L, 99L), nstart = 25L) {
   .thg_check_hg(hg)
@@ -533,9 +538,7 @@ hg_stability <- function(hg, k, type = c("zhou", "random_walk"),
     .thg_bad_input("`fraction` must be a single number strictly between 0 and 1")
   }
   n_boot <- .ho_check_count(n_boot, "n_boot")
-  if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
-    .thg_bad_input("`seed` must be a single number")
-  }
+  .ho_check_seed(seed)
   n <- hg$n_nodes
   m <- floor(fraction * n)
   if (m <= max(k)) {
@@ -544,8 +547,11 @@ hg_stability <- function(hg, k, type = c("zhou", "random_walk"),
       format(fraction), n, m, max(k)))
   }
 
-  # the subsamples, drawn once from `seed` and shared by every k; the
-  # caller's stream is restored on exit (hg_cluster() also calls set.seed())
+  # the subsamples, drawn once from `seed` and shared by every k. With
+  # `seed = NULL` the seed is drawn from the caller's stream first, which
+  # moves on by that draw; the stream as it then stands is restored on exit
+  # (hg_cluster() also calls set.seed())
+  seed <- .ho_resolve_seed(seed)
   .ho_local_seed(seed)
   draws <- lapply(seq_len(n_boot), \(b) sample(n, m))
 

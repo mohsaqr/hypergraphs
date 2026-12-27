@@ -46,7 +46,8 @@
 \item{...}{Leave empty for \code{\link[=hg_get]{hg_get()}}. Other methods ignore extras.}
 
 \item{what}{For \code{\link[=hg_get]{hg_get()}} on measures, choose \code{"nodes"} (default),
-\code{"edges"} or \code{"global"}. A clustering fit has one table,
+\code{"edges"} or \code{"global"}, the one row of \code{\link[=hg_measures]{hg_measures()}} with
+\code{what = "summary"}. A clustering fit has one table,
 \code{"assignments"}, with cluster labels, stationary probabilities and
 embedding coordinates. For label propagation, choose \code{"predictions"}
 (default) or \code{"scores"} for one row per node and class.

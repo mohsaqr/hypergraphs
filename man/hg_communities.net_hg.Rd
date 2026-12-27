@@ -66,7 +66,7 @@ uses directed flow on the source-to-member graph. Defaults to \code{FALSE}.}
 \itemize{
 \item \code{"infomap"} (default): Infomap on the pairwise projection specified
 by \code{method}.
-\item \code{"irmm"}: iteratively reweighted modularity maximisation. Applies
+\item \code{"irmm"}: iteratively reweighted modularity maximization. Applies
 Louvain community detection to the random-walk clique reduction
 \eqn{A = H W (D_e - I)^{-1} H^T}. Each hyperedge is then assigned
 a new weight
@@ -163,7 +163,7 @@ and \code{weight}, where \code{weight} is the final weight from the medoid run.
 \description{
 The hypergraph method of \code{\link[=hg_communities]{hg_communities()}}. Detects communities using
 repeated runs of Infomap on a pairwise projection of the hypergraph or
-iteratively reweighted modularity maximisation (IRMM). Computes adjusted
+iteratively reweighted modularity maximization (IRMM). Computes adjusted
 mutual information (AMI), adjusted Rand index (ARI) and normalized mutual
 information (NMI) for every pair of partitions. The partition with the
 largest sum of pairwise AMI scores is selected as the medoid.

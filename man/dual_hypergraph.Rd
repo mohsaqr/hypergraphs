@@ -35,7 +35,7 @@ constructing the hypergraph with the opposite \code{nodes} setting. This
 identity is verified by tests and allows document-level and word-level
 analyses to use the same constructed hypergraph.
 
-Duals of window-based and k-nearest neighbour hypergraphs are returned as
+Duals of window-based and k-nearest neighbor hypergraphs are returned as
 plain \code{net_hg} objects because their corpus bookkeeping does not have a
 meaningful interpretation in the dual.
 }

@@ -1,6 +1,7 @@
 # Small exhaustive domains and independent formulations of numerical results.
 
 test_that("every binary 3-node 2-edge incidence obeys set-based definitions", {
+  skip_on_cran()
   for (mask in 0:63) {
     b <- matrix(as.integer(intToBits(mask))[1:6], 3, 2,
                 dimnames = list(letters[1:3], c("e1", "e2")))
@@ -50,6 +51,7 @@ test_that("every binary 3-node 2-edge incidence obeys set-based definitions", {
 })
 
 test_that("Wasserstein agrees with exhaustive partial matchings", {
+  skip_on_cran()
   # Enumerate every partial one-to-one matching. Points not matched to
   # another diagram are matched to their nearest point on the diagonal.
   exhaustive <- function(a, b, q, p) {

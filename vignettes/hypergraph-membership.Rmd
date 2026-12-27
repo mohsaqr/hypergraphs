@@ -9,7 +9,7 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
-                      fig.height = 6, out.width = "100%", dpi = 150)
+                      fig.height = 6, out.width = "100%", dpi = 90)
 ```
 
 Membership data record which nodes belong to which group: the authors of a
@@ -117,7 +117,7 @@ plot(degree_distribution)
 
 The figure plots the whole hypergraph. Steps with the same set of states
 are drawn once, so the 7,350 steps become one region for each distinct set,
-coloured by the number of steps with that set.
+colored by the number of steps with that set.
 
 ```{r whole-plot, fig.width = 9, fig.height = 8}
 plot(steps)
@@ -142,7 +142,7 @@ question. The sixth and eighth sets hold `Quit`: the tutor offers to skip
 the step, reassures the child, and the child leaves without a right answer.
 
 The figure plots the eight sets as hyperedges. Each set is a region drawn
-around its states and coloured by the number of steps with that set, and
+around its states and colored by the number of steps with that set, and
 each state is a dot sized by the number of steps in which it occurs.
 
 ```{r sets-plot, fig.width = 9, fig.height = 8}
@@ -312,7 +312,7 @@ plot(group_sets, group = "low", layout = "fan", linetype_by = "count")
 ## Communities of states
 
 A community is a set of nodes that share more hyperedges with each other
-than with the other nodes. Iteratively reweighted modularity maximisation
+than with the other nodes. Iteratively reweighted modularity maximization
 finds communities from the hyperedges themselves (Kumar et al. 2020). It
 gives more weight to a hyperedge whose nodes fall in one community and
 less to a hyperedge split between communities, and repeats until the
@@ -335,12 +335,15 @@ pairwise_communities <- hg_communities(steps, n_runs = 10)
 n_pairwise <- nrow(hg_get(pairwise_communities, what = "sizes"))
 ```
 
-The `r nrow(community_table)` states form `r nrow(community_sizes)`
-communities. One holds `r solved_text`,
-the states of a step solved at the first attempt. The other holds the
-wrong answer and the states that follow it. Infomap on the pairwise network
-(Rosvall and Bergstrom 2008) finds `r n_pairwise` community for the same
-states, because almost every pair of states shares a step.
+```{r communities-text, echo = FALSE, results = "asis", eval = requireNamespace("igraph", quietly = TRUE)}
+cat(sprintf(paste(
+  "The %d states form %d communities. One holds %s,",
+  "the states of a step solved at the first attempt. The other holds the",
+  "wrong answer and the states that follow it. Infomap on the pairwise",
+  "network (Rosvall and Bergstrom 2008) finds %d community for the same",
+  "states, because almost every pair of states shares a step."),
+  nrow(community_table), nrow(community_sizes), solved_text, n_pairwise))
+```
 
 The figure plots the eight most frequent sets of states as regions and
 marks each state by its community. The sets come from the table of
@@ -422,7 +425,8 @@ partners only (Serrano and Gómez 2020).
 if (requireNamespace("gridExtra", quietly = TRUE)) {
   plot(state_complex, type = "summary")
 } else {
-  invisible(lapply(plot(state_complex, type = "summary", combined = FALSE), print))
+  complex_panels <- plot(state_complex, type = "summary", combined = FALSE)
+  invisible(lapply(complex_panels, print))
 }
 ```
 

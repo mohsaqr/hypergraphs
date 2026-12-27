@@ -281,7 +281,7 @@
 #' Hyperedges are named `"<group>: <set>"` and have the attributes
 #' `group`, `set` and `count`, where `count` is the number of sequences
 #' containing exactly that set. `plot()` uses these counts for hyperedge
-#' colours and titles, with `"sequences"` as their unit.
+#' colors and titles, with `"sequences"` as their unit.
 #' Use `plot(hg, group = "Cluster 1")` to display the sets of a particular
 #' group, with node sizes representing the number of sequences in that
 #' group containing each state.

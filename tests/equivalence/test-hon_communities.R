@@ -28,7 +28,7 @@ test_that("the codelength and state flows of a given partition equal Infomap's",
   target <- mapply(\(path, order) paste(utils::tail(path, order), collapse = " -> "), paths, rules$to_order)
   states <- hg_get(hg_communities(network, trials = 2L, seed = 1L), what = "states")
   partition <- stats::setNames(c(1, 1, 2, 2, 3, 3)[seq_len(nrow(states))], states$node)
-  found <- hg_communities(network, partition = partition)
+  found <- hg_communities(network, partition = partition, seed = 1)
   theirs <- ref_python_run(script, list(node = states$node, state = states$state, from = rules$from, to = target,
                                         weight = rules$probability, module = unname(partition), teleportation = 0.15))
   version <- ref_python_version("infomap")

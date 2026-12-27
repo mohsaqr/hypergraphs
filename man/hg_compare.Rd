@@ -76,11 +76,13 @@ bootstrap confidence intervals.
 \examples{
 moves <- data.frame(
   message = rep(paste0("m", 1:16), each = 2),
-  code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-               "plan", "ask"), 4),
+  code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+           "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+           "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+           "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
+  student = rep(paste0("s", 1:4), each = 8),
   level = rep(c("high", "high", "low", "low"), 8)
 )
-moves$student <- rep(paste0("s", 1:8), each = 4)
 messages <- hypergraph(moves, node = "code", hyperedge = "message")
 fit <- hg_compare(messages, group = "level", groups = c("high", "low"),
                   cluster = "student", n_perm = 99, n_boot = 99, seed = 1)

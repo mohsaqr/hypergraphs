@@ -95,11 +95,11 @@ with the following columns:
 \item{\code{count}}{Observed motif count.}
 \item{\code{expected}}{Mean motif count under the null model.}
 \item{\code{null_sd}}{Standard deviation of the null model counts.}
-\item{\code{z}}{Standardised difference between the observed and
+\item{\code{z}}{Standardized difference between the observed and
 expected counts.}
 \item{\code{p_value}}{Empirical permutation p-value.}
 \item{\code{delta}}{Relative motif abundance.}
-\item{\code{normalized_delta}}{Normalised relative abundance, as used
+\item{\code{normalized_delta}}{Normalized relative abundance, as used
 in the HypergraphX motif profile.}
 \item{\code{n_null}}{Number of null model draws.}
 \item{\code{method}}{Test method.}

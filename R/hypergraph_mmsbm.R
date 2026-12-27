@@ -184,18 +184,18 @@
 #' \deqn{\lambda_e = \sum_{i < j \in e} u_i^\top w\, u_j,}
 #' \eqn{u} is the non-negative \eqn{N \times k} membership matrix, \eqn{w}
 #' is the symmetric, non-negative \eqn{k \times k} community affinity matrix,
-#' and \eqn{\kappa_n = \frac{n(n-1)}{2}\binom{N-2}{n-2}} normalises the
+#' and \eqn{\kappa_n = \frac{n(n-1)}{2}\binom{N-2}{n-2}} normalizes the
 #' contribution of a hyperedge of size \eqn{n}. Here, \eqn{N} is the number
 #' of nodes and \eqn{D} is the maximum hyperedge size.
 #'
 #' Summing over all possible hyperedges of sizes 2 through \eqn{D} gives
-#' the normalisation constant
+#' the normalization constant
 #' \eqn{C = \sum_{n=2}^{D} 2 / (n(n-1)) = 2(1 - 1/D)}.
 #' The resulting log-likelihood, up to additive constants independent of
 #' \eqn{u} and \eqn{w}, is
 #' \deqn{\mathcal{L} = -C \sum_{i<j} u_i^\top w\, u_j + \sum_e A_e \log \lambda_e.}
 #'
-#' The model is fitted by expectation-maximisation (EM), with optional
+#' The model is fitted by expectation-maximization (EM), with optional
 #' exponential priors on the model parameters. The algorithm is ported from
 #' the original implementation. Each iteration updates \eqn{w} followed by
 #' \eqn{u}. The constant \eqn{C} is absorbed into \eqn{w} during fitting and
@@ -230,7 +230,7 @@
 #' weights reduced to zero, or to subnormal values, by the multiplicative
 #' EM updates. If the sum of a row of \eqn{u} falls below the numerical
 #' precision of the largest row total, its memberships are reported as
-#' `NA` rather than normalising numerical remnants into apparently valid
+#' `NA` rather than normalizing numerical remnants into apparently valid
 #' memberships. Such nodes are reported with a
 #' `hypergraphs_collapsed_membership` warning.
 #'
@@ -291,7 +291,7 @@
 #'   and dividing `w` by \eqn{c^2}. With the default `w_prior` and no
 #'   `u_prior`, the parameters keep drifting along this scaling
 #'   direction (`w` decreases and `u` increases), even after the memberships
-#'   and log-likelihood have stabilised. Consequently, the `"parameters"`
+#'   and log-likelihood have stabilized. Consequently, the `"parameters"`
 #'   criterion is rarely satisfied under these settings.
 #' @param w_prior,u_prior Rates of the exponential priors on `w` and `u`,
 #'   respectively, for maximum a posteriori (MAP) estimation. A rate of
@@ -299,10 +299,10 @@
 #'   gives maximum likelihood estimation. The defaults, `w_prior = 1`
 #'   and `u_prior = 0`, follow the half-Bayesian specification intended
 #'   to fix the scale of the parameters. The prior on `w` is applied to
-#'   \eqn{C w}, the parameterisation used during fitting.
+#'   \eqn{C w}, the parameterization used during fitting.
 #' @param max_size Maximum size of the hyperedges to include in the model.
 #'   Corresponds to the `--max_hye_size` option in the original
-#'   implementation. This value also defines \eqn{D} in the normalisation
+#'   implementation. This value also defines \eqn{D} in the normalization
 #'   constant \eqn{C}. If `NULL` (the default), no upper size limit is
 #'   imposed and \eqn{D} is the largest hyperedge size in the data.
 #' @param edge_weights `NULL` or positive hyperedge weights \eqn{A_e}.
@@ -326,9 +326,9 @@
 #'   Tables can be extracted using [hg_get()] with the following values
 #'   of `what`:
 #'   * `"membership"` (default): one row per node and community, with
-#'     columns `node`, `community`, `membership` (normalised membership,
+#'     columns `node`, `community`, `membership` (normalized membership,
 #'     summing to one across communities for each node with defined
-#'     memberships) and `membership_weight` (the fitted, unnormalised
+#'     memberships) and `membership_weight` (the fitted, unnormalized
 #'     membership parameter \eqn{u}).
 #'   * `"nodes"`: one row per node, with columns `node`, `community`
 #'     (the community with the largest membership) and `membership`
@@ -346,7 +346,7 @@
 #'   (number of hard-assigned nodes), `mass` (total membership),
 #'   `mean_membership` (mean membership among hard-assigned nodes) and
 #'   `w_within` (within-community affinity). The `plot()` method
-#'   visualises the memberships, community affinities or random starts.
+#'   visualizes the memberships, community affinities or random starts.
 #'
 #'   A `hypergraphs_bad_input` error is raised if `hg` is not a
 #'   hypergraph, an argument is invalid, or no hyperedge of size two
@@ -554,7 +554,7 @@ hg_mmsbm <- function(hg, k, assortative = FALSE, nstart = 10L,
 #' @param top Number of rows to return, starting from the first row.
 #'   If `NULL` (the default), return all rows.
 #' @param ... Additional arguments. Must be empty for [hg_get()];
-#'   unrecognised arguments raise a `hypergraphs_bad_input` error.
+#'   unrecognized arguments raise a `hypergraphs_bad_input` error.
 #'   Ignored by the other methods documented on this page.
 #' @export
 hg_get.net_hg_mmsbm <- function(x, what = c("membership", "nodes",
@@ -589,26 +589,27 @@ hg_get.net_hg_mmsbm <- function(x, what = c("membership", "nodes",
 #' @param n Number of rows of the default table to print. Default `10`.
 #' @export
 print.net_hg_mmsbm <- function(x, n = 10L, ...) {
-  cat(sprintf("Hy-MMSBM mixed-membership communities (%s affinity), k = %d\n",
-              if (isTRUE(x$params$assortative)) "assortative" else "full",
-              x$k))
-  cat(sprintf(paste0("  Nodes: %d | Hyperedges fitted: %d (left out: %d of ",
-                     "size 1, %d above max_size) | D = %d\n"),
-              x$n_nodes, x$n_hyperedges, x$dropped[["singleton"]],
-              x$dropped[["oversize"]], x$max_size))
+  .ho_cat(sprintf(
+    "Hy-MMSBM mixed-membership communities (%s affinity), k = %d\n",
+    if (isTRUE(x$params$assortative)) "assortative" else "full", x$k))
+  .ho_cat(sprintf("  Nodes: %d | Hyperedges fitted: %d | D = %d\n",
+                  x$n_nodes, x$n_hyperedges, x$max_size))
+  .ho_cat(sprintf("  Hyperedges left out: %d of size 1, %d above max_size\n",
+                  x$dropped[["singleton"]], x$dropped[["oversize"]]))
   r <- x$restarts
   kept <- r[r$best, , drop = FALSE]
-  cat(sprintf(paste0("  Log-likelihood: %.6g | Starts: %d (%d converged) | ",
-                     "Kept start: %d, %d steps, %s\n"),
-              x$loglik, nrow(r), sum(r$converged), kept$run,
-              kept$iterations,
-              if (isTRUE(kept$converged)) "converged" else "not converged"))
+  .ho_cat(sprintf("  Log-likelihood: %.6g | Starts: %d (%d converged)\n",
+                  x$loglik, nrow(r), sum(r$converged)))
+  .ho_cat(sprintf("  Kept start: %d (%s, %s)\n", kept$run,
+                  .ho_n(kept$iterations, "step"),
+                  if (isTRUE(kept$converged)) "converged" else "not converged"))
   n_none <- length(x$isolated) + length(x$collapsed)
   if (n_none > 0L) {
-    cat(sprintf("  No membership (NA): %d node(s) -- %d isolated, %d collapsed\n",
-                n_none, length(x$isolated), length(x$collapsed)))
+    .ho_cat(sprintf("  No membership (NA): %s (%d isolated, %d collapsed)\n",
+                    .ho_n(n_none, "node"), length(x$isolated),
+                    length(x$collapsed)))
   }
-  .ho_print_table(x, n)
+  .ho_print_table(x, n, zap = c("membership", "membership_weight"))
   invisible(x)
 }
 
@@ -642,7 +643,7 @@ summary.net_hg_mmsbm <- function(object, ...) {
 #'   * `"membership"` (default): a stacked bar chart of community
 #'     memberships for each node, with separate panels for the
 #'     hard-assigned communities.
-#'   * `"affinity"`: a labelled tile plot of the community affinity
+#'   * `"affinity"`: a labeled tile plot of the community affinity
 #'     matrix `w`.
 #'   * `"restarts"`: a plot of the log-likelihood of each random start,
 #'     with point shapes indicating convergence status.

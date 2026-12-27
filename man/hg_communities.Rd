@@ -115,8 +115,8 @@ if (requireNamespace("igraph", quietly = TRUE)) {
   hg_get(irmm, what = "runs", converged = TRUE)
 }
 
-seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-             c("c", "h", "d", "c", "h", "d", "c"))
-comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
-hg_get(comm)
+# sequences simulated with four planted communities
+ring_hon <- hon(ring_sequences, max_order = 2L)
+comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
+hg_get(comm, what = "modules")
 }

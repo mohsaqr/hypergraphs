@@ -65,7 +65,8 @@
 #' seats <- data.frame(
 #'   case = rep(c("A", "B", "C"), each = 3),
 #'   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
-#'   constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
+#'   constituted = rep(c(1, 2, 4), each = 3),
+#'   concluded = rep(c(4, 3, 6), each = 3)
 #' )
 #' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
@@ -116,9 +117,7 @@ hg_growth <- function(x, start = NULL, end = NULL, step = NULL, window = NULL,
                n_memberships = sum(size[keep])))
     }
     present <- .thg_memberships_in_window(x, t, grid$window, mode_here, grid$closed)
-    present_signature <- tapply(member_id[present], edge_index[present], function(v) {
-      paste(.ho_sort(unique(v)), collapse = "\r")
-    })
+    present_signature <- .thg_set_keys(member_id[present], edge_index[present])
     c(n_nodes = length(unique(mem$node[present])),
       n_edges = length(unique(edge_index[present])),
       n_edges_distinct = length(unique(present_signature)),
@@ -167,6 +166,22 @@ hg_growth <- function(x, start = NULL, end = NULL, step = NULL, window = NULL,
   }
   rownames(counts) <- NULL
   .thg_series(counts, x)
+}
+
+# One key per value of `group`, equal for the groups that hold the same
+# distinct values of `member`: those values, sorted and pasted. The pairs
+# are sorted once, in place of one sort per group.
+.thg_set_keys <- function(member, group) {
+  in_order <- .ho_order(group, member)
+  member <- member[in_order]
+  group <- group[in_order]
+  n <- length(member)
+  if (n > 1L) {
+    repeated <- c(FALSE, member[-1L] == member[-n] & group[-1L] == group[-n])
+    member <- member[!repeated]
+    group <- group[!repeated]
+  }
+  vapply(split(member, group), paste, character(1L), collapse = "\r")
 }
 
 # A series or distribution table remembers the clock it was measured on, so
@@ -340,10 +355,14 @@ plot.hypergraphs_series <- function(x, columns = NULL, facets = TRUE, ...) {
 #' @param ... Unused; for S3 consistency.
 #' @return A ggplot object.
 #' @examples
-#' hg <- hypergraph_membership(data.frame(node = c("a", "b", "c", "a", "c", "d"),
-#'                                   hyperedge = c(1, 1, 1, 2, 2, 2)),
-#'                        node = "node", hyperedge = "hyperedge")
-#' plot(hg_edges(hg, what = "distribution"))
+#' hg <- hypergraph_membership(
+#'   data.frame(node = c("a", "b", "c", "a", "c", "d", "b", "d", "e"),
+#'              hyperedge = c(1, 1, 1, 2, 2, 3, 3, 3, 3)),
+#'   node = "node", hyperedge = "hyperedge"
+#' )
+#' sizes <- hg_edges(hg, what = "distribution")
+#' sizes
+#' plot(sizes)
 #' @keywords internal
 #' @export
 plot.hypergraphs_distribution <- function(x, log = TRUE, ...) {
@@ -363,10 +382,18 @@ plot.hypergraphs_distribution <- function(x, log = TRUE, ...) {
   n_series <- nlevels(d$series)
   calendar <- identical(group[1L], "time") && inherits(attr(x, "origin"), "POSIXt")
   series_name <- if (calendar) "date" else if (length(group)) group[[1L]]
+  # a curve with one distinct value is a single point: geom_step() would
+  # report a group of one observation
+  stepped <- d[d$series %in% names(which(table(d$series) > 1L)), ,
+               drop = FALSE]
   p <- ggplot2::ggplot(d, ggplot2::aes(x = .data$value, y = .data$ccdf,
                                        colour = .data$series,
-                                       linetype = .data$series)) +
-    ggplot2::geom_step(direction = "vh", linewidth = 0.7) +
+                                       linetype = .data$series))
+  if (nrow(stepped) > 0L) {
+    p <- p + ggplot2::geom_step(data = stepped, direction = "vh",
+                                linewidth = 0.7)
+  }
+  p <- p +
     ggplot2::geom_point(size = 1.2) +
     ggplot2::scale_colour_manual(values = rep_len(.thg_okabe_ito, n_series),
                                  name = series_name) +

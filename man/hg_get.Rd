@@ -28,7 +28,7 @@ selected table. Omit optional filters to retain all rows. See
 \item{\code{node}}{Document IDs, or a table containing a \code{node} column,
 used to filter \code{"documents"} or classification \code{"predictions"}.}
 \item{\code{split}}{Select predictions for \code{"train"}, \code{"test"} or
-\code{"unlabelled"} documents.}
+\code{"unlabeled"} documents.}
 \item{\code{correct}}{Select correct (\code{TRUE}) or incorrect (\code{FALSE})
 test predictions.}
 \item{\code{sort_by}}{Sort predictions by \code{"score"} or \code{"margin"}, or
@@ -225,13 +225,20 @@ hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 hg_get(hg)
 hg_get(hg, what = "nodes", sort_by = "degree", top = 2)
 
-seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
+seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
+             c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 net <- hon(seqs, max_order = 2)
 hg_get(net, what = "rules", sort_by = "count", top = 2)
 hg_get(net, what = "pathways", min_count = 1, min_prob = 0.1)
 hg_get(mogen(seqs, max_order = 2), what = "paths", k = 2)
 
-groups <- hon(rep(seqs, 4), group = rep(c("A", "B"), 4), max_order = 2)
-test <- hg_compare(groups, n_perm = 19, seed = 1)
-hg_get(test, significant = TRUE, sort_by = "p_adj")
+# two groups of sequences: random steps against a fixed cycle
+set.seed(1)
+random <- replicate(6, sample(c("a", "b", "c"), 12, replace = TRUE),
+                    simplify = FALSE)
+cycle <- replicate(6, rep(c("a", "b", "c", "b"), 3), simplify = FALSE)
+groups <- hon(c(random, cycle), group = rep(c("random", "cycle"), each = 6),
+              max_order = 2)
+test <- hg_compare(groups, n_perm = 99, seed = 1)
+hg_get(test, significant = TRUE, sort_by = "p_adj", top = 3)
 }

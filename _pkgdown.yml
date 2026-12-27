@@ -100,7 +100,7 @@ reference:
   - hypa.net_hg
 
 - title: Text hypergraphs
-  desc: A corpus as a weighted document-word hypergraph, analysed with tidy verbs.
+  desc: A corpus as a weighted document-word hypergraph, analyzed with tidy verbs.
   contents:
   - clean_text
   - text_hypergraph

@@ -28,7 +28,7 @@ This tutorial reconstructs selected analyses of Coupette, Hartung, and
 Katz (2024) from their released data. It introduces temporal construction,
 snapshots, alternative representations, growth measures, null models,
 hyperedge centrality, motifs, and community detection. An additional
-analysis examines hypergraph modularity. Some simulation and optimisation
+analysis examines hypergraph modularity. Some simulation and optimization
 settings are reduced for the tutorial and are stated explicitly, so the
 results are not presented as an exact replication of every published
 estimate.
@@ -36,7 +36,7 @@ estimate.
 ## Data
 
 The package includes data released by Coupette, Hartung, and Katz
-(2024), with source and licence information recorded in the dataset help
+(2024), with source and license information recorded in the dataset help
 pages. The release is archived as Zenodo record 8081507 under CC BY-NC 4.0.
 `icsid_tribunals` contains one row per seat on an International Centre for
 Settlement of Investment Disputes (ICSID) tribunal. Rows identify the case,
@@ -237,7 +237,7 @@ largest_part <- head(headscarf_parts, 1)
 The selected judgment cites `r headscarf$n_nodes` decisions in
 `r headscarf$n_hyperedges` blocks, including `r n_alone` singleton blocks.
 The plot encloses the members of each block with at least two decisions
-and uses colour for block size. It follows the representation used in
+and uses color for block size. It follows the representation used in
 Figure 3 of Coupette et al. (2024).
 
 ```{r headscarf-plot, fig.width = 7, fig.height = 7}
@@ -255,7 +255,7 @@ regions unless the cited decision also belongs to another displayed block.
 
 `hg_growth()` counts nodes, hyperedges, distinct member sets, and
 memberships on a measurement grid. With `mode = "cumulative"`, each row
-summarises all observations up to its time. Inspecting all four counts
+summarizes all observations up to its time. Inspecting all four counts
 distinguishes growth in observations from growth in distinct combinations.
 
 ```{r gfcc-growth}
@@ -329,7 +329,7 @@ first_arbitrator <- head(top_arbitrators, 1)
 second_arbitrator <- tail(top_arbitrators, 1)
 ```
 
-The complementary cumulative plot summarises the distribution of
+The complementary cumulative plot summarizes the distribution of
 tribunal counts per arbitrator, corresponding to Figure 5a of Coupette
 et al. (2024).
 
@@ -381,29 +381,29 @@ largest component contains between
 between `r min(recent$diameter)` and `r max(recent$diameter)`.
 These values describe concurrent structure under the recorded intervals.
 
-The external neighbourhood of a tribunal contains arbitrators outside
+The external neighborhood of a tribunal contains arbitrators outside
 that tribunal who share another tribunal with at least one of its members.
-`what = "summary"` reports the distribution of neighbourhood sizes across
+`what = "summary"` reports the distribution of neighborhood sizes across
 active tribunals at each measurement time.
 
-```{r icsid-neighbourhood}
-neighbourhood <- hg_edges(tribunals, what = "summary", measure = "n_neighbors")
+```{r icsid-neighborhood}
+neighborhood <- hg_edges(tribunals, what = "summary", measure = "n_neighbors")
 ```
 
 Plot the mean and quartiles to examine changes in tribunal
-neighbourhood size, following Figure 5c of Coupette et al. (2024).
+neighborhood size, following Figure 5c of Coupette et al. (2024).
 
-```{r icsid-neighbourhood-plot, fig.height = 4}
-plot(neighbourhood, columns = c("mean", "q25", "median", "q75"),
+```{r icsid-neighborhood-plot, fig.height = 4}
+plot(neighborhood, columns = c("mean", "q25", "median", "q75"),
      facets = FALSE)
 ```
 
-```{r icsid-neighbourhood-values, include = FALSE}
-last_neighbourhood <- tail(neighbourhood, 1)
+```{r icsid-neighborhood-values, include = FALSE}
+last_neighborhood <- tail(neighborhood, 1)
 ```
 
-The final snapshot has median neighbourhood size
-`r last_neighbourhood$median`. Comparing its mean, median, and quartiles
+The final snapshot has median neighborhood size
+`r last_neighborhood$median`. Comparing its mean, median, and quartiles
 describes location and spread. Similar mean and median values alone are
 insufficient to establish that the distribution is symmetric.
 
@@ -442,7 +442,7 @@ count is `r repeat_row("repeated_edges", "observed")`, with null interval
 `r repeat_row("repeated_edges", "null_hi")`.
 The table supplies the Monte Carlo p-values for the selected test.
 An excess indicates repetition beyond this assignment model; it does
-not identify the institutional or behavioural causes of the repetition.
+not identify the institutional or behavioral causes of the repetition.
 
 ## Hyperedge centrality
 
@@ -451,11 +451,11 @@ two vertices when their hyperedges share at least s members. Hyperedge
 s-betweenness counts shortest paths passing through a hyperedge, with
 fractional contributions when several shortest paths exist. Hyperedge
 s-closeness uses graph distances, with the Wasserman–Faust correction
-for disconnected line graphs when normalisation is enabled.
+for disconnected line graphs when normalization is enabled.
 
 At s = 1, two tribunals are adjacent when they share an arbitrator.
 The following analysis uses tribunals active at the observation endpoint
-and the normalisation convention used by NetworkX in the source study.
+and the normalization convention used by NetworkX in the source study.
 
 ```{r icsid-betweenness}
 central_cases <- hg_edge_centrality(tribunals_active, s = 1,
@@ -475,7 +475,7 @@ n_shared <- length(intersect(central_cases$edge, close_cases$edge))
 
 Of the ten tribunals highest in betweenness, `r n_shared` also appear
 among the ten highest in closeness. Select the ten highest-betweenness
-tribunals with `hg_subset(edges = ...)` and colour them by economic sector.
+tribunals with `hg_subset(edges = ...)` and color them by economic sector.
 This follows the display in Figure 6a of Coupette et al. (2024).
 
 ```{r icsid-central}
@@ -506,7 +506,7 @@ can contain up to four distinct three-node hyperedges. The labels Y, T,
 and O denote configurations with exactly two, three, and four of these
 hyperedges. The census first collapses repeated identical tribunals.
 
-The configuration randomisation exchanges members between hyperedge pairs.
+The configuration randomization exchanges members between hyperedge pairs.
 It preserves degrees and edge sizes before duplicate-edge collapse;
 collapse can change the degrees in the simple hypergraphs used for the
 census. The following comparison uses 300 draws on the aggregate of all
@@ -531,7 +531,7 @@ plot(motifs)
 ```
 
 The observed Y count is `r motif_row("Y", "count")`, with null mean
-`r round(motif_row("Y", "expected"))` and standardised deviation
+`r round(motif_row("Y", "expected"))` and standardized deviation
 `r sprintf("%.1f", motif_row("Y", "z"))`. The T count is
 `r motif_row("T", "count")`, with null mean
 `r sprintf("%.1f", motif_row("T", "expected"))`.
@@ -571,12 +571,12 @@ Q = \frac{1}{W}\Big(\sum_A E_A - \sum_A T_A\Big),
 \]
 
 A single-community partition has modularity zero under this
-definition. Iteratively reweighted modularity maximisation (IRMM; Kumar
+definition. Iteratively reweighted modularity maximization (IRMM; Kumar
 et al. 2020) alternates a weighted clique projection, Louvain graph
 partitioning, and updates to hyperedge weights. It does not guarantee
 the global optimum of the reported hypergraph modularity.
 
-Use 20 seeds to examine optimisation variation. The reported medoid is
+Use 20 seeds to examine optimization variation. The reported medoid is
 the run with the greatest summed adjusted mutual information with the
 other runs. Graph modularity has a known resolution limit (Fortunato and
 Barthélemy 2007), so inspect the sizes and stability of the resulting
@@ -607,7 +607,7 @@ irmm_modularity <- hg_modularity(tribunals_all, irmm)
 irmm_modularity
 ```
 
-The medoid's normalised observed edge contribution is
+The medoid's normalized observed edge contribution is
 `r sprintf("%.2f", irmm_modularity$edge_contribution)`, and its reference
 contribution is `r sprintf("%.2f", irmm_modularity$degree_tax)`.
 Their difference is the modularity,
@@ -633,7 +633,7 @@ Community size alone does not establish that a group is an isolated
 tribunal or that its members have no other appointments.
 
 The following plot shows the previously selected central tribunals,
-with each arbitrator's colour and shape indicating its IRMM community.
+with each arbitrator's color and shape indicating its IRMM community.
 
 ```{r icsid-communities-plot, fig.width = 8, fig.height = 7}
 plot(central_tribunals, node_groups = irmm, label_size = 2.8)
@@ -655,7 +655,7 @@ The `r n_central_arbitrators` displayed arbitrators belong to
 This compares a line-graph centrality ranking with a node partition;
 the two analyses describe different structural features.
 
-Infomap minimises the description length of a random walk on a graph
+Infomap minimizes the description length of a random walk on a graph
 (Rosvall and Bergstrom 2008). The default `hg_communities()` applies it
 to the association projection, where a hyperedge of size d adds
 1/(d−1) to each pairwise edge among its members. This differs from
@@ -696,7 +696,7 @@ information `r sprintf("%.2f", partition_agreement$ami)`.
 The largest Infomap community contains
 `r max(infomap_sizes$n_nodes)` arbitrators, compared with
 `r max(irmm_sizes$n_nodes)` for IRMM. These differences are outcomes of
-the specified objectives, projections, and optimisation settings; they
+the specified objectives, projections, and optimization settings; they
 do not identify a single objectively correct division of the arbitrators.
 
 ## Communities of decisions across representations
@@ -730,7 +730,7 @@ backward_all <- hg_snapshot(backward, mode = "cumulative")
 
 Each representation is fitted with five seeds and five Infomap
 trials per seed. The source study uses 50 seeds and 100 trials, so this
-tutorial explores a smaller optimisation ensemble. Use
+tutorial explores a smaller optimization ensemble. Use
 `method = "citation"` for citation graphs,
 `duplicate_edges = "collapse"` for collapsed repeated observations,
 and `self_association = TRUE` to include the citing-decision term.
@@ -861,7 +861,7 @@ also define different relations.
 
 Centrality, motifs, and community detection address separate structural
 questions. Their results depend on the snapshot, projection, null model,
-and optimisation objective. They should be interpreted as analyses of
+and optimization objective. They should be interpreted as analyses of
 recorded relationships, with substantive explanations requiring additional
 institutional evidence.
 
@@ -871,13 +871,13 @@ Observation ends on 15 June 2023. Pending cases are right-censored,
 and the recorded case interval is an approximation to the time during
 which tribunal membership is relevant. The assignment null preserves
 margins but does not sample uniformly over all matching hypergraphs.
-The motif randomisation also includes duplicate collapse, which changes
+The motif randomization also includes duplicate collapse, which changes
 the final simple-hypergraph degree sequences.
 
 The tutorial uses 300 motif draws and five GFCC seeds with five trials,
 compared with 1,000 draws and 50 seeds with 100 trials in the source study.
 Smaller ensembles give less precise tail estimates and a more limited
-assessment of optimisation variability. Majority-based hypergraph
+assessment of optimization variability. Majority-based hypergraph
 modularity counts a three-member tribunal split two-to-one as contributing
 to the majority community. This convention should accompany its reported
 score. None of these structural measures establishes the legal importance

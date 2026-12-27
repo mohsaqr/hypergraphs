@@ -798,40 +798,48 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
 print.text_hypergraph <- function(x, n = 10L, ...) {
   head_line <- switch(x$text$construction,
     bag = sprintf(
-      "Text hypergraph: %d documents, %d words (%s as nodes, weight = %s)",
-      nrow(x$text$documents), nrow(x$text$vocabulary),
+      "Text hypergraph: %s, %s (%s as nodes, weight = %s)",
+      .ho_n(nrow(x$text$documents), "document"),
+      .ho_n(nrow(x$text$vocabulary), "word"),
       if (identical(x$text$nodes, "doc")) "documents" else "words",
       x$text$weighting
     ),
     window = sprintf(
-      "Text hypergraph: %d documents, %d words (windowed hyperedges: w = %d, %s, %d windows)",
-      nrow(x$text$documents), nrow(x$text$vocabulary),
-      x$text$window, x$text$window_mode, x$text$n_windows
+      "Text hypergraph: %s, %s (windowed hyperedges: w = %d, %s, %s)",
+      .ho_n(nrow(x$text$documents), "document"),
+      .ho_n(nrow(x$text$vocabulary), "word"),
+      x$text$window, x$text$window_mode, .ho_n(x$text$n_windows, "window")
     ),
     sentence = sprintf(
-      "Text hypergraph: %d documents, %d words (sentence hyperedges: %d sentences)",
-      nrow(x$text$documents), nrow(x$text$vocabulary),
-      nrow(x$text$sentences)
+      "Text hypergraph: %s, %s (sentence hyperedges: %s)",
+      .ho_n(nrow(x$text$documents), "document"),
+      .ho_n(nrow(x$text$vocabulary), "word"),
+      .ho_n(nrow(x$text$sentences), "sentence")
     ),
     knn = sprintf(
-      "Text hypergraph: %d documents (kNN embedding hyperedges: k = %d, cosine)",
-      nrow(x$text$documents), x$text$k
+      "Text hypergraph: %s (kNN embedding hyperedges: k = %d, cosine)",
+      .ho_n(nrow(x$text$documents), "document"), x$text$k
     )
   )
-  cat(head_line, "\n", sep = "")
+  .ho_cat(head_line, "\n", sep = "")
   size <- as.integer(sub("size_", "", names(x$size_distribution)))
   sizes <- rep(size, x$size_distribution)
-  cat(sprintf(
-    "Hyperedges: %d (%s); sizes %d-%d, median %g\n",
-    x$n_hyperedges,
-    switch(x$text$construction,
-      bag = if (identical(x$text$nodes, "doc")) "words" else "documents",
-      window = "distinct windows",
-      sentence = "sentences",
-      knn = "kNN neighborhoods"
-    ),
-    min(sizes), max(sizes), stats::median(sizes)
-  ))
+  .ho_cat(sprintf(
+        "Hyperedges: %d (%s); %s\n",
+        x$n_hyperedges,
+        switch(x$text$construction,
+          bag = if (identical(x$text$nodes, "doc")) "words" else "documents",
+          window = "distinct windows",
+          sentence = "sentences",
+          knn = "kNN neighborhoods"
+        ),
+        if (min(sizes) == max(sizes)) {
+          sprintf("size %d", min(sizes))
+        } else {
+          sprintf("sizes %d-%d, median %g", min(sizes), max(sizes),
+                  stats::median(sizes))
+        }
+      ))
   .ho_print_table(x, n)
   invisible(x)
 }

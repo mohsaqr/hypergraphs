@@ -9,7 +9,7 @@
   partition = NULL,
   trials = 10L,
   teleportation = 0.15,
-  seed = 1L,
+  seed = NULL,
   ...
 )
 }
@@ -31,9 +31,13 @@ applies only to the first-order community search.}
 \eqn{\tau \in [0, 1)}. Defaults to \code{0.15}, the default
 used by Infomap.}
 
-\item{seed}{A single whole number used to seed the random ordering
-of nodes during the search. Defaults to \code{1}. The caller's
-random-number stream is restored on exit.}
+\item{seed}{A whole number that seeds the random ordering of nodes
+during the search, or \code{NULL} (the default) to draw that number from
+the current random number stream, so that a session seeded with
+\code{set.seed()} gives the same communities each time. With a seed
+supplied, the caller's random number stream is restored on exit. With
+\code{NULL} it moves on by one draw. The seed that was used is printed with
+the result.}
 
 \item{...}{Must be empty. Supplying an argument specific to the
 hypergraph method raises a \code{hypergraphs_bad_input} error.}
@@ -57,7 +61,7 @@ See \code{\link[=hg_get.hypergraphs_memory_communities]{hg_get.hypergraphs_memor
 }
 \description{
 Identifies communities (modules) in a higher-order network by
-minimising the map equation for memory networks.
+minimizing the map equation for memory networks.
 
 The method assigns higher-order state nodes to modules while encoding
 flow in terms of physical nodes. For example, the state node
@@ -96,7 +100,7 @@ proportional to its weight (teleportation to links).
 
 Teleportation is unrecorded: only transitions along network links
 contribute to the encoded flow. The link flows
-\eqn{f_{\alpha\beta} = \pi_\alpha P_{\alpha\beta}} are normalised
+\eqn{f_{\alpha\beta} = \pi_\alpha P_{\alpha\beta}} are normalized
 to sum to one, and each state node's flow is given by the sum of
 its incoming link flows.
 
@@ -117,20 +121,20 @@ that module.
 The map equation gives the codelength of a partition \eqn{M} as
 \deqn{L(M) = q^{in} H(Q) + \sum_m p_m H(P_m),}
 where \eqn{q^{in} = \sum_m q^{in}_m} is the total module
-entry rate and \eqn{H(Q)} is the entropy of the normalised
+entry rate and \eqn{H(Q)} is the entropy of the normalized
 module entry rates \eqn{q^{in}_m / q^{in}}.
 
 For each module, \eqn{p_m = q^{out}_m + \sum_i \pi_{i \cap m}}
 is the rate of use of its codebook, and \eqn{H(P_m)} is the
 entropy of the exit and physical-node flows
-\eqn{\{q^{out}_m, \pi_{i \cap m}\}}, normalised by \eqn{p_m}.
+\eqn{\{q^{out}_m, \pi_{i \cap m}\}}, normalized by \eqn{p_m}.
 The codelength of a partition containing a single module is the
 entropy of the physical-node flow distribution.
 
 \strong{Search.}
 Initially, each state node is assigned to its own module.
 State nodes are then visited sequentially in random order and
-moved to the neighbouring module or a new module that yields
+moved to the neighboring module or a new module that yields
 the greatest decrease in codelength.
 
 Modules are subsequently aggregated into nodes, and the procedure
@@ -155,7 +159,7 @@ to construct a weighted first-order network:
 \deqn{w_{ij} = \sum_{\alpha_i, \beta_j} f_{\alpha\beta}.}
 Here, the sum is over state nodes representing physical nodes
 \eqn{i} and \eqn{j}, respectively. The resulting network is
-analysed using the same flow model and number of search trials
+analyzed using the same flow model and number of search trials
 as the memory network.
 }
 \section{Conditions}{
@@ -175,7 +179,7 @@ seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
              c("a", "h", "b", "a", "h", "b"),
              c("c", "h", "d", "c", "h", "d"))
 hon <- hon(seqs, max_order = 2L)
-comm <- hg_communities(hon, trials = 3L)
+comm <- hg_communities(hon, trials = 3L, seed = 1)
 comm
 summary(comm)
 hg_get(comm)

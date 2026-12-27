@@ -310,7 +310,7 @@ test_that("forum_posts topics carry the planted second-order rule", {
 
 test_that("hg_sequences(topics =) refuses a model fitted on another corpus", {
   hg <- seq_hg()
-  fitted <- hg_topics(hg, k = 2, nstart = 2)
+  fitted <- hg_topics(hg, k = 2, nstart = 2, seed = 1)
   expect_s3_class(hg_sequences(hg, actor = "student", order_by = "turn",
                                topics = fitted), "data.frame")
   # same document ids, different texts

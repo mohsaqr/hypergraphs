@@ -26,10 +26,8 @@
 #'     are zero. In that case, as for a network without edges, all
 #'     proportions are zero and the embedding contains no variance.
 #' @examples
-#' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
-#'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
-#' emb <- honem(hon(seqs, max_order = 2), dim = 2)
-#' hg_get(emb)
+#' emb <- honem(hon(ring_sequences, max_order = 2), dim = 2)
+#' head(hg_get(emb))
 #' hg_get(emb, what = "variance")
 #' @export
 hg_get.net_honem <- function(x, what = c("embeddings", "variance"), ...,

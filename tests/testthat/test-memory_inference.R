@@ -10,6 +10,7 @@
 }
 
 test_that("weighted count aggregation equals re-counting the multiset", {
+  skip_on_cran()
   set.seed(21)
   trajectories <- replicate(6, sample(letters[1:4], 10, replace = TRUE),
                             simplify = FALSE)

@@ -470,6 +470,7 @@ test_that("A16: the embedding plot builds for more than nine clusters", {
 })
 
 test_that("hg_cluster() warns when the spectrum does not identify k clusters", {
+  skip_on_cran()
   d <- data.frame(node = c("a", "b", "c", "c", "d", "e"),
                   hyperedge = c(1, 1, 1, 2, 2, 2))
   dense <- hypergraph_membership(d, node = "node", hyperedge = "hyperedge")

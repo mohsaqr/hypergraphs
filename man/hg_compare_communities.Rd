@@ -71,9 +71,9 @@ community size is represented by a point, so fits whose
 communities are all of equal size remain visible.
 \item \code{what = "similarity"}: a pairwise similarity matrix with AMI
 below the diagonal and ARI above it. Values are displayed in
-the cells. The diverging colour scale ranges from -1 to 1,
+the cells. The diverging color scale ranges from -1 to 1,
 with white at zero, because chance-corrected agreement scores
-can be negative. Undefined values are shown in grey.
+can be negative. Undefined values are shown in gray.
 }
 
 For \code{plot}, a ggplot object.

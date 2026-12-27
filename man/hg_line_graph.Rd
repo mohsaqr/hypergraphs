@@ -36,7 +36,7 @@ vertices.
 }
 \details{
 With \code{s = 1}, the result is the ordinary line graph. Larger values of \code{s}
-require greater overlap between hyperedges and can be used to parametrise
+require greater overlap between hyperedges and can be used to parametrize
 walk-based measures on hyperedges.
 
 The ordinary line graph is the pairwise projection of the dual hypergraph.

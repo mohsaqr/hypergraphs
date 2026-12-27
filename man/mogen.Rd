@@ -68,7 +68,7 @@ de Bruijn graphs. The optimal order is selected by balancing model
 fit against model complexity.
 }
 \details{
-The implementation follows the multi-order modelling approach used
+The implementation follows the multi-order modeling approach used
 by pathpy's \code{MultiOrderModel}. Unlike the MOGen formulation with
 explicit start and end states, this implementation does not add
 such states to the model.

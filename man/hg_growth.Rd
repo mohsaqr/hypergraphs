@@ -117,7 +117,8 @@ identical to another hyperedge.
 seats <- data.frame(
   case = rep(c("A", "B", "C"), each = 3),
   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
-  constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
+  constituted = rep(c(1, 2, 4), each = 3),
+  concluded = rep(c(4, 3, 6), each = 3)
 )
 thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
                            start = "constituted", end = "concluded")

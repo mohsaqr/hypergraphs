@@ -3,7 +3,7 @@
 \name{hg_topic_sizes}
 \alias{hg_topic_sizes}
 \alias{plot.hypergraphs_topic_sizes}
-\title{Summarise topic sizes}
+\title{Summarize topic sizes}
 \usage{
 hg_topic_sizes(hg, clusters, weights = NULL)
 

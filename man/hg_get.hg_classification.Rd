@@ -30,9 +30,9 @@
 \item{what}{Character string specifying the table to return:
 \itemize{
 \item \code{"predictions"} (default): one row per document, with columns
-\code{node}, \code{label} (the true label, or \code{NA} if unlabelled),
+\code{node}, \code{label} (the true label, or \code{NA} if unlabeled),
 \code{predicted}, \code{score}, \code{margin}, \code{split} (\code{"train"}, \code{"test"} or
-\code{"unlabelled"}) and \code{correct} (prediction correctness for test
+\code{"unlabeled"}) and \code{correct} (prediction correctness for test
 documents).
 \item \code{"accuracy"}: one row with columns \code{n_test}, \code{accuracy},
 \code{balanced_accuracy} (mean recall across classes) and \code{chance}
@@ -48,7 +48,7 @@ classes, with columns \code{label}, \code{predicted} and \code{n}.
 }}
 
 \item{split}{When \code{what = "predictions"}, restrict the results to
-\code{"train"}, \code{"test"} or \code{"unlabelled"} documents. Unlabelled
+\code{"train"}, \code{"test"} or \code{"unlabeled"} documents. Unlabeled
 documents have no known true label; their predicted labels are
 assigned by the classifier.}
 
@@ -95,7 +95,7 @@ the test documents.
 }
 \examples{
 hg <- text_hypergraph(head(forum_posts, 60), column = "text")
-fit <- hg_classify(hg, labels = "topic", holdout = 0.25)
+fit <- hg_classify(hg, labels = "topic", holdout = 0.25, seed = 1)
 fit
 hg_get(fit, what = "classes")
 hg_get(fit, what = "confusion")

@@ -187,7 +187,7 @@
   state$module
 }
 
-#' One local move: node `x` to the neighbouring or new module that most
+#' One local move: node `x` to the neighboring or new module that most
 #' shortens the codelength, if any does by more than `eps`
 #'
 #' @param lv A level from .hcm_level().
@@ -407,7 +407,7 @@
 #'
 #' @description
 #' Identifies communities (modules) in a higher-order network by
-#' minimising the map equation for memory networks.
+#' minimizing the map equation for memory networks.
 #'
 #' The method assigns higher-order state nodes to modules while encoding
 #' flow in terms of physical nodes. For example, the state node
@@ -446,7 +446,7 @@
 #'
 #' Teleportation is unrecorded: only transitions along network links
 #' contribute to the encoded flow. The link flows
-#' \eqn{f_{\alpha\beta} = \pi_\alpha P_{\alpha\beta}} are normalised
+#' \eqn{f_{\alpha\beta} = \pi_\alpha P_{\alpha\beta}} are normalized
 #' to sum to one, and each state node's flow is given by the sum of
 #' its incoming link flows.
 #'
@@ -467,20 +467,20 @@
 #' The map equation gives the codelength of a partition \eqn{M} as
 #' \deqn{L(M) = q^{in} H(Q) + \sum_m p_m H(P_m),}
 #' where \eqn{q^{in} = \sum_m q^{in}_m} is the total module
-#' entry rate and \eqn{H(Q)} is the entropy of the normalised
+#' entry rate and \eqn{H(Q)} is the entropy of the normalized
 #' module entry rates \eqn{q^{in}_m / q^{in}}.
 #'
 #' For each module, \eqn{p_m = q^{out}_m + \sum_i \pi_{i \cap m}}
 #' is the rate of use of its codebook, and \eqn{H(P_m)} is the
 #' entropy of the exit and physical-node flows
-#' \eqn{\{q^{out}_m, \pi_{i \cap m}\}}, normalised by \eqn{p_m}.
+#' \eqn{\{q^{out}_m, \pi_{i \cap m}\}}, normalized by \eqn{p_m}.
 #' The codelength of a partition containing a single module is the
 #' entropy of the physical-node flow distribution.
 #'
 #' \strong{Search.}
 #' Initially, each state node is assigned to its own module.
 #' State nodes are then visited sequentially in random order and
-#' moved to the neighbouring module or a new module that yields
+#' moved to the neighboring module or a new module that yields
 #' the greatest decrease in codelength.
 #'
 #' Modules are subsequently aggregated into nodes, and the procedure
@@ -505,7 +505,7 @@
 #' \deqn{w_{ij} = \sum_{\alpha_i, \beta_j} f_{\alpha\beta}.}
 #' Here, the sum is over state nodes representing physical nodes
 #' \eqn{i} and \eqn{j}, respectively. The resulting network is
-#' analysed using the same flow model and number of search trials
+#' analyzed using the same flow model and number of search trials
 #' as the memory network.
 #'
 #' @param x A `net_hon` object returned by [hon()].
@@ -521,9 +521,13 @@
 #' @param teleportation Numeric teleportation probability
 #'   \eqn{\tau \in [0, 1)}. Defaults to `0.15`, the default
 #'   used by Infomap.
-#' @param seed A single whole number used to seed the random ordering
-#'   of nodes during the search. Defaults to `1`. The caller's
-#'   random-number stream is restored on exit.
+#' @param seed A whole number that seeds the random ordering of nodes
+#'   during the search, or `NULL` (the default) to draw that number from
+#'   the current random number stream, so that a session seeded with
+#'   `set.seed()` gives the same communities each time. With a seed
+#'   supplied, the caller's random number stream is restored on exit. With
+#'   `NULL` it moves on by one draw. The seed that was used is printed with
+#'   the result.
 #' @return A `hypergraphs_memory_communities` object. Its components
 #'   can be extracted with [hg_get()] using the following values of
 #'   `what`:
@@ -553,7 +557,7 @@
 #'              c("a", "h", "b", "a", "h", "b"),
 #'              c("c", "h", "d", "c", "h", "d"))
 #' hon <- hon(seqs, max_order = 2L)
-#' comm <- hg_communities(hon, trials = 3L)
+#' comm <- hg_communities(hon, trials = 3L, seed = 1)
 #' comm
 #' summary(comm)
 #' hg_get(comm)
@@ -562,7 +566,7 @@
 #'   hypergraph method raises a `hypergraphs_bad_input` error.
 #' @export
 hg_communities.net_hon <- function(x, partition = NULL, trials = 10L,
-                                   teleportation = 0.15, seed = 1L, ...) {
+                                   teleportation = 0.15, seed = NULL, ...) {
   .ho_no_dots(..., .for = "a memory network")
   hon <- x
   if (!inherits(hon, "net_hon")) {
@@ -578,7 +582,9 @@ hg_communities.net_hon <- function(x, partition = NULL, trials = 10L,
     .hcm_bad_input("`teleportation` must be a single number in [0, 1)")
   }
   # a fractional seed would be truncated by set.seed(), so it is refused
-  seed <- .ho_check_count(seed, "seed", min = -.Machine$integer.max)
+  if (!is.null(seed)) {
+    seed <- .ho_check_count(seed, "seed", min = -.Machine$integer.max)
+  }
   trials <- as.integer(trials)
   W <- hon$weights
   if (!is.matrix(W) || nrow(W) < 1L) {
@@ -594,7 +600,10 @@ hg_communities.net_hon <- function(x, partition = NULL, trials = 10L,
   phys <- match(phys_label, phys_names)
   n_phys <- length(phys_names)
 
-  # scoped RNG: restore the caller's stream on exit
+  # scoped RNG: with `seed = NULL` the seed is drawn from the caller's
+  # stream, which moves on by that draw; the stream as it then stands is
+  # restored on exit
+  seed <- .ho_resolve_seed(seed)
   .ho_local_seed(seed)
 
   fl <- .hcm_flow(unname(W), teleportation)
@@ -744,10 +753,11 @@ hg_communities.net_hon <- function(x, partition = NULL, trials = 10L,
 #'   `what = "physical"`. Defaults to `FALSE`.
 #' @return A base R data frame with the columns described under `what`.
 #' @examples
-#' seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-#'              c("c", "h", "d", "c", "h", "d", "c"))
-#' comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
+#' # sequences simulated with four planted communities
+#' ring_hon <- hon(ring_sequences, max_order = 2L)
+#' comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
 #' hg_get(comm, what = "modules")
+#' # the states that two communities share
 #' hg_get(comm, what = "physical", overlapping = TRUE)
 #' @export
 hg_get.hypergraphs_memory_communities <- function(
@@ -789,36 +799,37 @@ hg_get.hypergraphs_memory_communities <- function(
 #' @param ... Ignored.
 #' @return The object `x`, invisibly.
 #' @examples
-#' seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-#'              c("c", "h", "d", "c", "h", "d", "c"))
-#' print(hg_communities(hon(seqs, max_order = 2L), trials = 2L))
+#' # sequences simulated with four planted communities
+#' ring_hon <- hon(ring_sequences, max_order = 2L)
+#' comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
+#' print(comm, n = 6)
 #' @export
 print.hypergraphs_memory_communities <- function(x, n = 10L, ...) {
   cl <- x$codelengths
   mem <- cl[cl$model == "memory", , drop = FALSE]
   fo <- cl[cl$model == "first_order", , drop = FALSE]
   n_over <- length(unique(x$physical$state[x$physical$n_communities > 1L]))
-  cat("Memory-network communities (map equation)\n")
-  cat(sprintf("  Memory nodes: %d | states: %d | communities: %d\n",
-              nrow(x$states), length(unique(x$states$state)),
-              mem$n_communities))
+  .ho_cat("Memory-network communities (map equation)\n")
+  .ho_cat(sprintf("  Memory nodes: %d | states: %d | communities: %d\n",
+                  nrow(x$states), length(unique(x$states$state)),
+                  mem$n_communities))
   n_zero <- sum(x$modules$flow <= 0)
   if (n_zero > 0L) {
-    cat(sprintf(paste0("  (%d %s only nodes with zero flow, ",
-                       "reached by teleportation alone)\n"), n_zero,
-                if (n_zero == 1L) "community holds" else "communities hold"))
+    .ho_cat(sprintf(paste0("  (%d %s only nodes with zero flow, ",
+                           "reached by teleportation alone)\n"), n_zero,
+                    if (n_zero == 1L) "community holds" else "communities hold"))
   }
-  cat(sprintf("  States in more than one community: %d\n", n_over))
-  cat(sprintf("  Codelength memory:      %.4f bits (one module %.4f)\n",
-              mem$codelength, mem$one_level_codelength))
-  cat(sprintf(paste0("  Codelength first-order: %.4f bits (one module %.4f; ",
-                     "communities: %d)\n"),
-              fo$codelength, fo$one_level_codelength, fo$n_communities))
+  .ho_cat(sprintf("  States in more than one community: %d\n", n_over))
+  .ho_cat(sprintf("  Codelength memory:      %.4f bits (one module %.4f)\n",
+                  mem$codelength, mem$one_level_codelength))
+  .ho_cat(sprintf(paste0("  Codelength first-order: %.4f bits (one module %.4f; ",
+                         "communities: %d)\n"),
+                  fo$codelength, fo$one_level_codelength, fo$n_communities))
   if (isTRUE(x$searched)) {
-    cat(sprintf("  Runs: %d (teleportation %.2f, seed %s)\n", x$n_trials,
-                x$teleportation, format(x$seed)))
+    .ho_cat(sprintf("  Runs: %d (teleportation %.2f, seed %s)\n", x$n_trials,
+                    x$teleportation, format(x$seed)))
   } else {
-    cat("  Partition supplied (no memory-network search)\n")
+    .ho_cat("  Partition supplied (no memory-network search)\n")
   }
   .ho_print_table(x, n)
   invisible(x)
@@ -1040,11 +1051,11 @@ summary.hypergraphs_memory_communities <- function(object, ...) .ho_summary(obje
 #'     state. Community title boxes display the community flow.}
 #'   \item{`type = "network"`}{Plots the physical-state transition network
 #'     using [cograph::overlay_communities()]. Directed edges represent
-#'     transitions and are labelled with their probabilities. By default,
+#'     transitions and are labeled with their probabilities. By default,
 #'     transitions with probabilities below 0.05 are omitted. Circle areas
-#'     are proportional to state flow, and colours from the Okabe-Ito
+#'     are proportional to state flow, and colors from the Okabe-Ito
 #'     palette identify the community containing the largest share of each
-#'     state's flow. Coloured regions enclose the states of each community,
+#'     state's flow. Colored regions enclose the states of each community,
 #'     with overlapping regions indicating shared states.}
 #'   \item{`type = "states"`}{Plots the memory-node transition network
 #'     in the same manner. The layout is based on transitions between
@@ -1074,11 +1085,11 @@ summary.hypergraphs_memory_communities <- function(object, ...) .ho_summary(obje
 #'     \item{`layout`}{Layout algorithm: `"bipartite"` (default),
 #'       `"circle"`, `"spring"`, or `"fan"`.}
 #'     \item{`seed`}{Integer random seed for the layout. Defaults to `1`.}
-#'     \item{`label_size`}{Node label size in millimetres. Use `NULL`
+#'     \item{`label_size`}{Node label size in millimeters. Use `NULL`
 #'       to select the size automatically.}
 #'     \item{`arrow_style`}{Position of the next-state triangle relative
 #'       to the node: `"inside"` (default) or `"outside"`.}
-#'     \item{`legend_title`}{Title of the colour legend. Defaults to
+#'     \item{`legend_title`}{Title of the color legend. Defaults to
 #'       `"Community"`.}
 #'   }
 #'
@@ -1090,7 +1101,7 @@ summary.hypergraphs_memory_communities <- function(object, ...) .ho_summary(obje
 #'       `0.05`.}
 #'     \item{`edge_label_style`}{Specify `"estimate"` to label edges with
 #'       transition probabilities or `"none"` to omit edge labels.}
-#'     \item{`blob_alpha`}{Opacity of the coloured community regions.
+#'     \item{`blob_alpha`}{Opacity of the colored community regions.
 #'       Defaults to `0.15`.}
 #'   }
 #' @return For `type = "physical"`, a ggplot object that can be printed
@@ -1101,9 +1112,9 @@ summary.hypergraphs_memory_communities <- function(object, ...) .ho_summary(obje
 #' A `hypergraphs_bad_input` condition is raised by [plot.net_hg()] if
 #' it rejects an argument supplied through `...`.
 #' @examples
-#' seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-#'              c("c", "h", "d", "c", "h", "d", "c"))
-#' comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
+#' # sequences simulated with four planted communities
+#' ring_hon <- hon(ring_sequences, max_order = 2L)
+#' comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
 #' plot(comm)
 #' plot(comm, type = "network")
 #' plot(comm, type = "states")

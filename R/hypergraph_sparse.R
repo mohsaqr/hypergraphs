@@ -232,7 +232,8 @@
       class = "hypergraphs_no_converge", call = NULL
     ))
   }
-  lap_values <- 1 - eig$values                 # increasing: smallest of L
+  # increasing: smallest of L
+  lap_values <- .hl_zap_spectrum(1 - eig$values, n)
   .hl_check_eigengap(lap_values, k)
   U <- eig$vectors[, seq_len(k), drop = FALSE]
   row_norm <- sqrt(rowSums(U^2))
@@ -319,7 +320,7 @@
   eig <- RSpectra::eigs_sym(
     \(x, args) sim$smult(x), k = min(k + 1L, n - 1L), which = "LA", n = n
   )
-  lap_values <- 1 - eig$values
+  lap_values <- .hl_zap_spectrum(1 - eig$values, n)
   U <- fit$factor
   assignment <- max.col(U, ties.method = "first")
   relabel <- match(assignment, unique(assignment))
@@ -458,11 +459,6 @@
   } else {
     NA_real_
   }
-  data.frame(
-    measure = c("n_nodes", "n_hyperedges", "density", "avg_edge_size",
-                "pairwise_participation"),
-    value = c(n, hg$n_hyperedges, .hg_density(sizes, n),
-              if (length(sizes)) mean(sizes) else NA_real_, participation),
-    row.names = NULL
-  )
+  .hg_summary_row(n, hg$n_hyperedges, .hg_density(sizes, n),
+                  if (length(sizes)) mean(sizes) else NA_real_, participation)
 }

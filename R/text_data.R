@@ -108,7 +108,7 @@
 
 #' Simulated event log of children using an AI mathematics tutor
 #'
-#' A simulated event log of 200 children practising mathematics skills
+#' A simulated event log of 200 children practicing mathematics skills
 #' with an AI tutor, with one row per event.
 #'
 #' Each skill session consists of a series of problem steps. Within a
@@ -156,7 +156,7 @@
 #'   \item{age}{The child's age, 6 or 7 (101 and 99 children).}
 #' }
 #' @source Simulated by `data-raw/tutor_events.R` from the event log of the
-#'   Levebee mathematics application (<https://levebee.com>).
+#'   Levebee mathematics application (<https://www.levebee.com/>).
 #' @examples
 #' steps <- hypergraph(tutor_events, type = "membership", node = "event",
 #'                     hyperedge = "step", group = "vocabulary", top = 3)

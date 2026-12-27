@@ -60,9 +60,10 @@ A base R data frame with the columns described under \code{what}.
 Extract tables from a memory-network community result
 }
 \examples{
-seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-             c("c", "h", "d", "c", "h", "d", "c"))
-comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
+# sequences simulated with four planted communities
+ring_hon <- hon(ring_sequences, max_order = 2L)
+comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
 hg_get(comm, what = "modules")
+# the states that two communities share
 hg_get(comm, what = "physical", overlapping = TRUE)
 }

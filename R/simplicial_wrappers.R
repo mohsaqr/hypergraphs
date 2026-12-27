@@ -273,7 +273,7 @@
 #'       `22`, or `12` when there are more than 12 nodes.}
 #'     \item{`label_size`}{Node label size. Defaults to `5`, or
 #'       `3.2` when there are more than 12 nodes.}
-#'     \item{`blob_colors`}{Fill colours for the plotted simplices.}
+#'     \item{`blob_colors`}{Fill colors for the plotted simplices.}
 #'     \item{`title`}{Custom plot title, replacing the default title
 #'       indicating the number of maximal simplices displayed.
 #'       See [cograph::plot_simplicial()] for additional styling
@@ -319,7 +319,8 @@
 #' adj <- matrix(c(0, 1, 1, 0,
 #'                 1, 0, 1, 1,
 #'                 1, 1, 0, 1,
-#'                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+#'                 0, 1, 1, 0), 4, 4,
+#'               dimnames = list(letters[1:4], letters[1:4]))
 #' sc <- simplicial(adj)
 #' hg_get(sc)
 #' hg_get(sc, what = "f_vector")
@@ -538,15 +539,16 @@ print.hypergraphs_simplicial <- function(x, n = 10L, ...) {
     vr = "Vietoris-Rips complex",
     pathway = "Pathway complex",
     "Simplicial complex")
-  cat(kind, "\n", sep = "")
-  cat(sprintf("  %d nodes, %d simplices, dimension %d; f-vector (%s); Betti (%s)\n",
-              x$n_nodes, x$n_simplices, x$dimension,
-              paste(x$f_vector, collapse = ", "),
-              paste(betti, collapse = ", ")))
+  .ho_cat(kind, "\n", sep = "")
+  .ho_cat(sprintf("  %s, %s, dimension %d; f-vector (%s); Betti (%s)\n",
+                  .ho_n(x$n_nodes, "node"),
+                  .ho_n(x$n_simplices, "simplex", "simplices"), x$dimension,
+                  paste(x$f_vector, collapse = ", "),
+                  paste(betti, collapse = ", ")))
   if (isTRUE(x$truncated)) {
-    cat(sprintf(paste0(
-      "  max_dim = %d cut a larger clique: the last Betti number counts ",
-      "cycles that larger simplices would fill\n"), x$dimension))
+    .ho_cat(sprintf(paste0(
+          "  max_dim = %d cut a larger clique: the last Betti number counts ",
+          "cycles that larger simplices would fill\n"), x$dimension))
   }
   .ho_print_table(x, n)
   invisible(x)
@@ -836,7 +838,8 @@ hg_bottleneck <- function(d1, d2, dimension = NULL,
 #' adj <- matrix(c(0, 1, 1, 0,
 #'                 1, 0, 1, 1,
 #'                 1, 1, 0, 1,
-#'                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+#'                 0, 1, 1, 0), 4, 4,
+#'               dimnames = list(letters[1:4], letters[1:4]))
 #' hg_betti(simplicial(adj))
 #' @export
 hg_betti <- function(sc) {
@@ -859,7 +862,8 @@ hg_betti <- function(sc) {
 #' adj <- matrix(c(0, 1, 1, 0,
 #'                 1, 0, 1, 1,
 #'                 1, 1, 0, 1,
-#'                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+#'                 0, 1, 1, 0), 4, 4,
+#'               dimnames = list(letters[1:4], letters[1:4]))
 #' hg_euler(simplicial(adj))
 #' @export
 hg_euler <- function(sc) {
@@ -885,7 +889,8 @@ hg_euler <- function(sc) {
 #' adj <- matrix(c(0, 1, 1, 0,
 #'                 1, 0, 1, 1,
 #'                 1, 1, 0, 1,
-#'                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+#'                 0, 1, 1, 0), 4, 4,
+#'               dimnames = list(letters[1:4], letters[1:4]))
 #' hg_get(hg_qanalysis(simplicial(adj)))
 #' @export
 hg_qanalysis <- function(sc) {
@@ -911,7 +916,8 @@ hg_qanalysis <- function(sc) {
 #' adj <- matrix(c(0, 1, 1, 0,
 #'                 1, 0, 1, 1,
 #'                 1, 1, 0, 1,
-#'                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+#'                 0, 1, 1, 0), 4, 4,
+#'               dimnames = list(letters[1:4], letters[1:4]))
 #' hg_degree(simplicial(adj))
 #' @export
 hg_degree <- function(sc, normalized = FALSE) {

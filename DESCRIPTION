@@ -1,6 +1,6 @@
 Package: hypergraphs
 Title: Higher-Order Network Analysis
-Version: 0.8.0
+Version: 0.8.1
 Authors@R: c(
     person("Mohammed", "Saqr", email = "saqr@saqr.me", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-5881-3109"))
@@ -27,7 +27,7 @@ Description: Build and analyze higher-order networks, in which a relation
     persistence landscapes, bottleneck and Wasserstein distances, and
     q-analysis. Hypergraphs: construction from group memberships, sliding
     windows over sequences, network cliques, interval records or embedding
-    nearest neighbours; structural measures; tensor eigenvector
+    nearest neighbors; structural measures; tensor eigenvector
     centralities Benson (2019) <doi:10.1137/18M1203031>; PageRank with
     edge-dependent vertex weights Chitra and Raphael (2019)
     <doi:10.48550/arXiv.1905.08287>; the weighted normalized hypergraph
@@ -74,7 +74,6 @@ Suggests:
     rmarkdown,
     sbert,
     testthat (>= 3.0.0)
-Remotes: mohsaqr/Nestimate
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 LazyData: true

@@ -1,3 +1,91 @@
+# hypergraphs 0.8.1
+
+Speed. The results are identical unless stated.
+
+* The windows of `hypergraph_window()` are cut without a data frame for
+  each sequence. On the 20,626 trials of `tutoring_events` the call takes
+  under 1 s in place of 5 to 6 s.
+* The average Jaccard index of `hg_null_test()` is taken over the distinct
+  member sets, each counted with its number of copies. On 7,350 hyperedges
+  that hold 37 distinct sets the test with 19 draws takes 1 s in place of
+  16 s. On a hypergraph with repeated hyperedges the value changes after
+  the tenth digit and now equals the exact rational value. On a hypergraph
+  without repeated hyperedges it is unchanged.
+* The member lists of the hyperedges are sorted once for the whole
+  hypergraph, and an unweighted hypergraph takes its default hyperedge
+  weights of 1 without a pass over the hyperedges. `hg_compare()` on 7,350
+  hyperedges with 199 permutations and 199 bootstrap draws takes 4 s in
+  place of 22 s.
+* `pairwise_network(type = "association")` and `hg_communities()` scale the
+  incidence matrix cell by cell. The earlier matrix product allocated a
+  square matrix of the hyperedge count, 3.4 GB for 20,000 hyperedges.
+* `hg_growth()` on a temporal hypergraph with membership times sorts the
+  memberships once at each time point.
+
+Results that change.
+
+* `hg_cluster(what = "eigenvalues")` reports a numerically zero eigenvalue
+  of the Laplacian as 0. It was returned as rounding noise such as
+  `-5.8e-17`.
+* `hg_compare()` on a hypergraph reports a difference that it labels
+  `"equal"` as 0, in the `diff` column and in the bootstrap draws behind
+  `lower` and `upper`. It was the rounding error of the subtraction,
+  `-1.1e-16`.
+* The summary table of `hg_measures(what = "summary")` has one row for the
+  hypergraph, with the columns `n_nodes`, `n_hyperedges`, `density`,
+  `avg_edge_size` and `pairwise_participation`. It had one row per measure
+  in the columns `measure` and `value`, and the shared numeric column
+  printed a count as `3.0000000` or, beside a small density, as
+  `1.500000e+01`. The values are unchanged. A value is read as
+  `tab$density`.
+* The default of `seed` is `NULL` in `hg_topics()`, `hg_topic_search()`,
+  `hg_stability()`, `hg_classify()` and `hg_communities()` on a memory
+  network. It was `1`. With `NULL` the seed is drawn from the random number
+  stream of the session, so that `set.seed()` before the call reproduces
+  the result and two calls in a row differ. `seed = 1` gives the result of
+  the earlier default. The layout seed of `plot()` on a hypergraph stays at
+  `1`, which keeps a figure in place from one call to the next.
+* A document without a label has the `split` value `"unlabeled"` in the
+  table of `hg_classify()` with `holdout`. The value was `"unlabelled"`.
+* `hg_classify()` with `holdout` takes an unnamed vector of labels aligned
+  with the nodes, as it does without `holdout`. The call stopped with an
+  error of base R.
+
+Printed output.
+
+* A header line wider than the console is broken at a space and continued
+  with an indent, before an opening parenthesis where the rest then fits
+  on one line. In a console of 80 columns no header of the examples runs
+  past the edge. The header of `summary()` follows the same rule.
+* The header of `hg_mmsbm()` is printed on five short lines.
+* A count of one is printed in the singular, as in "1 hyperedge" and
+  "1 window from 1 sequence".
+* The header of a path anomaly result names the adjustment of the p-values
+  in words, "p-values not adjusted" or "p-values adjusted by BH".
+* The printed table of `hg_mmsbm()` shows the memberships to six digits.
+  The table of `hg_get()` keeps the fitted values.
+* A text hypergraph whose hyperedges share one size prints "size 3" in
+  place of "sizes 3-3, median 3".
+* The plot of a distribution with one distinct value shows its point
+  without a message from ggplot2.
+
+Help pages and vignettes.
+
+* The examples of `hg_get()`, `hg_compare()`, `hg_null_test()`,
+  `hg_topics()`, `honem()`, `hg_communities()` on a memory network and the
+  dataset pages are replaced where the output was empty, was a single
+  community, had intervals of zero width or was wider than the page.
+* The figures of the vignettes are stored at 80 to 90 dpi. The five
+  vignettes build in 49 s in place of 240 s, and the installed
+  documentation takes 4.6 MB in place of 8.3 MB.
+* The `Remotes` field is removed from DESCRIPTION. The required versions of
+  the dependencies are on CRAN.
+* The help pages, vignettes, README and messages are in American spelling
+  throughout, the spelling of the argument names (`n_neighbors`,
+  `normalization`, `color_by`).
+* The vignette on the constructions compares the four hypergraphs in one
+  table, one row for each.
+
 # hypergraphs 0.8.0
 
 Help pages.
@@ -26,14 +114,14 @@ Results that change. Rerun analyses that used these.
   `method = "hon+"` for the earlier result.
 * `hg_communities(method = "citation", directed = TRUE)` returned igraph's
   partition, which is searched on a flow with recorded teleportation and
-  need not minimise the codelength in the `"runs"` table. Each run now
+  need not minimize the codelength in the `"runs"` table. Each run now
   improves that partition by node moves on the reported flow, and on a
   graph of up to 500 nodes also searches from one community per node.
   The reported codelength is never longer than before. Communities are
   numbered by decreasing flow.
 * A network returned by `pairwise_network()`, and a `cograph_network`
-  given as input, now carries a fill colour and a label colour for each
-  node, so a plot of it colours the nodes by state without further
+  given as input, now carries a fill color and a label color for each
+  node, so a plot of it colors the nodes by state without further
   arguments. No number changes.
 * `hypergraph_membership(threshold =)` with counted sets divides by every
   hyperedge observed, also one that `threshold` left without a node. The
@@ -178,7 +266,7 @@ Fixed.
 * Pairwise networks have a theme, registered with cograph as
   `"hypergraphs"`: the nodes on an oval, ordered so that strongly tied
   nodes sit together, pale blue with a faint border and haloed names
-  inside, and grey edges scaled by the square root of the weight.
+  inside, and gray edges scaled by the square root of the weight.
   `plot()` of a pairwise network and of `hg_communities()` use it.
   `plot(x, overlay = TRUE, top = 4)` of a pairwise network draws the most
   frequent sets of the hypergraph over it with a key, and
@@ -264,7 +352,7 @@ Fixed.
   No outside program computes HYPA here (pathpy 2.2.0 has no HYPA module), so
   the checks of `hypa()`, `summary()` of its result, `hg_compare()` and
   `hg_get()` of a `markov_order()` fit that took the package's own p-values or
-  Xi as input are labelled independent computations, not `stats` or a
+  Xi as input are labeled independent computations, not `stats` or a
   publication.
 * `hg_representations()` on the GFCC data: the multigraph edge count (77,279
   against the paper's 77,284; five citations cite the same decision twice in
@@ -326,9 +414,9 @@ Fixed.
   no longer silently return a zero vector; 300-member sunflower hypergraphs
   reproduce the analytic hub-to-petal ratios.
 * Hayashi default edge weights agree on dense and sparse incidence with
-  large, nearly equal weights. Centred, scaled population standard deviations
+  large, nearly equal weights. Centered, scaled population standard deviations
   avoid cancellation, overflow and underflow.
-* `knn_hypergraph()` normalises finite nonzero embeddings before squaring,
+* `knn_hypergraph()` normalizes finite nonzero embeddings before squaring,
   preserving cosine similarities under very small or large positive row
   scales. Matrices with no embedding dimensions raise a classed error.
 * Association projections, temporal distinct-edge counts and frequent-set
@@ -352,7 +440,7 @@ Fixed.
   weights from sufficiency for avoiding graph reduction. HYPA help no longer
   promises false discovery rate control from applying BH to strict upper-tail
   scores. Topic-model help states the word-mass adjustment used to obtain
-  document topic shares from unnormalised NMF factors.
+  document topic shares from unnormalized NMF factors.
 
 # hypergraphs 0.7.13
 
@@ -375,7 +463,7 @@ Fixed.
   column; `time` and `date` are no longer read.
 * `plot()` of a hypergraph no longer picks a numeric column of the data by itself.
   The documented default that a single varying numeric attribute, such as a
-  `trials` column kept by `group_hypergraph()`, coloured the hulls and wrote title
+  `trials` column kept by `group_hypergraph()`, colored the hulls and wrote title
   boxes is removed: the plot cannot tell a count from an identifier, and a
   `session` number was read as a count, or was skipped only because of its name.
   Name the column: `plot(hg, color_by = "trials", titles = "trials", unit =
@@ -405,14 +493,14 @@ Fixed.
 * `hg_centrality()` now defaults to `type = "clique"`. The `"Z"` and `"H"`
   centralities are defined by Benson (2019) for uniform hypergraphs only:
   with mixed hyperedge sizes the equation mixes polynomial degrees, so its
-  solution depends on the normalisation chosen inside the iteration.
+  solution depends on the normalization chosen inside the iteration.
   Requesting them on a non-uniform hypergraph raises
   `hypergraphs_nonuniform_hypergraph`; `hg_keywords(centrality = "Z" | "H")`
   does the same for non-uniform word hypergraphs. The main vignette now
   reports the clique centrality and PageRank for the trial hypergraph,
   whose trials hold two to six events.
-* The `"Z"` and `"H"` iterations normalise the tensor update before the
-  stabilising shift and require a small eigen-equation residual to count as
+* The `"Z"` and `"H"` iterations normalize the tensor update before the
+  stabilizing shift and require a small eigen-equation residual to count as
   converged. On large uniform hyperedges the shift swamped the update and
   returned the uniform vector without a warning (a 20-member, 3-petal
   sunflower gave a hub/petal ratio of 1 instead of sqrt(3)).

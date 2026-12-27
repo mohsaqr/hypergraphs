@@ -249,19 +249,19 @@
 #' The document-word count matrix \eqn{X} is approximated by the product
 #' \eqn{W H}, where \eqn{W} is a non-negative document-by-topic matrix
 #' and \eqn{H} is a non-negative topic-by-word matrix. Multiplicative
-#' updates minimise the generalised Kullback-Leibler divergence between
+#' updates minimize the generalized Kullback-Leibler divergence between
 #' \eqn{X} and \eqn{W H}. This formulation corresponds to maximum-likelihood
 #' estimation in probabilistic latent semantic analysis.
 #'
 #' To obtain the document-specific topic shares \eqn{P(z \mid d)}, each
 #' column of \eqn{W} is multiplied by the corresponding topic's total
-#' word mass \eqn{\sum_w H_{zw}}, and the resulting rows are normalised
-#' to sum to one. Normalising the rows of \eqn{H} gives the topic-specific
+#' word mass \eqn{\sum_w H_{zw}}, and the resulting rows are normalized
+#' to sum to one. Normalizing the rows of \eqn{H} gives the topic-specific
 #' word probabilities \eqn{P(w \mid z)}. Unlike this model, latent
 #' Dirichlet allocation (LDA) places Dirichlet priors on these
 #' distributions.
 #'
-#' Because the fit depends on its random initialisation, the model is
+#' Because the fit depends on its random initialization, the model is
 #' fitted from `nstart` random starts. The fit with the lowest divergence
 #' is retained. The topics from each remaining fit are matched one-to-one
 #' to those of the retained fit using the Hungarian method, with the
@@ -292,9 +292,12 @@
 #'   `max_iter` updates.
 #' @param depth Number of top-ranked words per topic to compare across
 #'   random starts (default `10`).
-#' @param seed Random seed for the first start (default `1`). Start `r`
-#'   uses `seed + r - 1`. The caller's random-number stream is restored
-#'   on exit.
+#' @param seed A whole number that seeds the first start, or `NULL` (the
+#'   default) to draw that number from the current random number stream, so
+#'   that a session seeded with `set.seed()` gives the same fit each time.
+#'   Start `r` uses `seed + r - 1`. With a seed supplied, the caller's
+#'   random number stream is restored on exit. With `NULL` it moves on by
+#'   one draw. The seed that was used is stored in the result.
 #' @param parallel Logical. If `TRUE`, run the starts in parallel using
 #'   `parallel::mclapply()` (not available on Windows). Each start uses
 #'   its own seed, so parallel and serial execution give identical
@@ -344,13 +347,15 @@
 #'   a = "soup salt onion soup broth", b = "salt soup broth onion",
 #'   c = "stars sky moon night", d = "sky stars night moon moon",
 #'   e = "soup stars salt sky night broth")
-#' fit <- hg_topics(text_hypergraph(corpus), k = 2, nstart = 3)
+#' fit <- hg_topics(text_hypergraph(corpus), k = 2, nstart = 3, seed = 1)
 #' fit
-#' hg_get(fit, what = "shares")
+#' shares <- hg_get(fit, what = "shares")
+#' shares$share <- round(shares$share, 3)
+#' shares
 #' hg_get(fit, what = "words", n = 4)
 #' @export
 hg_topics <- function(hg, k, nstart = 10L, max_iter = 1000L, tol = 1e-5,
-                      depth = 10L, seed = 1L, parallel = FALSE,
+                      depth = 10L, seed = NULL, parallel = FALSE,
                       n_cores = 2L) {
   .thg_check_hg(hg)
   whole <- function(v, low) {
@@ -368,15 +373,19 @@ hg_topics <- function(hg, k, nstart = 10L, max_iter = 1000L, tol = 1e-5,
       "documents and words)"), min(dim(X)) - 1L))
   }
   if (!whole(nstart, 1) || !whole(max_iter, 1) || !whole(depth, 1) ||
-      !whole(seed, -.Machine$integer.max)) {
+      !(is.null(seed) || whole(seed, -.Machine$integer.max))) {
     .thg_bad_input(paste0("`nstart`, `max_iter` and `depth` must be whole ",
-                          "numbers of at least 1, and `seed` a whole number"))
+                          "numbers of at least 1, and `seed` NULL or a whole ",
+                          "number"))
   }
   if (!is.numeric(tol) || length(tol) != 1L || !is.finite(tol) || tol < 0) {
     .thg_bad_input("`tol` must be a single non-negative number")
   }
   k <- as.integer(k)
   depth <- as.integer(min(depth, ncol(X)))
+  # with `seed = NULL` the seed is drawn before the stream is saved, so the
+  # caller's stream moves on by that draw and by nothing else
+  seed <- .ho_resolve_seed(seed)
   old_seed <- if (exists(".Random.seed", envir = globalenv())) {
     get(".Random.seed", envir = globalenv())
   }
@@ -541,7 +550,7 @@ hg_topics <- function(hg, k, nstart = 10L, max_iter = 1000L, tol = 1e-5,
 #'   `hypergraphs_bad_input`.
 #' @param group Document grouping for `what = "prevalence"`. Specify
 #'   groups as the name of a column in the document table of the
-#'   modelled text hypergraph (e.g. `group = "period"`), a named
+#'   modeled text hypergraph (e.g. `group = "period"`), a named
 #'   character vector whose names are document IDs, or a data frame
 #'   containing a `node` column and a `label`, `cluster`, `community`
 #'   or `predicted` column. Documents without an assigned group are
@@ -598,7 +607,7 @@ hg_get.net_hg_topics <- function(x, what = c("topics", "shares", "words",
     documents <- x$documents_table
     if (!is.data.frame(documents) || !group %in% names(documents)) {
       .thg_bad_input(sprintf(paste0("`group` = \"%s\" must name a column of ",
-                                    "the modelled hypergraph's document table"),
+                                    "the modeled hypergraph's document table"),
                              group))
     }
     stats::setNames(as.character(documents[[group]]), documents$doc)
@@ -641,12 +650,12 @@ hg_get.net_hg_topics <- function(x, what = c("topics", "shares", "words",
 #' @export
 print.net_hg_topics <- function(x, n = 10L, ...) {
   kept <- x$restarts[x$restarts$best, , drop = FALSE]
-  cat(sprintf(paste0("Topic model (KL factorization): %d topics, %d ",
-                     "documents, %d words; best of %d starts (divergence ",
-                     "%.6g, %s)\n"),
-              x$params$k, x$n_documents, x$n_words, nrow(x$restarts),
-              kept$divergence,
-              if (isTRUE(kept$converged)) "converged" else "not converged"))
+  .ho_cat(sprintf(paste0("Topic model (KL factorization): %d topics, %s, %s; ",
+                         "best of %s (divergence %.6g, %s)\n"),
+                  x$params$k, .ho_n(x$n_documents, "document"),
+                  .ho_n(x$n_words, "word"), .ho_n(nrow(x$restarts), "start"),
+                  kept$divergence,
+                  if (isTRUE(kept$converged)) "converged" else "not converged"))
   .ho_print_table(x, n)
   invisible(x)
 }
@@ -665,7 +674,7 @@ summary.net_hg_topics <- function(object, ...) .ho_summary(object)
 #'   `type = "words"`, the plot shows the `n` most probable words
 #'   of each topic in a separate panel. With `type = "prevalence"`,
 #'   the plot shows one bar per topic and document group, with topics
-#'   labelled by their top words.
+#'   labeled by their top words.
 #' @export
 plot.net_hg_topics <- function(x, y, n = 8L, type = c("words", "prevalence"),
                                group = NULL, ...) {
@@ -750,6 +759,12 @@ plot.net_hg_topics <- function(x, y, n = 8L, type = c("words", "prevalence"),
 #'   coherence and exclusivity. Defaults to `10`.
 #' @param frexw Weight assigned to exclusivity in the FREX measure.
 #'   Must be strictly between 0 and 1. Defaults to `0.7`.
+#' @param seed A whole number that seeds the starts of every fit, or `NULL`
+#'   (the default) to draw that number from the current random number
+#'   stream, so that a session seeded with `set.seed()` gives the same
+#'   table each time. Every number of topics is fitted from the same seed.
+#'   With a seed supplied, the caller's random number stream is restored on
+#'   exit. With `NULL` it moves on by one draw.
 #' @param parallel Logical indicating whether to fit models for different
 #'   numbers of topics in parallel using `parallel::mclapply()`.
 #'   Parallel execution is not supported on Windows. Each fit sets its
@@ -772,7 +787,7 @@ plot.net_hg_topics <- function(x, y, n = 8L, type = c("words", "prevalence"),
 #'   }
 #'
 #'   The `plot()` method plots exclusivity against coherence, with one
-#'   labelled point per number of topics. Points on the frontier are filled
+#'   labeled point per number of topics. Points on the frontier are filled
 #'   and connected by a line.
 #'
 #'   The function signals the same conditions as [hg_topics()]. If any
@@ -786,18 +801,22 @@ plot.net_hg_topics <- function(x, y, n = 8L, type = c("words", "prevalence"),
 #'   c = "stars sky moon night", d = "sky stars night moon moon",
 #'   e = "soup stars salt sky night broth", f = "onion salt stars broth")
 #' search <- hg_topic_search(text_hypergraph(corpus), k = 2:3, nstart = 2,
-#'                           n = 4)
+#'                           n = 4, seed = 1)
 #' search
 #' @export
 hg_topic_search <- function(hg, k, nstart = 1L, n = 10L, frexw = 0.7,
-                            max_iter = 1000L, tol = 1e-5, seed = 1L,
+                            max_iter = 1000L, tol = 1e-5, seed = NULL,
                             parallel = FALSE, n_cores = 2L) {
   .thg_check_hg(hg)
+  .ho_check_seed(seed)
   if (!is.numeric(k) || length(k) < 2L || anyNA(k) || !all(is.finite(k)) ||
       any(k != round(k)) || anyDuplicated(k) > 0L) {
     .thg_bad_input("`k` must hold at least two distinct whole numbers")
   }
   k <- .ho_sort(as.integer(k))
+  # one seed for every fit, drawn here when none is given: a forked worker
+  # holds a copy of the caller's stream, so each fit would draw the same one
+  seed <- .ho_resolve_seed(seed)
   # hg_topics() warns when its kept start does not converge; a warning
   # raised in a forked worker never reaches the caller, so each fit's own
   # warning is muffled and one warning naming every such `k` is raised here,

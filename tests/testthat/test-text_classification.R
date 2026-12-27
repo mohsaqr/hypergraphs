@@ -49,13 +49,13 @@ test_that("holdout hides a stratified share and scores it", {
   expect_identical(accuracy$chance, 0.5)
   # the caller's random stream is untouched
   set.seed(9); before <- runif(1)
-  set.seed(9); invisible(hg_classify(hg, labels = "theme", holdout = 0.3))
+  set.seed(9); invisible(hg_classify(hg, labels = "theme", holdout = 0.3, seed = 1))
   expect_identical(runif(1), before)
 })
 
 test_that("holdout output prints, summarises and plots", {
   hg <- text_hypergraph(corpus, column = "text")
-  fit <- hg_classify(hg, labels = "theme", holdout = 1 / 3)
+  fit <- hg_classify(hg, labels = "theme", holdout = 1 / 3, seed = 1)
   expect_output(print(fit), "balanced accuracy")
   expect_s3_class(summary(fit), "data.frame")
   expect_s3_class(plot(fit), "ggplot")
@@ -101,6 +101,24 @@ test_that("hg_get() filters, sorts and truncates the predictions", {
   expect_identical(hg_get(fit, node = best)$node, sort(best$node))
   expect_error(hg_get(fit, what = "accuracy", split = "test"),
                class = "hypergraphs_bad_input")
+  # a document without a label is "unlabeled", in the spelling of the rest of
+  # the interface; the British form is no value of `split`
+  some <- stats::setNames(corpus$theme, hg$nodes)
+  some[c(1L, nrow(corpus))] <- NA
+  part <- hg_classify(hg, labels = some, holdout = 1 / 2, seed = 4L)
+  # an unnamed vector aligned with the nodes gives the same split (it
+  # stopped with a base error before 0.8.1), and one of another length is
+  # refused
+  expect_identical(hg_classify(hg, labels = unname(some), holdout = 1 / 2,
+                               seed = 4L), part)
+  expect_error(hg_classify(hg, labels = unname(some)[-1L], holdout = 1 / 2),
+               class = "hypergraphs_bad_input")
+  part_rows <- hg_get(part)
+  expect_identical(part_rows$split[is.na(part_rows$label)],
+                   rep("unlabeled", 2L))
+  expect_identical(hg_get(part, split = "unlabeled")$node,
+                   part_rows$node[is.na(part_rows$label)])
+  expect_error(hg_get(part, split = "unlabelled"))
   expect_error(hg_get(fit, correct = NA), class = "hypergraphs_bad_input")
   expect_error(hg_get(fit, what = "hyperedges"),
                class = "hypergraphs_bad_input")

@@ -15,7 +15,7 @@ when applied to a \code{netobject_group} object.}
 \code{"null"} returns the permutation null draws, with one row per
 group, order and replicate.}
 
-\item{...}{Must be empty. Unrecognised arguments raise a
+\item{...}{Must be empty. Unrecognized arguments raise a
 \code{hypergraphs_bad_input} error.}
 
 \item{top}{Number of rows to retain from the beginning of the

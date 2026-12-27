@@ -33,7 +33,7 @@
 #' @param encoding Logical. Repair garbled text (mojibake) caused by
 #'   interpreting UTF-8 as Latin-1, such as three-character sequences
 #'   representing curly apostrophes or four-character sequences
-#'   representing emoji. Also normalise typographic quotation marks,
+#'   representing emoji. Also normalize typographic quotation marks,
 #'   dashes and non-breaking spaces to their ASCII equivalents.
 #'   Defaults to `TRUE`.
 #' @param citations Logical. Remove bracketed reference numbers
@@ -64,7 +64,7 @@
 #'   - Company suffixes: Inc, Ltd, LLC, B.V. and GmbH.
 #'   - Licensing and rights-related expressions, including "all rights
 #'     reserved", "under exclusive licence", "the author(s)", "published
-#'     by", "open access", "Creative Commons", CC licence codes and
+#'     by", "open access", "Creative Commons", CC license codes and
 #'     "copyright".
 #'
 #'   Publisher notices vary over time. Retaining them in abstracts
@@ -73,7 +73,7 @@
 #' @param numbers Logical. Remove standalone numbers, percentages and
 #'   years. Defaults to `TRUE`. Numbers attached to letters, as in
 #'   `covid19`, `p53` and `covid-19`, are retained as part of the word.
-#'   Because the text hypergraph tokeniser retains alphabetic tokens,
+#'   Because the text hypergraph tokenizer retains alphabetic tokens,
 #'   numbers do not enter its vocabulary. This option therefore affects
 #'   the displayed text and the `min_content` calculation.
 #' @param remove Additional case-insensitive Perl regular expressions

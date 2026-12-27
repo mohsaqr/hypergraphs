@@ -215,11 +215,10 @@ test_that("REGRESSION R11: the documented values on the audit fixture", {
   m <- .measure_fixtures()$uniform_isolate
   sparse <- hypergraphs:::.thg_from_incidence(.sparse_general(m), list())
   summary_tab <- hg_measures(sparse, what = "summary")
-  value <- stats::setNames(summary_tab$value, summary_tab$measure)
   # 2 of the choose(4, 2) = 6 vertex pairs co-occur: ab, bc
-  expect_equal(value[["pairwise_participation"]], 2 / 6)
+  expect_equal(summary_tab$pairwise_participation, 2 / 6)
   # 2-uniform: m / choose(n, 2)
-  expect_equal(value[["density"]], 2 / choose(4, 2))
+  expect_equal(summary_tab$density, 2 / choose(4, 2))
   nodes <- hg_measures(sparse, what = "nodes")
   expect_identical(nodes$max_edge_size, c(2L, 2L, 2L, 0L))
   expect_identical(nodes$n_neighbors, c(1L, 2L, 1L, 0L))
@@ -227,10 +226,9 @@ test_that("REGRESSION R11: the documented values on the audit fixture", {
     .sparse_general(.measure_fixtures()$no_edges), list()
   )
   empty_summary <- hg_measures(no_edges, what = "summary")
-  expect_identical(empty_summary$value[empty_summary$measure == "density"], 0)
-  expect_true(is.na(
-    empty_summary$value[empty_summary$measure == "avg_edge_size"]
-  ))
+  expect_identical(empty_summary$density, 0)
+  expect_true(is.na(empty_summary$avg_edge_size))
+  expect_identical(empty_summary$n_hyperedges, 0L)
 })
 
 # ---- R25: sparse clustering honours the dense count contract ------------

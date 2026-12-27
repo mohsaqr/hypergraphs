@@ -32,7 +32,7 @@ are nodes, and each trial forms a hyperedge containing the distinct event
 types recorded within it. The analysis examines which events occur
 together within trials, how frequently they participate, and how they form
 communities. The examples introduce hypergraph construction, structural
-measures, centrality, clustering, and comparison with randomised
+measures, centrality, clustering, and comparison with randomized
 hypergraphs using the `hypergraphs` R package.
 
 ## Data
@@ -102,8 +102,8 @@ plot(trial_preview) +
 The `r nrow(hg_get(trial_preview, what = "sets"))` retained sets account for
 `r round(100 * sum(hg_get(trial_preview, what = "sets")$share), 2)`% of trials.
 Each enclosed region contains the event types in one set, and overlapping
-regions indicate shared event types. Colour indicates set frequency, and
-node size summarises event participation.
+regions indicate shared event types. Color indicates set frequency, and
+node size summarizes event participation.
 
 A minimum support threshold selects sets by their individual frequencies.
 Here, support is the proportion of trials with exactly the same event set.
@@ -127,7 +127,7 @@ plot(common_trials)
 The `r nrow(hg_get(common_trials))` retained sets account for
 `r common_cover`% of trials. The set containing `Comfort`, `GiveUp`, and
 `Stopped` describes a recorded termination pattern. Its position in the
-figure summarises shared membership; distances between plotted regions are
+figure summarizes shared membership; distances between plotted regions are
 not estimates of differences in learning outcomes.
 
 Read the node table with `hg_get()`. In this trial-level representation,
@@ -269,7 +269,7 @@ n_pairs <- nrow(hg_get(trial_network))
 
 Edge width increases with the number of trials containing both events.
 The strong connections among `Task`, `Attempt`, `Correct`, and `Completed`
-reflect their frequent joint occurrence. The projection summarises pairwise
+reflect their frequent joint occurrence. The projection summarizes pairwise
 counts, but it cannot identify which additional event types accompanied each
 pair in a particular trial.
 
@@ -319,7 +319,7 @@ The incidence matrix has one row per event type and one column per
 trial. A cell is one when the event type occurs in the trial and zero
 otherwise. From this matrix, `hg_measures()` reports the hyperdegree
 (number of incident trials), strength (sum of the sizes of incident trials),
-and number of neighbours (distinct other event types sharing a trial).
+and number of neighbors (distinct other event types sharing a trial).
 The strength definition is specific to this structural summary and should
 not be confused with event frequency.
 
@@ -331,14 +331,13 @@ trial_summary
 ```
 
 ```{r measures-values, include = FALSE}
-participation <- subset(trial_summary,
-                        measure == "pairwise_participation")$value
+participation <- trial_summary$pairwise_participation
 attempt_row <- subset(node_measures, node == "Attempt")
 ```
 
 `Attempt` occurs in `r format(attempt_row$hyperdegree, big.mark = ",")`
 trials and shares those trials with `r attempt_row$n_neighbors` other event
-types. Hyperdegree measures participation across trials, whereas neighbour
+types. Hyperdegree measures participation across trials, whereas neighbor
 count measures the range of co-occurring events. Pairwise participation is
 the proportion of all event-type pairs observed together at least once.
 Its value is `r sprintf("%.2f", participation)`, meaning that
@@ -388,9 +387,9 @@ rankings should be examined rather than assumed.
 
 ## Communities and clusters
 
-Community detection partitions nodes according to an optimisation
+Community detection partitions nodes according to an optimization
 criterion. The default `hg_communities()` applies Infomap to the association
-projection and minimises the description length of a random walk. The
+projection and minimizes the description length of a random walk. The
 following call uses 20 seeds and reports the medoid partition: the run with
 the greatest total adjusted mutual information with the other runs.
 This selects a representative result from the ensemble.
@@ -401,9 +400,9 @@ event_communities
 ```
 
 Spectral clustering instead embeds nodes in eigenvectors of the
-normalised hypergraph Laplacian and partitions the embedding by k-means.
+normalized hypergraph Laplacian and partitions the embedding by k-means.
 The analyst specifies `k`, here three clusters. The seed makes the random
-initialisation of k-means reproducible; it does not establish that three
+initialization of k-means reproducible; it does not establish that three
 clusters are the appropriate resolution.
 
 ```{r cluster}
@@ -446,7 +445,7 @@ cat(sprintf(paste(
 To assess a structural statistic, specify a reference distribution.
 The swap null model used here preserves each node's hyperdegree and each
 hyperedge's size while changing their memberships. It generates successive
-randomised incidence matrices through checkerboard swaps. The example
+randomized incidence matrices through checkerboard swaps. The example
 uses trials from stopped steps and compares their pairwise participation,
 mean Jaccard overlap, and number of repeated event sets with this null
 distribution.
@@ -476,14 +475,14 @@ compared with a null mean of
 `r round(aj$observed, 2)` in the data and `r round(aj$null_mean, 2)` under
 the null. These comparisons quantify structure beyond the preserved
 degrees and hyperedge sizes. They remain conditional on this particular
-randomisation model.
+randomization model.
 
 Only 19 draws are used to keep this example short. The smallest attainable
 Monte Carlo p-value is 1/20 = 0.05; the reported value for pairwise
 participation is `r pp$p_value`. A larger number of draws, such as 999 or
-more, is needed to estimate smaller tail probabilities. The standardised
+more, is needed to estimate smaller tail probabilities. The standardized
 deviations are `r round(pp$z, 1)` for pairwise participation and
-`r round(re$z, 1)` for repeated sets. These z-scores summarise distance
+`r round(re$z, 1)` for repeated sets. These z-scores summarize distance
 from the null mean and do not assume that the null distribution is normal.
 
 ## Other higher-order structures

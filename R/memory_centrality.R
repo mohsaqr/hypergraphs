@@ -340,11 +340,11 @@
 #' of flow as well as the prediction of transitions.
 #'
 #' The centrality measures follow the conventions of pathpy 2.2.0,
-#' generalised to the variable-order networks produced by [hon()].
+#' generalized to the variable-order networks produced by [hon()].
 #' The order of a higher-order node is the number of states in the path
 #' it represents. A first-order distance is obtained from the corresponding
 #' higher-order hop count by adding the order of the starting node minus
-#' one. For networks of uniform order, this generalisation reduces to
+#' one. For networks of uniform order, this generalization reduces to
 #' the original fixed-order formulas.
 #'
 #' @param x A `net_hon` object returned by [hon()].

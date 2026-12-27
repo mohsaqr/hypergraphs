@@ -170,7 +170,7 @@ sequence. When it is omitted, the original row order is used. If a time
 column is supplied, \code{time_threshold} determines the maximum permitted gap
 between consecutive events before a new sequence is started. Its default
 value is 900 seconds. Setting it to \code{FALSE} disables this splitting
-behaviour.
+behavior.
 
 By default, identical hyperedges generated from different windows are
 collapsed into one hyperedge, with their frequency recorded as a weight.

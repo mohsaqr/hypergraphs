@@ -13,7 +13,7 @@ hg_topic_search(
   frexw = 0.7,
   max_iter = 1000L,
   tol = 1e-05,
-  seed = 1L,
+  seed = NULL,
   parallel = FALSE,
   n_cores = 2L
 )
@@ -44,9 +44,12 @@ in divergence between successive checks, performed every ten
 updates, falls below this value. Set to \code{0} to run every start for
 \code{max_iter} updates.}
 
-\item{seed}{Random seed for the first start (default \code{1}). Start \code{r}
-uses \code{seed + r - 1}. The caller's random-number stream is restored
-on exit.}
+\item{seed}{A whole number that seeds the starts of every fit, or \code{NULL}
+(the default) to draw that number from the current random number
+stream, so that a session seeded with \code{set.seed()} gives the same
+table each time. Every number of topics is fitted from the same seed.
+With a seed supplied, the caller's random number stream is restored on
+exit. With \code{NULL} it moves on by one draw.}
 
 \item{parallel}{Logical indicating whether to fit models for different
 numbers of topics in parallel using \code{parallel::mclapply()}.
@@ -77,7 +80,7 @@ frontier.}
 }
 
 The \code{plot()} method plots exclusivity against coherence, with one
-labelled point per number of topics. Points on the frontier are filled
+labeled point per number of topics. Points on the frontier are filled
 and connected by a line.
 
 The function signals the same conditions as \code{\link[=hg_topics]{hg_topics()}}. If any
@@ -106,7 +109,7 @@ corpus <- c(
   c = "stars sky moon night", d = "sky stars night moon moon",
   e = "soup stars salt sky night broth", f = "onion salt stars broth")
 search <- hg_topic_search(text_hypergraph(corpus), k = 2:3, nstart = 2,
-                          n = 4)
+                          n = 4, seed = 1)
 search
 }
 \seealso{

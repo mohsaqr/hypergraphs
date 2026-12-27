@@ -177,7 +177,8 @@ hypergraph_window(wide, window = 2L, step = 2L)
 # Coded chat messages: one row per message, one column per code
 chat <- data.frame(
   group = c("g1", "g1", "g1", "g1", "g2", "g2"),
-  sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") + c(0, 60, 90, 200, 0, 30),
+  sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") +
+    c(0, 60, 90, 200, 0, 30),
   plan = c(1, 0, 1, 0, 1, 0), monitor = c(1, 1, 0, 0, 0, 1),
   emotion = c(0, 0, 1, 1, 0, 1)
 )

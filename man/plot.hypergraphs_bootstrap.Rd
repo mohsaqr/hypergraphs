@@ -20,7 +20,7 @@ A \code{ggplot} object, returned invisibly.
 \description{
 Draws a forest plot of rule-edge probabilities and their bootstrap
 percentile intervals, with the most frequent edges shown first.
-Rule order is indicated by both colour (using the Okabe-Ito palette)
+Rule order is indicated by both color (using the Okabe-Ito palette)
 and point shape.
 }
 \examples{

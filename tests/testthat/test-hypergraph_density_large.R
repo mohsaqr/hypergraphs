@@ -9,7 +9,7 @@ test_that("density is finite and exact when n * m passes the integer limit", {
   hg <- hypergraph_membership(members, node = "node", hyperedge = "edge", sparse = TRUE)
   expect_gt(as.numeric(hg$n_nodes) * hg$n_hyperedges, .Machine$integer.max)
   summary <- expect_no_warning(hg_measures(hg, what = "summary"))
-  density <- summary$value[summary$measure == "density"]
+  density <- summary$density
   edge_sizes <- hg_measures(hg, what = "edges")$size
   expect_true(is.finite(density))
   expect_equal(density, sum(edge_sizes) / (as.numeric(hg$n_nodes) * hg$n_hyperedges), tolerance = 1e-12)

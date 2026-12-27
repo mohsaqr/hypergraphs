@@ -33,7 +33,7 @@ history.}
 
 \item{top}{For \code{type = "storyline"}, the number of nodes with the most
 hyperedges to display. Defaults to \code{8}, providing a distinct
-Okabe-Ito colour for each node. Ties are broken by node name.
+Okabe-Ito color for each node. Ties are broken by node name.
 Use \code{NULL} to display all nodes.}
 
 \item{start, end}{For \code{type = "storyline"}, the bounds of the period
@@ -49,11 +49,11 @@ bound unrestricted.}
 \strong{Snapshots}
 \describe{
 \item{\code{color_by}}{A hyperedge attribute or a vector specifying
-hyperedge colours.}
+hyperedge colors.}
 \item{\code{labels}}{Whether to display node names (\code{TRUE}, default)
 or omit them (\code{FALSE}), or a named vector of replacement labels
 indexed by node name.}
-\item{\code{legend_title}}{Replacement title for the colour legend.}
+\item{\code{legend_title}}{Replacement title for the color legend.}
 \item{\code{layout}}{Hull layout, such as \code{"bipartite"} (default)
 or \code{"circle"}.}
 }
@@ -65,8 +65,8 @@ hyperedge name and start time (\code{TRUE}, default). Use \code{FALSE}
 to omit the labels.}
 \item{\code{point_size}}{Size of the hyperedge membership points
 (default \code{2.5}).}
-\item{\code{spacing}}{With \code{"even"} (default), neighbouring lines are
-spaced one row apart. With \code{"strength"}, neighbouring lines
+\item{\code{spacing}}{With \code{"even"} (default), neighboring lines are
+spaced one row apart. With \code{"strength"}, neighboring lines
 are closer together when their nodes share more hyperedges.
 The strongest overlap reduces the spacing to 0.35 rows.
 The line order is unchanged.}
@@ -86,25 +86,25 @@ storyline.
 For \code{type = "hulls"} or \code{type = "incidence"}, a snapshot is obtained
 using \code{\link[=hg_snapshot]{hg_snapshot()}} and plotted using \code{\link[=plot.net_hg]{plot.net_hg()}}. Hyperedge
 attributes and the original node and hyperedge names are retained.
-Hyperedges can therefore be coloured by an attribute using \code{color_by},
+Hyperedges can therefore be colored by an attribute using \code{color_by},
 and the original names are used in the legends.
 
 For \code{type = "storyline"}, each of the \code{top} nodes with the most
 hyperedges is represented by a line extending from its first to its
 last hyperedge. Each column represents a hyperedge, ordered by start
-time. A grey bar connects the plotted members of each hyperedge.
+time. A gray bar connects the plotted members of each hyperedge.
 Columns are equally spaced regardless of the elapsed time between
-hyperedges and are labelled with the hyperedge name and start time.
+hyperedges and are labeled with the hyperedge name and start time.
 
-The vertical order of the lines is determined using the barycentre
+The vertical order of the lines is determined using the barycenter
 rule. At each column, members of the corresponding hyperedge are
 moved towards the median of their current row positions. The ordering
 is refined over repeated sweeps, retaining the arrangement with the
 fewest line crossings.
 
-Each node is represented by a line in an Okabe-Ito colour and a
-corresponding point shape. Eight colours and nine shapes are recycled,
-providing up to 72 distinct colour and shape combinations. The legend
+Each node is represented by a line in an Okabe-Ito color and a
+corresponding point shape. Eight colors and nine shapes are recycled,
+providing up to 72 distinct color and shape combinations. The legend
 lists nodes in decreasing order of their number of hyperedges.
 }
 \section{Conditions}{

@@ -36,7 +36,7 @@ decoding rules.}
 \item{encoding}{Logical. Repair garbled text (mojibake) caused by
 interpreting UTF-8 as Latin-1, such as three-character sequences
 representing curly apostrophes or four-character sequences
-representing emoji. Also normalise typographic quotation marks,
+representing emoji. Also normalize typographic quotation marks,
 dashes and non-breaking spaces to their ASCII equivalents.
 Defaults to \code{TRUE}.}
 
@@ -73,7 +73,7 @@ Society and its Division of Chemical Education.
 \item Company suffixes: Inc, Ltd, LLC, B.V. and GmbH.
 \item Licensing and rights-related expressions, including "all rights
 reserved", "under exclusive licence", "the author(s)", "published
-by", "open access", "Creative Commons", CC licence codes and
+by", "open access", "Creative Commons", CC license codes and
 "copyright".
 }
 
@@ -84,7 +84,7 @@ and publication year rather than the content of the documents.}
 \item{numbers}{Logical. Remove standalone numbers, percentages and
 years. Defaults to \code{TRUE}. Numbers attached to letters, as in
 \code{covid19}, \code{p53} and \code{covid-19}, are retained as part of the word.
-Because the text hypergraph tokeniser retains alphabetic tokens,
+Because the text hypergraph tokenizer retains alphabetic tokens,
 numbers do not enter its vocabulary. This option therefore affects
 the displayed text and the \code{min_content} calculation.}
 

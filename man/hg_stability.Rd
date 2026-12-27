@@ -11,7 +11,7 @@ hg_stability(
   resample = c("subset", "seeds"),
   n_boot = 100L,
   fraction = 0.5,
-  seed = 1L,
+  seed = NULL,
   what = c("k", "clusters"),
   seeds = c(1L, 99L),
   nstart = 25L
@@ -34,8 +34,12 @@ for subsampling or \code{"seeds"} for comparing two k-means runs.}
 \item{fraction}{The proportion of nodes to include in each subsample,
 strictly between 0 and 1 (default \code{0.5}, as in \code{fpc::clusterboot()}).}
 
-\item{seed}{The random seed used for subsampling and for the k-means
-starts in each fit (default \code{1L}).}
+\item{seed}{A whole number that seeds the subsampling and the k-means
+starts of every fit, or \code{NULL} (the default) to draw that number from
+the current random number stream, so that a session seeded with
+\code{set.seed()} gives the same table each time. With a seed supplied, the
+caller's random number stream is restored on exit. With \code{NULL} it
+moves on by one draw.}
 
 \item{what}{For \code{resample = "subset"}, the level of aggregation:
 \code{"k"} (default) for one row per resolution or \code{"clusters"} for
@@ -156,7 +160,7 @@ in the sample.
 hg <- text_hypergraph(head(covid_abstracts, 40), column = "abstract",
                       id = "doc", stop_words = stop_words_en(),
                       min_count = 3)
-hg_stability(hg, k = 2:4, n_boot = 20)
-hg_stability(hg, k = 3, n_boot = 20, what = "clusters")
+hg_stability(hg, k = 2:4, n_boot = 20, seed = 1)
+hg_stability(hg, k = 3, n_boot = 20, what = "clusters", seed = 1)
 hg_stability(hg, k = 2, resample = "seeds")
 }

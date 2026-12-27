@@ -112,9 +112,9 @@ the node.
 
 The clique and PageRank centralities are computed as in \code{\link[=hg_centrality]{hg_centrality()}}.
 
-All three measures are normalised within each group so that differences
+All three measures are normalized within each group so that differences
 in centrality do not simply reflect differences in the number of
-hyperedges. The unnormalised measures available in \code{\link[=hg_centrality]{hg_centrality()}}
+hyperedges. The unnormalized measures available in \code{\link[=hg_centrality]{hg_centrality()}}
 are therefore not supported. A node that does not occur in any
 hyperedge of a group receives a centrality value of zero in that group.
 
@@ -152,8 +152,10 @@ retained samples.
 \examples{
 moves <- data.frame(
   message = rep(paste0("m", 1:16), each = 2),
-  code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-               "plan", "ask"), 4),
+  code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+           "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+           "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+           "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
   student = rep(paste0("s", 1:4), each = 8),
   level = rep(c("high", "high", "low", "low"), 8)
 )

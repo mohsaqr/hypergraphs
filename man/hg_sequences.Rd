@@ -133,6 +133,6 @@ hon(seqs, action = "action", actor = "actor", time = "time", max_order = 2L)
 }
 \seealso{
 \code{\link[=hg_cluster]{hg_cluster()}} for obtaining document partitions, \code{\link[=hon]{hon()}} and
-\code{\link[=hg_bootstrap]{hg_bootstrap()}} for analysing state sequences, and
+\code{\link[=hg_bootstrap]{hg_bootstrap()}} for analyzing state sequences, and
 \code{\link[=hypergraph_window]{hypergraph_window()}} for constructing hypergraphs from sequences.
 }

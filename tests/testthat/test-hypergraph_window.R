@@ -453,6 +453,7 @@ test_that("code windows refuse arguments and columns they cannot read", {
 test_that("a code window prints its window and mode", {
   hg <- hypergraph_window(.wh_chat(), codes = .wh_codes, actor = "group",
                           time = "sent", window = 2)
-  expect_match(capture.output(print(hg))[2],
-               "windows of rows, window = 2, non-overlapping \\(3 windows from 2 sequences\\)")
+  printed <- capture.output(print(hg))
+  expect_match(printed[2], "windows of rows, window = 2, non-overlapping$")
+  expect_match(printed[3], "^  \\(3 windows from 2 sequences\\)$")
 })

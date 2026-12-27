@@ -9,7 +9,7 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 9,
-                      fig.height = 6, out.width = "100%", dpi = 150)
+                      fig.height = 6, out.width = "100%", dpi = 80)
 ```
 
 Higher-order network models extend pairwise networks in two directions. One
@@ -61,7 +61,7 @@ plot(order_test)
 
 For these 1,769 sessions the test selects order 3, the highest order
 tried. Each p-value is 1/201, the smallest possible with 200 permutations.
-The AIC falls from 44,512 at order 1 to 38,052 at order 3. BIC favours
+The AIC falls from 44,512 at order 1 to 38,052 at order 3. BIC favors
 order 2. Both criteria suggest that the immediately preceding event alone
 misses some of the structure in these paths.
 
@@ -213,7 +213,7 @@ plot(order_model)
 ```
 
 The AIC selects order 3. The likelihood-ratio tests for adding layers 2
-and 3 both give p-values below 0.001. The BIC, which penalises the 467
+and 3 both give p-values below 0.001. The BIC, which penalizes the 467
 parameters of the third layer more heavily, is lowest at order 2. Both
 criteria place the order of the paths above one, in agreement with the
 permutation test.
@@ -262,7 +262,7 @@ nodes, so a state reached by different paths can belong to more than one
 community.
 
 ```{r communities}
-memory_communities <- hg_communities(memory_network)
+memory_communities <- hg_communities(memory_network, seed = 1)
 memory_communities
 ```
 

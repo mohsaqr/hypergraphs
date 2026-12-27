@@ -233,10 +233,10 @@ hg_centrality.default <- function(x, ...) {
 #'   hg_get(irmm, what = "runs", converged = TRUE)
 #' }
 #'
-#' seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-#'              c("c", "h", "d", "c", "h", "d", "c"))
-#' comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
-#' hg_get(comm)
+#' # sequences simulated with four planted communities
+#' ring_hon <- hon(ring_sequences, max_order = 2L)
+#' comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
+#' hg_get(comm, what = "modules")
 #' @export
 hg_communities <- function(x, ...) {
   UseMethod("hg_communities")
@@ -312,11 +312,13 @@ hg_communities.default <- function(x, ...) {
 #' @examples
 #' moves <- data.frame(
 #'   message = rep(paste0("m", 1:16), each = 2),
-#'   code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-#'                "plan", "ask"), 4),
+#'   code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+#'            "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+#'            "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+#'            "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
+#'   student = rep(paste0("s", 1:4), each = 8),
 #'   level = rep(c("high", "high", "low", "low"), 8)
 #' )
-#' moves$student <- rep(paste0("s", 1:8), each = 4)
 #' messages <- hypergraph(moves, node = "code", hyperedge = "message")
 #' fit <- hg_compare(messages, group = "level", groups = c("high", "low"),
 #'                   cluster = "student", n_perm = 99, n_boot = 99, seed = 1)
@@ -574,11 +576,16 @@ summary.hypergraphs_hypa <- function(object, ...) .ho_summary(object)
 print.hypergraphs_hypa <- function(x, n = NULL, ...) {
   view <- attr(x, "hypa_view")
   orders <- paste(x$order, collapse = ", ")
-  cat(sprintf(paste0("Path anomalies (HYPA, order%s %s): %d of %d paths ",
-                     "anomalous at alpha = %s (%d over, %d under, %s)\n"),
-              if (length(x$order) == 1L) "" else "s", orders,
-              x$n_anomalous, x$n_edges, format(x$alpha), x$n_over,
-              x$n_under, x$p_adjust))
+  .ho_cat(sprintf(paste0("Path anomalies (HYPA, order%s %s): %d of %s ",
+                         "anomalous at alpha = %s (%d over, %d under; %s)\n"),
+                  if (length(x$order) == 1L) "" else "s", orders,
+                  x$n_anomalous, .ho_n(x$n_edges, "path"), format(x$alpha),
+                  x$n_over, x$n_under,
+                  if (identical(x$p_adjust, "none")) {
+                    "p-values not adjusted"
+                  } else {
+                    sprintf("p-values adjusted by %s", x$p_adjust)
+                  }))
   .ho_print_table(x, n %||% view$n %||% 10L)
   invisible(x)
 }
@@ -596,7 +603,7 @@ hg_get.hypergraphs_hypa <- function(x, ...) NextMethod()
 #'   up to `top` paths. For each path, a line segment connects the expected
 #'   count (open circle) to the observed count (filled point). Counts are
 #'   displayed on a square-root scale. Over-represented and
-#'   under-represented paths are distinguished by shape and colour.
+#'   under-represented paths are distinguished by shape and color.
 #' @export
 plot.hypergraphs_hypa <- function(x, y, top = 20L, ...) {
   .ho_no_dots(..., .for = "plot() of a HYPA result")

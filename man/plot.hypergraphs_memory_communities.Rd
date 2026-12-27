@@ -23,11 +23,11 @@ for the selected plot type.
 \item{\code{layout}}{Layout algorithm: \code{"bipartite"} (default),
 \code{"circle"}, \code{"spring"}, or \code{"fan"}.}
 \item{\code{seed}}{Integer random seed for the layout. Defaults to \code{1}.}
-\item{\code{label_size}}{Node label size in millimetres. Use \code{NULL}
+\item{\code{label_size}}{Node label size in millimeters. Use \code{NULL}
 to select the size automatically.}
 \item{\code{arrow_style}}{Position of the next-state triangle relative
 to the node: \code{"inside"} (default) or \code{"outside"}.}
-\item{\code{legend_title}}{Title of the colour legend. Defaults to
+\item{\code{legend_title}}{Title of the color legend. Defaults to
 \code{"Community"}.}
 }
 
@@ -39,7 +39,7 @@ computed node positions.}
 \code{0.05}.}
 \item{\code{edge_label_style}}{Specify \code{"estimate"} to label edges with
 transition probabilities or \code{"none"} to omit edge labels.}
-\item{\code{blob_alpha}}{Opacity of the coloured community regions.
+\item{\code{blob_alpha}}{Opacity of the colored community regions.
 Defaults to \code{0.15}.}
 }}
 }
@@ -62,11 +62,11 @@ Each circle has a triangle pointing towards the most likely next
 state. Community title boxes display the community flow.}
 \item{\code{type = "network"}}{Plots the physical-state transition network
 using \code{\link[cograph:overlay_communities]{cograph::overlay_communities()}}. Directed edges represent
-transitions and are labelled with their probabilities. By default,
+transitions and are labeled with their probabilities. By default,
 transitions with probabilities below 0.05 are omitted. Circle areas
-are proportional to state flow, and colours from the Okabe-Ito
+are proportional to state flow, and colors from the Okabe-Ito
 palette identify the community containing the largest share of each
-state's flow. Coloured regions enclose the states of each community,
+state's flow. Colored regions enclose the states of each community,
 with overlapping regions indicating shared states.}
 \item{\code{type = "states"}}{Plots the memory-node transition network
 in the same manner. The layout is based on transitions between
@@ -91,9 +91,9 @@ it rejects an argument supplied through \code{...}.
 }
 
 \examples{
-seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-             c("c", "h", "d", "c", "h", "d", "c"))
-comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
+# sequences simulated with four planted communities
+ring_hon <- hon(ring_sequences, max_order = 2L)
+comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
 plot(comm)
 plot(comm, type = "network")
 plot(comm, type = "states")

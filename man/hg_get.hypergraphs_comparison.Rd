@@ -24,7 +24,7 @@ test results: \code{statistic} (the weighted mean absolute difference),
 groups), \code{n_rules} and \code{n_perm_used} (the number of permutations
 for which the statistic is defined).}
 
-\item{...}{Must be empty. Unrecognised arguments raise a
+\item{...}{Must be empty. Unrecognized arguments raise a
 \code{hypergraphs_bad_input} error.}
 
 \item{significant}{Logical. If \code{TRUE}, retain only edges with an

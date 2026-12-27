@@ -91,7 +91,7 @@
 #' **Z and H need a uniform hypergraph.** Benson (2019) defines both for
 #' \eqn{k}-uniform hypergraphs. With mixed hyperedge sizes the right-hand
 #' side mixes polynomial degrees, so the equation has no scale-free
-#' solution: the vector satisfies it only at the normalisation chosen inside
+#' solution: the vector satisfies it only at the normalization chosen inside
 #' the iteration. Requesting `"Z"` or `"H"` when the hyperedges with two or
 #' more members have more than one size raises
 #' `hypergraphs_nonuniform_hypergraph`; singletons are ignored by the check.

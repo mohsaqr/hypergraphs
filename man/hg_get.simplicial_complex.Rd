@@ -78,7 +78,8 @@ Extract tables from a simplicial complex
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 sc <- simplicial(adj, type = "clique")
 hg_get(sc)
 hg_get(sc, what = "f_vector")

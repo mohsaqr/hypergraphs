@@ -54,7 +54,7 @@
 #'
 #' The hypergraph method of [hg_communities()]. Detects communities using
 #' repeated runs of Infomap on a pairwise projection of the hypergraph or
-#' iteratively reweighted modularity maximisation (IRMM). Computes adjusted
+#' iteratively reweighted modularity maximization (IRMM). Computes adjusted
 #' mutual information (AMI), adjusted Rand index (ARI) and normalized mutual
 #' information (NMI) for every pair of partitions. The partition with the
 #' largest sum of pairwise AMI scores is selected as the medoid.
@@ -92,7 +92,7 @@
 #' @param type Community detection algorithm. One of:
 #'   - `"infomap"` (default): Infomap on the pairwise projection specified
 #'     by `method`.
-#'   - `"irmm"`: iteratively reweighted modularity maximisation. Applies
+#'   - `"irmm"`: iteratively reweighted modularity maximization. Applies
 #'     Louvain community detection to the random-walk clique reduction
 #'     \eqn{A = H W (D_e - I)^{-1} H^T}. Each hyperedge is then assigned
 #'     a new weight
@@ -383,9 +383,9 @@ hg_communities.net_hg <- function(x, n_runs = 50L, trials = 100L,
 #'     communities are all of equal size remain visible.
 #'   - `what = "similarity"`: a pairwise similarity matrix with AMI
 #'     below the diagonal and ARI above it. Values are displayed in
-#'     the cells. The diverging colour scale ranges from -1 to 1,
+#'     the cells. The diverging color scale ranges from -1 to 1,
 #'     with white at zero, because chance-corrected agreement scores
-#'     can be negative. Undefined values are shown in grey.
+#'     can be negative. Undefined values are shown in gray.
 #' @examples
 #' dat <- data.frame(
 #'   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
@@ -501,8 +501,8 @@ hg_compare_communities <- function(..., hg = NULL) {
 #' @param n Number of rows of the default table to print. Default `10`.
 #' @export
 print.hypergraphs_community_comparison <- function(x, n = 10L, ...) {
-  cat(sprintf("Community comparison across %d representations: %s\n",
-              length(x$models), paste(x$models, collapse = ", ")))
+  .ho_cat(sprintf("Community comparison across %d representations: %s\n",
+                  length(x$models), paste(x$models, collapse = ", ")))
   .ho_print_table(x, n)
   invisible(x)
 }
@@ -609,10 +609,12 @@ plot.hypergraphs_community_comparison <- function(x, what = c("sizes", "similari
 #' @export
 print.hg_communities <- function(x, n = 10L, ...) {
   algorithm <- if (identical(x$params$type, "irmm")) "IRMM" else "Infomap"
-  cat(sprintf(paste0("Hypergraph %s communities: %d nodes, %d communities ",
-                     "(the medoid of %d runs, run %d, seed %d)\n"),
-              algorithm, nrow(x$medoid), nrow(x$sizes), nrow(x$runs),
-              x$medoid_run, x$runs$seed[x$medoid_run]))
+  .ho_cat(sprintf(paste0("Hypergraph %s communities: %s, %s ",
+                         "(the medoid of %s, run %d, seed %d)\n"),
+                  algorithm, .ho_n(nrow(x$medoid), "node"),
+                  .ho_n(nrow(x$sizes), "community", "communities"),
+                  .ho_n(nrow(x$runs), "run"),
+                  x$medoid_run, x$runs$seed[x$medoid_run]))
   .ho_print_table(x, n)
   invisible(x)
 }
@@ -665,9 +667,9 @@ print.hg_communities <- function(x, n = 10L, ...) {
 #'       a halo by the package. If `TRUE`, labels are drawn by
 #'       [cograph::splot()].}
 #'     \item{`layout`}{Node layout (default `"oval"`).}
-#'     \item{`node_fill`}{Node fill colour (default `"#B3DDF5"`).}
+#'     \item{`node_fill`}{Node fill color (default `"#B3DDF5"`).}
 #'     \item{`node_size`}{Node size (default `7.5`).}
-#'     \item{`edge_color`}{Edge colour (default `"#5A5A5A"`).}
+#'     \item{`edge_color`}{Edge color (default `"#5A5A5A"`).}
 #'     \item{`edge_alpha`}{Edge opacity (default `0.55`).}
 #'     \item{`edge_width_range`}{Minimum and maximum edge widths
 #'       (default `c(0.4, 6)`). With the default

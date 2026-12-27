@@ -73,7 +73,7 @@ The likelihood is invariant to multiplying \code{u} by a constant \eqn{c}
 and dividing \code{w} by \eqn{c^2}. With the default \code{w_prior} and no
 \code{u_prior}, the parameters keep drifting along this scaling
 direction (\code{w} decreases and \code{u} increases), even after the memberships
-and log-likelihood have stabilised. Consequently, the \code{"parameters"}
+and log-likelihood have stabilized. Consequently, the \code{"parameters"}
 criterion is rarely satisfied under these settings.}
 
 \item{w_prior, u_prior}{Rates of the exponential priors on \code{w} and \code{u},
@@ -82,11 +82,11 @@ respectively, for maximum a posteriori (MAP) estimation. A rate of
 gives maximum likelihood estimation. The defaults, \code{w_prior = 1}
 and \code{u_prior = 0}, follow the half-Bayesian specification intended
 to fix the scale of the parameters. The prior on \code{w} is applied to
-\eqn{C w}, the parameterisation used during fitting.}
+\eqn{C w}, the parameterization used during fitting.}
 
 \item{max_size}{Maximum size of the hyperedges to include in the model.
 Corresponds to the \code{--max_hye_size} option in the original
-implementation. This value also defines \eqn{D} in the normalisation
+implementation. This value also defines \eqn{D} in the normalization
 constant \eqn{C}. If \code{NULL} (the default), no upper size limit is
 imposed and \eqn{D} is the largest hyperedge size in the data.}
 
@@ -117,7 +117,7 @@ Defaults to \code{2}.}
 See the Value section for available tables.}
 
 \item{...}{Additional arguments. Must be empty for \code{\link[=hg_get]{hg_get()}};
-unrecognised arguments raise a \code{hypergraphs_bad_input} error.
+unrecognized arguments raise a \code{hypergraphs_bad_input} error.
 Ignored by the other methods documented on this page.}
 
 \item{top}{Number of rows to return, starting from the first row.
@@ -130,7 +130,7 @@ If \code{NULL} (the default), return all rows.}
 \item \code{"membership"} (default): a stacked bar chart of community
 memberships for each node, with separate panels for the
 hard-assigned communities.
-\item \code{"affinity"}: a labelled tile plot of the community affinity
+\item \code{"affinity"}: a labeled tile plot of the community affinity
 matrix \code{w}.
 \item \code{"restarts"}: a plot of the log-likelihood of each random start,
 with point shapes indicating convergence status.
@@ -146,9 +146,9 @@ Tables can be extracted using \code{\link[=hg_get]{hg_get()}} with the following
 of \code{what}:
 \itemize{
 \item \code{"membership"} (default): one row per node and community, with
-columns \code{node}, \code{community}, \code{membership} (normalised membership,
+columns \code{node}, \code{community}, \code{membership} (normalized membership,
 summing to one across communities for each node with defined
-memberships) and \code{membership_weight} (the fitted, unnormalised
+memberships) and \code{membership_weight} (the fitted, unnormalized
 membership parameter \eqn{u}).
 \item \code{"nodes"}: one row per node, with columns \code{node}, \code{community}
 (the community with the largest membership) and \code{membership}
@@ -167,7 +167,7 @@ returns one row per community, with columns \code{community}, \code{size}
 (number of hard-assigned nodes), \code{mass} (total membership),
 \code{mean_membership} (mean membership among hard-assigned nodes) and
 \code{w_within} (within-community affinity). The \code{plot()} method
-visualises the memberships, community affinities or random starts.
+visualizes the memberships, community affinities or random starts.
 
 A \code{hypergraphs_bad_input} error is raised if \code{hg} is not a
 hypergraph, an argument is invalid, or no hyperedge of size two
@@ -184,18 +184,18 @@ with mean \eqn{\lambda_e / \kappa_{|e|}}, where
 \deqn{\lambda_e = \sum_{i < j \in e} u_i^\top w\, u_j,}
 \eqn{u} is the non-negative \eqn{N \times k} membership matrix, \eqn{w}
 is the symmetric, non-negative \eqn{k \times k} community affinity matrix,
-and \eqn{\kappa_n = \frac{n(n-1)}{2}\binom{N-2}{n-2}} normalises the
+and \eqn{\kappa_n = \frac{n(n-1)}{2}\binom{N-2}{n-2}} normalizes the
 contribution of a hyperedge of size \eqn{n}. Here, \eqn{N} is the number
 of nodes and \eqn{D} is the maximum hyperedge size.
 
 Summing over all possible hyperedges of sizes 2 through \eqn{D} gives
-the normalisation constant
+the normalization constant
 \eqn{C = \sum_{n=2}^{D} 2 / (n(n-1)) = 2(1 - 1/D)}.
 The resulting log-likelihood, up to additive constants independent of
 \eqn{u} and \eqn{w}, is
 \deqn{\mathcal{L} = -C \sum_{i<j} u_i^\top w\, u_j + \sum_e A_e \log \lambda_e.}
 
-The model is fitted by expectation-maximisation (EM), with optional
+The model is fitted by expectation-maximization (EM), with optional
 exponential priors on the model parameters. The algorithm is ported from
 the original implementation. Each iteration updates \eqn{w} followed by
 \eqn{u}. The constant \eqn{C} is absorbed into \eqn{w} during fitting and
@@ -230,7 +230,7 @@ Nodes belonging to retained hyperedges may also have their membership
 weights reduced to zero, or to subnormal values, by the multiplicative
 EM updates. If the sum of a row of \eqn{u} falls below the numerical
 precision of the largest row total, its memberships are reported as
-\code{NA} rather than normalising numerical remnants into apparently valid
+\code{NA} rather than normalizing numerical remnants into apparently valid
 memberships. Such nodes are reported with a
 \code{hypergraphs_collapsed_membership} warning.
 

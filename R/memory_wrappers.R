@@ -174,14 +174,14 @@ hon <- function(data, max_order = 5L, min_freq = 1L,
 #' Compute a higher-order network embedding (HONEM)
 #'
 #' Computes a low-dimensional embedding of the nodes in a higher-order
-#' network. A neighbourhood matrix is constructed by combining powers
+#' network. A neighborhood matrix is constructed by combining powers
 #' of the transition matrix with exponentially decreasing weights.
 #' Truncated singular value decomposition is then used to obtain an
 #' embedding with one row per node.
 #'
 #' The implementation operates on all network nodes, including memory
 #' nodes such as `"a -> b"`. It differs from the original HONEM
-#' formulation, in which order-specific neighbourhood matrices are
+#' formulation, in which order-specific neighborhood matrices are
 #' combined over first-order states. Those matrices are not specified
 #' in sufficient detail to reproduce the original formulation.
 #'
@@ -190,17 +190,15 @@ hon <- function(data, max_order = 5L, min_freq = 1L,
 #' @param dim Integer. Number of embedding dimensions, limited to the
 #'   number of nodes minus one. Defaults to `32`.
 #' @param max_power Integer. Controls the maximum walk length included
-#'   in the neighbourhood matrix. Walks of lengths 1 through
+#'   in the neighborhood matrix. Walks of lengths 1 through
 #'   `max_power + 1` are included. Defaults to `10`.
 #' @return A `net_honem` object. Use [hg_get()] to extract the node
 #'   coordinates (`what = "embeddings"`, the default) or the variance
 #'   associated with each dimension (`what = "variance"`).
 #' @seealso [hon()]
 #' @examples
-#' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
-#'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
-#' emb <- honem(hon(seqs, max_order = 2), dim = 2)
-#' hg_get(emb)
+#' emb <- honem(hon(ring_sequences, max_order = 2), dim = 2)
+#' head(hg_get(emb))
 #' @export
 honem <- function(hon, dim = 32L, max_power = 10L) {
   if (!inherits(hon, "net_hon") &&
@@ -231,7 +229,7 @@ honem <- function(hon, dim = 32L, max_power = 10L) {
 #' de Bruijn graphs. The optimal order is selected by balancing model
 #' fit against model complexity.
 #'
-#' The implementation follows the multi-order modelling approach used
+#' The implementation follows the multi-order modeling approach used
 #' by pathpy's `MultiOrderModel`. Unlike the MOGen formulation with
 #' explicit start and end states, this implementation does not add
 #' such states to the model.

@@ -246,6 +246,7 @@ test_that("Infomap codelength is the two-level map equation of the partition, no
 
 test_that("plot() of hypergraph communities draws the regions and restores par", {
   skip_on_cran()
+  skip_if_not_installed("igraph")
   meetings <- data.frame(
     member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z", "c", "x"),
     meeting = c(rep(paste0("m", 1:4), each = 3), "m5", "m5"))

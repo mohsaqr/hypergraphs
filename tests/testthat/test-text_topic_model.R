@@ -54,7 +54,7 @@ test_that("the divergence never increases and reaches zero on exact data", {
 })
 
 test_that("two planted vocabularies give pure documents and a mixed one", {
-  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 3)
+  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 3, seed = 1)
   shares <- hg_get(fit, what = "shares")
   mixed <- subset(shares, node == "e")
   pure <- subset(shares, node %in% c("a", "b", "c", "d"))
@@ -69,7 +69,7 @@ test_that("two planted vocabularies give pure documents and a mixed one", {
 })
 
 test_that("shares and word probabilities are distributions", {
-  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 2)
+  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 2, seed = 1)
   shares <- hg_get(fit, what = "shares")
   per_document <- tapply(shares$share, shares$node, sum)
   expect_equal(as.vector(per_document), rep(1, 5), tolerance = 1e-12)
@@ -115,7 +115,7 @@ test_that("the Hungarian assignment is a permutation of 1..n", {
 })
 
 test_that("a start's agreement with itself is one", {
-  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 3)
+  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 3, seed = 1)
   restarts <- hg_get(fit, what = "restarts")
   expect_identical(subset(restarts, best)$agreement, 1)
   expect_true(all(restarts$agreement >= 0 & restarts$agreement <= 1))
@@ -142,7 +142,7 @@ test_that("any hypergraph is factorized on its incidence", {
                group = c("g1", "g1", "g1", "g2", "g2", "g2", "g3", "g3",
                          "g4", "g4")),
     node = "actor", hyperedge = "group")
-  fit <- hg_topics(hg, k = 2, nstart = 2)
+  fit <- hg_topics(hg, k = 2, nstart = 2, seed = 1)
   expect_identical(fit$n_documents, 6L)
   expect_identical(fit$n_words, 4L)
 })
@@ -154,15 +154,15 @@ test_that("bad input is refused by class and non-convergence is reported", {
   expect_error(hg_topics(hg, k = 2, nstart = 0), class = "hypergraphs_bad_input")
   expect_error(hg_topics(hg, k = 2, tol = -1), class = "hypergraphs_bad_input")
   expect_error(hg_topics(list(), k = 2))
-  expect_warning(hg_topics(hg, k = 2, nstart = 1, max_iter = 2, tol = 1e-12),
+  expect_warning(hg_topics(hg, k = 2, nstart = 1, max_iter = 2, tol = 1e-12, seed = 1),
                  class = "hypergraphs_no_converge")
-  fit <- hg_topics(hg, k = 2, nstart = 2)
+  fit <- hg_topics(hg, k = 2, nstart = 2, seed = 1)
   expect_error(hg_get(fit, what = "words", topic = "Topic 9"),
                class = "hypergraphs_bad_input")
 })
 
 test_that("the readers, print, summary and plot", {
-  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 2)
+  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 2, seed = 1)
   expect_identical(nrow(hg_get(fit, what = "words", n = 3)), 6L)
   expect_error(hg_get(fit, what = "words", n = 2.5),
                class = "hypergraphs_bad_input")
@@ -195,7 +195,7 @@ test_that("SymNMF memberships are distributions whose maximum is the cluster", {
 
 test_that("hg_topic_quality() scores a topic model from its distributions", {
   hg <- text_hypergraph(.tm_toy())
-  fit <- hg_topics(hg, k = 2, nstart = 2)
+  fit <- hg_topics(hg, k = 2, nstart = 2, seed = 1)
   quality <- hg_topic_quality(hg, topics = fit, n = 3)
   expect_identical(quality$topic, c("Topic 1", "Topic 2"))
   expect_equal(quality$size, hg_get(fit)$documents)
@@ -241,13 +241,13 @@ test_that("hg_topic_search() scores every k and marks the frontier", {
     c = "stars sky moon night", d = "sky stars night moon moon",
     e = "soup stars salt sky night broth", f = "onion salt stars broth")
   hg <- text_hypergraph(corpus)
-  search <- hg_topic_search(hg, k = 3:2, nstart = 2, n = 4)
+  search <- hg_topic_search(hg, k = 3:2, nstart = 2, n = 4, seed = 1)
   expect_s3_class(search, "hypergraphs_topic_search")
   expect_identical(search$k, 2:3)
   expect_named(search, c("k", "coherence", "exclusivity", "divergence",
                          "agreement", "converged", "frontier"))
   # each row is the quality of the single fit with the same settings
-  fit <- hg_topics(hg, k = 3, nstart = 2, depth = 4)
+  fit <- hg_topics(hg, k = 3, nstart = 2, depth = 4, seed = 1)
   quality <- hg_topic_quality(hg, topics = fit, n = 4)
   expect_equal(subset(search, k == 3)$coherence, mean(quality$coherence))
   expect_equal(subset(search, k == 3)$exclusivity, mean(quality$exclusivity))
@@ -260,7 +260,7 @@ test_that("hg_topic_search() scores every k and marks the frontier", {
   }, logical(1L))))
   skip_on_os("windows")
   expect_identical(hg_topic_search(hg, k = 2:3, nstart = 2, n = 4,
-                                   parallel = TRUE), search)
+                                   parallel = TRUE, seed = 1), search)
   expect_s3_class(plot(search), "ggplot")
   expect_error(hg_topic_search(hg, k = 2), class = "hypergraphs_bad_input")
 })
@@ -272,7 +272,7 @@ test_that("hg_topic_search() reruns a killed worker instead of dropping its k", 
     c = "stars sky moon night", d = "sky stars night moon moon",
     e = "soup stars salt sky night broth", f = "onion salt stars broth")
   hg <- text_hypergraph(corpus)
-  search <- hg_topic_search(hg, k = 2:3, nstart = 2, n = 4)
+  search <- hg_topic_search(hg, k = 2:3, nstart = 2, n = 4, seed = 1)
   # the forked worker fitting k = 3 kills itself, as an out-of-memory kill
   # would; the serial rerun in the parent fits it normally
   parent <- Sys.getpid()
@@ -283,7 +283,7 @@ test_that("hg_topic_search() reruns a killed worker instead of dropping its k", 
   })
   expect_warning(
     killed <- hg_topic_search(hg, k = 2:3, nstart = 2, n = 4,
-                              parallel = TRUE),
+                              parallel = TRUE, seed = 1),
     class = "hypergraphs_parallel_fallback")
   expect_identical(killed, search)
 })
@@ -298,7 +298,7 @@ test_that("hg_topic_search() reruns a killed worker instead of dropping its k", 
 
 test_that("topic_network() on a topic model: thresholded co-occurrence counts", {
   hg <- text_hypergraph(.tm_network_corpus())
-  fit <- hg_topics(hg, k = 3, nstart = 3)
+  fit <- hg_topics(hg, k = 3, nstart = 3, seed = 1)
   shares <- hg_get(fit, what = "shares")
   edges <- topic_network(hg, topics = fit, threshold = 0.2)
   # by hand: documents in which both topics reach the threshold
@@ -326,7 +326,7 @@ test_that("topic_network() on a topic model: thresholded co-occurrence counts", 
 
 test_that("topic_network() on a topic model: stm's simple topic correlation", {
   hg <- text_hypergraph(.tm_network_corpus())
-  fit <- hg_topics(hg, k = 3, nstart = 3)
+  fit <- hg_topics(hg, k = 3, nstart = 3, seed = 1)
   shares <- hg_get(fit, what = "shares")
   labels <- hg_get(fit)$topic
   theta <- vapply(labels, \(t) subset(shares, topic == t)$share,
@@ -344,7 +344,7 @@ test_that("topic_network() on a topic model: stm's simple topic correlation", {
 
 test_that("topic_network() refuses inconsistent input by class", {
   hg <- text_hypergraph(.tm_network_corpus())
-  fit <- hg_topics(hg, k = 3, nstart = 2)
+  fit <- hg_topics(hg, k = 3, nstart = 2, seed = 1)
   clusters <- hg_cluster(hg, k = 3, seed = 1)
   expect_error(topic_network(hg), class = "hypergraphs_bad_input")
   expect_error(topic_network(hg, clusters = clusters, topics = fit),
@@ -363,7 +363,7 @@ test_that("topic_network() refuses inconsistent input by class", {
 
 test_that("hypergraph_membership() counts the topic combinations of documents", {
   hg <- text_hypergraph(.tm_network_corpus())
-  fit <- hg_topics(hg, k = 3, nstart = 3)
+  fit <- hg_topics(hg, k = 3, nstart = 3, seed = 1)
   shares <- hg_get(fit, what = "shares")
   combos <- hypergraph_membership(fit, threshold = 0.2, top = Inf)
   sets <- hg_get(combos, what = "sets")
@@ -388,7 +388,7 @@ test_that("hypergraph_membership() counts the topic combinations of documents", 
                text = unname(.tm_network_corpus()),
                half = rep(c("first", "second"), c(5, 4))),
     column = "text", id = "id")
-  meta_fit <- hg_topics(meta_hg, k = 3, nstart = 2)
+  meta_fit <- hg_topics(meta_hg, k = 3, nstart = 2, seed = 1)
   halves <- hypergraph_membership(meta_fit, threshold = 0.2, group = "half",
                              top = Inf)
   expect_setequal(unique(hg_get(halves, what = "sets")$group),
@@ -398,7 +398,7 @@ test_that("hypergraph_membership() counts the topic combinations of documents", 
 
 test_that("hypergraph_membership() refuses bad topic-combination arguments", {
   hg <- text_hypergraph(.tm_network_corpus())
-  fit <- hg_topics(hg, k = 3, nstart = 2)
+  fit <- hg_topics(hg, k = 3, nstart = 2, seed = 1)
   expect_error(hypergraph_membership(fit), class = "hypergraphs_bad_input")
   expect_error(hypergraph_membership(fit, threshold = 0), class = "hypergraphs_bad_input")
   expect_error(hypergraph_membership(fit, threshold = 0.2, group = "nope"),
@@ -416,7 +416,7 @@ test_that("hg_sequences(topics =) uses each document's main topic", {
     id = names(.tm_network_corpus()), text = unname(.tm_network_corpus()),
     person = rep(c("p1", "p2", "p3"), each = 3), turn = rep(1:3, 3))
   hg <- text_hypergraph(corpus, column = "text", id = "id")
-  fit <- hg_topics(hg, k = 3, nstart = 2)
+  fit <- hg_topics(hg, k = 3, nstart = 2, seed = 1)
   seqs <- hg_sequences(hg, topics = fit, actor = "person", order_by = "turn")
   main <- hg_get(fit, what = "documents")
   expect_identical(seqs, hg_sequences(hg, main, actor = "person",
@@ -490,7 +490,7 @@ test_that("explicit sparse zeros do not change the KL-NMF fit (TXT-10)", {
 test_that("a topic model is checked against the corpus it was fitted on (TXT-11)", {
   docs <- .tm_network_corpus()
   hg <- text_hypergraph(docs)
-  fit <- hg_topics(hg, k = 2, nstart = 1, max_iter = 50L, tol = 0)
+  fit <- hg_topics(hg, k = 2, nstart = 1, max_iter = 50L, tol = 0, seed = 1)
   expect_s3_class(hg_topic_quality(hg, topics = fit), "hypergraphs_topic_quality")
   # same texts and words under other document ids
   renamed <- text_hypergraph(stats::setNames(unname(docs),
@@ -526,7 +526,7 @@ test_that("a topic model is checked against the corpus it was fitted on (TXT-11)
 
 test_that("constant topic shares give isolated topics, never NA edges (TXT-13)", {
   hg <- text_hypergraph(.tm_network_corpus())
-  fit <- hg_topics(hg, k = 3, nstart = 1, max_iter = 50L, tol = 0)
+  fit <- hg_topics(hg, k = 3, nstart = 1, max_iter = 50L, tol = 0, seed = 1)
   constant <- fit
   constant$shares$share <- 1 / 3
   expect_warning(edges <- topic_network(hg, topics = constant),
@@ -558,7 +558,7 @@ test_that("constant topic shares give isolated topics, never NA edges (TXT-13)",
 
 test_that("prevalence refuses a document given two groups (TXT-07)", {
   hg <- text_hypergraph(.tm_network_corpus())
-  fit <- hg_topics(hg, k = 2, nstart = 1, max_iter = 50L, tol = 0)
+  fit <- hg_topics(hg, k = 2, nstart = 1, max_iter = 50L, tol = 0, seed = 1)
   groups <- c(a = "x", a = "y", b = "x", c = "y")
   expect_error(hg_get(fit, what = "prevalence", group = groups),
                class = "hypergraphs_bad_input")
@@ -603,7 +603,7 @@ test_that("hg_topics() factorises document-word counts for every construction", 
   sentence <- text_hypergraph(docs, construction = "sentence")
   # the sentence construction holds the same per-document counts
   expect_identical(as.matrix(.tm_counts(sentence)), as.matrix(.tm_counts(bag)))
-  fit <- hg_topics(sentence, k = 2, nstart = 2)
+  fit <- hg_topics(sentence, k = 2, nstart = 2, seed = 1)
   expect_setequal(unique(hg_get(fit, what = "documents")$node), names(docs))
   # window and knn hyperedges keep no per-document counts
   window <- text_hypergraph(docs, construction = "window", window = 3)
@@ -611,7 +611,7 @@ test_that("hg_topics() factorises document-word counts for every construction", 
 })
 
 test_that("hg_get() refuses `topic` for a table it does not filter", {
-  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 2)
+  fit <- hg_topics(text_hypergraph(.tm_toy()), k = 2, nstart = 2, seed = 1)
   expect_error(hg_get(fit, what = "topics", topic = "Topic 1"),
                class = "hypergraphs_bad_input")
   expect_error(hg_get(fit, what = "documents", topic = "Topic 1"),
@@ -632,12 +632,12 @@ test_that("hg_topic_search() warns once for unconverged k, also in parallel", {
     })
     classes
   }
-  serial <- caught(hg_topic_search(hg, k = 2:3, max_iter = 3))
+  serial <- caught(hg_topic_search(hg, k = 2:3, max_iter = 3, seed = 1))
   expect_identical(serial, "hypergraphs_no_converge")
   skip_on_os("windows")
   # a warning raised inside a forked worker used to be lost
   forked <- caught(hg_topic_search(hg, k = 2:3, max_iter = 3,
-                                   parallel = TRUE))
+                                   parallel = TRUE, seed = 1))
   expect_identical(forked, "hypergraphs_no_converge")
   expect_error(hg_topic_search(hg, k = c(2, Inf)),
                class = "hypergraphs_bad_input")

@@ -327,3 +327,245 @@ test_that("an empty list of sequences is refused with a classed error", {
   expect_error(hypergraph(list()), class = "hypergraphs_bad_input")
   expect_error(hypergraph_window(list()), class = "hypergraphs_bad_input")
 })
+
+# ---- CRAN review of 2026-12-27: exact shortcuts and printed output --------
+
+test_that("member lists are sorted and distinct for dense and sparse storage", {
+  dense <- matrix(c(0, 2, 1, 0,
+                    1, 0, 0, 0,
+                    3, 1, 0, 0), nrow = 3, byrow = TRUE,
+                  dimnames = list(c("a", "b", "c"), paste0("e", 1:4)))
+  by_hand <- list(c(2L, 3L), c(1L, 3L), 1L, integer(0))
+  expect_identical(.thg_edge_members(dense), by_hand)
+  sparse <- Matrix::Matrix(dense, sparse = TRUE)
+  expect_identical(.thg_edge_members(sparse), by_hand)
+  # a triplet matrix may hold one cell twice and in any order
+  triplet <- methods::as(sparse, "TsparseMatrix")
+  triplet@i <- rev(c(triplet@i, triplet@i[1L]))
+  triplet@j <- rev(c(triplet@j, triplet@j[1L]))
+  triplet@x <- rev(c(triplet@x, triplet@x[1L]))
+  expect_identical(.thg_edge_members(triplet), by_hand)
+  expect_identical(.thg_edge_members(dense[, 0L, drop = FALSE]), list())
+})
+
+test_that("default hyperedge weights equal the dispersion of each column", {
+  gamma <- matrix(c(1, 1, 0, 2.5,
+                    1, 0, 0, 0.5,
+                    1, 3, 0, 1,
+                    0, 1, 0, 1), nrow = 4, byrow = TRUE)
+  by_column <- vapply(seq_len(ncol(gamma)), function(j) {
+    x <- gamma[gamma[, j] > 0, j]
+    if (length(x)) .hl_pop_sd(x) + 1 else 1
+  }, numeric(1L))
+  expect_identical(.hl_default_edge_weights(gamma), by_column)
+  # all members weigh 1, or the hyperedge is empty: exactly 1
+  expect_identical(.hl_default_edge_weights(gamma)[c(1L, 3L)], c(1, 1))
+  expect_identical(.hl_default_edge_weights((gamma > 0) * 1L), rep(1, 4L))
+})
+
+test_that("scaling the columns equals the product with a diagonal matrix", {
+  set.seed(7)
+  x <- matrix(round(runif(15), 3), nrow = 3,
+              dimnames = list(c("a", "b", "c"), paste0("e", 1:5)))
+  coef <- c(0.5, 0, 1 / 3, 2, 1)
+  expect_identical(.thg_scale_cols(x, coef),
+                   x %*% diag(x = coef, nrow = length(coef)))
+  one <- x[, 1L, drop = FALSE]
+  expect_identical(.thg_scale_cols(one, 3), one %*% diag(x = 3, nrow = 1L))
+  storage.mode(x) <- "integer"
+  expect_identical(.thg_scale_cols(x, coef),
+                   x %*% diag(x = coef, nrow = length(coef)))
+})
+
+test_that("wide sequences read the same from character and factor columns", {
+  wide <- data.frame(t1 = c("a", "b", NA, "c"), t2 = c("b", NA, NA, "a"),
+                     t3 = c(NA, "c", NA, "b"), t4 = c("d", NA, NA, NA),
+                     stringsAsFactors = FALSE)
+  # trailing missing values are cut, a missing value inside is kept
+  expect_identical(
+    unname(.wh_parse_input(wide, action = NULL, actor = NULL, time = NULL)),
+    list(c("a", "b", NA, "d"), c("b", NA, "c"), character(0),
+         c("c", "a", "b"))
+  )
+  as_factors <- wide
+  as_factors[] <- lapply(wide, factor, levels = c("a", "b", "c", "d"))
+  expect_identical(hypergraph_window(wide, window = 2L),
+                   hypergraph_window(as_factors, window = 2L))
+})
+
+test_that("a zero eigenvalue and an equal difference are exactly 0", {
+  hg <- hypergraph_membership(
+    data.frame(node = c("a", "b", "c", "b", "c", "d", "d", "e"),
+               hyperedge = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3")),
+    node = "node", hyperedge = "hyperedge"
+  )
+  spectrum <- hg_cluster(hg, k = 2, seed = 1, what = "eigenvalues")
+  expect_identical(spectrum$value[1L], 0)
+  expect_true(all(spectrum$value[-1L] > 1e-8))
+  expect_identical(.hl_zap_spectrum(c(-5.8e-17, 3e-17, 0.07, 1), 4L),
+                   c(0, 0, 0.07, 1))
+
+  moves <- data.frame(
+    message = rep(paste0("m", 1:16), each = 2),
+    code = rep(c("plan", "ask", "plan", "check", "ask", "check", "plan",
+                 "ask"), 4),
+    level = rep(c("high", "high", "low", "low"), 8)
+  )
+  messages <- hypergraph(moves, node = "code", hyperedge = "message")
+  table <- hg_get(hg_compare(messages, group = "level", n_perm = 19,
+                             n_boot = 19, seed = 1))
+  equal <- table$higher == "equal"
+  expect_true(any(equal))
+  expect_identical(table$diff[equal], rep(0, sum(equal)))
+  expect_false(any(abs(c(table$lower, table$upper)) > 0 &
+                     abs(c(table$lower, table$upper)) < 1e-12))
+})
+
+test_that("printed headers count in the singular and tables stay readable", {
+  one <- hypergraph(list(c("a", "b", "c")), window = 3)
+  header <- capture.output(print(one))[1:2]
+  expect_match(header[1L], "3 nodes, 1 hyperedge \\(", perl = TRUE)
+  expect_match(header[2L], "1 window from 1 sequence\\)$")
+
+  skip_on_cran()
+  hg <- text_hypergraph(c(
+    cooking_1 = "simmer the soup with onions and carrots and salt",
+    cooking_2 = "this soup recipe needs onions, carrots and salt",
+    cooking_3 = "carrots and onions make a sweet soup",
+    space_1 = "the telescope revealed a distant galaxy and stars",
+    space_2 = "astronomers aimed the telescope at the stars",
+    space_3 = "a distant galaxy full of stars",
+    both = "astronomers eat soup with carrots under the stars"
+  ), stop_words = c("the", "with", "and", "a", "this", "at", "of", "under"))
+  fit <- hg_mmsbm(hg, k = 2, seed = 1)
+  shown <- capture.output(print(fit))
+  expect_false(any(grepl("[0-9]e[-+][0-9]", shown)))
+  # the table keeps the fitted values
+  expect_true(any(hg_get(fit)$membership < 1e-20))
+})
+
+test_that("a distribution with one value plots without a message", {
+  hg <- hypergraph_membership(
+    data.frame(node = c("a", "b", "c", "a", "c", "d"),
+               hyperedge = c(1, 1, 1, 2, 2, 2)),
+    node = "node", hyperedge = "hyperedge"
+  )
+  sizes <- hg_edges(hg, what = "distribution")
+  expect_identical(nrow(sizes), 1L)
+  expect_no_message(ggplot2::ggplot_build(plot(sizes)))
+})
+
+test_that("print methods break a header wider than the console", {
+  written <- function(text, width) {
+    old <- options(width = width)
+    on.exit(options(old))
+    utils::capture.output(.ho_cat(text))
+  }
+  header <- paste("Higher-order network: 12 states, 36 nodes, 189 rules",
+                  "(highest order 2, min_freq 1, 200 sequences)\n")
+  expect_identical(written(header, 200), sub("\n$", "", header))
+  expect_identical(
+    written(header, 80),
+    c("Higher-order network: 12 states, 36 nodes, 189 rules",
+      "  (highest order 2, min_freq 1, 200 sequences)"))
+  # no parenthesis to break at: the line is filled, and an indented line
+  # keeps its indent and adds two columns to the continuation
+  sizes <- paste0("  Cluster sizes: ",
+                  paste(sprintf("Cluster %d = %d", 1:9, 3:11), collapse = ", "),
+                  "\n")
+  broken <- written(sizes, 60)
+  expect_true(all(nchar(broken) <= 60))
+  expect_identical(substr(broken, 1, 4), c("  Cl", rep("    ", 2)))
+  expect_identical(gsub(" +", " ", paste(trimws(broken), collapse = " ")),
+                   trimws(sizes))
+  # a line within the width, a missing final newline and empty lines are
+  # written as cat() writes them
+  texts <- list("a\n", "a", "", "\n", "a\n\nb\n", c("x", "y\n"))
+  same <- vapply(texts, function(text) {
+    identical(utils::capture.output(.ho_cat(text, sep = "")),
+              utils::capture.output(cat(text, sep = "")))
+  }, logical(1))
+  expect_true(all(same))
+  # every header of the fitted examples fits an 80-column console
+  old <- options(width = 80)
+  on.exit(options(old))
+  printed <- c(
+    utils::capture.output(print(hon(ring_sequences, max_order = 2L))),
+    utils::capture.output(print(hypergraph(tutoring_events, action = "event",
+                                           session = "trial",
+                                           time = "position", window = 3))))
+  expect_true(all(nchar(printed) <= 80))
+})
+
+test_that("a seed defaults to NULL, and NULL draws it from the session", {
+  # the layout seed of plot() is the one fixed default: a figure that moves
+  # between two calls is no use, and the stream is restored on exit
+  ns <- asNamespace("hypergraphs")
+  visible <- grep("^[.]", ls(ns), invert = TRUE, value = TRUE)
+  fns <- Filter(is.function, mget(visible, envir = ns))
+  seeded <- Filter(function(f) "seed" %in% names(formals(f)), fns)
+  fixed <- !vapply(seeded, function(f) is.null(formals(f)$seed), logical(1))
+  expect_identical(names(seeded)[fixed], "plot.net_hg")
+
+  corpus <- c(a = "salt soup onions salt night", b = "soup salt pepper night",
+              c = "stars sky night moon", d = "moon sky stars comet",
+              e = "onions pepper soup stock", f = "comet moon sky night")
+  hg <- text_hypergraph(corpus)
+  labels <- c(a = "food", b = "food", c = "sky", d = "sky", e = "food",
+              f = "sky")
+  ring_hon <- hon(ring_sequences, max_order = 2L)
+  calls <- list(
+    hg_topics = function(seed = NULL) {
+      hg_topics(hg, k = 2, nstart = 3, seed = seed)
+    },
+    hg_topic_search = function(seed = NULL) {
+      suppressWarnings(hg_topic_search(hg, k = 2:3, nstart = 2, n = 4,
+                                       seed = seed))
+    },
+    hg_stability = function(seed = NULL) {
+      suppressWarnings(hg_stability(hg, k = 2, n_boot = 5, fraction = 0.7,
+                                    seed = seed))
+    },
+    hg_communities = function(seed = NULL) {
+      hg_communities(ring_hon, trials = 2L, seed = seed)
+    },
+    hg_classify = function(seed = NULL) {
+      hg_classify(hg, labels = labels, holdout = 0.34, seed = seed)
+    })
+  old <- if (exists(".Random.seed", globalenv())) {
+    get(".Random.seed", globalenv())
+  }
+  on.exit(if (is.null(old)) {
+    rm(".Random.seed", envir = globalenv())
+  } else {
+    assign(".Random.seed", old, envir = globalenv())
+  })
+  checked <- vapply(calls, function(run) {
+    set.seed(3)
+    first <- run()
+    after_null <- get(".Random.seed", globalenv())
+    # the seed NULL stands for: one draw from the stream that set.seed(3) starts
+    set.seed(3)
+    drawn <- sample.int(.Machine$integer.max %/% 2L, 1L)
+    after_draw <- get(".Random.seed", globalenv())
+    seeded <- run(seed = drawn)
+    after_seeded <- get(".Random.seed", globalenv())
+    c(same_as_drawn_seed = identical(first, seeded),
+      moves_one_draw = identical(after_null, after_draw),
+      seeded_keeps_stream = identical(after_seeded, after_draw))
+  }, logical(3))
+  expect_true(all(checked))
+  # the seed that was drawn is kept with the fit and printed
+  set.seed(3)
+  drawn <- sample.int(.Machine$integer.max %/% 2L, 1L)
+  set.seed(3)
+  fit <- calls$hg_communities()
+  expect_match(utils::capture.output(print(fit))[[7]],
+               sprintf("seed %d\\)$", drawn))
+  # an argument that is no whole number is refused by all five
+  refused <- vapply(calls, function(run) {
+    inherits(tryCatch(run(seed = 1.5), error = identity),
+             "hypergraphs_bad_input")
+  }, logical(1))
+  expect_true(all(refused))
+})

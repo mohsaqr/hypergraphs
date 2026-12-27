@@ -19,7 +19,7 @@ decreasing order of frequency. Defaults to \code{4}.}
 \item{...}{Named arguments overriding the plotting defaults described
 below. See \code{\link[cograph:splot]{cograph::splot()}} for additional plotting options. When
 \code{overlay = TRUE}, the plotting method supplies the overlay regions,
-colours, and outlines.
+colors, and outlines.
 
 \strong{Node and edge styles}
 \describe{
@@ -29,9 +29,9 @@ colours, and outlines.
 hypergraphs with white halos. Set to \code{TRUE} to use the default
 labels provided by \code{\link[cograph:splot]{cograph::splot()}}.}
 \item{\code{layout}}{Node layout (default \code{"oval"}).}
-\item{\code{node_fill}}{Node fill colour (default \code{"#B3DDF5"}).}
+\item{\code{node_fill}}{Node fill color (default \code{"#B3DDF5"}).}
 \item{\code{node_size}}{Node size (default \code{7.5}).}
-\item{\code{edge_color}}{Edge colour (default \code{"#5A5A5A"}).}
+\item{\code{edge_color}}{Edge color (default \code{"#5A5A5A"}).}
 \item{\code{edge_alpha}}{Edge opacity (default \code{0.55}).}
 \item{\code{edge_width_range}}{Minimum and maximum edge widths
 (default \code{c(0.4, 6)}). With the default
@@ -50,7 +50,7 @@ and the hypergraphs theme for pairwise networks.
 \details{
 By default, nodes are arranged on an oval and drawn in opaque pale blue
 (Okabe-Ito sky blue mixed with white), with subtle borders and node
-names surrounded by white halos. Edges are grey, with widths scaled
+names surrounded by white halos. Edges are gray, with widths scaled
 by the square root of their weights.
 
 The order of nodes around the oval is determined by their angles in a

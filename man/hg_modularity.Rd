@@ -40,7 +40,7 @@ A base data frame. For \code{what = "score"}, returns one row with
 columns \code{type}, \code{modularity}, \code{edge_contribution}, \code{degree_tax},
 \code{n_communities}, \code{n_edges} (the number of non-empty hyperedges) and
 \code{total_weight}. Both \code{edge_contribution} and \code{degree_tax} are
-normalised by \code{total_weight}, so that
+normalized by \code{total_weight}, so that
 \code{modularity = edge_contribution - degree_tax}.
 
 For \code{what = "communities"}, returns one row per community with columns
@@ -57,7 +57,7 @@ of hyperedges.
 \description{
 Computes the modularity of a node partition in a hypergraph. Modularity
 is the weighted contribution of hyperedges to communities minus the
-contribution expected under a generalised Chung-Lu null model that
+contribution expected under a generalized Chung-Lu null model that
 preserves weighted node degrees and hyperedge sizes. Only hyperedge
 membership and hyperedge weights are used; incidence matrix values
 are ignored.

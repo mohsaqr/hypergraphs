@@ -893,6 +893,41 @@
 # under C, "a A b B" under en_US), so node and hyperedge order, ties and any
 # result that maps an unnamed vector onto that order would change with the
 # machine. Every sort and order in the package goes through these two.
+# A count with its noun, for printed headers: "1 hyperedge", "3 hyperedges".
+.ho_n <- function(n, noun, plural = paste0(noun, "s")) {
+  sprintf("%d %s", n, if (isTRUE(n == 1)) noun else plural)
+}
+
+# cat() for the lines a print or summary method writes. A line wider than
+# the console is broken at a space and its continuation is indented by two
+# more columns. A line within the console width is written unchanged.
+.ho_cat <- function(..., sep = " ") {
+  text <- paste(c(...), collapse = sep)
+  width <- getOption("width", 80L)
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1L]]
+  wide <- nchar(lines, type = "width") > width
+  lines[wide] <- vapply(lines[wide], .ho_wrap_line, character(1L),
+                        width = width, USE.NAMES = FALSE)
+  cat(paste(lines, collapse = "\n"), if (endsWith(text, "\n")) "\n",
+      sep = "")
+}
+
+# One line broken to `width`. The break falls before the last opening
+# parenthesis when the rest then fits on one line, which keeps a
+# parenthesis whole; otherwise the line is filled greedily.
+.ho_wrap_line <- function(line, width) {
+  lead <- attr(regexpr("^ *", line), "match.length")
+  open <- gregexpr(" (", line, fixed = TRUE)[[1L]]
+  open <- open[open > lead + 1L & open <= width + 1L]
+  cut <- if (length(open)) max(open) else 0L
+  if (cut > 0L && lead + 2L + nchar(line) - cut <= width) {
+    return(paste0(substr(line, 1L, cut - 1L), "\n", strrep(" ", lead + 2L),
+                  substr(line, cut + 1L, nchar(line))))
+  }
+  paste(strwrap(line, width = width + 1L, indent = lead, exdent = lead + 2L),
+        collapse = "\n")
+}
+
 .ho_sort <- function(x, ...) sort(x, ..., method = "radix")
 .ho_order <- function(...) order(..., method = "radix")
 
@@ -906,6 +941,19 @@
     .ho_bad_input("`seed` must be NULL or one whole number")
   }
   invisible(seed)
+}
+
+# The seed a call runs on: the one supplied or, with `seed = NULL`, a whole
+# number drawn from the caller's random number stream, which moves on by that
+# one draw. The call then seeds itself exactly as for a supplied seed, so a
+# session seeded with set.seed() reproduces it, a parallel run equals the
+# serial one, and the result can report the seed that was used. The draw
+# covers the lower half of the integer range, so that a call taking
+# consecutive seeds (start r of hg_topics() runs on seed + r - 1) stays
+# inside it.
+.ho_resolve_seed <- function(seed) {
+  if (!is.null(seed)) return(seed)
+  sample.int(.Machine$integer.max %/% 2L, 1L)
 }
 
 # Seed the session's random stream for the rest of the calling function and

@@ -56,21 +56,21 @@ pairs. For an \eqn{m \times n} incidence matrix, this requires
 \eqn{k \le 2^{\min(m, n) - 1}}.
 \item The embedding contains fewer than \code{k} distinct rows.
 \item The hypergraph contains an empty node or hyperedge, for
-which the normalisation is undefined because its degree is zero.
+which the normalization is undefined because its degree is zero.
 }
 }
 \description{
 Partitions the nodes and hyperedges of a hypergraph simultaneously
 using spectral co-clustering. For a document-word hypergraph, each
 co-cluster consists of a set of documents and a set of words that
-characterise them.
+characterize them.
 }
 \details{
 Let \eqn{A} be the incidence matrix, with nodes as rows, hyperedges as
 columns and entries given by the stored incidence weights (counts or
 tf-idf weights for a \code{\link[=text_hypergraph]{text_hypergraph()}}). Let \eqn{D_1} and \eqn{D_2}
 be the diagonal matrices of row and column sums, respectively.
-The normalised incidence matrix
+The normalized incidence matrix
 \eqn{A_n = D_1^{-1/2} A D_2^{-1/2}} is decomposed using singular
 value decomposition (SVD).
 

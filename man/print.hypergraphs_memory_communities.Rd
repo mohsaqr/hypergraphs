@@ -20,7 +20,8 @@ The object \code{x}, invisibly.
 Print a memory-network community result
 }
 \examples{
-seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
-             c("c", "h", "d", "c", "h", "d", "c"))
-print(hg_communities(hon(seqs, max_order = 2L), trials = 2L))
+# sequences simulated with four planted communities
+ring_hon <- hon(ring_sequences, max_order = 2L)
+comm <- hg_communities(ring_hon, trials = 2L, seed = 1)
+print(comm, n = 6)
 }

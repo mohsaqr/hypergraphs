@@ -52,7 +52,7 @@ and \code{\link[=hg_growth]{hg_growth()}}; projection \code{\link[=pairwise_netw
 and words, and so a hypergraph in either orientation: documents as
 nodes joined by shared words, or words as nodes joined by shared
 documents. Constructor \code{\link[=text_hypergraph]{text_hypergraph()}} (bag of words, token
-windows, sentences or embedding nearest neighbours), with
+windows, sentences or embedding nearest neighbors), with
 \code{\link[=clean_text]{clean_text()}} and \code{\link[=stop_words_en]{stop_words_en()}} for preparation; keywords
 \code{\link[=hg_keywords]{hg_keywords()}}; topic models \code{\link[=hg_topics]{hg_topics()}} and \code{\link[=hg_topic_search]{hg_topic_search()}};
 clusters and their diagnostics \code{\link[=hg_cluster]{hg_cluster()}}, \code{\link[=hg_cocluster]{hg_cocluster()}},

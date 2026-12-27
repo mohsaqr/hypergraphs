@@ -58,12 +58,24 @@
     if (nrow(data) == 0L || ncol(data) == 0L) {
       .thg_bad_input("`data` must have at least one row and one column")
     }
-    trajectories <- lapply(seq_len(nrow(data)), function(i) {
-      row_vals <- as.character(unlist(data[i, ], use.names = FALSE))
-      non_na <- which(!is.na(row_vals))
-      if (length(non_na) == 0L) return(character(0L))
-      row_vals[seq_len(max(non_na))]  # strip trailing NAs, keep internal
-    })
+    trajectories <- if (all(vapply(data, is.character, logical(1L)))) {
+      # character columns: one matrix, cut at the last value of each row.
+      # Reading the frame row by row took most of the time on data with
+      # many sequences.
+      cells <- as.matrix(data)
+      dimnames(cells) <- NULL
+      present <- !is.na(cells)
+      last <- max.col(present, ties.method = "last")
+      last[rowSums(present) == 0L] <- 0L
+      lapply(seq_len(nrow(cells)), function(i) cells[i, seq_len(last[i])])
+    } else {
+      lapply(seq_len(nrow(data)), function(i) {
+        row_vals <- as.character(unlist(data[i, ], use.names = FALSE))
+        non_na <- which(!is.na(row_vals))
+        if (length(non_na) == 0L) return(character(0L))
+        row_vals[seq_len(max(non_na))]  # strip trailing NAs, keep internal
+      })
+    }
     names(trajectories) <- paste0("sequence_", seq_along(trajectories))
     return(trajectories)
   }
@@ -90,10 +102,11 @@
 #'
 #' @param traj Character vector.
 #' @param window,step Integers.
-#' @return NULL when the trajectory is shorter than `window`, else a
-#'   data.frame with one row per window position: `win` (window id within
-#'   this trajectory), `state`, and the window's first and last position
-#'   (`start`, `end`).
+#' @return NULL when the trajectory is shorter than `window`, else a list
+#'   of four vectors with one element per window position: `win` (window id
+#'   within this trajectory), `state`, and the window's first and last
+#'   position (`start`, `end`). A list, since a data.frame per trajectory
+#'   costs more than the windows themselves; `.wh_stack()` binds them.
 #' @noRd
 .wh_windows_one <- function(traj, window, step) {
   n <- length(traj)
@@ -101,13 +114,26 @@
   starts <- seq.int(1L, n - window + 1L, by = step)
   idx <- outer(starts, 0L:(window - 1L), "+")  # n_windows x window positions
   win <- as.vector(row(idx))
-  data.frame(
+  list(
     win   = win,
     state = as.character(traj[idx]),
     start = starts[win],
-    end   = starts[win] + window - 1L,
-    stringsAsFactors = FALSE
+    end   = starts[win] + window - 1L
   )
+}
+
+#' Stack the per-sequence window tables
+#'
+#' @param per List of window tables (`.wh_windows_one()`,
+#'   `.wh_onehot_windows()`), one per sequence.
+#' @return A data.frame with the columns `win`, `state`, `start`, `end`, the
+#'   sequences in the order of `per`.
+#' @noRd
+.wh_stack <- function(per) {
+  column <- function(name) unlist(lapply(per, `[[`, name), use.names = FALSE)
+  data.frame(win = column("win"), state = column("state"),
+             start = column("start"), end = column("end"),
+             stringsAsFactors = FALSE)
 }
 
 #' Windows of rows of one-hot code data
@@ -121,10 +147,10 @@
 #' sequence holding what remains) or one window per position
 #' (`"overlapping"`, step 1, full windows only).
 #'
-#' @return A list: `per`, one data.frame per sequence with windows
-#'   (`win`, `state`, `start`, `end`, one row per active code of each event
-#'   of the window, `NA` for a window without one), `NULL` for a sequence
-#'   with no window; and `n_sequences`.
+#' @return A list: `per`, one table per sequence with windows (a list of
+#'   the vectors `win`, `state`, `start`, `end`, one element per active code
+#'   of each event of the window, `NA` for a window without one), `NULL` for
+#'   a sequence with no window; and `n_sequences`.
 #' @noRd
 .wh_onehot_windows <- function(data, codes, window, mode, actor, time,
                                session, time_threshold, timezone) {
@@ -188,12 +214,11 @@
     states <- row_codes[rows[position]]
     # an event without an active code holds a window place as NA
     states[lengths(states) == 0L] <- list(NA_character_)
-    data.frame(
+    list(
       win   = rep(win, lengths(states)),
       state = unlist(states, use.names = FALSE),
       start = rep(starts[win], lengths(states)),
-      end   = rep(ends[win], lengths(states)),
-      stringsAsFactors = FALSE
+      end   = rep(ends[win], lengths(states))
     )
   })
   list(per = per, n_sequences = length(trajectories))
@@ -333,7 +358,8 @@
 #' # Coded chat messages: one row per message, one column per code
 #' chat <- data.frame(
 #'   group = c("g1", "g1", "g1", "g1", "g2", "g2"),
-#'   sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") + c(0, 60, 90, 200, 0, 30),
+#'   sent = as.POSIXct("2024-01-01 10:00", tz = "UTC") +
+#'     c(0, 60, 90, 200, 0, 30),
 #'   plan = c(1, 0, 1, 0, 1, 0), monitor = c(1, 1, 0, 0, 0, 1),
 #'   emotion = c(0, 0, 1, 1, 0, 1)
 #' )
@@ -435,10 +461,8 @@ hypergraph_window <- function(data, window = 3L, step = 1L,
   # Stack per-trajectory window tables with globally unique window ids
   n_win_per <- vapply(per, function(d) max(d$win), integer(1L))
   offsets <- cumsum(c(0L, n_win_per[-length(n_win_per)]))
-  long <- do.call(rbind, Map(function(d, o) {
-    d$win <- d$win + o
-    d
-  }, per, offsets))
+  long <- .wh_stack(per)
+  long$win <- long$win + rep(offsets, lengths(lapply(per, `[[`, "win")))
   n_windows <- sum(n_win_per)
 
   long <- long[!is.na(long$state), , drop = FALSE]
@@ -447,23 +471,29 @@ hypergraph_window <- function(data, window = 3L, step = 1L,
                    class = "hypergraphs_empty_result")
   }
 
-  # One set key per window; windows that were all-NA drop out of split()
+  states_levels <- .ho_sort(unique(long$state))
+  n_states <- length(states_levels)
+  si <- match(long$state, states_levels)
+
+  # One set key per window: its distinct states in sorted order, which is
+  # the order of their codes in `states_levels`. Windows that were all-NA
+  # have no row left and drop out.
+  distinct <- !duplicated((as.numeric(long$win) - 1) * n_states + si)
+  win_distinct <- long$win[distinct]
+  si_distinct <- si[distinct]
+  in_order <- .ho_order(win_distinct, si_distinct)
   key_by_win <- vapply(
-    split(long$state, factor(long$win)),
-    function(s) paste(.ho_sort(unique(s)), collapse = "\x01"),
-    character(1L)
+    split(states_levels[si_distinct[in_order]], win_distinct[in_order]),
+    paste, character(1L), collapse = "\x01"
   )
   n_empty <- n_windows - length(key_by_win)
 
-  states_levels <- .ho_sort(unique(long$state))
   keys_levels <- .ho_sort(unique(key_by_win))
-  n_states <- length(states_levels)
   n_keys <- length(keys_levels)
 
   # Occurrence-weighted incidence: cell [s, h] = total occurrences of state
   # s across all windows collapsed into hyperedge h
   occ_key <- key_by_win[as.character(long$win)]
-  si <- match(long$state, states_levels)
   ki <- match(occ_key, keys_levels)
   counts <- tabulate((ki - 1L) * n_states + si, nbins = n_states * n_keys)
   incidence <- matrix(as.numeric(counts), n_states, n_keys,
@@ -527,16 +557,13 @@ hypergraph_window <- function(data, window = 3L, step = 1L,
 .wh_ordered_windows <- function(per, window, step, min_size, n_sequences,
                                 n_short, mode = NULL) {
   one_sequence <- length(per) == 1L
-  tables <- Map(function(d, sequence) {
-    d$sequence <- sequence
-    d$edge <- if (one_sequence) {
-      sprintf("%d-%d", d$start, d$end)
-    } else {
-      sprintf("%s:%d-%d", sequence, d$start, d$end)
-    }
-    d
-  }, per, names(per))
-  long <- do.call(rbind, tables)
+  long <- .wh_stack(per)
+  long$sequence <- rep(names(per), lengths(lapply(per, `[[`, "win")))
+  long$edge <- if (one_sequence) {
+    sprintf("%d-%d", long$start, long$end)
+  } else {
+    sprintf("%s:%d-%d", long$sequence, long$start, long$end)
+  }
   edge_levels <- unique(long$edge)
   n_windows <- length(edge_levels)
   long <- long[!is.na(long$state), , drop = FALSE]

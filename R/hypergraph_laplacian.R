@@ -165,7 +165,7 @@ hg_laplacian <- function(hg,
   eig <- eigen((parts$L + t(parts$L)) / 2, symmetric = TRUE)
   # eigen() returns decreasing order; take the k SMALLEST, increasing
   ord <- rev(seq_len(n))
-  values <- eig$values[ord]
+  values <- .hl_zap_spectrum(eig$values[ord], n)
   if (algorithm == "spectral") {
     .hl_check_eigengap(values, k)
     U <- eig$vectors[, ord[seq_len(k)], drop = FALSE]
@@ -424,6 +424,24 @@ hg_laplacian <- function(hg,
   all(reached)
 }
 
+#' Set the numerically zero eigenvalues of a Laplacian to 0
+#'
+#' Both Laplacians are positive semidefinite with smallest eigenvalue 0, one
+#' per connected component. The solver returns such a zero as rounding noise
+#' of either sign (-5.8e-17), which then prints the whole spectrum in
+#' scientific notation. A value within the rounding error of a decomposition
+#' of order `n` is that zero.
+#'
+#' @param values Eigenvalues.
+#' @param n Order of the Laplacian.
+#' @return `values`, the numerically zero ones exactly 0.
+#' @noRd
+.hl_zap_spectrum <- function(values, n) {
+  scale <- max(1, abs(values), na.rm = TRUE)
+  values[abs(values) <= n * .Machine$double.eps * scale] <- 0
+  values
+}
+
 #' Population standard deviation (ddof = 0, numpy convention)
 #' @noRd
 .hl_pop_sd <- function(x) {
@@ -534,10 +552,17 @@ hg_laplacian <- function(hg,
     w[!.hl_nonempty(gamma)] <- 1
     return(w)
   }
-  vapply(seq_len(ncol(gamma)), function(j) {
+  # A hyperedge whose members all weigh 1 has no dispersion, and neither has
+  # an empty one: the weight is exactly 1. Only the hyperedges with another
+  # weight are computed, which on an unweighted hypergraph is none.
+  varied <- colSums(gamma > 0 & gamma != 1)
+  weights <- rep(1, ncol(gamma))
+  rest <- which(is.na(varied) | varied > 0)
+  weights[rest] <- vapply(rest, function(j) {
     x <- gamma[gamma[, j] > 0, j]
     if (length(x)) .hl_pop_sd(x) + 1 else 1
   }, numeric(1L))
+  weights
 }
 
 #' EDVW random-walk transition matrix of a net_hg
@@ -652,7 +677,8 @@ hg_laplacian <- function(hg,
 #'
 #' @param x,object A stored measures, clustering or label propagation fit.
 #' @param what For [hg_get()] on measures, choose `"nodes"` (default),
-#'   `"edges"` or `"global"`. A clustering fit has one table,
+#'   `"edges"` or `"global"`, the one row of [hg_measures()] with
+#'   `what = "summary"`. A clustering fit has one table,
 #'   `"assignments"`, with cluster labels, stationary probabilities and
 #'   embedding coordinates. For label propagation, choose `"predictions"`
 #'   (default) or `"scores"` for one row per node and class.
@@ -676,19 +702,19 @@ print.net_hg_cluster <- function(x, ...) {
   algorithm <- x$algorithm %||% "spectral"
   label <- switch(algorithm, spectral = "RDC-Spec spectral",
                   symnmf = "RDC-Sym symmetric-NMF", algorithm)
-  cat("Hypergraph ", label, " clustering (", x$type, " Laplacian)\n",
-      sep = "")
-  cat(sprintf("  Nodes: %d | Hyperedges: %d | k: %d\n",
-              x$n_nodes, x$n_hyperedges, x$k))
-  cat(sprintf("  Cluster sizes: %s\n",
-              paste(sprintf("%s = %d", x$sizes$cluster, x$sizes$size),
-                    collapse = ", ")))
+  .ho_cat("Hypergraph ", label, " clustering (", x$type, " Laplacian)\n",
+          sep = "")
+  .ho_cat(sprintf("  Nodes: %d | Hyperedges: %d | k: %d\n",
+                  x$n_nodes, x$n_hyperedges, x$k))
+  .ho_cat(sprintf("  Cluster sizes: %s\n",
+                  paste(sprintf("%s = %d", x$sizes$cluster, x$sizes$size),
+                        collapse = ", ")))
   if (!identical(algorithm, "spectral")) {
-    cat(sprintf("  Objective: %.6g | Iterations: %d | Converged: %s\n",
-                x$params$objective, x$params$iterations,
-                if (isTRUE(x$params$converged)) "yes" else "no"))
+    .ho_cat(sprintf("  Objective: %.6g | Iterations: %d | Converged: %s\n",
+                    x$params$objective, x$params$iterations,
+                    if (isTRUE(x$params$converged)) "yes" else "no"))
   } else {
-    cat(sprintf("  Eigengap after k: %.4f\n", x$eigengap))
+    .ho_cat(sprintf("  Eigengap after k: %.4f\n", x$eigengap))
   }
   invisible(x)
 }
@@ -819,14 +845,14 @@ plot.net_hg_cluster <- function(x,
 #' @rdname hypergraph-fit-methods
 #' @export
 print.net_hg_transduction <- function(x, ...) {
-  cat("Hypergraph transductive label spreading (", x$type,
-      " Laplacian, xi = ", format(x$xi), ")\n", sep = "")
+  .ho_cat("Hypergraph transductive label spreading (", x$type,
+          " Laplacian, xi = ", format(x$xi), ")\n", sep = "")
   tab <- table(x$predictions$predicted)
-  cat(sprintf("  Nodes: %d (%d labeled) | Classes: %s\n",
-              x$n_nodes, x$n_labeled, paste(x$classes, collapse = ", ")))
-  cat(sprintf("  Predicted: %s\n",
-              paste(sprintf("%s = %d", names(tab), as.integer(tab)),
-                    collapse = ", ")))
+  .ho_cat(sprintf("  Nodes: %d (%d labeled) | Classes: %s\n",
+                  x$n_nodes, x$n_labeled, paste(x$classes, collapse = ", ")))
+  .ho_cat(sprintf("  Predicted: %s\n",
+                  paste(sprintf("%s = %d", names(tab), as.integer(tab)),
+                        collapse = ", ")))
   invisible(x)
 }
 

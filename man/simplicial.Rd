@@ -232,7 +232,7 @@ Defaults to \code{"circle"}.}
 \code{22}, or \code{12} when there are more than 12 nodes.}
 \item{\code{label_size}}{Node label size. Defaults to \code{5}, or
 \code{3.2} when there are more than 12 nodes.}
-\item{\code{blob_colors}}{Fill colours for the plotted simplices.}
+\item{\code{blob_colors}}{Fill colors for the plotted simplices.}
 \item{\code{title}}{Custom plot title, replacing the default title
 indicating the number of maximal simplices displayed.
 See \code{\link[cograph:plot_simplicial]{cograph::plot_simplicial()}} for additional styling
@@ -416,7 +416,8 @@ can be calculated from the coordinates of a set of points.
 adj <- matrix(c(0, 1, 1, 0,
                 1, 0, 1, 1,
                 1, 1, 0, 1,
-                0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
+                0, 1, 1, 0), 4, 4,
+              dimnames = list(letters[1:4], letters[1:4]))
 sc <- simplicial(adj)
 hg_get(sc)
 hg_get(sc, what = "f_vector")

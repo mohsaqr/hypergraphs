@@ -84,12 +84,13 @@
 #' @return `print()` returns `x` invisibly.
 #' @export
 print.hypergraphs_memory_group <- function(x, n = 10L, ...) {
-  cat(sprintf("Memory networks by %s: %d groups (%s)\n",
-              attr(x, "group") %||% "group", length(x),
-              paste(sprintf("%s: %d sequences", names(x),
-                            vapply(x, \(fit) as.integer(fit$n_trajectories),
-                                   integer(1L))),
-                    collapse = ", ")))
+  .ho_cat(sprintf("Memory networks by %s: %d groups (%s)\n",
+                  attr(x, "group") %||% "group", length(x),
+                  paste(sprintf("%s: %s", names(x),
+                                vapply(x, \(fit) .ho_n(as.integer(fit$n_trajectories),
+                                                       "sequence"),
+                                       character(1L))),
+                        collapse = ", ")))
   .ho_print_table(x, n)
   invisible(x)
 }
@@ -254,8 +255,8 @@ hg_compare.hypergraphs_memory_group <- function(x, groups = NULL,
 #' @rdname hg_get.hypergraphs_memory_group
 #' @export
 print.hypergraphs_bootstrap_group <- function(x, n = 10L, ...) {
-  cat(sprintf("Memory-network bootstrap by group: %d groups, %d replicates each\n",
-              length(x), x[[1L]]$n_boot))
+  .ho_cat(sprintf("Memory-network bootstrap by group: %d groups, %d replicates each\n",
+                  length(x), x[[1L]]$n_boot))
   .ho_print_table(x, n)
   invisible(x)
 }

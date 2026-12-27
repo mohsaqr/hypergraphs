@@ -19,7 +19,7 @@ decisions released without one.}
 \source{
 Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs
 (GFCC dataset). Zenodo. \doi{10.5281/zenodo.8081511}, via the
-replication archive \doi{10.5281/zenodo.8081507}. Licence CC BY-NC 4.0.
+replication archive \doi{10.5281/zenodo.8081507}. License CC BY-NC 4.0.
 Built by \code{data-raw/legal_hypergraphs.R}.
 }
 \usage{
@@ -36,6 +36,6 @@ constructed from \link{gfcc_citations}. Each decision is included as a node
 from its decision date, regardless of whether it is ever cited.
 }
 \examples{
-head(gfcc_decisions)
+head(gfcc_decisions[c("decision", "date", "citation", "type")])
 }
 \keyword{datasets}

@@ -128,12 +128,12 @@ information, malformed external score tables, bag-of-words
 hypergraphs with \code{nodes = "word"} (whose hyperedges represent
 documents rather than words), and hypergraphs with
 \code{construction = "knn"} (whose hyperedges represent document
-neighbourhoods).
+neighborhoods).
 
 \code{plot()} returns a ggplot object with horizontal bars representing
 \code{value} for each keyword. By default, panels are arranged by
 cluster in rows and score type in columns, with a separate word
-axis for each panel. Bars are coloured by score type using the
+axis for each panel. Bars are colored by score type using the
 Okabe-Ito palette. The method requires a long-format table and
 raises an error of class \code{hypergraphs_bad_input} if given a
 collapsed table.
@@ -155,7 +155,7 @@ weights when \code{weight = "tfidf"} and token counts when
 \item \code{"frequency"}: the total number of occurrences of a word in the
 documents in the cluster, regardless of the incidence weighting.
 \item \code{"ctfidf"}: class-based tf-idf, as used in BERTopic. The
-L1-normalised term frequency within the cluster is multiplied by
+L1-normalized term frequency within the cluster is multiplied by
 \code{log(A / f_w + 1)}, where \code{f_w} is the frequency of the word in
 the corpus and \code{A} is the average number of tokens per cluster,
 truncated to an integer.

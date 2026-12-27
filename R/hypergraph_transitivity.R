@@ -126,8 +126,8 @@
 #'
 #' * `"projection"`: The ordinary local clustering coefficient of the
 #'   unweighted clique expansion. It is the proportion of unordered
-#'   pairs of a node's neighbours that are themselves neighbours.
-#'   Any hyperedge can connect a pair of neighbours, so a single
+#'   pairs of a node's neighbors that are themselves neighbors.
+#'   Any hyperedge can connect a pair of neighbors, so a single
 #'   hyperedge with three members is sufficient to form a triangle.
 #'
 #' * `"extra_overlap"`: Measures clustering between pairs of hyperedges
@@ -135,7 +135,7 @@
 #'   their extra overlap is defined as
 #'   \deqn{EO(e, f) = \frac{|N(D_{e,f}) \cap D_{f,e}| + |N(D_{f,e}) \cap
 #'   D_{e,f}|}{|D_{e,f}| + |D_{f,e}|},\qquad D_{e,f} = e \setminus f,}
-#'   where \eqn{N(S)} is the union of the hypergraph neighbourhoods
+#'   where \eqn{N(S)} is the union of the hypergraph neighborhoods
 #'   of the nodes in \eqn{S}. Extra overlap is the proportion of members
 #'   belonging to exactly one of the two hyperedges that are connected
 #'   to non-shared members of the other hyperedge through a third
@@ -157,18 +157,18 @@
 #'   \eqn{\min(|M(u)|, |M(v)|)} and \eqn{\max(|M(u)|, |M(v)|)},
 #'   respectively. The local coefficient of node \eqn{u} is the
 #'   mean of the pairwise coefficients over all its hypergraph
-#'   neighbours \eqn{v}.
+#'   neighbors \eqn{v}.
 #'
 #' @details
 #' Undefined coefficients are returned as `NA`:
 #'
 #' * `"projection"` is undefined for nodes with fewer than two
-#'   neighbours in the clique expansion.
+#'   neighbors in the clique expansion.
 #' * `"extra_overlap"` is undefined for nodes belonging to no hyperedges.
 #'   For nodes belonging to exactly one hyperedge, the coefficient
 #'   is zero.
 #' * `"two_node_union"`, `"two_node_min"` and `"two_node_max"` are
-#'   undefined for nodes without neighbours.
+#'   undefined for nodes without neighbors.
 #'
 #' XGI 0.10.2 returns zero instead of `NA` for undefined coefficients.
 #' The results agree otherwise. Validation tests replace `NA` with zero

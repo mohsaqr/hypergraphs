@@ -23,7 +23,7 @@ tribunal stays active through the end of observation (2023-06-15).}
 \source{
 Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs
 (ICSID dataset). Zenodo. \doi{10.5281/zenodo.8081513}, via the
-replication archive \doi{10.5281/zenodo.8081507}. Licence CC BY-NC 4.0.
+replication archive \doi{10.5281/zenodo.8081507}. License CC BY-NC 4.0.
 Built by \code{data-raw/legal_hypergraphs.R}.
 }
 \usage{
@@ -42,7 +42,8 @@ active from its constitution to the conclusion of the case.
 See \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.
 }
 \examples{
-head(icsid_tribunals)
+head(icsid_tribunals[c("case", "seat", "arbitrator", "constituted",
+                       "concluded")])
 tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
                                  hyperedge = "case", start = "constituted",
                                  end = "concluded")

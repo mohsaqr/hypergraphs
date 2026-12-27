@@ -641,13 +641,14 @@ hg_get.hypergraphs_bootstrap <- function(x, what = "edges", ...,
 print.hypergraphs_bootstrap <- function(x, n = 10L, ...) {
   e <- x$edges
   ho <- e[e$order > 1L, , drop = FALSE]
-  cat(sprintf("Memory-network bootstrap: %d rule edges (%d higher-order) from %d sequences\n",
-              nrow(e), nrow(ho), x$n_trajectories))
-  cat(sprintf("  %d replicates, %.0f%% percentile CIs\n",
-              x$n_boot, 100 * x$level))
+  .ho_cat(sprintf("Memory-network bootstrap: %s (%d higher-order) from %s\n",
+                  .ho_n(nrow(e), "rule edge"), nrow(ho),
+                  .ho_n(x$n_trajectories, "sequence")))
+  .ho_cat(sprintf("  %s, %.0f%% percentile CIs\n",
+                  .ho_n(x$n_boot, "replicate"), 100 * x$level))
   if (nrow(ho) > 0L) {
-    cat(sprintf("  Higher-order rule support: min %.2f, median %.2f, max %.2f\n",
-                min(ho$support), stats::median(ho$support), max(ho$support)))
+    .ho_cat(sprintf("  Higher-order rule support: min %.2f, median %.2f, max %.2f\n",
+                    min(ho$support), stats::median(ho$support), max(ho$support)))
   }
   .ho_print_table(x, n)
   invisible(x)
@@ -671,7 +672,7 @@ summary.hypergraphs_bootstrap <- function(object, ...) {
 #'
 #' Draws a forest plot of rule-edge probabilities and their bootstrap
 #' percentile intervals, with the most frequent edges shown first.
-#' Rule order is indicated by both colour (using the Okabe-Ito palette)
+#' Rule order is indicated by both color (using the Okabe-Ito palette)
 #' and point shape.
 #'
 #' @param x A `hypergraphs_bootstrap` object.
@@ -736,7 +737,7 @@ plot.hypergraphs_bootstrap <- function(x, top = 20L, ...) {
 #'   `p_value`, `n_comparable` (the number of rules estimated in both
 #'   groups), `n_rules` and `n_perm_used` (the number of permutations
 #'   for which the statistic is defined).
-#' @param ... Must be empty. Unrecognised arguments raise a
+#' @param ... Must be empty. Unrecognized arguments raise a
 #'   `hypergraphs_bad_input` error.
 #' @param significant Logical. If `TRUE`, retain only edges with an
 #'   adjusted p-value below the object's `alpha`. Defaults to `FALSE`,
@@ -815,16 +816,17 @@ hg_get.hypergraphs_comparison <- function(x, what = c("edges", "global"), ...,
 #' @export
 print.hypergraphs_comparison <- function(x, n = 10L, ...) {
   e <- x$edges
-  cat(sprintf("Memory-network comparison: %s (%d sequences) vs %s (%d sequences)\n",
-              x$names[1L], x$n_trajectories[1L],
-              x$names[2L], x$n_trajectories[2L]))
-  cat(sprintf("  %d pooled rule edges, %d permutations\n",
-              nrow(e), x$n_perm))
-  cat(sprintf("  Global weighted |diff|: %.4f, p = %.4g (%d of %d rules comparable)\n",
-              x$global$statistic, x$global$p_value,
-              x$global$n_comparable %||% nrow(e), nrow(e)))
-  cat(sprintf("  Significant edges (BH, alpha = %.2f): %d\n",
-              x$alpha, sum(e$significant)))
+  .ho_cat(sprintf("Memory-network comparison: %s (%s) vs %s (%s)\n",
+                  x$names[1L], .ho_n(x$n_trajectories[1L], "sequence"),
+                  x$names[2L], .ho_n(x$n_trajectories[2L], "sequence")))
+  .ho_cat(sprintf("  %s, %s\n",
+                  .ho_n(nrow(e), "pooled rule edge"),
+                  .ho_n(x$n_perm, "permutation")))
+  .ho_cat(sprintf("  Global weighted |diff|: %.4f, p = %.4g (%d of %d rules comparable)\n",
+                  x$global$statistic, x$global$p_value,
+                  x$global$n_comparable %||% nrow(e), nrow(e)))
+  .ho_cat(sprintf("  Significant edges (BH, alpha = %.2f): %d\n",
+                  x$alpha, sum(e$significant)))
   .ho_print_table(x, n)
   invisible(x)
 }
@@ -852,7 +854,7 @@ summary.hypergraphs_comparison <- function(object, ...) {
 #' Plots the difference in probability between groups for each rule edge,
 #' with the largest absolute differences shown first. Statistical
 #' significance, based on BH-adjusted p-values, is indicated by both
-#' colour and point shape.
+#' color and point shape.
 #'
 #' @param x A `hypergraphs_comparison` object.
 #' @param top Integer. Number of edges to plot, selected in decreasing

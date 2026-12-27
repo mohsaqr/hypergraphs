@@ -283,7 +283,7 @@ from their structure, without requiring the package used to fit them.
 Hyperedges are named \code{"<group>: <set>"} and have the attributes
 \code{group}, \code{set} and \code{count}, where \code{count} is the number of sequences
 containing exactly that set. \code{plot()} uses these counts for hyperedge
-colours and titles, with \code{"sequences"} as their unit.
+colors and titles, with \code{"sequences"} as their unit.
 Use \code{plot(hg, group = "Cluster 1")} to display the sets of a particular
 group, with node sizes representing the number of sequences in that
 group containing each state.

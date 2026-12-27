@@ -126,7 +126,7 @@ each run of consecutive retained tokens. Window positions remain within
 individual documents. Sliding windows advance by one token; tumbling
 windows advance by the window length and can include a shorter final
 segment. Identical member sets are combined. Their incidence weights
-summarise how often the retained set occurs across windows.
+summarize how often the retained set occurs across windows.
 This defines local co-occurrence after preprocessing, rather than
 preserving the complete sequence within a hyperedge.
 
@@ -186,12 +186,12 @@ share a segment, whereas `teachers` and `feedback` share a document but
 not a segment. The sentence construction therefore imposes a more local
 co-occurrence relation than the bag-of-words construction.
 
-### Nearest neighbours in an embedding space
+### Nearest neighbors in an embedding space
 
-The k-nearest-neighbour construction uses document embeddings as its
+The k-nearest-neighbor construction uses document embeddings as its
 input. It forms one hyperedge per document, containing that document and
-its `k` nearest neighbours by cosine similarity. The resulting relations
-depend on the encoder and neighbourhood size; cosine proximity is an
+its `k` nearest neighbors by cosine similarity. The resulting relations
+depend on the encoder and neighborhood size; cosine proximity is an
 operational measure of similarity, not a direct measurement of meaning.
 Feature-based hyperedge construction is also used in hypergraph neural
 networks (Feng et al. 2019). The corpus below provides precomputed embeddings.
@@ -257,15 +257,11 @@ corpus_knn <- text_hypergraph(covid_abstracts, column = "abstract",
 ```
 
 ```{r corpus-shape-values, include = FALSE}
-shape <- function(x) {
-  m <- hg_measures(x, what = "summary")
-  setNames(m$value, m$measure)
-}
-s_doc <- shape(corpus_doc)
-s_word <- shape(corpus_word)
-s_window <- shape(corpus_window)
-s_sentence <- shape(corpus_sentence)
-s_knn <- shape(corpus_knn)
+s_doc <- hg_measures(corpus_doc, what = "summary")
+s_word <- hg_measures(corpus_word, what = "summary")
+s_window <- hg_measures(corpus_window, what = "summary")
+s_sentence <- hg_measures(corpus_sentence, what = "summary")
+s_knn <- hg_measures(corpus_knn, what = "summary")
 fmt <- function(v) format(round(v), big.mark = ",")
 ```
 
@@ -354,7 +350,7 @@ centrality is a general measure of phrase importance.
 For document clustering, compare the document-oriented bag with the
 embedding kNN hypergraph. Both have documents as nodes. The example uses
 the random-walk Laplacian of Hayashi et al. (2020) and requests four
-clusters. `seed = 1` makes the k-means initialisation reproducible.
+clusters. `seed = 1` makes the k-means initialization reproducible.
 `hg_topic_sizes()` then reports each cluster's document count.
 
 ```{r clusters}
@@ -395,7 +391,7 @@ The leading term in each kNN cluster is
 `r paste(sprintf("%s (%s)", names(lead_words), lead_words), collapse = "; ")`.
 These terms suggest possible interpretations that should be checked against
 the abstracts. The clustering was computed from the supplied embeddings;
-its apparent thematic organisation depends on both those embeddings and
+its apparent thematic organization depends on both those embeddings and
 the spectral partition.
 
 Apply the same keyword calculation to the bag-based partition so that
@@ -470,10 +466,10 @@ token windows measure local co-occurrence after preprocessing; sentence
 segments define an intermediate textual unit. The document orientation
 supports document-level analysis, and the word orientation supports
 word-level measures. Embedding kNN hypergraphs instead measure proximity
-under a specified encoder and neighbourhood size.
+under a specified encoder and neighborhood size.
 
 Report the construction, orientation, preprocessing, incidence weights,
-and any window or neighbourhood parameters. Where the conclusions depend
+and any window or neighborhood parameters. Where the conclusions depend
 on these choices, compare alternative specifications. An embedding-based
 analysis should also consider sensitivity to the encoder.
 

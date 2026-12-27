@@ -98,7 +98,7 @@ returns a \code{ggplot} object with one row per displayed anomalous path,
 up to \code{top} paths. For each path, a line segment connects the expected
 count (open circle) to the observed count (filled point). Counts are
 displayed on a square-root scale. Over-represented and
-under-represented paths are distinguished by shape and colour.
+under-represented paths are distinguished by shape and color.
 }
 \description{
 Identify node pairs that co-occur more or less often than expected in a

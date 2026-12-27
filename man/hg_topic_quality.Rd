@@ -93,7 +93,7 @@ or \code{exclusivity = "none"}.
 }
 
 The \code{plot()} method plots exclusivity against coherence, with one
-labelled point per topic.
+labeled point per topic.
 
 Raises an error of class \code{hypergraphs_bad_input} if node names are
 unknown, \code{words} is malformed, supplied words are outside the
@@ -155,7 +155,7 @@ is added to both the numerator and denominator, matching
 \code{stm::semanticCoherence()}. The original UMass definition instead
 adds 1 to the numerator only. Values are non-positive, with values
 closer to zero indicating greater coherence.
-\item \code{"npmi"}: mean normalised pointwise mutual information (NPMI) over
+\item \code{"npmi"}: mean normalized pointwise mutual information (NPMI) over
 all word pairs. For a pair of words, NPMI is calculated as
 \eqn{\log\{p(v,u) / (p(v)p(u))\} / -\log p(v,u)},
 where \eqn{p(v) = D(v)/N} and \eqn{p(v,u) = D(v,u)/N} are document

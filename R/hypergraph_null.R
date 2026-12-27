@@ -107,14 +107,15 @@
   sizes <- as.numeric(Matrix::colSums(m_sparse))
   n_nodes <- nrow(m)
   n_edges <- ncol(m)
+  # one key per hyperedge, equal for hyperedges with the same members
+  set_key <- if (any(c("repeated_edges", "avg_jaccard") %in% statistic)) {
+    vapply(.thg_edge_members(m_sparse), paste, character(1L),
+           collapse = "\r")
+  }
   vapply(statistic, \(s) {
     switch(s,
       # Hyperedges whose member set already occurred: m minus distinct sets.
-      repeated_edges = {
-        members <- .thg_edge_members(m_sparse)
-        n_edges - length(unique(vapply(members, paste, collapse = "\r",
-                                       character(1L))))
-      },
+      repeated_edges = n_edges - length(unique(set_key)),
       # Member pairs counted with multiplicity minus distinct co-occurring
       # pairs: how many collaborations repeat an earlier one.
       repeated_pairs = {
@@ -127,13 +128,28 @@
         .hg_pairwise_participation(sum(co@i < co@j & co@x > 0), n_nodes)
       },
       # undefined (NaN) with fewer than two hyperedges: no pair to average
+      # The mean is taken over the distinct member sets, each with its
+      # number of copies: two copies of a set have Jaccard 1, and two
+      # different sets count once per pair of their copies. The
+      # cross-product of the distinct sets is far smaller than the one of
+      # all hyperedges when sets repeat (7,350 hyperedges holding 37 sets:
+      # 0.9 s per draw against 0.01 s), and it is the same sum when none
+      # does.
       avg_jaccard = if (n_edges < 2L) NaN else {
-        co <- methods::as(Matrix::crossprod(m_sparse), "TsparseMatrix")
+        first <- !duplicated(set_key)
+        copies <- as.numeric(tabulate(match(set_key, set_key[first])))
+        set_sizes <- sizes[first]
+        co <- methods::as(Matrix::crossprod(m_sparse[, first, drop = FALSE]),
+                          "TsparseMatrix")
         keep <- co@i < co@j & co@x > 0
         inter <- co@x[keep]
-        s_i <- sizes[co@i[keep] + 1L]
-        s_j <- sizes[co@j[keep] + 1L]
-        sum(inter / (s_i + s_j - inter)) / (n_edges * (n_edges - 1) / 2)
+        a <- co@i[keep] + 1L
+        b <- co@j[keep] + 1L
+        between <- sum(copies[a] * copies[b] * inter /
+                         (set_sizes[a] + set_sizes[b] - inter))
+        # copies of an empty hyperedge share nothing and score 0
+        within <- sum(choose(copies[set_sizes > 0], 2))
+        (between + within) / (n_edges * (n_edges - 1) / 2)
       },
       stop("unknown statistic: ", s)
     )
@@ -258,13 +274,12 @@
 #'   Hypergraphs stored using a sparse incidence matrix (`sparse = TRUE`)
 #'   raise an error of class `hypergraphs_sparse_unsupported`.
 #' @examples
-#' hg <- text_hypergraph(c(
-#'   a = "salt and soup and onions",
-#'   b = "soup and salt",
-#'   c = "stars and sky and salt",
-#'   d = "stars and sky"
-#' ))
-#' hg_null_test(hg, statistic = "pairwise_participation", n = 49, seed = 1)
+#' # do the same arbitrators sit together more often than tribunals of the
+#' # same sizes, drawn from arbitrators with the same number of cases, would?
+#' tribunals <- hypergraph(icsid_tribunals, node = "arbitrator",
+#'                         hyperedge = "case")
+#' hg_null_test(tribunals, statistic = c("repeated_pairs", "repeated_edges"),
+#'              n = 49, seed = 1)
 #' @export
 hg_null_test <- function(hg,
                          statistic = c("pairwise_participation", "avg_jaccard",

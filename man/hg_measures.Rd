@@ -25,10 +25,15 @@ column \code{size}.}
 \item{\code{"overlap"}}{Pairwise hyperedge overlap. One row per
 pair of hyperedges, identified by \code{edge_1} and \code{edge_2}, with
 columns \code{overlap}, \code{overlap_coefficient} and \code{jaccard}.}
-\item{\code{"summary"}}{Hypergraph-level measures. One row per measure,
-with columns \code{measure} and \code{value}. The measures are \code{n_nodes},
-\code{n_hyperedges}, \code{density}, \code{avg_edge_size} and
-\code{pairwise_participation}.}
+\item{\code{"summary"}}{Measures of the whole hypergraph, in one row.
+\code{n_nodes} and \code{n_hyperedges} are the numbers of nodes and
+hyperedges. \code{density} is the number of hyperedges divided by the
+number of possible hyperedges of that size when all hyperedges
+have one size, and otherwise the mean share of the nodes that a
+hyperedge holds. \code{avg_edge_size} is the mean hyperedge size (\code{NA}
+without hyperedges). \code{pairwise_participation} is the share of the
+pairs of nodes that occur together in at least one hyperedge (\code{NA}
+for a sparse hypergraph of more than 5,000 nodes).}
 \item{\code{"distribution"}}{Empirical distribution of the measure
 specified by \code{measure}. Returns a table of class
 \code{hypergraphs_distribution}, with one row per distinct value.
@@ -47,8 +52,9 @@ cardinality.}
 }
 \value{
 A base \code{data.frame} with one row per node, hyperedge,
-hyperedge pair, summary measure, distinct measure value or connected
-component, depending on \code{what}.
+hyperedge pair, distinct measure value or connected component,
+depending on \code{what}, or one row for the whole hypergraph with
+\code{what = "summary"}.
 }
 \description{
 Computes structural measures of individual nodes, hyperedges and

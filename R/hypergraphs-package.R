@@ -45,7 +45,7 @@
 #'     and words, and so a hypergraph in either orientation: documents as
 #'     nodes joined by shared words, or words as nodes joined by shared
 #'     documents. Constructor [text_hypergraph()] (bag of words, token
-#'     windows, sentences or embedding nearest neighbours), with
+#'     windows, sentences or embedding nearest neighbors), with
 #'     [clean_text()] and [stop_words_en()] for preparation; keywords
 #'     [hg_keywords()]; topic models [hg_topics()] and [hg_topic_search()];
 #'     clusters and their diagnostics [hg_cluster()], [hg_cocluster()],

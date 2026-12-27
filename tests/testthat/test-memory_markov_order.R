@@ -52,6 +52,7 @@ test_that("summary returns tidy df with selected-order attribute", {
 })
 
 test_that("first-order data selects order 1", {
+  skip_on_cran()
   seqs <- .sim_order_k(1L, n_seqs = 30L, len = 80L, seed = 123L)
   res <- markov_order(seqs, max_order = 3L, n_perm = 200L, seed = 1L)
   expect_equal(res$optimal_order, 1L)
@@ -60,6 +61,7 @@ test_that("first-order data selects order 1", {
 })
 
 test_that("second-order data selects order >= 2", {
+  skip_on_cran()
   seqs <- .sim_order_k(2L, n_seqs = 40L, len = 100L, seed = 321L)
   res <- markov_order(seqs, max_order = 3L, n_perm = 200L, seed = 1L)
   expect_gte(res$optimal_order, 2L)

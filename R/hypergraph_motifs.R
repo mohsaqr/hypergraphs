@@ -118,11 +118,11 @@
 #'     \item{`count`}{Observed motif count.}
 #'     \item{`expected`}{Mean motif count under the null model.}
 #'     \item{`null_sd`}{Standard deviation of the null model counts.}
-#'     \item{`z`}{Standardised difference between the observed and
+#'     \item{`z`}{Standardized difference between the observed and
 #'       expected counts.}
 #'     \item{`p_value`}{Empirical permutation p-value.}
 #'     \item{`delta`}{Relative motif abundance.}
-#'     \item{`normalized_delta`}{Normalised relative abundance, as used
+#'     \item{`normalized_delta`}{Normalized relative abundance, as used
 #'       in the HypergraphX motif profile.}
 #'     \item{`n_null`}{Number of null model draws.}
 #'     \item{`method`}{Test method.}
@@ -242,8 +242,8 @@ hg_get.hypergraphs_motifs <- function(x, what = c("test", "draws"), ...) {
 #' @return For `print()`, `x`, invisibly.
 #' @export
 print.hypergraphs_motifs <- function(x, n = 10L, ...) {
-  cat(sprintf("Y/T/O motif census against %d configuration-model draws\n",
-              x$n_null[[1L]]))
+  .ho_cat(sprintf("Y/T/O motif census against %d configuration-model draws\n",
+                  x$n_null[[1L]]))
   .ho_print_table(x, n)
   invisible(x)
 }

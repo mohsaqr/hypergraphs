@@ -20,7 +20,7 @@
 #'   `"orders"` (the default) returns one row per group and order.
 #'   `"null"` returns the permutation null draws, with one row per
 #'   group, order and replicate.
-#' @param ... Must be empty. Unrecognised arguments raise a
+#' @param ... Must be empty. Unrecognized arguments raise a
 #'   `hypergraphs_bad_input` error.
 #' @param top Number of rows to retain from the beginning of the
 #'   resulting table. Applied after all other processing.
@@ -68,7 +68,7 @@ hg_get.net_markov_order_group <- function(x, what = c("orders", "null"),
 #' Extract tables from a Markov order test
 #'
 #' @param x A `net_markov_order` object returned by [markov_order()].
-#' @param ... Must be empty. Unrecognised arguments raise a
+#' @param ... Must be empty. Unrecognized arguments raise a
 #'   `hypergraphs_bad_input` error.
 #' @param what Character string specifying the table to return.
 #'   `"orders"` (the default) returns the test results for each candidate

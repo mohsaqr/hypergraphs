@@ -12,7 +12,7 @@ hg_classify(
   normalization = c("none", "class_mass"),
   edge_weights = NULL,
   holdout = NULL,
-  seed = 1L
+  seed = NULL
 )
 }
 \arguments{
@@ -77,8 +77,12 @@ the remaining labels. The result is an
 \link[=hg_get.hg_classification]{hg_classification} object whose printed
 output includes held-out accuracy and balanced accuracy.}
 
-\item{seed}{Random seed for selecting held-out labels. Defaults to \code{1}.
-The caller's random-number stream is restored after sampling.}
+\item{seed}{A whole number that seeds the selection of held-out
+labels, or \code{NULL} (the default) to draw that number from the current
+random number stream, so that a session seeded with \code{set.seed()}
+withholds the same labels each time. Used only with \code{holdout}. With a
+seed supplied, the caller's random number stream is restored after
+sampling. With \code{NULL} it moves on by one draw.}
 }
 \value{
 A base \code{data.frame} with one row per node and columns \code{node},
@@ -98,7 +102,7 @@ propagating known class labels through the hypergraph. Given labels
 for a subset of nodes, the regularized label-spreading method computes
 the class scores
 \verb{F = (1 - xi) * (I - xi * S)^\{-1\} Y},
-where \code{S = I - L} is the normalised similarity operator derived from
+where \code{S = I - L} is the normalized similarity operator derived from
 the chosen Laplacian and \code{Y} is the label indicator matrix. Each node
 is assigned the class with the highest score.
 }

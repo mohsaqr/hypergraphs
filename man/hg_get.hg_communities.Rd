@@ -37,9 +37,9 @@ a halo (default \code{0.8}).}
 a halo by the package. If \code{TRUE}, labels are drawn by
 \code{\link[cograph:splot]{cograph::splot()}}.}
 \item{\code{layout}}{Node layout (default \code{"oval"}).}
-\item{\code{node_fill}}{Node fill colour (default \code{"#B3DDF5"}).}
+\item{\code{node_fill}}{Node fill color (default \code{"#B3DDF5"}).}
 \item{\code{node_size}}{Node size (default \code{7.5}).}
-\item{\code{edge_color}}{Edge colour (default \code{"#5A5A5A"}).}
+\item{\code{edge_color}}{Edge color (default \code{"#5A5A5A"}).}
 \item{\code{edge_alpha}}{Edge opacity (default \code{0.55}).}
 \item{\code{edge_width_range}}{Minimum and maximum edge widths
 (default \code{c(0.4, 6)}). With the default

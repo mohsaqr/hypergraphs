@@ -356,7 +356,7 @@
 #' Sequence data may be supplied as a wide table with one row per session
 #' and one column per state position, a list of character vectors, or a
 #' `tna` or `netobject` model constructed from such data. A table is
-#' automatically recognised as sequence data when no column roles are
+#' automatically recognized as sequence data when no column roles are
 #' specified, all columns are categorical, and the column names do not
 #' suggest relational or temporal data, such as `from`, `time`, or the
 #' combination of `actor` and `group`. Tables with such names require
@@ -417,7 +417,7 @@
 #'
 #' Additional columns whose values are constant within each hyperedge are
 #' retained as hyperedge attributes in the edge metadata. These attributes
-#' can be used to colour hyperedges in `plot()` or to identify the source
+#' can be used to color hyperedges in `plot()` or to identify the source
 #' of a citation block in [pairwise_network()]. Columns whose values vary
 #' within a hyperedge are not retained.
 #'
@@ -493,9 +493,11 @@
 #' hg_snapshot(thg, at = 3)
 #'
 #' # a contact log on a calendar: instants at each date, cumulative on request
+#' contact_dates <- as.Date(c("2024-01-01", "2024-01-05", "2024-01-09"))
 #' contacts <- data.frame(from = c("a", "b", "c"), to = c("b", "c", "a"),
-#'                        date = as.Date(c("2024-01-01", "2024-01-05", "2024-01-09")))
-#' calls <- hypergraph_temporal(contacts, from = "from", to = "to", time = "date")
+#'                        date = contact_dates)
+#' calls <- hypergraph_temporal(contacts, from = "from", to = "to",
+#'                              time = "date")
 #' calls
 #' hg_snapshot(calls, at = as.Date("2024-01-05"))
 #' hg_snapshot(calls, at = as.Date("2024-01-05"), mode = "cumulative")
@@ -1137,7 +1139,8 @@ hg_snapshot <- function(x, at = NULL, window = 0,
 #' seats <- data.frame(
 #'   case = rep(c("A", "B", "C"), each = 3),
 #'   arbitrator = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a4", "a5"),
-#'   constituted = rep(c(1, 2, 4), each = 3), concluded = rep(c(4, 3, 6), each = 3)
+#'   constituted = rep(c(1, 2, 4), each = 3),
+#'   concluded = rep(c(4, 3, 6), each = 3)
 #' )
 #' thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 #'                            start = "constituted", end = "concluded")
@@ -1195,12 +1198,12 @@ hg_snapshots <- function(x, start = NULL, end = NULL, step = NULL,
 print.net_hg_snapshots <- function(x, n = 10L, ...) {
   n <- .ho_check_count(n, "n")
   window <- attr(x, "window")
-  cat(sprintf("Snapshots of a temporal hypergraph: %d (window = %s, in %s)\n",
-              length(x), format(window), attr(x, "time_unit") %||% "steps"))
+  .ho_cat(sprintf("Snapshots of a temporal hypergraph: %d (window = %s, in %s)\n",
+                  length(x), format(window), attr(x, "time_unit") %||% "steps"))
   shown <- x[seq_len(min(n, length(x)))]
   attributes(shown) <- c(attributes(shown), attributes(x)[c("origin", "time_unit")])
   print(.thg_snapshot_table(shown), row.names = FALSE)
-  if (length(x) > n) cat(sprintf("... %d more snapshots\n", length(x) - n))
+  if (length(x) > n) .ho_cat(sprintf("... %d more snapshots\n", length(x) - n))
   invisible(x)
 }
 
@@ -1237,22 +1240,24 @@ hg_get.net_hg_snapshots <- function(x, what = NULL, ...) {
 #' @export
 print.net_temporal_hypergraph <- function(x, n = 10L, ...) {
   n <- .ho_check_count(n, "n")
-  cat(sprintf("Temporal hypergraph: %d nodes, %d hyperedges, %d event times\n",
-              length(x$nodes), length(x$edges), length(x$times)))
-  cat(if (isTRUE(x$params$membership_times)) {
-    paste0("Format: interval; memberships carry their own times ",
-           "(a hyperedge spans its first to its last membership)\n")
-  } else if (identical(x$format, "interval")) {
-    "Format: interval (a hyperedge is active from its start to its end)\n"
-  } else {
-    paste0("Format: contact (a hyperedge is an instantaneous event; ",
-           "mode = \"cumulative\" keeps every hyperedge once it appears)\n")
-  })
-  cat(sprintf("Time: %s; observed from %s to %s%s\n",
-              .thg_clock_label(x$origin, x$time_unit),
-              format(.thg_clock_times(x$observation[["start"]], x$origin, x$time_unit)),
-              format(.thg_clock_times(x$observation[["end"]], x$origin, x$time_unit)),
-              if (isTRUE(x$params$observation_explicit)) " (declared)" else ""))
+  .ho_cat(sprintf("Temporal hypergraph: %s, %s, %s\n",
+                  .ho_n(length(x$nodes), "node"),
+                  .ho_n(length(x$edges), "hyperedge"),
+                  .ho_n(length(x$times), "event time")))
+  .ho_cat(if (isTRUE(x$params$membership_times)) {
+        paste0("Format: interval; memberships carry their own times ",
+               "(a hyperedge spans its first to its last membership)\n")
+      } else if (identical(x$format, "interval")) {
+        "Format: interval (a hyperedge is active from its start to its end)\n"
+      } else {
+        paste0("Format: contact (a hyperedge is an instantaneous event; ",
+               "mode = \"cumulative\" keeps every hyperedge once it appears)\n")
+      })
+  .ho_cat(sprintf("Time: %s; observed from %s to %s%s\n",
+                  .thg_clock_label(x$origin, x$time_unit),
+                  format(.thg_clock_times(x$observation[["start"]], x$origin, x$time_unit)),
+                  format(.thg_clock_times(x$observation[["end"]], x$origin, x$time_unit)),
+                  if (isTRUE(x$params$observation_explicit)) " (declared)" else ""))
   shown <- utils::head(.thg_edge_table(x), n)
   # the members take what the other columns leave of the console width
   others <- setdiff(names(shown), "members")
@@ -1264,7 +1269,7 @@ print.net_temporal_hypergraph <- function(x, n = 10L, ...) {
   names(shown)[names(shown) == "members"] <- format("members", width = max(nchar(shown$members), 7L))
   print(shown, row.names = FALSE)
   rest <- nrow(x$edge_data) - nrow(shown)
-  if (rest > 0L) cat(sprintf("... %d more hyperedge%s\n", rest, if (rest == 1L) "" else "s"))
+  if (rest > 0L) .ho_cat(sprintf("... %d more hyperedge%s\n", rest, if (rest == 1L) "" else "s"))
   invisible(x)
 }
 
@@ -1344,25 +1349,25 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 #' For `type = "hulls"` or `type = "incidence"`, a snapshot is obtained
 #' using [hg_snapshot()] and plotted using [plot.net_hg()]. Hyperedge
 #' attributes and the original node and hyperedge names are retained.
-#' Hyperedges can therefore be coloured by an attribute using `color_by`,
+#' Hyperedges can therefore be colored by an attribute using `color_by`,
 #' and the original names are used in the legends.
 #'
 #' For `type = "storyline"`, each of the `top` nodes with the most
 #' hyperedges is represented by a line extending from its first to its
 #' last hyperedge. Each column represents a hyperedge, ordered by start
-#' time. A grey bar connects the plotted members of each hyperedge.
+#' time. A gray bar connects the plotted members of each hyperedge.
 #' Columns are equally spaced regardless of the elapsed time between
-#' hyperedges and are labelled with the hyperedge name and start time.
+#' hyperedges and are labeled with the hyperedge name and start time.
 #'
-#' The vertical order of the lines is determined using the barycentre
+#' The vertical order of the lines is determined using the barycenter
 #' rule. At each column, members of the corresponding hyperedge are
 #' moved towards the median of their current row positions. The ordering
 #' is refined over repeated sweeps, retaining the arrangement with the
 #' fewest line crossings.
 #'
-#' Each node is represented by a line in an Okabe-Ito colour and a
-#' corresponding point shape. Eight colours and nine shapes are recycled,
-#' providing up to 72 distinct colour and shape combinations. The legend
+#' Each node is represented by a line in an Okabe-Ito color and a
+#' corresponding point shape. Eight colors and nine shapes are recycled,
+#' providing up to 72 distinct color and shape combinations. The legend
 #' lists nodes in decreasing order of their number of hyperedges.
 #'
 #' @param x A [hypergraph_temporal()] object.
@@ -1378,7 +1383,7 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 #'   history.
 #' @param top For `type = "storyline"`, the number of nodes with the most
 #'   hyperedges to display. Defaults to `8`, providing a distinct
-#'   Okabe-Ito colour for each node. Ties are broken by node name.
+#'   Okabe-Ito color for each node. Ties are broken by node name.
 #'   Use `NULL` to display all nodes.
 #' @param start,end For `type = "storyline"`, the bounds of the period
 #'   within which hyperedges must begin to be included in the plot.
@@ -1392,11 +1397,11 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 #'   **Snapshots**
 #'   \describe{
 #'     \item{`color_by`}{A hyperedge attribute or a vector specifying
-#'       hyperedge colours.}
+#'       hyperedge colors.}
 #'     \item{`labels`}{Whether to display node names (`TRUE`, default)
 #'       or omit them (`FALSE`), or a named vector of replacement labels
 #'       indexed by node name.}
-#'     \item{`legend_title`}{Replacement title for the colour legend.}
+#'     \item{`legend_title`}{Replacement title for the color legend.}
 #'     \item{`layout`}{Hull layout, such as `"bipartite"` (default)
 #'       or `"circle"`.}
 #'   }
@@ -1408,8 +1413,8 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 #'       to omit the labels.}
 #'     \item{`point_size`}{Size of the hyperedge membership points
 #'       (default `2.5`).}
-#'     \item{`spacing`}{With `"even"` (default), neighbouring lines are
-#'       spaced one row apart. With `"strength"`, neighbouring lines
+#'     \item{`spacing`}{With `"even"` (default), neighboring lines are
+#'       spaced one row apart. With `"strength"`, neighboring lines
 #'       are closer together when their nodes share more hyperedges.
 #'       The strongest overlap reduces the spacing to 0.35 rows.
 #'       The line order is unchanged.}

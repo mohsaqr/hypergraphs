@@ -94,7 +94,7 @@
 #' - `topics` was fitted to a different corpus.
 #'
 #' @seealso [hg_cluster()] for obtaining document partitions, [hon()] and
-#'   [hg_bootstrap()] for analysing state sequences, and
+#'   [hg_bootstrap()] for analyzing state sequences, and
 #'   [hypergraph_window()] for constructing hypergraphs from sequences.
 #'
 #' @examples

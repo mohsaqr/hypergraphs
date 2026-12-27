@@ -20,7 +20,7 @@
   factor(groups, levels = .thg_kw_natural(levels(groups)))
 }
 
-#' Summarise topic sizes
+#' Summarize topic sizes
 #'
 #' Computes the number and proportion of clustered documents assigned to
 #' each cluster of a document hypergraph. If document weights are supplied,
@@ -188,7 +188,7 @@ plot.hypergraphs_topic_sizes <- function(x, ...) {
 #'   adds 1 to the numerator only. Values are non-positive, with values
 #'   closer to zero indicating greater coherence.
 #'
-#' * `"npmi"`: mean normalised pointwise mutual information (NPMI) over
+#' * `"npmi"`: mean normalized pointwise mutual information (NPMI) over
 #'   all word pairs. For a pair of words, NPMI is calculated as
 #'   \eqn{\log\{p(v,u) / (p(v)p(u))\} / -\log p(v,u)},
 #'   where \eqn{p(v) = D(v)/N} and \eqn{p(v,u) = D(v,u)/N} are document
@@ -290,7 +290,7 @@ plot.hypergraphs_topic_sizes <- function(x, ...) {
 #'   * `exclusivity_type`: exclusivity measure used.
 #'
 #'   The `plot()` method plots exclusivity against coherence, with one
-#'   labelled point per topic.
+#'   labeled point per topic.
 #'
 #'   Raises an error of class `hypergraphs_bad_input` if node names are
 #'   unknown, `words` is malformed, supplied words are outside the
@@ -654,23 +654,23 @@ plot.hypergraphs_topic_quality <- function(x, ...) {
 #'
 #' Calculates soft topic memberships from a hard partition of documents.
 #' Each document is assigned a membership weight for every topic based
-#' on its distance from the topic centres in the spectral embedding.
+#' on its distance from the topic centers in the spectral embedding.
 #'
 #' Documents are embedded using the same hypergraph Laplacian as
 #' [hg_cluster()], with the same `type` and `edge_weights` arguments.
-#' Each topic centre is the mean position of the documents assigned to
+#' Each topic center is the mean position of the documents assigned to
 #' that topic.
 #'
 #' Membership weights are calculated using fuzzy c-means with a fuzziness
 #' parameter of 2. A document's membership in a topic is proportional to
 #' the inverse squared distance between the document and the topic
-#' centre. Weights are normalised to sum to one across all topics for
+#' center. Weights are normalized to sum to one across all topics for
 #' each document.
 #'
-#' A document located exactly at a topic centre has membership 1 in
-#' that topic. If several topic centres coincide at the document's
+#' A document located exactly at a topic center has membership 1 in
+#' that topic. If several topic centers coincide at the document's
 #' position, membership is divided equally among them. With two topics,
-#' a document halfway between their centres has membership 0.5 in each.
+#' a document halfway between their centers has membership 0.5 in each.
 #'
 #' Membership weights depend on the number of topics `k`. Uniform
 #' membership corresponds to `1 / k`, so individual weights may be
@@ -696,7 +696,7 @@ plot.hypergraphs_topic_quality <- function(x, ...) {
 #'   The `plot()` method shows, for each topic, the distribution of
 #'   membership weights of the documents assigned to that topic.
 #'   Weights concentrated near 1 indicate a compact topic, whereas
-#'   weights extending towards 0.5 indicate overlap with neighbouring
+#'   weights extending towards 0.5 indicate overlap with neighboring
 #'   topics.
 #'
 #'   Raises an error of class `hypergraphs_bad_input` if unknown node
@@ -776,13 +776,13 @@ plot.hypergraphs_membership <- function(x, ...) {
 #' Partitions the nodes and hyperedges of a hypergraph simultaneously
 #' using spectral co-clustering. For a document-word hypergraph, each
 #' co-cluster consists of a set of documents and a set of words that
-#' characterise them.
+#' characterize them.
 #'
 #' Let \eqn{A} be the incidence matrix, with nodes as rows, hyperedges as
 #' columns and entries given by the stored incidence weights (counts or
 #' tf-idf weights for a [text_hypergraph()]). Let \eqn{D_1} and \eqn{D_2}
 #' be the diagonal matrices of row and column sums, respectively.
-#' The normalised incidence matrix
+#' The normalized incidence matrix
 #' \eqn{A_n = D_1^{-1/2} A D_2^{-1/2}} is decomposed using singular
 #' value decomposition (SVD).
 #'
@@ -855,7 +855,7 @@ plot.hypergraphs_membership <- function(x, ...) {
 #'       \eqn{k \le 2^{\min(m, n) - 1}}.
 #'     \item The embedding contains fewer than `k` distinct rows.
 #'     \item The hypergraph contains an empty node or hyperedge, for
-#'       which the normalisation is undefined because its degree is zero.
+#'       which the normalization is undefined because its degree is zero.
 #'   }
 #' @examples
 #' hg <- text_hypergraph(c(

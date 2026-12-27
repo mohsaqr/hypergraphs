@@ -49,7 +49,7 @@ all topics for each document.
 The \code{plot()} method shows, for each topic, the distribution of
 membership weights of the documents assigned to that topic.
 Weights concentrated near 1 indicate a compact topic, whereas
-weights extending towards 0.5 indicate overlap with neighbouring
+weights extending towards 0.5 indicate overlap with neighboring
 topics.
 
 Raises an error of class \code{hypergraphs_bad_input} if unknown node
@@ -58,24 +58,24 @@ names are supplied.
 \description{
 Calculates soft topic memberships from a hard partition of documents.
 Each document is assigned a membership weight for every topic based
-on its distance from the topic centres in the spectral embedding.
+on its distance from the topic centers in the spectral embedding.
 }
 \details{
 Documents are embedded using the same hypergraph Laplacian as
 \code{\link[=hg_cluster]{hg_cluster()}}, with the same \code{type} and \code{edge_weights} arguments.
-Each topic centre is the mean position of the documents assigned to
+Each topic center is the mean position of the documents assigned to
 that topic.
 
 Membership weights are calculated using fuzzy c-means with a fuzziness
 parameter of 2. A document's membership in a topic is proportional to
 the inverse squared distance between the document and the topic
-centre. Weights are normalised to sum to one across all topics for
+center. Weights are normalized to sum to one across all topics for
 each document.
 
-A document located exactly at a topic centre has membership 1 in
-that topic. If several topic centres coincide at the document's
+A document located exactly at a topic center has membership 1 in
+that topic. If several topic centers coincide at the document's
 position, membership is divided equally among them. With two topics,
-a document halfway between their centres has membership 0.5 in each.
+a document halfway between their centers has membership 0.5 in each.
 
 Membership weights depend on the number of topics \code{k}. Uniform
 membership corresponds to \code{1 / k}, so individual weights may be

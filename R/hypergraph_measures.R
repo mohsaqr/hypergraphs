@@ -29,6 +29,26 @@
   n_sharing_pairs / choose(n, 2L)
 }
 
+# The measures of the whole hypergraph as one row. The two counts are
+# integer columns and the three ratios double columns, so each prints in its
+# own format: one numeric column for all five printed a count as 3.0000000
+# and, beside a small density, as 1.500000e+01.
+.hg_summary_row <- function(n_nodes, n_hyperedges, density, avg_edge_size,
+                            pairwise_participation) {
+  data.frame(
+    n_nodes = as.integer(n_nodes),
+    n_hyperedges = as.integer(n_hyperedges),
+    density = as.numeric(density),
+    avg_edge_size = if (length(avg_edge_size)) {
+      as.numeric(avg_edge_size)
+    } else {
+      NA_real_
+    },
+    pairwise_participation = as.numeric(pairwise_participation),
+    row.names = NULL
+  )
+}
+
 #' Structural measures for a hypergraph
 #'
 #' Computes a comprehensive structural-statistics suite for a
@@ -220,33 +240,33 @@
 #' @rdname hypergraph-fit-methods
 #' @export
 print.net_hg_measures <- function(x, ...) {
-  cat(sprintf("Hypergraph measures: %d nodes, %d hyperedges\n",
-              x$n_nodes, x$n_hyperedges))
-  cat(sprintf("  Density:                %.4f\n", x$density))
-  cat(sprintf("  Mean edge size:         %.2f\n",
-              if (length(x$avg_edge_size)) x$avg_edge_size else NA))
-  cat(sprintf("  Pairwise participation: %.4f\n",
-              x$pairwise_participation))
+  .ho_cat(sprintf("Hypergraph measures: %s, %s\n",
+                  .ho_n(x$n_nodes, "node"), .ho_n(x$n_hyperedges, "hyperedge")))
+  .ho_cat(sprintf("  Density:                %.4f\n", x$density))
+  .ho_cat(sprintf("  Mean edge size:         %.2f\n",
+                  if (length(x$avg_edge_size)) x$avg_edge_size else NA))
+  .ho_cat(sprintf("  Pairwise participation: %.4f\n",
+                  x$pairwise_participation))
   if (length(x$hyperdegree)) {
-    cat(sprintf("\n  Hyperdegree:    min=%d  med=%.1f  max=%d\n",
-                min(x$hyperdegree),
-                stats::median(x$hyperdegree),
-                max(x$hyperdegree)))
-    cat(sprintf("  Node strength:  min=%.1f  med=%.1f  max=%.1f\n",
-                min(x$node_strength),
-                stats::median(x$node_strength),
-                max(x$node_strength)))
+    .ho_cat(sprintf("\n  Hyperdegree:    min=%d  med=%.1f  max=%d\n",
+                    min(x$hyperdegree),
+                    stats::median(x$hyperdegree),
+                    max(x$hyperdegree)))
+    .ho_cat(sprintf("  Node strength:  min=%.1f  med=%.1f  max=%.1f\n",
+                    min(x$node_strength),
+                    stats::median(x$node_strength),
+                    max(x$node_strength)))
   }
   if (length(x$edge_sizes)) {
-    cat(sprintf("  Edge sizes:     min=%d  med=%.1f  max=%d\n",
-                min(x$edge_sizes),
-                stats::median(x$edge_sizes),
-                max(x$edge_sizes)))
+    .ho_cat(sprintf("  Edge sizes:     min=%d  med=%.1f  max=%d\n",
+                    min(x$edge_sizes),
+                    stats::median(x$edge_sizes),
+                    max(x$edge_sizes)))
   }
   if (length(x$intersection_profile)) {
-    cat("\nIntersection profile (pair counts by overlap size):\n")
-    cat(sprintf("  %-12s: %d\n", names(x$intersection_profile),
-                as.integer(x$intersection_profile)), sep = "")
+    .ho_cat("\nIntersection profile (pair counts by overlap size):\n")
+    .ho_cat(sprintf("  %-12s: %d\n", names(x$intersection_profile),
+                    as.integer(x$intersection_profile)), sep = "")
   }
   invisible(x)
 }
@@ -274,13 +294,8 @@ hg_get.net_hg_measures <- function(
       size      = as.integer(x$edge_sizes),
       stringsAsFactors = FALSE
     ),
-    global = data.frame(
-      measure = c("n_nodes", "n_hyperedges", "density", "avg_edge_size",
-                  "pairwise_participation"),
-      value   = c(x$n_nodes, x$n_hyperedges, x$density, x$avg_edge_size,
-                  x$pairwise_participation),
-      stringsAsFactors = FALSE
-    )
+    global = .hg_summary_row(x$n_nodes, x$n_hyperedges, x$density,
+                             x$avg_edge_size, x$pairwise_participation)
   )
   if (!is.null(sort_by) && what != "global") {
     sort_by <- match.arg(sort_by, setdiff(names(out), c("node", "hyperedge")))

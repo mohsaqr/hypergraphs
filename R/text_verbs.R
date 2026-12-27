@@ -32,10 +32,15 @@
 #'     \item{`"overlap"`}{Pairwise hyperedge overlap. One row per
 #'       pair of hyperedges, identified by `edge_1` and `edge_2`, with
 #'       columns `overlap`, `overlap_coefficient` and `jaccard`.}
-#'     \item{`"summary"`}{Hypergraph-level measures. One row per measure,
-#'       with columns `measure` and `value`. The measures are `n_nodes`,
-#'       `n_hyperedges`, `density`, `avg_edge_size` and
-#'       `pairwise_participation`.}
+#'     \item{`"summary"`}{Measures of the whole hypergraph, in one row.
+#'       `n_nodes` and `n_hyperedges` are the numbers of nodes and
+#'       hyperedges. `density` is the number of hyperedges divided by the
+#'       number of possible hyperedges of that size when all hyperedges
+#'       have one size, and otherwise the mean share of the nodes that a
+#'       hyperedge holds. `avg_edge_size` is the mean hyperedge size (`NA`
+#'       without hyperedges). `pairwise_participation` is the share of the
+#'       pairs of nodes that occur together in at least one hyperedge (`NA`
+#'       for a sparse hypergraph of more than 5,000 nodes).}
 #'     \item{`"distribution"`}{Empirical distribution of the measure
 #'       specified by `measure`. Returns a table of class
 #'       `hypergraphs_distribution`, with one row per distinct value.
@@ -67,8 +72,9 @@
 #' corresponding empty tables contain no rows.
 #'
 #' @return A base `data.frame` with one row per node, hyperedge,
-#'   hyperedge pair, summary measure, distinct measure value or connected
-#'   component, depending on `what`.
+#'   hyperedge pair, distinct measure value or connected component,
+#'   depending on `what`, or one row for the whole hypergraph with
+#'   `what = "summary"`.
 #' @seealso [hypergraph_cliques()], [hypergraph_membership()],
 #'   [pairwise_network()].
 #'
@@ -132,13 +138,8 @@ hg_measures <- function(hg, what = c("nodes", "edges", "overlap", "summary",
         row.names = NULL
       )
     },
-    summary = data.frame(
-      measure = c("n_nodes", "n_hyperedges", "density", "avg_edge_size",
-                  "pairwise_participation"),
-      value = c(m$n_nodes, m$n_hyperedges, m$density, m$avg_edge_size,
-                m$pairwise_participation),
-      row.names = NULL
-    )
+    summary = .hg_summary_row(m$n_nodes, m$n_hyperedges, m$density,
+                              m$avg_edge_size, m$pairwise_participation)
   )
 }
 
@@ -615,7 +616,7 @@ hg_cluster <- function(hg, k, type = c("zhou", "random_walk"),
 #' * `"frequency"`: the total number of occurrences of a word in the
 #'   documents in the cluster, regardless of the incidence weighting.
 #' * `"ctfidf"`: class-based tf-idf, as used in BERTopic. The
-#'   L1-normalised term frequency within the cluster is multiplied by
+#'   L1-normalized term frequency within the cluster is multiplied by
 #'   `log(A / f_w + 1)`, where `f_w` is the frequency of the word in
 #'   the corpus and `A` is the average number of tokens per cluster,
 #'   truncated to an integer.
@@ -735,12 +736,12 @@ hg_cluster <- function(hg, k, type = c("zhou", "random_walk"),
 #'   hypergraphs with `nodes = "word"` (whose hyperedges represent
 #'   documents rather than words), and hypergraphs with
 #'   `construction = "knn"` (whose hyperedges represent document
-#'   neighbourhoods).
+#'   neighborhoods).
 #'
 #'   `plot()` returns a ggplot object with horizontal bars representing
 #'   `value` for each keyword. By default, panels are arranged by
 #'   cluster in rows and score type in columns, with a separate word
-#'   axis for each panel. Bars are coloured by score type using the
+#'   axis for each panel. Bars are colored by score type using the
 #'   Okabe-Ito palette. The method requires a long-format table and
 #'   raises an error of class `hypergraphs_bad_input` if given a
 #'   collapsed table.
@@ -890,8 +891,8 @@ print.hypergraphs_keywords <- function(x, ...) {
                                            room - 3L), "...")
   print(shown, right = FALSE, row.names = FALSE)
   if (!"words" %in% names(x)) {
-    cat(sprintf("%d rows in the returned long table (rank, score, share, n_docs)\n",
-                nrow(x)))
+    .ho_cat(sprintf("%d rows in the returned long table (rank, score, share, n_docs)\n",
+                    nrow(x)))
   }
   invisible(x)
 }
@@ -964,7 +965,7 @@ plot.hypergraphs_keywords <- function(x, value = c("score", "share"),
     stop(errorCondition(
       sprintf(paste0("%s() ranks the words of document clusters, but `hg` is ",
                      "a knn text_hypergraph whose hyperedges are document ",
-                     "neighbourhoods, not words; build it with ",
+                     "neighborhoods, not words; build it with ",
                      "construction = \"bag\""), fn),
       class = "hypergraphs_bad_input", call = NULL
     ))
@@ -1178,7 +1179,7 @@ plot.hypergraphs_keywords <- function(x, value = c("score", "share"),
 #' number of documents in which both topics are present.
 #'
 #' For count networks obtained from a partition or a thresholded topic
-#' model, edge weights can be normalised using the similarity measures
+#' model, edge weights can be normalized using the similarity measures
 #' implemented in bibnets' `normalize()`. The diagonal contains the
 #' topic totals, based on document counts for words in a partition or
 #' document counts for topics in a thresholded model. Let `D_i` denote
@@ -1254,7 +1255,7 @@ plot.hypergraphs_keywords <- function(x, value = c("score", "share"),
 #'   c = "stars sky moon night", d = "sky stars night moon moon",
 #'   e = "soup stars salt sky night broth", f = "onion salt stars broth")
 #' corpus_hg <- text_hypergraph(corpus)
-#' model <- hg_topics(corpus_hg, k = 2, nstart = 2)
+#' model <- hg_topics(corpus_hg, k = 2, nstart = 2, seed = 1)
 #' topic_network(corpus_hg, topics = model, threshold = 0.2)
 #' @export
 topic_network <- function(hg, clusters = NULL, topics = NULL, threshold = NULL,
@@ -1373,7 +1374,7 @@ hg_relations <- function(hg, clusters,
               match(shares$topic, labels))] <- shares$share
   if (is.null(threshold)) {
     if (!identical(similarity, "none")) {
-      .thg_bad_input(paste0("`similarity` normalises counts; give ",
+      .thg_bad_input(paste0("`similarity` normalizes counts; give ",
                             "`threshold` for a count network"))
     }
     if (!is.numeric(cutoff) || length(cutoff) != 1L || !is.finite(cutoff) ||
@@ -1419,7 +1420,7 @@ hg_relations <- function(hg, clusters,
 #' for a subset of nodes, the regularized label-spreading method computes
 #' the class scores
 #' `F = (1 - xi) * (I - xi * S)^{-1} Y`,
-#' where `S = I - L` is the normalised similarity operator derived from
+#' where `S = I - L` is the normalized similarity operator derived from
 #' the chosen Laplacian and `Y` is the label indicator matrix. Each node
 #' is assigned the class with the highest score.
 #'
@@ -1452,8 +1453,12 @@ hg_relations <- function(hg, clusters,
 #'   the remaining labels. The result is an
 #'   [hg_classification][hg_get.hg_classification] object whose printed
 #'   output includes held-out accuracy and balanced accuracy.
-#' @param seed Random seed for selecting held-out labels. Defaults to `1`.
-#'   The caller's random-number stream is restored after sampling.
+#' @param seed A whole number that seeds the selection of held-out
+#'   labels, or `NULL` (the default) to draw that number from the current
+#'   random number stream, so that a session seeded with `set.seed()`
+#'   withholds the same labels each time. Used only with `holdout`. With a
+#'   seed supplied, the caller's random number stream is restored after
+#'   sampling. With `NULL` it moves on by one draw.
 #' @param xi Numeric value in `(0, 1)` specifying the label-spreading
 #'   coefficient. Defaults to `0.99`. Larger values give greater weight
 #'   to the hypergraph structure relative to the initial labels.
@@ -1495,12 +1500,25 @@ hg_relations <- function(hg, clusters,
 hg_classify <- function(hg, labels, xi = 0.99,
                         type = c("zhou", "random_walk"),
                         normalization = c("none", "class_mass"),
-                        edge_weights = NULL, holdout = NULL, seed = 1L) {
+                        edge_weights = NULL, holdout = NULL, seed = NULL) {
   .thg_check_hg(hg)
   type <- match.arg(type)
   normalization <- match.arg(normalization)
   labels <- .thg_resolve_labels(hg, labels)
-  split <- if (!is.null(holdout)) .thg_holdout_split(labels, holdout, seed)
+  .thg_check_seed(seed)
+  # an unnamed vector is aligned with the nodes, as the engine reads it; the
+  # held-out split and the result table look a label up by the node's name
+  if (!is.null(holdout) && is.null(names(labels))) {
+    if (length(labels) != length(hg$nodes)) {
+      .thg_bad_input(sprintf(
+        "Unnamed `labels` must have length n_nodes (= %d), got %d.",
+        length(hg$nodes), length(labels)))
+    }
+    labels <- stats::setNames(labels, hg$nodes)
+  }
+  split <- if (!is.null(holdout)) {
+    .thg_holdout_split(labels, holdout, .ho_resolve_seed(seed))
+  }
   known <- if (is.null(split)) labels else split$known
   fit <- if (.thg_is_sparse(hg)) {
     .thg_sparse_transduction(hg, labels = known, xi = xi, type = type,

@@ -28,7 +28,7 @@ about predictive performance.
 
 ## From corpus to hypergraph
 
-First, tokenise the abstracts and define the vocabulary. The stop list
+First, tokenize the abstracts and define the vocabulary. The stop list
 removes common function words and selected terms that are frequent in
 research abstracts. `min_count = 3` retains a word only if its total count
 across the corpus is at least three. These preprocessing choices affect
@@ -55,8 +55,7 @@ hg
 ```{r construct-values, include = FALSE}
 edge_sizes <- hg_measures(hg, what = "edges")
 corpus_summary <- hg_measures(hg, what = "summary")
-participation <- subset(corpus_summary,
-                        measure == "pairwise_participation")$value
+participation <- corpus_summary$pairwise_participation
 ```
 
 The constructed hypergraph contains `r hg$n_nodes` document nodes and
@@ -72,7 +71,7 @@ hg_measures(hg, what = "summary")
 
 Pairwise participation is the proportion of document pairs sharing at
 least one retained word. Its value is `r sprintf("%.3f", participation)`.
-This summarises overlap but is not, by itself, a test of connectivity.
+This summarizes overlap but is not, by itself, a test of connectivity.
 The clustering function checks that the document hypergraph is connected
 before applying the spectral method.
 
@@ -81,7 +80,7 @@ before applying the spectral method.
 To rank words, reverse the orientation so that words become nodes and
 abstracts become hyperedges. Clique-motif centrality then measures a word's
 position in the binary co-occurrence projection. The score depends on
-shared document memberships and the scores of neighbouring words; it does
+shared document memberships and the scores of neighboring words; it does
 not use the magnitudes of the tf-idf incidence weights.
 
 ```{r words}
@@ -181,7 +180,7 @@ across separate fits.
 
 ## Classification from six labels
 
-Label spreading propagates information from labelled documents through
+Label spreading propagates information from labeled documents through
 the hypergraph (Zhou et al. 2006). For an illustrative task, label the first
 three document identifiers from 2020 as `"early"` and the first three from
 2024 as `"late"`. This deliberately small training set demonstrates the
@@ -209,14 +208,14 @@ hg_agreement(predictions, covid_abstracts, label = c("predicted", "year"),
 ```
 
 ```{r classify-values, include = FALSE}
-unlabelled <- subset(predicted_years, is.na(label))
-unlabelled_early <- nrow(subset(unlabelled, predicted == "early"))
-unlabelled_2020 <- nrow(subset(unlabelled, year == 2020))
+unlabeled <- subset(predicted_years, is.na(label))
+unlabeled_early <- nrow(subset(unlabeled, predicted == "early"))
+unlabeled_2020 <- nrow(subset(unlabeled, year == 2020))
 ```
 
-Of the `r nrow(unlabelled)` unlabelled abstracts,
-`r unlabelled_early` receive the label `"early"`; only
-`r unlabelled_2020` were published in 2020. The predictions therefore do
+Of the `r nrow(unlabeled)` unlabeled abstracts,
+`r unlabeled_early` receive the label `"early"`; only
+`r unlabeled_2020` were published in 2020. The predictions therefore do
 not reproduce the year labels under this seed selection. Assessing year
 prediction would require a defined target for intermediate years,
 representative training labels, and evaluation on held-out documents.
@@ -226,7 +225,7 @@ representative training labels, and evaluation on held-out documents.
 PageRank provides a document ranking from the damped walk with
 edge-dependent vertex weights (Chitra and Raphael 2019). The ranking uses
 both hyperedge selection and tf-idf incidence weights, so it cannot be
-interpreted simply as the number of words or neighbours of a document.
+interpreted simply as the number of words or neighbors of a document.
 
 ```{r pagerank}
 hg_pagerank(hg, sort_by = "pagerank", n = 3)
@@ -235,13 +234,13 @@ hg_pagerank(hg, sort_by = "pagerank", n = 3)
 The `personalized` argument specifies the documents at which the walk
 restarts. This produces a ranking relative to those restart preferences.
 The dual hypergraph exchanges nodes and hyperedges by transposing the
-incidence matrix, giving the word orientation without repeating tokenisation.
+incidence matrix, giving the word orientation without repeating tokenization.
 
 ```{r dual}
 dual_hypergraph(hg)
 ```
 
-A null model assesses a statistic relative to a specified randomisation.
+A null model assesses a statistic relative to a specified randomization.
 The swap model changes binary memberships while preserving each document's
 hyperdegree and each word hyperedge's size (Gotelli 2000). The example uses
 the abstracts published in 2020. It tests the structure of word occurrence,
@@ -272,10 +271,10 @@ aj <- subset(null_2020, statistic == "avg_jaccard")
 
 Observed pairwise participation is `r sprintf("%.3f", pp$observed)`,
 with a Monte Carlo p-value of `r pp$p_value` under the swap model.
-Mean Jaccard overlap between word hyperedges has a standardised deviation
+Mean Jaccard overlap between word hyperedges has a standardized deviation
 of `r sprintf("%.2f", aj$z)` and a p-value of `r aj$p_value`.
 Interpret each statistic against its own null distribution. A result close
-to the null does not prove random organisation, and an overlap departure
+to the null does not prove random organization, and an overlap departure
 does not establish the substantive validity of the document clusters.
 
 ## Input from quanteda or tidytext

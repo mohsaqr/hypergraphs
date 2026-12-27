@@ -50,7 +50,7 @@ test_that("a topic model goes to hypergraph_membership()", {
                           c = "stars sky moon night",
                           d = "sky stars night moon moon",
                           e = "soup stars salt sky night broth"))
-  fit <- hg_topics(hg, k = 2, nstart = 2)
+  fit <- hg_topics(hg, k = 2, nstart = 2, seed = 1)
   expect_identical(hypergraph(fit, threshold = 0.2),
                    hypergraph_membership(fit, threshold = 0.2))
 })

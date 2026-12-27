@@ -23,6 +23,7 @@ test_that("the intersection tail does not depend on the order of the sets", {
 })
 
 test_that("the intersection distribution matches a simulation of the null", {
+  skip_on_cran()
   set.seed(20260930)
   degrees <- c(30L, 25L, 20L)
   total <- 60L
@@ -64,6 +65,7 @@ test_that("the swap chain keeps every window size and action frequency", {
 }
 
 test_that("the swap null matches the exact null by enumeration", {
+  skip_on_cran()
   set.seed(11)
   sets <- list(c(1L, 2L), c(1L, 3L), c(2L, 3L), c(3L, 4L), c(1L, 2L, 3L))
   counts <- c(2L, 1L, 1L, 1L, 1L)
@@ -111,6 +113,7 @@ test_that("the swap null matches the exact null by enumeration", {
 }
 
 test_that("swap validation keeps the planted set and builds the complex", {
+  skip_on_cran()
   sc <- simplicial(.small_planted(), type = "window", window = 3L,
                    validate = TRUE, seed = 1)
   v <- hg_get(sc, what = "validation")
@@ -142,12 +145,14 @@ test_that("swap validation keeps the planted set and builds the complex", {
 })
 
 test_that("too few shuffles for the number of possible sets is reported", {
+  skip_on_cran()
   expect_warning(simplicial(.planted_sequences(), type = "window",
                             validate = TRUE, n_null = 99L, seed = 1),
                  class = "hypergraphs_low_resolution")
 })
 
 test_that("the swap validation is reproducible and leaves the RNG alone", {
+  skip_on_cran()
   seqs <- .small_planted()
   set.seed(99)
   before <- .Random.seed
@@ -225,6 +230,7 @@ test_that("a validated complex satisfies the Euler-Poincare identity", {
 })
 
 test_that("validation prints its summary and persists over its counts", {
+  skip_on_cran()
   sc <- simplicial(.small_planted(), type = "window", window = 3L,
                    validate = TRUE, seed = 3)
   expect_output(print(sc), "swap null, 999 shuffles")

@@ -18,7 +18,7 @@ ring_sequences
 Simulated random walks from a process with four overlapping communities
 whose structure can only be distinguished by accounting for memory.
 The four communities are arranged in a ring. Each community contains
-four actions and shares one action with each of its two neighbouring
+four actions and shares one action with each of its two neighboring
 communities. The shared actions are \code{s1}, ..., \code{s4}. The remaining two
 actions in community \eqn{k}, denoted by \verb{p<k>_1} and \verb{p<k>_2}, are
 unique to that community.
@@ -27,7 +27,7 @@ unique to that community.
 Each walk starts in a randomly selected community at a randomly selected
 action within that community. At each step, the walk moves to another
 randomly selected action in the current community. When the walk reaches
-a shared action, it switches to the neighbouring community with
+a shared action, it switches to the neighboring community with
 probability 0.05.
 
 A first-order network represents both communities of a shared action

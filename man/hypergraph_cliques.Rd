@@ -24,14 +24,14 @@ hypergraph_cliques(
 \item{net}{An object of class \code{netobject}, \code{cograph_network}, \code{tna},
 or \code{simplicial_complex}, or a numeric adjacency or weight matrix
 (either dense or a sparse \code{Matrix} object). Directed networks are
-symmetrised during clique enumeration.}
+symmetrized during clique enumeration.}
 
 \item{p}{Probability that a clique of size k >= 3 is included as a
 hyperedge of size k. Must be between 0 and 1, inclusive. Default
 \code{1}, which includes every enumerated clique.}
 
 \item{type}{Method for enumerating hyperedges. The default, \code{"clique"},
-converts cliques in the binarised adjacency matrix into hyperedges.
+converts cliques in the binarized adjacency matrix into hyperedges.
 Metric Vietoris-Rips construction is \strong{not implemented}.
 Although \code{"vr"} and \code{"rips"} are accepted by \code{match.arg()}, both
 raise an error rather than falling back to \code{"clique"}.}
@@ -47,7 +47,7 @@ only triangles as higher-order hyperedges. A value of \code{4L} also
 includes cliques of size 4, and so on. Fractional values are rejected
 rather than truncated.}
 
-\item{threshold}{Numeric edge weight cutoff used to binarise the
+\item{threshold}{Numeric edge weight cutoff used to binarize the
 adjacency matrix before enumerating cliques. Default \code{0}, which
 treats any non-zero weight as an edge.}
 

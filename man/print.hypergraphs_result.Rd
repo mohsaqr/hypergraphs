@@ -37,7 +37,7 @@ passage-time heatmap.}
 \item{\code{value_size}}{Text size of the values displayed in a
 passage-time heatmap. Defaults to \code{2.5}. Other styling arguments
 are described in \code{\link[cograph:plot_heatmap]{cograph::plot_heatmap()}}. The method sets the
-colours, value precision, axis titles and legend title.}
+colors, value precision, axis titles and legend title.}
 }
 
 Higher-order network plots, Markov state panels, barcodes and
@@ -74,7 +74,7 @@ at the largest weight or count, are displayed from left to right
 on a logarithmic axis when all filtration values are positive.
 
 For a persistence landscape, \code{plot()} returns a ggplot showing all
-landscapes that are not identically zero, distinguished by colour
+landscapes that are not identically zero, distinguished by color
 and line type.
 
 For a Markov stability result, \code{plot()} returns a ggplot.
@@ -95,6 +95,7 @@ Prints a one-line description of the result and its main settings,
 followed by the first rows of the default table returned by \code{\link[=hg_get]{hg_get()}}.
 }
 \examples{
-seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
+seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
+             c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 print(hon(seqs, max_order = 2), n = 3)
 }

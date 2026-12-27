@@ -14,7 +14,7 @@
 order. \code{"null"} returns the corresponding permutation null
 distribution.}
 
-\item{...}{Must be empty. Unrecognised arguments raise a
+\item{...}{Must be empty. Unrecognized arguments raise a
 \code{hypergraphs_bad_input} error.}
 
 \item{top}{Integer or \code{NULL}. Number of rows to retain from the

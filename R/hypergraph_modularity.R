@@ -99,7 +99,7 @@
 #'
 #' Computes the modularity of a node partition in a hypergraph. Modularity
 #' is the weighted contribution of hyperedges to communities minus the
-#' contribution expected under a generalised Chung-Lu null model that
+#' contribution expected under a generalized Chung-Lu null model that
 #' preserves weighted node degrees and hyperedge sizes. Only hyperedge
 #' membership and hyperedge weights are used; incidence matrix values
 #' are ignored.
@@ -148,7 +148,7 @@
 #'   columns `type`, `modularity`, `edge_contribution`, `degree_tax`,
 #'   `n_communities`, `n_edges` (the number of non-empty hyperedges) and
 #'   `total_weight`. Both `edge_contribution` and `degree_tax` are
-#'   normalised by `total_weight`, so that
+#'   normalized by `total_weight`, so that
 #'   `modularity = edge_contribution - degree_tax`.
 #'
 #'   For `what = "communities"`, returns one row per community with columns
@@ -310,7 +310,7 @@ hg_modularity <- function(hg, partition,
 
 #' IRMM communities of a hypergraph (engine of hg_communities(type = "irmm"))
 #'
-#' Runs Kumar et al. (2020) iteratively reweighted modularity maximisation
+#' Runs Kumar et al. (2020) iteratively reweighted modularity maximization
 #' once per seed and returns the AMI medoid, in the `hg_communities`
 #' contract shared with the Infomap path.
 #' @return An `hg_communities` object.

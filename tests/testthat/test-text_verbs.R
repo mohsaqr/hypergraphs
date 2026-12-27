@@ -30,11 +30,22 @@ test_that("hg_measures matches the engine and returns tidy tables", {
   expect_true(all(overlap$jaccard >= 0 & overlap$jaccard <= 1))
 
   summary_tab <- hg_measures(hg, what = "summary")
-  expect_identical(names(summary_tab), c("measure", "value"))
-  expect_identical(
-    summary_tab$value[summary_tab$measure == "n_nodes"],
-    as.numeric(hg$n_nodes)
-  )
+  # one row for the hypergraph: the counts integer, the ratios double, so
+  # that a count prints as 3 and a density beside it as 0.5555556
+  expect_identical(names(summary_tab),
+                   c("n_nodes", "n_hyperedges", "density", "avg_edge_size",
+                     "pairwise_participation"))
+  expect_identical(nrow(summary_tab), 1L)
+  expect_identical(vapply(summary_tab, typeof, character(1), USE.NAMES = FALSE),
+                   c("integer", "integer", "double", "double", "double"))
+  expect_identical(summary_tab$n_nodes, hg$n_nodes)
+  expect_identical(summary_tab$n_hyperedges, hg$n_hyperedges)
+  engine <- .hg_measures_fit(hg)
+  expect_identical(summary_tab$density, engine$density)
+  expect_identical(summary_tab$avg_edge_size, engine$avg_edge_size)
+  expect_identical(summary_tab$pairwise_participation,
+                   engine$pairwise_participation)
+  expect_identical(summary_tab, hg_get(engine, what = "global"))
 })
 
 test_that("hg_centrality matches the engine value for value", {

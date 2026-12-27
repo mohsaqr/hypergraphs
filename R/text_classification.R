@@ -92,7 +92,7 @@
   out <- predictions
   out$label <- unname(labels[as.character(out$node)])
   out$split <- ifelse(out$node %in% names(hidden), "test",
-                      ifelse(is.na(out$label), "unlabelled", "train"))
+                      ifelse(is.na(out$label), "unlabeled", "train"))
   out$correct <- ifelse(out$split %in% "test", !is.na(out$predicted) & out$predicted == out$label, NA)
   rownames(out) <- NULL
   structure(out, class = c("hg_classification", "data.frame"),
@@ -110,9 +110,9 @@
 #' @param x An `hg_classification` object.
 #' @param what Character string specifying the table to return:
 #'   - `"predictions"` (default): one row per document, with columns
-#'     `node`, `label` (the true label, or `NA` if unlabelled),
+#'     `node`, `label` (the true label, or `NA` if unlabeled),
 #'     `predicted`, `score`, `margin`, `split` (`"train"`, `"test"` or
-#'     `"unlabelled"`) and `correct` (prediction correctness for test
+#'     `"unlabeled"`) and `correct` (prediction correctness for test
 #'     documents).
 #'   - `"accuracy"`: one row with columns `n_test`, `accuracy`,
 #'     `balanced_accuracy` (mean recall across classes) and `chance`
@@ -126,7 +126,7 @@
 #'   - `"confusion"`: one row per combination of true and predicted
 #'     classes, with columns `label`, `predicted` and `n`.
 #' @param split When `what = "predictions"`, restrict the results to
-#'   `"train"`, `"test"` or `"unlabelled"` documents. Unlabelled
+#'   `"train"`, `"test"` or `"unlabeled"` documents. Unlabeled
 #'   documents have no known true label; their predicted labels are
 #'   assigned by the classifier.
 #' @param correct When `what = "predictions"`, use `TRUE` to retain
@@ -151,7 +151,7 @@
 #'   of the confusion table.
 #' @examples
 #' hg <- text_hypergraph(head(forum_posts, 60), column = "text")
-#' fit <- hg_classify(hg, labels = "topic", holdout = 0.25)
+#' fit <- hg_classify(hg, labels = "topic", holdout = 0.25, seed = 1)
 #' fit
 #' hg_get(fit, what = "classes")
 #' hg_get(fit, what = "confusion")
@@ -247,7 +247,7 @@ hg_get.hg_classification <- function(x, what = c("predictions", "accuracy",
                                             sort_by, top) {
   out <- plain
   if (!is.null(split)) {
-    split <- match.arg(split, c("train", "test", "unlabelled"))
+    split <- match.arg(split, c("train", "test", "unlabeled"))
     out <- out[out$split %in% split, , drop = FALSE]
   }
   if (!is.null(correct)) {
@@ -271,13 +271,13 @@ hg_get.hg_classification <- function(x, what = c("predictions", "accuracy",
 #' @export
 print.hg_classification <- function(x, ...) {
   accuracy <- hg_get(x, what = "accuracy")
-  cat(sprintf(paste0("Classification (%s): %d documents, %d held out ",
-                     "(%.0f%% of the labelled)\n"),
-              attr(x, "method"), nrow(x), accuracy$n_test,
-              100 * attr(x, "holdout")))
-  cat(sprintf(paste0("Held-out accuracy %.3f, balanced accuracy %.3f ",
-                     "(chance %.3f)\n\n"),
-              accuracy$accuracy, accuracy$balanced_accuracy, accuracy$chance))
+  .ho_cat(sprintf(paste0("Classification (%s): %d documents, %d held out ",
+                         "(%.0f%% of the labeled)\n"),
+                  attr(x, "method"), nrow(x), accuracy$n_test,
+                  100 * attr(x, "holdout")))
+  .ho_cat(sprintf(paste0("Held-out accuracy %.3f, balanced accuracy %.3f ",
+                         "(chance %.3f)\n\n"),
+                  accuracy$accuracy, accuracy$balanced_accuracy, accuracy$chance))
   print(hg_get(x, what = "classes"), row.names = FALSE)
   invisible(x)
 }

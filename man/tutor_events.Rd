@@ -26,13 +26,13 @@ platform's \code{Right} and \code{Wrong}, and the tutor's \code{Praise}, \code{H
 }
 \source{
 Simulated by \code{data-raw/tutor_events.R} from the event log of the
-Levebee mathematics application (\url{https://levebee.com}).
+Levebee mathematics application (\url{https://www.levebee.com/}).
 }
 \usage{
 tutor_events
 }
 \description{
-A simulated event log of 200 children practising mathematics skills
+A simulated event log of 200 children practicing mathematics skills
 with an AI tutor, with one row per event.
 }
 \details{

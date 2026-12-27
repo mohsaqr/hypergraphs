@@ -14,7 +14,7 @@ hg_topics(
   max_iter = 1000L,
   tol = 1e-05,
   depth = 10L,
-  seed = 1L,
+  seed = NULL,
   parallel = FALSE,
   n_cores = 2L
 )
@@ -53,9 +53,12 @@ updates, falls below this value. Set to \code{0} to run every start for
 \item{depth}{Number of top-ranked words per topic to compare across
 random starts (default \code{10}).}
 
-\item{seed}{Random seed for the first start (default \code{1}). Start \code{r}
-uses \code{seed + r - 1}. The caller's random-number stream is restored
-on exit.}
+\item{seed}{A whole number that seeds the first start, or \code{NULL} (the
+default) to draw that number from the current random number stream, so
+that a session seeded with \code{set.seed()} gives the same fit each time.
+Start \code{r} uses \code{seed + r - 1}. With a seed supplied, the caller's
+random number stream is restored on exit. With \code{NULL} it moves on by
+one draw. The seed that was used is stored in the result.}
 
 \item{parallel}{Logical. If \code{TRUE}, run the starts in parallel using
 \code{parallel::mclapply()} (not available on Windows). Each start uses
@@ -88,7 +91,7 @@ Using \code{topic} with any other value of \code{what} raises
 
 \item{group}{Document grouping for \code{what = "prevalence"}. Specify
 groups as the name of a column in the document table of the
-modelled text hypergraph (e.g. \code{group = "period"}), a named
+modeled text hypergraph (e.g. \code{group = "period"}), a named
 character vector whose names are document IDs, or a data frame
 containing a \code{node} column and a \code{label}, \code{cluster}, \code{community}
 or \code{predicted} column. Documents without an assigned group are
@@ -142,7 +145,7 @@ The \code{plot()} method returns a ggplot object. With
 \code{type = "words"}, the plot shows the \code{n} most probable words
 of each topic in a separate panel. With \code{type = "prevalence"},
 the plot shows one bar per topic and document group, with topics
-labelled by their top words.
+labeled by their top words.
 }
 \description{
 Fits a topic model in which each document is represented as a mixture
@@ -152,19 +155,19 @@ of topics and each topic as a probability distribution over words.
 The document-word count matrix \eqn{X} is approximated by the product
 \eqn{W H}, where \eqn{W} is a non-negative document-by-topic matrix
 and \eqn{H} is a non-negative topic-by-word matrix. Multiplicative
-updates minimise the generalised Kullback-Leibler divergence between
+updates minimize the generalized Kullback-Leibler divergence between
 \eqn{X} and \eqn{W H}. This formulation corresponds to maximum-likelihood
 estimation in probabilistic latent semantic analysis.
 
 To obtain the document-specific topic shares \eqn{P(z \mid d)}, each
 column of \eqn{W} is multiplied by the corresponding topic's total
-word mass \eqn{\sum_w H_{zw}}, and the resulting rows are normalised
-to sum to one. Normalising the rows of \eqn{H} gives the topic-specific
+word mass \eqn{\sum_w H_{zw}}, and the resulting rows are normalized
+to sum to one. Normalizing the rows of \eqn{H} gives the topic-specific
 word probabilities \eqn{P(w \mid z)}. Unlike this model, latent
 Dirichlet allocation (LDA) places Dirichlet priors on these
 distributions.
 
-Because the fit depends on its random initialisation, the model is
+Because the fit depends on its random initialization, the model is
 fitted from \code{nstart} random starts. The fit with the lowest divergence
 is retained. The topics from each remaining fit are matched one-to-one
 to those of the retained fit using the Hungarian method, with the
@@ -193,9 +196,11 @@ corpus <- c(
   a = "soup salt onion soup broth", b = "salt soup broth onion",
   c = "stars sky moon night", d = "sky stars night moon moon",
   e = "soup stars salt sky night broth")
-fit <- hg_topics(text_hypergraph(corpus), k = 2, nstart = 3)
+fit <- hg_topics(text_hypergraph(corpus), k = 2, nstart = 3, seed = 1)
 fit
-hg_get(fit, what = "shares")
+shares <- hg_get(fit, what = "shares")
+shares$share <- round(shares$share, 3)
+shares
 hg_get(fit, what = "words", n = 4)
 }
 \seealso{

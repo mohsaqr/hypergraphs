@@ -21,9 +21,9 @@
 #'
 #' The clique and PageRank centralities are computed as in [hg_centrality()].
 #'
-#' All three measures are normalised within each group so that differences
+#' All three measures are normalized within each group so that differences
 #' in centrality do not simply reflect differences in the number of
-#' hyperedges. The unnormalised measures available in [hg_centrality()]
+#' hyperedges. The unnormalized measures available in [hg_centrality()]
 #' are therefore not supported. A node that does not occur in any
 #' hyperedge of a group receives a centrality value of zero in that group.
 #'
@@ -117,8 +117,10 @@
 #' @examples
 #' moves <- data.frame(
 #'   message = rep(paste0("m", 1:16), each = 2),
-#'   code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-#'                "plan", "ask"), 4),
+#'   code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+#'            "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+#'            "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+#'            "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
 #'   student = rep(paste0("s", 1:4), each = 8),
 #'   level = rep(c("high", "high", "low", "low"), 8)
 #' )
@@ -207,6 +209,10 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
   }
   boot <- simplify2array(boot[used])
   dim(boot) <- c(dim(observed), sum(used))
+  # two values within the tolerance that calls them equal differ by 0, not
+  # by the rounding error of their subtraction (-1.1e-16), in the observed
+  # difference and in every draw its interval is read from
+  boot[abs(boot) < tolerance] <- 0
   tail_prob <- (1 - level) / 2
   lower <- apply(boot, c(1L, 2L), stats::quantile, probs = tail_prob,
                  names = FALSE)
@@ -214,6 +220,7 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
                  names = FALSE)
 
   diff <- as.vector(observed)
+  diff[abs(diff) < tolerance] <- 0
   table <- data.frame(
     node = rep(nodes, length(type)),
     measure = rep(type, each = length(nodes)),
@@ -401,8 +408,10 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
 #' @examples
 #' moves <- data.frame(
 #'   message = rep(paste0("m", 1:16), each = 2),
-#'   code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-#'                "plan", "ask"), 4),
+#'   code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+#'            "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+#'            "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+#'            "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
 #'   student = rep(paste0("s", 1:4), each = 8),
 #'   level = rep(c("high", "high", "low", "low"), 8)
 #' )
@@ -451,8 +460,10 @@ hg_get.hypergraphs_hg_comparison <- function(x, what = NULL, ...,
 #' @examples
 #' moves <- data.frame(
 #'   message = rep(paste0("m", 1:16), each = 2),
-#'   code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-#'                "plan", "ask"), 4),
+#'   code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+#'            "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+#'            "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+#'            "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
 #'   student = rep(paste0("s", 1:4), each = 8),
 #'   level = rep(c("high", "high", "low", "low"), 8)
 #' )
@@ -461,13 +472,13 @@ hg_get.hypergraphs_hg_comparison <- function(x, what = NULL, ...,
 #'                  seed = 1), n = 5)
 #' @export
 print.hypergraphs_hg_comparison <- function(x, n = 10L, ...) {
-  cat(sprintf("Hypergraph comparison of `%s`: %s (%d hyperedges) vs %s (%d hyperedges)\n",
-              x$group, x$groups[1L], x$n_hyperedges[[1L]], x$groups[2L],
-              x$n_hyperedges[[2L]]))
-  cat(sprintf("  %d permutations of %s; %d of %d bootstrap draws (%g%% intervals)\n",
-              x$n_perm, x$permuted, x$n_boot_used, x$n_boot, 100 * x$level))
-  cat(sprintf("  Significant (BH, alpha = %.2f): %d of %d node-measure pairs\n",
-              x$alpha, sum(x$table$significant), nrow(x$table)))
+  .ho_cat(sprintf("Hypergraph comparison of `%s`: %s (%s) vs %s (%s)\n",
+                  x$group, x$groups[1L], .ho_n(x$n_hyperedges[[1L]], "hyperedge"),
+                  x$groups[2L], .ho_n(x$n_hyperedges[[2L]], "hyperedge")))
+  .ho_cat(sprintf("  %d permutations of %s; %d of %d bootstrap draws (%g%% intervals)\n",
+                  x$n_perm, x$permuted, x$n_boot_used, x$n_boot, 100 * x$level))
+  .ho_cat(sprintf("  Significant (BH, alpha = %.2f): %d of %d node-measure pairs\n",
+                  x$alpha, sum(x$table$significant), nrow(x$table)))
   .ho_print_table(x, n)
   invisible(x)
 }
@@ -491,7 +502,7 @@ summary.hypergraphs_hg_comparison <- function(object, ...) {
 #' for each node, together with its bootstrap confidence interval.
 #' Each centrality measure is displayed in a separate panel. Statistical
 #' significance, based on Benjamini-Hochberg-adjusted p-values, is
-#' indicated by both point colour and shape.
+#' indicated by both point color and shape.
 #'
 #' @param x An object of class `hypergraphs_hg_comparison`.
 #' @param ... Additional arguments. Ignored.
@@ -499,8 +510,10 @@ summary.hypergraphs_hg_comparison <- function(object, ...) {
 #' @examples
 #' moves <- data.frame(
 #'   message = rep(paste0("m", 1:16), each = 2),
-#'   code = rep(c("plan", "ask", "plan", "check", "ask", "check",
-#'                "plan", "ask"), 4),
+#'   code = c("plan", "ask", "plan", "check", "ask", "check", "plan", "ask",
+#'            "ask", "check", "plan", "check", "plan", "ask", "plan", "check",
+#'            "plan", "ask", "plan", "ask", "ask", "check", "plan", "check",
+#'            "ask", "check", "plan", "ask", "plan", "ask", "plan", "check"),
 #'   student = rep(paste0("s", 1:4), each = 8),
 #'   level = rep(c("high", "high", "low", "low"), 8)
 #' )

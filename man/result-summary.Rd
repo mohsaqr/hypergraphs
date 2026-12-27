@@ -21,7 +21,7 @@
 \alias{summary.hypergraphs_comparison}
 \alias{summary.hypergraphs_simplicial}
 \alias{summary.net_hg_topics}
-\title{Summarise estimator results}
+\title{Summarize estimator results}
 \usage{
 \method{hg_get}{hypergraphs_summary}(x, what = names(x)[1L], ..., top = NULL)
 

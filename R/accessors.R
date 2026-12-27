@@ -46,21 +46,27 @@
 #' @param x A result object with an `hg_get()` method.
 #' @param n Number of rows to show.
 #' @param ... Passed to `hg_get()`.
+#' @param zap Names of columns shown to six digits of their largest value.
+#'   The shares of a fitted mixture reach 1e-100, which would print the
+#'   whole column in scientific notation; the table of `hg_get()` keeps
+#'   the fitted values.
 #' @return `NULL`, invisibly.
 #' @noRd
-.ho_print_table <- function(x, n = 10L, ...) {
+.ho_print_table <- function(x, n = 10L, ..., zap = NULL) {
   stopifnot("`n` must be a single whole number >= 1" =
               is.numeric(n) && length(n) == 1L && is.finite(n) && n >= 1)
   table <- hg_get(x, ...)
   if (nrow(table) == 0L) {
-    cat("(no rows)\n")
+    .ho_cat("(no rows)\n")
     return(invisible(NULL))
   }
   shown <- utils::head(table, as.integer(n))
+  zap <- intersect(zap, names(shown))
+  shown[zap] <- lapply(shown[zap], zapsmall, digits = 6L)
   print(shown, row.names = FALSE)
   rest <- nrow(table) - nrow(shown)
   if (rest > 0L) {
-    cat(sprintf("... %d more row%s\n", rest, if (rest == 1L) "" else "s"))
+    .ho_cat(sprintf("... %d more row%s\n", rest, if (rest == 1L) "" else "s"))
   }
   invisible(NULL)
 }
@@ -214,7 +220,7 @@
 #'     \item{`node`}{Document IDs, or a table containing a `node` column,
 #'       used to filter `"documents"` or classification `"predictions"`.}
 #'     \item{`split`}{Select predictions for `"train"`, `"test"` or
-#'       `"unlabelled"` documents.}
+#'       `"unlabeled"` documents.}
 #'     \item{`correct`}{Select correct (`TRUE`) or incorrect (`FALSE`)
 #'       test predictions.}
 #'     \item{`sort_by`}{Sort predictions by `"score"` or `"margin"`, or
@@ -324,15 +330,22 @@
 #' hg_get(hg)
 #' hg_get(hg, what = "nodes", sort_by = "degree", top = 2)
 #'
-#' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
+#' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
+#'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 #' net <- hon(seqs, max_order = 2)
 #' hg_get(net, what = "rules", sort_by = "count", top = 2)
 #' hg_get(net, what = "pathways", min_count = 1, min_prob = 0.1)
 #' hg_get(mogen(seqs, max_order = 2), what = "paths", k = 2)
 #'
-#' groups <- hon(rep(seqs, 4), group = rep(c("A", "B"), 4), max_order = 2)
-#' test <- hg_compare(groups, n_perm = 19, seed = 1)
-#' hg_get(test, significant = TRUE, sort_by = "p_adj")
+#' # two groups of sequences: random steps against a fixed cycle
+#' set.seed(1)
+#' random <- replicate(6, sample(c("a", "b", "c"), 12, replace = TRUE),
+#'                     simplify = FALSE)
+#' cycle <- replicate(6, rep(c("a", "b", "c", "b"), 3), simplify = FALSE)
+#' groups <- hon(c(random, cycle), group = rep(c("random", "cycle"), each = 6),
+#'               max_order = 2)
+#' test <- hg_compare(groups, n_perm = 99, seed = 1)
+#' hg_get(test, significant = TRUE, sort_by = "p_adj", top = 3)
 #' @export
 hg_get <- function(x, what = NULL, ...) {
   UseMethod("hg_get")
@@ -400,29 +413,30 @@ hg_get.default <- function(x, what = NULL, ...) {
   cls <- setdiff(class(x), "hypergraphs_result")[1L]
   switch(cls,
     net_hon = sprintf(paste0(
-      "Higher-order network: %d states, %d nodes, %d rules ",
-      "(highest order %d, min_freq %d, %d sequences)"),
-      length(x$first_order_states), x$n_nodes, nrow(x$ho_edges),
-      x$max_order_observed, x$min_freq, x$n_trajectories),
-    net_honem = sprintf("Higher-order network embedding: %d nodes in %d dimensions",
-                        x$n_nodes, x$dim),
+      "Higher-order network: %s, %s, %s ",
+      "(highest order %d, min_freq %d, %s)"),
+      .ho_n(length(x$first_order_states), "state"), .ho_n(x$n_nodes, "node"),
+      .ho_n(nrow(x$ho_edges), "rule"),
+      x$max_order_observed, x$min_freq, .ho_n(x$n_trajectories, "sequence")),
+    net_honem = sprintf("Higher-order network embedding: %s in %s",
+                        .ho_n(x$n_nodes, "node"), .ho_n(x$dim, "dimension")),
     net_mogen = sprintf(paste0(
       "Multi-order generative model: order %d selected by %s ",
-      "(orders %d to %d, %d paths)"),
+      "(orders %d to %d, %s)"),
       x$optimal_order, toupper(x$criterion), min(x$orders), max(x$orders),
-      x$n_paths),
+      .ho_n(x$n_paths, "path")),
     net_markov_order = sprintf(paste0(
-      "Markov order test: order %d selected (%d sequences, ",
-      "%d permutations)"),
-      x$optimal_order, x$n_sequences, x$n_perm),
+      "Markov order test: order %d selected (%s, %s)"),
+      x$optimal_order, .ho_n(x$n_sequences, "sequence"),
+      .ho_n(x$n_perm, "permutation")),
     net_markov_order_group = sprintf("Markov order tests by group: %d groups",
                                      length(x)),
     net_path_dependence = sprintf(paste0(
-      "Memory of order %d: %d contexts, %d change the most likely next ",
-      "state"),
-      x$order, nrow(x$contexts), sum(x$contexts$flips)),
-    net_markov_stability = sprintf("Markov stability of %d states",
-                                   nrow(x$stability)),
+      "Memory of order %d: %s, %d of them %s the most likely next state"),
+      x$order, .ho_n(nrow(x$contexts), "context"), sum(x$contexts$flips),
+      if (sum(x$contexts$flips) == 1) "changes" else "change"),
+    net_markov_stability = sprintf("Markov stability of %s",
+                                   .ho_n(nrow(x$stability), "state")),
     net_markov_stability_group = sprintf("Markov stability by group: %d groups",
                                          length(x)),
     persistent_homology = sprintf(
@@ -472,18 +486,19 @@ hg_get.hypergraphs_result <- function(x, ...) NextMethod()
 #'     \item{`value_size`}{Text size of the values displayed in a
 #'       passage-time heatmap. Defaults to `2.5`. Other styling arguments
 #'       are described in [cograph::plot_heatmap()]. The method sets the
-#'       colours, value precision, axis titles and legend title.}
+#'       colors, value precision, axis titles and legend title.}
 #'   }
 #'
 #'   Higher-order network plots, Markov state panels, barcodes and
 #'   persistence landscapes do not accept additional arguments.
 #' @return `print()` returns `x` invisibly.
 #' @examples
-#' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
+#' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
+#'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 #' print(hon(seqs, max_order = 2), n = 3)
 #' @export
 print.hypergraphs_result <- function(x, n = 10L, ...) {
-  cat(.ho_result_header(x), "\n", sep = "")
+  .ho_cat(.ho_result_header(x), "\n", sep = "")
   .ho_print_table(x, n)
   invisible(x)
 }
@@ -545,7 +560,9 @@ print.hypergraphs_result <- function(x, n = 10L, ...) {
 #' Printed with `n = 1` when the print method takes `n`, so no table is
 #' formatted only to be thrown away. A method without `n` passes it on to
 #' `print.default()`, where it partially matches `na.print` and fails; that
-#' object is printed as it is.
+#' object is printed as it is. The line is captured at the widest console
+#' R allows, so a header that a narrow console breaks is kept whole; the
+#' summary breaks it again when it is printed.
 #'
 #' @param x A result.
 #' @return One string.
@@ -555,6 +572,8 @@ print.hypergraphs_result <- function(x, n = 10L, ...) {
     utils::getS3method("print", cls, optional = TRUE)
   }))
   takes_n <- !is.null(method) && "n" %in% names(formals(method))
+  old <- options(width = 10000L)
+  on.exit(options(old), add = TRUE)
   shown <- utils::capture.output(if (takes_n) print(x, n = 1L) else print(x))
   shown[1L]
 }
@@ -579,12 +598,12 @@ hg_get.hypergraphs_summary <- function(x, what = names(x)[1L], ...,
 #' @rdname result-summary
 #' @export
 print.hypergraphs_summary <- function(x, n = 5L, ...) {
-  cat(attr(x, "header"), "\n", sep = "")
-  cat(sprintf("Tables: %s\n", paste(names(x), collapse = ", ")))
+  .ho_cat(attr(x, "header"), "\n", sep = "")
+  .ho_cat(sprintf("Tables: %s\n", paste(names(x), collapse = ", ")))
   lapply(names(x), \(name) {
     table <- x[[name]]
-    cat(sprintf("\n%s (%d row%s)\n", name, nrow(table),
-                if (nrow(table) == 1L) "" else "s"))
+    .ho_cat(sprintf("\n%s (%d row%s)\n", name, nrow(table),
+                    if (nrow(table) == 1L) "" else "s"))
     if (nrow(table) > 0L) {
       print(utils::head(table, as.integer(n)), row.names = FALSE)
     }
@@ -592,7 +611,7 @@ print.hypergraphs_summary <- function(x, n = 5L, ...) {
   invisible(x)
 }
 
-#' Summarise estimator results
+#' Summarize estimator results
 #'
 #' Collects all available tables from a result into a single summary object.
 #' The tables are named using the corresponding `what` values of [hg_get()]
@@ -667,7 +686,7 @@ summary.hypergraphs_result <- function(object, ...) {
 #'   on a logarithmic axis when all filtration values are positive.
 #'
 #'   For a persistence landscape, `plot()` returns a ggplot showing all
-#'   landscapes that are not identically zero, distinguished by colour
+#'   landscapes that are not identically zero, distinguished by color
 #'   and line type.
 #'
 #'   For a Markov stability result, `plot()` returns a ggplot.

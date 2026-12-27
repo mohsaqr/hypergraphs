@@ -23,7 +23,7 @@ in both groups, there are no differences to plot and a
 Plots the difference in probability between groups for each rule edge,
 with the largest absolute differences shown first. Statistical
 significance, based on BH-adjusted p-values, is indicated by both
-colour and point shape.
+color and point shape.
 }
 \examples{
 set.seed(1)

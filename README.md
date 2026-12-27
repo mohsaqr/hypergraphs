@@ -12,7 +12,7 @@ hypergraph.
 |---|---|---|
 | Memory networks | a state paired with the states visited just before it | categorical sequences |
 | Simplicial complexes | a set of nodes that are all related to each other, with every subset | a hypergraph, sequences, a network, a distance matrix or a memory network |
-| Hypergraphs | an arbitrary set of nodes | group memberships, sliding windows over sequences, network cliques, interval or contact records, or embedding neighbours |
+| Hypergraphs | an arbitrary set of nodes | group memberships, sliding windows over sequences, network cliques, interval or contact records, or embedding neighbors |
 | Text hypergraphs | a document and the words it contains, or a word and its documents | a corpus: bag of words, token windows, sentences or sentence embeddings |
 
 The package requires R 4.4 or newer and uses Nestimate, ggplot2, Matrix,
@@ -25,7 +25,7 @@ optional `sbert` package to compute sentence embeddings.
 
 | Function | Method | Reference |
 |---|---|---|
-| `hon()` | Higher-order network with rule extraction (BuildHON+) | Xu, Wickramarathne & Chawla (2016) |
+| `hon()` | Higher-order network with rule extraction (BuildHON or BuildHON+) | Xu, Wickramarathne & Chawla (2016) |
 | `honem()` | Approximate higher-order network embedding | Saebi, Ciampaglia, Kaplan & Chawla (2020) |
 | `hypa()` | Hypergeometric screening for path anomalies | LaRock et al. (2020) |
 | `mogen()` | Multi-order generative model | Scholtes (2017) |
@@ -56,7 +56,7 @@ optional `sbert` package to compute sentence embeddings.
 | `hypergraph_window()` | Hyperedges from sliding windows over sequences | Ding et al. (2020) |
 | `hypergraph_cliques()` | Hyperedges from the cliques of a network | Burgio et al. (2020) |
 | `hypergraph_temporal()`, `hg_snapshot()`, `hg_snapshots()`, `hg_growth()` | Interval and contact hypergraphs (`node`/`hyperedge` or `from`/`to`, calendar clocks, observation bounds), their active and cumulative snapshots, and growth over time | Coupette, Hartung & Katz (2024) |
-| `knn_hypergraph()` | Hyperedges from the nearest neighbours in an embedding | Feng et al. (2019) |
+| `knn_hypergraph()` | Hyperedges from the nearest neighbors in an embedding | Feng et al. (2019) |
 | `dual_hypergraph()` | Exchange of the roles of nodes and hyperedges | Berge (1989) |
 | `random_hypergraph()` | Uniform, regular, G(n, p) and stochastic block random hypergraphs | Marchette (2021) |
 | `hg_subset()` | Sub-hypergraph by hyperedges, nodes, hyperedge attributes, size or component | Coupette, Hartung & Katz (2024) |
@@ -79,7 +79,7 @@ optional `sbert` package to compute sentence embeddings.
 
 | Function | Method | Reference |
 |---|---|---|
-| `text_hypergraph()` | Corpus to weighted document-word hypergraph: bag of words with smoothed tf-idf, token windows, sentences or embedding nearest neighbours | Hayashi et al. (2020); Ding et al. (2020); Manning, Raghavan & Schütze (2008) |
+| `text_hypergraph()` | Corpus to weighted document-word hypergraph: bag of words with smoothed tf-idf, token windows, sentences or embedding nearest neighbors | Hayashi et al. (2020); Ding et al. (2020); Manning, Raghavan & Schütze (2008) |
 | `clean_text()`, `stop_words_en()` | Text normalization and an English stop-word list | Manning, Raghavan & Schütze (2008) |
 | `hg_cluster()`, `hg_keywords()` | Spectral or symmetric-NMF clustering of documents and the keywords of each cluster | Zhou, Huang & Schölkopf (2007); Hayashi et al. (2020) |
 | `hg_topics()`, `hg_topic_search()` | Mixed-membership topic model (KL-divergence NMF) and the choice of the number of topics | Lee & Seung (2001); Roberts, Stewart & Tingley (2019) |
@@ -198,7 +198,13 @@ temporal models).
 
 ## Installation
 
-hypergraphs is not yet on CRAN. Install it from r-universe, which serves
+Install the released version from CRAN:
+
+```r
+install.packages("hypergraphs")
+```
+
+The development version is available from r-universe, which serves
 pre-built binaries:
 
 ```r

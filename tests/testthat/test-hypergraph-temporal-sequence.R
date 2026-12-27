@@ -147,7 +147,7 @@ test_that("print lists one row per hyperedge, members in joining order, on the c
   expect_identical(format(table$start, tz = "UTC"), c("2025-01-01 09:00:00", "2025-01-01 10:00:00"))
   expect_identical(format(table$end, tz = "UTC"), c("2025-01-01 09:00:30", "2025-01-01 10:05:00"))
   printed <- capture.output(print(th, n = 1))
-  expect_match(printed[3L], "09:00:00")
+  expect_match(printed[grep("^Time:", printed)], "09:00:00")
   expect_match(printed[length(printed)], "^\\.\\.\\. 1 more hyperedge$")
   # a numeric clock keeps its numbers
   expect_identical(.thg_edge_table(hypergraph_temporal(wide))$start, c(1, 1, 1))

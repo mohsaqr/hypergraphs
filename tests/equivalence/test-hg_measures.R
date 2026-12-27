@@ -71,7 +71,9 @@ test_that("the size distribution and the summary equal their definitions", {
   summary_table <- data.frame(
     measure = c("n_nodes", "n_hyperedges", "density", "avg_edge_size"),
     value = c(nrow(incidence), ncol(incidence), sum(incidence) / length(incidence), mean(sizes)))
-  expect_reference(subset(hg_measures(hg, what = "summary"), measure %in% summary_table$measure), summary_table,
+  # the summary is one row with a column per measure (0.8.1); it is compared measure by measure
+  ours <- hg_measures(hg, what = "summary")[summary_table$measure]
+  expect_reference(data.frame(measure = names(ours), value = unlist(ours, use.names = FALSE)), summary_table,
                    reference = "independent: the incidence matrix, base R", covers = "hg_measures()",
                    quantity = "summary", tolerance = 1e-12, key = "measure")
 })

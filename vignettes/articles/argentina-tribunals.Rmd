@@ -152,7 +152,7 @@ describes repetition in two differently sized sets of observations.
 
 The incidence plot places arbitrators in rows and tribunals in
 columns. Each column marks its three members. Rows are ordered by
-tribunal count and columns by constitution date. Colour and shape encode
+tribunal count and columns by constitution date. Color and shape encode
 economic sector, permitting membership structure to be read alongside
 case attributes.
 
@@ -235,7 +235,7 @@ arbitrators tend to share tribunals. The uniform choice function selects
 a pair of distinct members within each tribunal, and the measure
 correlates their degree ranks over that pair distribution. The function
 calculates the expected coefficient directly rather than simulating
-one pair per tribunal. This is a generalised Spearman-type measure
+one pair per tribunal. This is a generalized Spearman-type measure
 (Chodrow 2020).
 
 ```{r assortativity}
@@ -305,7 +305,7 @@ For Argentina cases, the additional pair count is
 central 95% swap-null interval from
 `r test_value(repeats_swap, "repeated_pairs", "null_lo")` to
 `r test_value(repeats_swap, "repeated_pairs", "null_hi")` and a
-standardised deviation of
+standardized deviation of
 `r num(test_value(repeats_swap, "repeated_pairs", "z"), 1)`.
 The additional panel count is
 `r test_value(repeats_swap, "repeated_edges", "observed")`, with interval
@@ -324,7 +324,7 @@ After excluding Argentina, p-values are
 `r num(test_value(repeats_other, "repeated_pairs", "p_value"), 2)` and
 `r num(test_value(repeats_other, "repeated_edges", "p_value"), 2)`.
 Interpret these results conditional on each subset's margins and the
-chosen randomisation. A change in statistical significance across
+chosen randomization. A change in statistical significance across
 subsets does not itself establish a significant difference between them.
 
 ## Motifs
@@ -332,7 +332,7 @@ subsets does not itself establish a significant difference between them.
 The motif census evaluates induced configurations on four arbitrators.
 Y, T, and O contain exactly two, three, and four distinct three-member
 tribunals, respectively. Duplicate panels are collapsed before counting.
-The configuration randomisation preserves degrees and edge sizes during
+The configuration randomization preserves degrees and edge sizes during
 member exchanges, followed by duplicate collapse for the simple-graph
 census. The aggregate comparison uses 1,000 draws.
 
@@ -423,33 +423,33 @@ The active-arbitrator count divided by active-tribunal count reaches
 consistent with more shared memberships, but component structure and
 the actual incidence are needed to describe how that overlap is arranged.
 
-A tribunal's external neighbourhood consists of non-member
+A tribunal's external neighborhood consists of non-member
 arbitrators connected to one of its members through another tribunal.
-Summarise these neighbourhood sizes within each active snapshot.
+Summarize these neighborhood sizes within each active snapshot.
 
-```{r neighbourhood}
-neighbourhood <- hg_edges(tribunals, what = "summary", measure = "n_neighbors",
+```{r neighborhood}
+neighborhood <- hg_edges(tribunals, what = "summary", measure = "n_neighbors",
                           at = grid)
 ```
 
-```{r neighbourhood-plot, fig.height = 4}
-plot(neighbourhood, columns = c("mean", "q25", "median", "q75"),
+```{r neighborhood-plot, fig.height = 4}
+plot(neighborhood, columns = c("mean", "q25", "median", "q75"),
      facets = FALSE)
 ```
 
-```{r neighbourhood-values, include = FALSE}
-largest_neighbourhood <- head(subset(neighbourhood, mean == max(mean)), 1)
+```{r neighborhood-values, include = FALSE}
+largest_neighborhood <- head(subset(neighborhood, mean == max(mean)), 1)
 ```
 
-The largest mean neighbourhood size is
-`r num(largest_neighbourhood$mean, 1)` arbitrators in
-`r year_of(largest_neighbourhood$time)`. The surrounding time series
+The largest mean neighborhood size is
+`r num(largest_neighborhood$mean, 1)` arbitrators in
+`r year_of(largest_neighborhood$time)`. The surrounding time series
 shows whether this observation is isolated or part of a sustained change.
 
 The storyline display follows the eight arbitrators with the largest
 tribunal counts (Tanahashi and Ma 2012). Columns are ordered by tribunal
 constitution, and a line spans an arbitrator's first and last displayed
-tribunal. Grey bars mark common memberships. The layout brings frequently
+tribunal. Gray bars mark common memberships. The layout brings frequently
 co-occurring arbitrators closer together, and line width represents
 appointment count. The lines do not represent continuous observation
 or uninterrupted service between cases.
@@ -542,7 +542,7 @@ backbone_sectors <- length(unique(hg_get(backbone, what = "edge_data")$economic_
 The selected date contains `r peak$n_hyperedges` active tribunals.
 The top-ten subset covers `r backbone_sectors` economic sectors, and
 `r hub$node` appears on `r hub$degree` of its tribunals. The economic
-sector colours help describe the selected cases without affecting
+sector colors help describe the selected cases without affecting
 their betweenness ranking.
 
 Compare this with closeness calculated on the aggregate of all
@@ -614,7 +614,7 @@ appointments.
 Compare two community objectives on the aggregate. IRMM iterates
 weighted clique projection, Louvain partitioning, and hyperedge
 reweighting (Kumar et al. 2020). Infomap partitions the association
-projection by minimising random-walk description length (Rosvall and
+projection by minimizing random-walk description length (Rosvall and
 Bergstrom 2008). Each method uses 20 seeds. Its medoid is the run with
 greatest summed adjusted mutual information with the other runs.
 Hypergraph modularity subsequently scores the partitions using

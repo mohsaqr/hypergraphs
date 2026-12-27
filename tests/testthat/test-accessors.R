@@ -258,8 +258,10 @@ test_that("hg_get.net_hg_measures returns all three tables", {
 
   gl <- hg_get(hm, what = "global")
   expect_tidy(gl)
-  expect_named(gl, c("measure", "value"))
-  expect_identical(gl$value[gl$measure == "n_nodes"], as.numeric(hg$n_nodes))
+  expect_named(gl, c("n_nodes", "n_hyperedges", "density", "avg_edge_size",
+                     "pairwise_participation"))
+  expect_identical(nrow(gl), 1L)
+  expect_identical(gl$n_nodes, hg$n_nodes)
 
   srt <- hg_get(hm, sort_by = "hyperdegree")
   expect_identical(srt$hyperdegree, sort(srt$hyperdegree, decreasing = TRUE))
@@ -545,8 +547,14 @@ test_that("a summary's header never passes `n` to a print method without it", {
   expect_identical(.ho_summary_header(plain),
                    utils::capture.output(print(data.frame(a = 1:2)))[1L])
   fit <- hon(rep(list(c("a", "b", "c", "a")), 2L), max_order = 1L)
-  expect_identical(.ho_summary_header(fit),
-                   utils::capture.output(print(fit, n = 1L))[1L])
+  # the whole header on one line, where print() breaks it at the console
+  # width and the summary breaks it again when printed
+  expect_identical(.ho_summary_header(fit), .ho_result_header(fit))
+  printed <- utils::capture.output(print(fit, n = 1L))
+  expect_identical(utils::capture.output(print(summary(fit)))[1:2],
+                   printed[1:2])
+  expect_identical(paste(trimws(printed[1:2]), collapse = " "),
+                   .ho_result_header(fit))
 })
 
 test_that("hg_get() on a summary takes `top` like every table reader", {

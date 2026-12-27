@@ -14,7 +14,7 @@ adjacency matrix.}
 number of nodes minus one. Defaults to \code{32}.}
 
 \item{max_power}{Integer. Controls the maximum walk length included
-in the neighbourhood matrix. Walks of lengths 1 through
+in the neighborhood matrix. Walks of lengths 1 through
 \code{max_power + 1} are included. Defaults to \code{10}.}
 }
 \value{
@@ -24,7 +24,7 @@ associated with each dimension (\code{what = "variance"}).
 }
 \description{
 Computes a low-dimensional embedding of the nodes in a higher-order
-network. A neighbourhood matrix is constructed by combining powers
+network. A neighborhood matrix is constructed by combining powers
 of the transition matrix with exponentially decreasing weights.
 Truncated singular value decomposition is then used to obtain an
 embedding with one row per node.
@@ -32,15 +32,13 @@ embedding with one row per node.
 \details{
 The implementation operates on all network nodes, including memory
 nodes such as \code{"a -> b"}. It differs from the original HONEM
-formulation, in which order-specific neighbourhood matrices are
+formulation, in which order-specific neighborhood matrices are
 combined over first-order states. Those matrices are not specified
 in sufficient detail to reproduce the original formulation.
 }
 \examples{
-seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
-             c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
-emb <- honem(hon(seqs, max_order = 2), dim = 2)
-hg_get(emb)
+emb <- honem(hon(ring_sequences, max_order = 2), dim = 2)
+head(hg_get(emb))
 }
 \seealso{
 \code{\link[=hon]{hon()}}

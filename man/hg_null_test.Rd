@@ -132,11 +132,10 @@ raise an error of class \code{hypergraphs_sparse_unsupported}.
 }
 
 \examples{
-hg <- text_hypergraph(c(
-  a = "salt and soup and onions",
-  b = "soup and salt",
-  c = "stars and sky and salt",
-  d = "stars and sky"
-))
-hg_null_test(hg, statistic = "pairwise_participation", n = 49, seed = 1)
+# do the same arbitrators sit together more often than tribunals of the
+# same sizes, drawn from arbitrators with the same number of cases, would?
+tribunals <- hypergraph(icsid_tribunals, node = "arbitrator",
+                        hyperedge = "case")
+hg_null_test(tribunals, statistic = c("repeated_pairs", "repeated_edges"),
+             n = 49, seed = 1)
 }

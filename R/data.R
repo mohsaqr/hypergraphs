@@ -87,10 +87,11 @@ NULL
 #' }
 #' @source Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs
 #'   (ICSID dataset). Zenodo. \doi{10.5281/zenodo.8081513}, via the
-#'   replication archive \doi{10.5281/zenodo.8081507}. Licence CC BY-NC 4.0.
+#'   replication archive \doi{10.5281/zenodo.8081507}. License CC BY-NC 4.0.
 #'   Built by `data-raw/legal_hypergraphs.R`.
 #' @examples
-#' head(icsid_tribunals)
+#' head(icsid_tribunals[c("case", "seat", "arbitrator", "constituted",
+#'                        "concluded")])
 #' tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
 #'                                  hyperedge = "case", start = "constituted",
 #'                                  end = "concluded")
@@ -119,10 +120,10 @@ NULL
 #' }
 #' @source Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs
 #'   (GFCC dataset). Zenodo. \doi{10.5281/zenodo.8081511}, via the
-#'   replication archive \doi{10.5281/zenodo.8081507}. Licence CC BY-NC 4.0.
+#'   replication archive \doi{10.5281/zenodo.8081507}. License CC BY-NC 4.0.
 #'   Built by `data-raw/legal_hypergraphs.R`.
 #' @examples
-#' head(gfcc_decisions)
+#' head(gfcc_decisions[c("decision", "date", "citation", "type")])
 "gfcc_decisions"
 
 #' Citation blocks of the German Federal Constitutional Court
@@ -145,7 +146,7 @@ NULL
 #' }
 #' @source Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs
 #'   (GFCC dataset). Zenodo. \doi{10.5281/zenodo.8081511}, via the
-#'   replication archive \doi{10.5281/zenodo.8081507}. Licence CC BY-NC 4.0.
+#'   replication archive \doi{10.5281/zenodo.8081507}. License CC BY-NC 4.0.
 #'   Built by `data-raw/legal_hypergraphs.R`.
 #' @examples
 #' head(gfcc_citations)
@@ -160,7 +161,7 @@ NULL
 #' Simulated random walks from a process with four overlapping communities
 #' whose structure can only be distinguished by accounting for memory.
 #' The four communities are arranged in a ring. Each community contains
-#' four actions and shares one action with each of its two neighbouring
+#' four actions and shares one action with each of its two neighboring
 #' communities. The shared actions are `s1`, ..., `s4`. The remaining two
 #' actions in community \eqn{k}, denoted by `p<k>_1` and `p<k>_2`, are
 #' unique to that community.
@@ -168,7 +169,7 @@ NULL
 #' Each walk starts in a randomly selected community at a randomly selected
 #' action within that community. At each step, the walk moves to another
 #' randomly selected action in the current community. When the walk reaches
-#' a shared action, it switches to the neighbouring community with
+#' a shared action, it switches to the neighboring community with
 #' probability 0.05.
 #'
 #' A first-order network represents both communities of a shared action
@@ -208,7 +209,8 @@ NULL
 #' }
 #' @source Built with [ring_sequences] by `data-raw/ring_sequences.R`.
 #' @examples
-#' ring_communities
+#' head(ring_communities)
+#' table(ring_communities$community)
 "ring_communities"
 
 #' Simulated forum posts with second-order topic dependencies

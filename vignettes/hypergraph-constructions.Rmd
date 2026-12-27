@@ -9,7 +9,7 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
-                      fig.height = 6, out.width = "100%", dpi = 150)
+                      fig.height = 6, out.width = "100%", dpi = 90)
 ```
 
 A hyperedge binds a set of nodes that belong together, and what counts as
@@ -61,7 +61,7 @@ summary(steps)
 ```
 
 The figure plots the step hypergraph. Steps with the same set of states
-are plotted once, as one region around the states of the set, coloured by
+are plotted once, as one region around the states of the set, colored by
 the number of steps that hold it. Each state is a dot sized by the number
 of steps in which it occurs.
 
@@ -260,20 +260,20 @@ mean size. The steps have the most hyperedges, since every step is kept.
 The windows have the smallest hyperedges, since a window holds at most
 three states. The sessions have the largest.
 
-```{r compare-steps}
-hg_measures(steps, what = "summary")
+```{r compare-summaries}
+step_summary <- hg_measures(steps, what = "summary")
+session_summary <- hg_measures(sessions, what = "summary")
+window_summary <- hg_measures(windows, what = "summary")
+clique_summary <- hg_measures(state_cliques, what = "summary")
 ```
 
-```{r compare-sessions}
-hg_measures(sessions, what = "summary")
-```
+The summary of a hypergraph is one row, so the four rows form one table.
 
-```{r compare-windows}
-hg_measures(windows, what = "summary")
-```
-
-```{r compare-cliques}
-hg_measures(state_cliques, what = "summary")
+```{r compare-table}
+construction_summary <- rbind(step_summary, session_summary, window_summary,
+                              clique_summary)
+rownames(construction_summary) <- c("steps", "sessions", "windows", "cliques")
+construction_summary
 ```
 
 The step hypergraph records the sets of states the platform defined as one

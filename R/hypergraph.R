@@ -16,12 +16,12 @@
 #' @param net An object of class `netobject`, `cograph_network`, `tna`,
 #'   or `simplicial_complex`, or a numeric adjacency or weight matrix
 #'   (either dense or a sparse `Matrix` object). Directed networks are
-#'   symmetrised during clique enumeration.
+#'   symmetrized during clique enumeration.
 #' @param p Probability that a clique of size k >= 3 is included as a
 #'   hyperedge of size k. Must be between 0 and 1, inclusive. Default
 #'   `1`, which includes every enumerated clique.
 #' @param type Method for enumerating hyperedges. The default, `"clique"`,
-#'   converts cliques in the binarised adjacency matrix into hyperedges.
+#'   converts cliques in the binarized adjacency matrix into hyperedges.
 #'   Metric Vietoris-Rips construction is \strong{not implemented}.
 #'   Although `"vr"` and `"rips"` are accepted by `match.arg()`, both
 #'   raise an error rather than falling back to `"clique"`.
@@ -34,7 +34,7 @@
 #'   only triangles as higher-order hyperedges. A value of `4L` also
 #'   includes cliques of size 4, and so on. Fractional values are rejected
 #'   rather than truncated.
-#' @param threshold Numeric edge weight cutoff used to binarise the
+#' @param threshold Numeric edge weight cutoff used to binarize the
 #'   adjacency matrix before enumerating cliques. Default `0`, which
 #'   treats any non-zero weight as an edge.
 #' @param seed Optional integer seed for reproducible Bernoulli sampling
@@ -280,56 +280,59 @@ hypergraph_cliques <- function(net,
 #' @export
 print.net_hg <- function(x, n = 10L, ...) {
   sizes <- sub("^size_", "", names(x$size_distribution))
-  cat(sprintf("Hypergraph: %d nodes, %d hyperedges%s\n",
-              x$n_nodes, x$n_hyperedges,
-              if (length(sizes)) {
-                sprintf(" (sizes %s)",
-                        paste(sprintf("%s: %d", sizes, x$size_distribution),
-                              collapse = ", "))
-              } else ""))
+  .ho_cat(sprintf("Hypergraph: %s, %s%s\n",
+                  .ho_n(x$n_nodes, "node"), .ho_n(x$n_hyperedges, "hyperedge"),
+                  if (length(sizes)) {
+                    sprintf(" (sizes %s)",
+                            paste(sprintf("%s: %d", sizes, x$size_distribution),
+                                  collapse = ", "))
+                  } else ""))
   if (identical(x$params$source, "hypergraph_window") &&
       !is.null(x$params$mode)) {
-    cat(sprintf(
-      "Source: windows of rows, window = %d, %s (%d windows from %d sequences)\n",
-      x$params$window, x$params$mode,
-      x$params$n_windows, x$params$n_sequences))
+    .ho_cat(sprintf(
+          "Source: windows of rows, window = %d, %s (%s from %s)\n",
+          x$params$window, x$params$mode,
+          .ho_n(x$params$n_windows, "window"),
+          .ho_n(x$params$n_sequences, "sequence")))
   } else if (identical(x$params$source, "hypergraph_window")) {
-    cat(sprintf(
-      "Source: windowed sequences, window = %d, step = %d (%d windows from %d sequences)\n",
-      x$params$window, x$params$step,
-      x$params$n_windows, x$params$n_sequences))
+    .ho_cat(sprintf(
+          "Source: windowed sequences, window = %d, step = %d (%s from %s)\n",
+          x$params$window, x$params$step,
+          .ho_n(x$params$n_windows, "window"),
+          .ho_n(x$params$n_sequences, "sequence")))
   } else if (identical(x$params$source, "hypergraph_membership")) {
-    cat(sprintf("Source: group membership (node = %s, hyperedge = %s)\n",
-                x$params$node, x$params$hyperedge))
+    .ho_cat(sprintf("Source: group membership (node = %s, hyperedge = %s)\n",
+                    x$params$node, x$params$hyperedge))
   } else if (identical(x$params$source, "clustered_sequences")) {
-    cat(sprintf("Source: state sets of clustered sequences (%s per group)\n",
-                .thg_set_rule(x$params)))
+    .ho_cat(sprintf("Source: state sets of clustered sequences (%s per group)\n",
+                    .thg_set_rule(x$params)))
   } else if (identical(x$params$source, "frame_sets")) {
-    cat(sprintf(paste0("Source: sets of %s per %s, counted %s ",
-                       "(%s per group)\n"),
-                x$params$node, x$params$hyperedge,
-                if (is.null(x$params$group)) "over all of them" else
-                  paste("within each", x$params$group),
-                .thg_set_rule(x$params)))
+    .ho_cat(sprintf(paste0("Source: sets of %s per %s, counted %s ",
+                           "(%s per group)\n"),
+                    x$params$node, x$params$hyperedge,
+                    if (is.null(x$params$group)) "over all of them" else
+                      paste("within each", x$params$group),
+                    .thg_set_rule(x$params)))
   } else if (identical(x$params$source, "topic_sets")) {
-    cat(sprintf(paste0("Source: topic combinations of %d documents ",
-                       "(share >= %g; at least %d topic%s; %s per ",
-                       "group%s)\n"),
-                sum(x$group_sizes$sequences), x$params$threshold,
-                x$params$min_size,
-                if (x$params$min_size == 1L) "" else "s",
-                .thg_set_rule(x$params),
-                if (is.null(x$params$group)) "" else
-                  sprintf(", within each %s", x$params$group)))
+    .ho_cat(sprintf(paste0("Source: topic combinations of %s ",
+                           "(share >= %g; at least %d topic%s; %s per ",
+                           "group%s)\n"),
+                    .ho_n(sum(x$group_sizes$sequences), "document"),
+                    x$params$threshold,
+                    x$params$min_size,
+                    if (x$params$min_size == 1L) "" else "s",
+                    .thg_set_rule(x$params),
+                    if (is.null(x$params$group)) "" else
+                      sprintf(", within each %s", x$params$group)))
   } else if (identical(x$params$source, "random_hypergraph")) {
-    cat(sprintf("Source: random %s model\n", x$params$model))
+    .ho_cat(sprintf("Source: random %s model\n", x$params$model))
   } else if (identical(x$params$source, "dual_hypergraph")) {
-    cat("Source: dual of a hypergraph (nodes and hyperedges swapped)\n")
+    .ho_cat("Source: dual of a hypergraph (nodes and hyperedges swapped)\n")
   } else if (identical(x$params$source, "hypergraph_cliques")) {
-    cat(sprintf(
-      "Source: network %ss (p = %.2f, include_pairwise = %s, max_size = %d)\n",
-      x$params$type, x$params$p,
-      x$params$include_pairwise, x$params$max_size))
+    .ho_cat(sprintf(
+          "Source: network %ss (p = %.2f, include_pairwise = %s, max_size = %d)\n",
+          x$params$type, x$params$p,
+          x$params$include_pairwise, x$params$max_size))
   }
   .ho_print_table(x, n)
   invisible(x)
@@ -519,15 +522,15 @@ hg_get.net_hg <- function(x, what = c("edges", "nodes", "memberships",
 #' @export
 summary.net_hg <- function(object, ...) {
   he_sizes <- vapply(object$hyperedges, length, integer(1L))
-  cat("Hypergraph summary\n")
-  cat(sprintf("  Nodes:         %d\n", object$n_nodes))
-  cat(sprintf("  Hyperedges:    %d\n", object$n_hyperedges))
+  .ho_cat("Hypergraph summary\n")
+  .ho_cat(sprintf("  Nodes:         %d\n", object$n_nodes))
+  .ho_cat(sprintf("  Hyperedges:    %d\n", object$n_hyperedges))
   # hyperedges holding the same set of nodes count once here
-  cat(sprintf("  Distinct sets: %d\n",
-              length(.hg_distinct_sets(object)$sets)))
+  .ho_cat(sprintf("  Distinct sets: %d\n",
+                  length(.hg_distinct_sets(object)$sets)))
   if (length(he_sizes)) {
-    cat(sprintf("  Mean size:     %.2f\n", mean(he_sizes)))
-    cat(sprintf("  Max size:      %d\n", max(he_sizes)))
+    .ho_cat(sprintf("  Mean size:     %.2f\n", mean(he_sizes)))
+    .ho_cat(sprintf("  Max size:      %d\n", max(he_sizes)))
   }
 
   nodes <- if (!is.null(object$nodes)) object$nodes else

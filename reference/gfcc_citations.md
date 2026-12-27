@@ -62,12 +62,14 @@ head(gfcc_citations)
 #> 4 001-074 001-322 001-074:000  1951-11-13 1952-05-28
 #> 5 001-085 001-117 001-085:000  1951-11-27 1952-02-20
 #> 6 001-202 001-184 001-202:000  1952-03-20 1952-03-20
-blocks <- hypergraph_temporal(gfcc_citations, node = "cited",
+# the first 5,000 citations keep the example short
+citations <- head(gfcc_citations, 5000)
+blocks <- hypergraph_temporal(citations, node = "cited",
                               hyperedge = "block", time = "date_citing",
                               nodes = gfcc_decisions, sparse = TRUE)
 summary(blocks)
 #>   n_nodes n_hyperedges n_event_times first_time last_time n_memberships
-#> 1    3618        46257          2026          0     25762         77284
+#> 1    3618         3761           454          0      6134          5000
 #>   mean_edge_size median_edge_size mean_duration  format time_unit
-#> 1       1.670644                1            NA contact      days
+#> 1       1.329434                1            NA contact      days
 ```

@@ -423,9 +423,10 @@ hypergraph(
 # ---- Unordered event sets ----
 # An event log can be converted into hyperedges representing the distinct
 # event types observed in each trial. The `top` argument retains the four
-# most frequent sets.
+# most frequent sets. The first 8,000 events keep the example short.
+events <- head(tutoring_events, 8000)
 trial_sets <- hypergraph(
-  tutoring_events,
+  events,
   action = "event",
   session = "trial",
   top = 4
@@ -438,36 +439,34 @@ hg_get(trial_sets, what = "sets")
 #> 3 All trials Attempt + Begin + Completed + Correct + Task
 #> 4 All trials             Guidance + Incorrect + Reattempt
 #>                                            set size count      share
-#> 1         Attempt + Completed + Correct + Task    4  7229 0.35047998
-#> 2                   Attempt + Incorrect + Task    3  2932 0.14215068
-#> 3 Attempt + Begin + Completed + Correct + Task    5  2245 0.10884321
-#> 4             Guidance + Incorrect + Reattempt    3   975 0.04727044
+#> 1         Attempt + Completed + Correct + Task    4   700 0.35915854
+#> 2                   Attempt + Incorrect + Task    3   279 0.14315033
+#> 3 Attempt + Begin + Completed + Correct + Task    5   219 0.11236532
+#> 4             Guidance + Incorrect + Reattempt    3    90 0.04617753
 
 # ---- Window construction ----
 # Hyperedges from windows of three consecutive events within each trial.
-# Only sets occurring in at least 1,000 windows are retained.
+# Only sets occurring in at least 100 windows are retained.
 hypergraph(
-  tutoring_events,
+  events,
   action = "event",
   session = "trial",
   time = "position",
   window = 3,
-  min_weight = 1000
+  min_weight = 100
 )
-#> Hypergraph: 15 nodes, 10 hyperedges (sizes 2: 1, 3: 9)
+#> Hypergraph: 15 nodes, 8 hyperedges (sizes 2: 1, 3: 7)
 #> Source: windowed sequences, window = 3, step = 1
-#>   (43104 windows from 20626 sequences)
+#>   (4102 windows from 1949 sequences)
 #>  hyperedge size                        members weight
-#>         h1    3           Attempt, Begin, Task   2848
-#>         h2    3    Attempt, Completed, Correct   9474
-#>         h3    3         Attempt, Correct, Task   9474
-#>         h4    3       Attempt, Incorrect, Task   3835
-#>         h5    2                Comfort, GiveUp   1231
-#>         h6    3  Completed, Correct, Reattempt   3163
-#>         h7    3   Correct, Guidance, Reattempt   1087
-#>         h8    3   Correct, Question, Reattempt   1561
-#>         h9    3 Guidance, Incorrect, Reattempt   1087
-#>        h10    3 Incorrect, Question, Reattempt   1616
+#>         h1    3           Attempt, Begin, Task    282
+#>         h2    3    Attempt, Completed, Correct    919
+#>         h3    3         Attempt, Correct, Task    919
+#>         h4    3       Attempt, Incorrect, Task    361
+#>         h5    2                Comfort, GiveUp    109
+#>         h6    3  Completed, Correct, Reattempt    304
+#>         h7    3   Correct, Question, Reattempt    150
+#>         h8    3 Incorrect, Question, Reattempt    153
 
 # A list of sequences can also be supplied directly. Each sequence
 # produces windows of two consecutive positions.

@@ -1,5 +1,22 @@
 # Changelog
 
+## hypergraphs 0.9.1
+
+- The package installs one vignette, “Hypergraph analysis”
+  ([`vignette("hypergraph-membership")`](https://pak.dynasite.org/hypergraphs/articles/hypergraph-membership.md)).
+  It is the membership guide with a general introduction and a new
+  section that builds hypergraphs of the same data from windows and from
+  cliques. The other four vignettes are articles on the package website,
+  at the same addresses as before, and the README links to them.
+- The examples that used a whole bundled dataset run on its first rows:
+  the examples of
+  [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md),
+  [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
+  [`hg_null_test()`](https://pak.dynasite.org/hypergraphs/reference/hg_null_test.md)
+  and of the datasets `tutoring_events`, `tutor_events`, `covid_sample`,
+  `covid_abstracts`, `gfcc_citations` and `human_long`. The run time of
+  all examples falls by about a third.
+
 ## hypergraphs 0.9.0
 
 - [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)

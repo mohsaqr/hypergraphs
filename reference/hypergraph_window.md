@@ -202,33 +202,35 @@ hyperedges remain.
 ## Examples
 
 ``` r
-hg <- hypergraph_window(human_long, action = "code",
+# the first 2,000 turns keep the example short
+turns <- head(human_long, 2000)
+hg <- hypergraph_window(turns, action = "code",
                         actor = "session_id", time = "timestamp",
                         window = 3L)
 hg
-#> Hypergraph: 9 nodes, 129 hyperedges (sizes 1: 9, 2: 36, 3: 84)
+#> Hypergraph: 9 nodes, 128 hyperedges (sizes 1: 9, 2: 35, 3: 84)
 #> Source: windowed sequences, window = 3, step = 1
-#>   (9762 windows from 526 sequences)
+#>   (1831 windows from 87 sequences)
 #>  hyperedge size                     members weight
-#>         h1    1                     Command    163
-#>         h2    2            Command, Correct    140
-#>         h3    3 Command, Correct, Frustrate     55
-#>         h4    3   Command, Correct, Inquire     70
-#>         h5    3 Command, Correct, Interrupt     38
-#>         h6    3    Command, Correct, Refine     42
-#>         h7    3   Command, Correct, Request     53
-#>         h8    3   Command, Correct, Specify    152
-#>         h9    3    Command, Correct, Verify     35
-#>        h10    2          Command, Frustrate    113
-#> ... 119 more rows
+#>         h1    1                     Command     26
+#>         h2    2            Command, Correct     34
+#>         h3    3 Command, Correct, Frustrate     11
+#>         h4    3   Command, Correct, Inquire     19
+#>         h5    3 Command, Correct, Interrupt     10
+#>         h6    3    Command, Correct, Refine     13
+#>         h7    3   Command, Correct, Request     14
+#>         h8    3   Command, Correct, Specify     34
+#>         h9    3    Command, Correct, Verify      6
+#>        h10    2          Command, Frustrate     18
+#> ... 118 more rows
 hg_get(hg, sort_by = "weight", top = 6)
 #>   hyperedge size                     members weight
-#> 1       h35    2            Command, Specify    707
-#> 2       h33    3   Command, Request, Specify    575
-#> 3       h26    3 Command, Interrupt, Specify    334
-#> 4      h124    2            Request, Specify    333
-#> 5      h120    2             Refine, Specify    293
-#> 6      h111    3 Interrupt, Request, Specify    258
+#> 1       h35    2            Command, Specify    107
+#> 2       h33    3   Command, Request, Specify    104
+#> 3      h119    2             Refine, Specify     79
+#> 4      h123    2            Request, Specify     59
+#> 5       h26    3 Command, Interrupt, Specify     48
+#> 6      h110    3 Interrupt, Request, Specify     41
 
 # Tumbling windows over wide-format sequences
 wide <- data.frame(

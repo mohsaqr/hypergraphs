@@ -5,16 +5,16 @@ articles:
   articles/argentina-tribunals: argentina-tribunals.html
   articles/benchmarks: benchmarks.html
   articles/covid-topics: covid-topics.html
-  hypergraph-constructions: hypergraph-constructions.html
+  articles/hypergraph-constructions: hypergraph-constructions.html
   hypergraph-membership: hypergraph-membership.html
-  hypergraphs: hypergraphs.html
+  articles/hypergraphs: hypergraphs.html
   articles/legal-hypergraphs: legal-hypergraphs.html
-  memory-networks: memory-networks.html
-  simplicial-complexes: simplicial-complexes.html
+  articles/memory-networks: memory-networks.html
+  articles/simplicial-complexes: simplicial-complexes.html
   articles/text-constructions: text-constructions.html
   articles/text-hypergraphs: text-hypergraphs.html
   articles/topic-mixtures: topic-mixtures.html
-last_built: 2026-12-27T21:44Z
+last_built: 2026-12-27T22:48Z
 urls:
   reference: https://pak.dynasite.org/hypergraphs/reference
   article: https://pak.dynasite.org/hypergraphs/articles

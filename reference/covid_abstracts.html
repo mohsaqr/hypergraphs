@@ -15,7 +15,7 @@ articles of the sbert package."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,8 +27,9 @@ articles of the sbert package."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
-    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraphs.html">Hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Hypergraph analysis</a></li>
     <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
     <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
@@ -99,10 +100,12 @@ articles of the <code>sbert</code> package.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">hg</span> <span class="op">&lt;-</span> <span class="fu"><a href="text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="va">covid_abstracts</span>, column <span class="op">=</span> <span class="st">"abstract"</span>, id <span class="op">=</span> <span class="st">"doc"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># the first 60 abstracts keep the example short</span></span></span>
+<span class="r-in"><span><span class="va">abstracts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">covid_abstracts</span>, <span class="fl">60</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">hg</span> <span class="op">&lt;-</span> <span class="fu"><a href="text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="va">abstracts</span>, column <span class="op">=</span> <span class="st">"abstract"</span>, id <span class="op">=</span> <span class="st">"doc"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hg</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Text hypergraph: 165 documents, 4114 words (documents as nodes, weight = n)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Hyperedges: 4114 (words); sizes 1-165, median 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Text hypergraph: 60 documents, 2284 words (documents as nodes, weight = n)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Hyperedges: 2284 (words); sizes 1-60, median 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 doc        word count weight</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2-s2.0-85085897904      access     1      1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2-s2.0-85085897904     affects     2      2</span>
@@ -114,7 +117,7 @@ articles of the <code>sbert</code> package.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2-s2.0-85085897904       apart     1      1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2-s2.0-85085897904         are     3      3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  2-s2.0-85085897904     article     1      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ... 17876 more rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ... 6045 more rows</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

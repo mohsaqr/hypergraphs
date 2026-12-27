@@ -1,24 +1,32 @@
-# Membership hypergraphs
+# Hypergraph analysis
 
-Membership data record which nodes belong to which group: the authors of
-a paper, the members of a team, the events of a problem step. Each group
-is one hyperedge, and the hyperedge holds all of its members at once. A
-step in which a child answers wrongly, receives a hint and then answers
-rightly is one hyperedge of those states. A pairwise network of the same
-data replaces the step by the pairs of its states, so it records that a
-hint occurred with a wrong answer and with a right answer, and loses
-that the three occurred in one step.
+A hypergraph is a network in which an edge can hold any number of nodes.
+A hyperedge binds a set of nodes that belong together, such as the
+authors of a paper, the members of a team or the events of a problem
+step, and it holds all of its members at once. A step in which a child
+answers wrongly, receives a hint and then answers rightly is one
+hyperedge of those states. A pairwise network of the same data replaces
+the step by the pairs of its states, so it records that a hint occurred
+with a wrong answer and with a right answer, and loses that the three
+occurred in one step.
 
-The data are a data frame in long format, with one row per member of a
-group. One column names the member, and another names the group it
-belongs to. The groups can have any size, and a member can belong to any
-number of groups.
+The set of nodes that belong together is defined when the hypergraph is
+constructed. Membership data name the group of each node, and each group
+becomes one hyperedge. A sequence of events gives the windows of
+consecutive events, a network gives its cliques, and records with a
+start and an end give hyperedges that are active for a time. The
+function
+[`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
+takes each of these inputs.
 
-This tutorial builds the hypergraph of the steps of an AI-tutoring event
-log and analyses it in the order of a network analysis: description,
-plotting, the structure that exceeds chance, the importance of each
-state, the backbone, the comparison of two groups of children,
-communities and the pairwise network.
+This vignette follows one analysis from the data to the structure. It
+builds the hypergraph of the steps of an AI-tutoring event log from
+membership data and analyzes it in the order of a network analysis:
+description, plotting, the structure that exceeds chance, the importance
+of each state, the backbone, the comparison of two groups of children,
+communities, the pairwise network and the simplicial complex. The last
+section builds hypergraphs of the same log from windows and from
+cliques.
 
 ## Data
 
@@ -51,8 +59,12 @@ head(tutor_events)
 
 ## Building the hypergraph
 
-The states are the nodes, and each step is the hyperedge of the states
-that occur in it. A state that occurs twice in a step counts once.
+Membership data are a data frame in long format, with one row per member
+of a group. One column names the member, and another names the group it
+belongs to. The groups can have any size, and a member can belong to any
+number of groups. In the event log the states are the nodes, and each
+step is the hyperedge of the states that occur in it. A state that
+occurs twice in a step counts once.
 
 ``` r
 
@@ -974,6 +986,86 @@ and `SkipOffer` at 114, and `Disprove` at 108. An arrow marks the
 component that survives to the last count. No hole appears at any count,
 so the absence of holes holds for every choice of `min_count`.
 
+## Other constructions
+
+The steps are groups recorded in the data. The same event log gives
+other hypergraphs when the set of states that belong together is defined
+in another way. The measures, tests and plots of the earlier sections
+take these hypergraphs as well.
+
+A window hypergraph reads the events of each session as a sequence and
+binds the distinct states of every window of consecutive events
+(Siebert-Evenstone et al. 2017; Ding et al. 2020). The window moves one
+event at a time, and identical sets are collapsed into one hyperedge
+whose weight is the number of windows that held it. A window can cross
+the boundary between two steps of a session, so its hyperedges record
+closeness in the sequence. With `min_weight` the hypergraph keeps the
+sets held by at least that many windows.
+
+``` r
+
+frequent_windows <- hypergraph(tutor_events, type = "window",
+                               action = "event", actor = "child",
+                               session = "session", time = "order",
+                               window = 3, min_weight = 1000)
+frequent_windows
+#> Hypergraph: 11 nodes, 5 hyperedges (sizes 3: 5)
+#> Source: windowed sequences, window = 3, step = 1
+#>   (36535 windows from 1769 sequences)
+#>  hyperedge size                  members weight
+#>         h1    3     Attempt, Hint, Wrong   3254
+#>         h2    3    Attempt, Order, Wrong   1235
+#>         h3    3   Attempt, Praise, Right  20026
+#>         h4    3   Attempt, Praise, Wrong   1562
+#>         h5    3 Attempt, Question, Wrong   2517
+```
+
+A window of three events holds at most three states, so these hyperedges
+are smaller than those of the steps. The figure plots the sets held by
+at least 1,000 windows. Every one holds `Attempt`, and the states that
+belong to no frequent set are plotted apart.
+
+``` r
+
+plot(frequent_windows)
+```
+
+![](hypergraph-membership_files/figure-html/window-plot-1.png)
+
+A network can also be turned into a hypergraph. Each clique of the
+network, a set of nodes whose every pair is connected, becomes a
+hyperedge (Burgio et al. 2020). With `threshold` the pairwise network of
+the steps keeps the pairs of states that share at least that many steps,
+and `include_pairwise = FALSE` keeps the cliques of three nodes or more.
+
+``` r
+
+state_cliques <- hypergraph(state_network, type = "cliques",
+                            threshold = 1500, max_size = 6,
+                            include_pairwise = FALSE)
+state_cliques
+#> Hypergraph: 11 nodes, 6 hyperedges (sizes 3: 5, 4: 1)
+#> Source: network cliques (p = 1.00, include_pairwise = FALSE, max_size = 6)
+#>  hyperedge size                       members
+#>         h1    3         Attempt, Right, Wrong
+#>         h2    3          Attempt, Hint, Wrong
+#>         h3    3        Attempt, Praise, Right
+#>         h4    4 Attempt, Praise, Right, Wrong
+#>         h5    3          Praise, Right, Wrong
+#>         h6    3        Attempt, Praise, Wrong
+```
+
+A clique holds a set of states whose pairs co-occur, and a step holds a
+set of states that occurred together. The two can differ, because three
+states can share steps in pairs without ever occurring in one step.
+
+Records with a start and an end give a temporal hypergraph, whose
+hyperedges are active for a time, and a corpus gives a hypergraph of
+documents and words. The articles on the [package
+website](https://pak.dynasite.org/hypergraphs/) cover these
+constructions, memory networks estimated from sequences, and simplicial
+complexes.
+
 ## References
 
 Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
@@ -987,12 +1079,20 @@ the Royal Statistical Society B*, 57(1), 289–300.
 Benson, A. R. (2019). Three hypergraph eigenvector centralities. *SIAM
 Journal on Mathematics of Data Science*, 1(2), 293–312.
 
+Burgio, G., Matamalas, J. T., Gómez, S., & Arenas, A. (2020). Evolution
+of cooperation in the presence of higher-order interactions: From
+networks to hypergraphs. *Entropy*, 22(7), 744.
+
 Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
 edge-dependent vertex weights. *Proceedings of the 36th International
 Conference on Machine Learning*, PMLR 97, 1172–1181.
 
 Chodrow, P. S. (2020). Configuration models of random hypergraphs.
 *Journal of Complex Networks*, 8(3), cnaa018.
+
+Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
+Hypergraph attention networks for inductive text classification.
+*Proceedings of EMNLP 2020*, 4927–4936.
 
 Edelsbrunner, H., Letscher, D., & Zomorodian, A. (2002). Topological
 persistence and simplification. *Discrete & Computational Geometry*,
@@ -1024,6 +1124,11 @@ Academy of Sciences*, 105(4), 1118–1123.
 Serrano, D. H., & Gómez, D. S. (2020). Centrality measures in simplicial
 complexes: Applications of topological data analysis to network science.
 *Applied Mathematics and Computation*, 382, 125331.
+
+Siebert-Evenstone, A. L., Arastoopour Irgens, G., Collier, W., Swiecki,
+Z., Ruis, A. R., & Williamson Shaffer, D. (2017). In search of
+conversational grain size: Modelling semantic structure using moving
+stanza windows. *Journal of Learning Analytics*, 4(3), 123–139.
 
 Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
 understanding of hierarchical system structures. *IEEE Transactions on

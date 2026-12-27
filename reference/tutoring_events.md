@@ -62,25 +62,28 @@ prepared by `data-raw/tutoring_events.R`.
 ## Examples
 
 ``` r
-step_sets <- hypergraph_membership(tutoring_events, node = "event",
-                              hyperedge = "trial", group = "outcome", top = 4)
+# the first 8,000 events keep the example short
+events <- head(tutoring_events, 8000)
+step_sets <- hypergraph_membership(events, node = "event",
+                                   hyperedge = "trial", group = "outcome",
+                                   top = 4)
 step_sets
 #> Hypergraph: 12 nodes, 8 hyperedges (sizes 3: 5, 4: 2, 5: 1)
 #> Source: sets of event per trial, counted within each outcome (top 4 per group)
 #>                                                hyperedge size
 #>  completed: Attempt + Begin + Completed + Correct + Task    5
+#>            completed: Attempt + Begin + Incorrect + Task    4
 #>          completed: Attempt + Completed + Correct + Task    4
 #>                    completed: Attempt + Incorrect + Task    3
-#>    completed: Completed + Correct + Guidance + Reattempt    4
 #>                      stopped: Attempt + Incorrect + Task    3
 #>                      stopped: Comfort + GiveUp + Stopped    3
 #>                stopped: Guidance + Incorrect + Reattempt    3
 #>                stopped: Incorrect + Question + Reattempt    3
 #>                                   members
 #>  Attempt, Begin, Completed, Correct, Task
+#>           Attempt, Begin, Incorrect, Task
 #>         Attempt, Completed, Correct, Task
 #>                  Attempt, Incorrect, Task
-#>   Completed, Correct, Guidance, Reattempt
 #>                  Attempt, Incorrect, Task
 #>                  Comfort, GiveUp, Stopped
 #>            Guidance, Incorrect, Reattempt

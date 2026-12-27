@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Membership hypergraphs • hypergraphs</title>
+<title>Hypergraph analysis • hypergraphs</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Membership hypergraphs">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Hypergraph analysis">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,8 +33,9 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
-    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+<li><a class="dropdown-item" href="../articles/hypergraphs.html">Hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Hypergraph analysis</a></li>
     <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
     <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
@@ -69,7 +70,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Membership hypergraphs</h1>
+      <h1>Hypergraph analysis</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/mohsaqr/hypergraphs/blob/main/vignettes/hypergraph-membership.Rmd" class="external-link"><code>vignettes/hypergraph-membership.Rmd</code></a></small>
@@ -78,23 +79,29 @@
 
     
     
-<p>Membership data record which nodes belong to which group: the authors
-of a paper, the members of a team, the events of a problem step. Each
-group is one hyperedge, and the hyperedge holds all of its members at
-once. A step in which a child answers wrongly, receives a hint and then
-answers rightly is one hyperedge of those states. A pairwise network of
-the same data replaces the step by the pairs of its states, so it
-records that a hint occurred with a wrong answer and with a right
-answer, and loses that the three occurred in one step.</p>
-<p>The data are a data frame in long format, with one row per member of
-a group. One column names the member, and another names the group it
-belongs to. The groups can have any size, and a member can belong to any
-number of groups.</p>
-<p>This tutorial builds the hypergraph of the steps of an AI-tutoring
-event log and analyses it in the order of a network analysis:
+<p>A hypergraph is a network in which an edge can hold any number of
+nodes. A hyperedge binds a set of nodes that belong together, such as
+the authors of a paper, the members of a team or the events of a problem
+step, and it holds all of its members at once. A step in which a child
+answers wrongly, receives a hint and then answers rightly is one
+hyperedge of those states. A pairwise network of the same data replaces
+the step by the pairs of its states, so it records that a hint occurred
+with a wrong answer and with a right answer, and loses that the three
+occurred in one step.</p>
+<p>The set of nodes that belong together is defined when the hypergraph
+is constructed. Membership data name the group of each node, and each
+group becomes one hyperedge. A sequence of events gives the windows of
+consecutive events, a network gives its cliques, and records with a
+start and an end give hyperedges that are active for a time. The
+function <code><a href="../reference/hypergraph.html">hypergraph()</a></code> takes each of these inputs.</p>
+<p>This vignette follows one analysis from the data to the structure. It
+builds the hypergraph of the steps of an AI-tutoring event log from
+membership data and analyzes it in the order of a network analysis:
 description, plotting, the structure that exceeds chance, the importance
 of each state, the backbone, the comparison of two groups of children,
-communities and the pairwise network.</p>
+communities, the pairwise network and the simplicial complex. The last
+section builds hypergraphs of the same log from windows and from
+cliques.</p>
 <div class="section level2">
 <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
@@ -126,9 +133,12 @@ row is one event, and the columns <code>vocabulary</code> and
 <div class="section level2">
 <h2 id="building-the-hypergraph">Building the hypergraph<a class="anchor" aria-label="anchor" href="#building-the-hypergraph"></a>
 </h2>
-<p>The states are the nodes, and each step is the hyperedge of the
-states that occur in it. A state that occurs twice in a step counts
-once.</p>
+<p>Membership data are a data frame in long format, with one row per
+member of a group. One column names the member, and another names the
+group it belongs to. The groups can have any size, and a member can
+belong to any number of groups. In the event log the states are the
+nodes, and each step is the hyperedge of the states that occur in it. A
+state that occurs twice in a step counts once.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"membership"</span>, node <span class="op">=</span> <span class="st">"event"</span>,</span>
 <span>                    hyperedge <span class="op">=</span> <span class="st">"step"</span><span class="op">)</span></span>
@@ -910,6 +920,74 @@ survives to the last count. No hole appears at any count, so the absence
 of holes holds for every choice of <code>min_count</code>.</p>
 </div>
 <div class="section level2">
+<h2 id="other-constructions">Other constructions<a class="anchor" aria-label="anchor" href="#other-constructions"></a>
+</h2>
+<p>The steps are groups recorded in the data. The same event log gives
+other hypergraphs when the set of states that belong together is defined
+in another way. The measures, tests and plots of the earlier sections
+take these hypergraphs as well.</p>
+<p>A window hypergraph reads the events of each session as a sequence
+and binds the distinct states of every window of consecutive events
+(Siebert-Evenstone et al. 2017; Ding et al. 2020). The window moves one
+event at a time, and identical sets are collapsed into one hyperedge
+whose weight is the number of windows that held it. A window can cross
+the boundary between two steps of a session, so its hyperedges record
+closeness in the sequence. With <code>min_weight</code> the hypergraph
+keeps the sets held by at least that many windows.</p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">frequent_windows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"window"</span>,</span>
+<span>                               action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>
+<span>                               session <span class="op">=</span> <span class="st">"session"</span>, time <span class="op">=</span> <span class="st">"order"</span>,</span>
+<span>                               window <span class="op">=</span> <span class="fl">3</span>, min_weight <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="va">frequent_windows</span></span>
+<span><span class="co">#&gt; Hypergraph: 11 nodes, 5 hyperedges (sizes 3: 5)</span></span>
+<span><span class="co">#&gt; Source: windowed sequences, window = 3, step = 1</span></span>
+<span><span class="co">#&gt;   (36535 windows from 1769 sequences)</span></span>
+<span><span class="co">#&gt;  hyperedge size                  members weight</span></span>
+<span><span class="co">#&gt;         h1    3     Attempt, Hint, Wrong   3254</span></span>
+<span><span class="co">#&gt;         h2    3    Attempt, Order, Wrong   1235</span></span>
+<span><span class="co">#&gt;         h3    3   Attempt, Praise, Right  20026</span></span>
+<span><span class="co">#&gt;         h4    3   Attempt, Praise, Wrong   1562</span></span>
+<span><span class="co">#&gt;         h5    3 Attempt, Question, Wrong   2517</span></span></code></pre></div>
+<p>A window of three events holds at most three states, so these
+hyperedges are smaller than those of the steps. The figure plots the
+sets held by at least 1,000 windows. Every one holds
+<code>Attempt</code>, and the states that belong to no frequent set are
+plotted apart.</p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">frequent_windows</span><span class="op">)</span></span></code></pre></div>
+<p><img src="hypergraph-membership_files/figure-html/window-plot-1.png" class="r-plt" alt="" width="100%"></p>
+<p>A network can also be turned into a hypergraph. Each clique of the
+network, a set of nodes whose every pair is connected, becomes a
+hyperedge (Burgio et al. 2020). With <code>threshold</code> the pairwise
+network of the steps keeps the pairs of states that share at least that
+many steps, and <code>include_pairwise = FALSE</code> keeps the cliques
+of three nodes or more.</p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">state_cliques</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">state_network</span>, type <span class="op">=</span> <span class="st">"cliques"</span>,</span>
+<span>                            threshold <span class="op">=</span> <span class="fl">1500</span>, max_size <span class="op">=</span> <span class="fl">6</span>,</span>
+<span>                            include_pairwise <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">state_cliques</span></span>
+<span><span class="co">#&gt; Hypergraph: 11 nodes, 6 hyperedges (sizes 3: 5, 4: 1)</span></span>
+<span><span class="co">#&gt; Source: network cliques (p = 1.00, include_pairwise = FALSE, max_size = 6)</span></span>
+<span><span class="co">#&gt;  hyperedge size                       members</span></span>
+<span><span class="co">#&gt;         h1    3         Attempt, Right, Wrong</span></span>
+<span><span class="co">#&gt;         h2    3          Attempt, Hint, Wrong</span></span>
+<span><span class="co">#&gt;         h3    3        Attempt, Praise, Right</span></span>
+<span><span class="co">#&gt;         h4    4 Attempt, Praise, Right, Wrong</span></span>
+<span><span class="co">#&gt;         h5    3          Praise, Right, Wrong</span></span>
+<span><span class="co">#&gt;         h6    3        Attempt, Praise, Wrong</span></span></code></pre></div>
+<p>A clique holds a set of states whose pairs co-occur, and a step holds
+a set of states that occurred together. The two can differ, because
+three states can share steps in pairs without ever occurring in one
+step.</p>
+<p>Records with a start and an end give a temporal hypergraph, whose
+hyperedges are active for a time, and a corpus gives a hypergraph of
+documents and words. The articles on the <a href="https://pak.dynasite.org/hypergraphs/">package website</a> cover
+these constructions, memory networks estimated from sequences, and
+simplicial complexes.</p>
+</div>
+<div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
@@ -921,12 +999,18 @@ discovery rate: a practical and powerful approach to multiple testing.
 <em>Journal of the Royal Statistical Society B</em>, 57(1), 289–300.</p>
 <p>Benson, A. R. (2019). Three hypergraph eigenvector centralities.
 <em>SIAM Journal on Mathematics of Data Science</em>, 1(2), 293–312.</p>
+<p>Burgio, G., Matamalas, J. T., Gómez, S., &amp; Arenas, A. (2020).
+Evolution of cooperation in the presence of higher-order interactions:
+From networks to hypergraphs. <em>Entropy</em>, 22(7), 744.</p>
 <p>Chitra, U., &amp; Raphael, B. J. (2019). Random walks on hypergraphs
 with edge-dependent vertex weights. <em>Proceedings of the 36th
 International Conference on Machine Learning</em>, PMLR 97,
 1172–1181.</p>
 <p>Chodrow, P. S. (2020). Configuration models of random hypergraphs.
 <em>Journal of Complex Networks</em>, 8(3), cnaa018.</p>
+<p>Ding, K., Wang, J., Li, J., Li, D., &amp; Liu, H. (2020). Be more
+with less: Hypergraph attention networks for inductive text
+classification. <em>Proceedings of EMNLP 2020</em>, 4927–4936.</p>
 <p>Edelsbrunner, H., Letscher, D., &amp; Zomorodian, A. (2002).
 Topological persistence and simplification. <em>Discrete &amp;
 Computational Geometry</em>, 28(4), 511–533.</p>
@@ -952,6 +1036,11 @@ National Academy of Sciences</em>, 105(4), 1118–1123.</p>
 simplicial complexes: Applications of topological data analysis to
 network science. <em>Applied Mathematics and Computation</em>, 382,
 125331.</p>
+<p>Siebert-Evenstone, A. L., Arastoopour Irgens, G., Collier, W.,
+Swiecki, Z., Ruis, A. R., &amp; Williamson Shaffer, D. (2017). In search
+of conversational grain size: Modelling semantic structure using moving
+stanza windows. <em>Journal of Learning Analytics</em>, 4(3),
+123–139.</p>
 <p>Sugiyama, K., Tagawa, S., &amp; Toda, M. (1981). Methods for visual
 understanding of hierarchical system structures. <em>IEEE Transactions
 on Systems, Man, and Cybernetics</em>, 11(2), 109–125.</p>

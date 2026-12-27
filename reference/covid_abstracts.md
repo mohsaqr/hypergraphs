@@ -42,10 +42,12 @@ The dataset can be rebuilt using `data-raw/covid_abstracts.R`.
 ## Examples
 
 ``` r
-hg <- text_hypergraph(covid_abstracts, column = "abstract", id = "doc")
+# the first 60 abstracts keep the example short
+abstracts <- head(covid_abstracts, 60)
+hg <- text_hypergraph(abstracts, column = "abstract", id = "doc")
 hg
-#> Text hypergraph: 165 documents, 4114 words (documents as nodes, weight = n)
-#> Hyperedges: 4114 (words); sizes 1-165, median 1
+#> Text hypergraph: 60 documents, 2284 words (documents as nodes, weight = n)
+#> Hyperedges: 2284 (words); sizes 1-60, median 1
 #>                 doc        word count weight
 #>  2-s2.0-85085897904      access     1      1
 #>  2-s2.0-85085897904     affects     2      2
@@ -57,5 +59,5 @@ hg
 #>  2-s2.0-85085897904       apart     1      1
 #>  2-s2.0-85085897904         are     3      3
 #>  2-s2.0-85085897904     article     1      1
-#> ... 17876 more rows
+#> ... 6045 more rows
 ```

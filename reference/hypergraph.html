@@ -45,7 +45,7 @@ and returns their result unchanged."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,8 +57,9 @@ and returns their result unchanged."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
-    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraphs.html">Hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Hypergraph analysis</a></li>
     <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
     <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
@@ -446,9 +447,10 @@ text corpus.</p></div>
 <span class="r-in"><span><span class="co"># ---- Unordered event sets ----</span></span></span>
 <span class="r-in"><span><span class="co"># An event log can be converted into hyperedges representing the distinct</span></span></span>
 <span class="r-in"><span><span class="co"># event types observed in each trial. The `top` argument retains the four</span></span></span>
-<span class="r-in"><span><span class="co"># most frequent sets.</span></span></span>
+<span class="r-in"><span><span class="co"># most frequent sets. The first 8,000 events keep the example short.</span></span></span>
+<span class="r-in"><span><span class="va">events</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tutoring_events</span>, <span class="fl">8000</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">trial_sets</span> <span class="op">&lt;-</span> <span class="fu">hypergraph</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">tutoring_events</span>,</span></span>
+<span class="r-in"><span>  <span class="va">events</span>,</span></span>
 <span class="r-in"><span>  action <span class="op">=</span> <span class="st">"event"</span>,</span></span>
 <span class="r-in"><span>  session <span class="op">=</span> <span class="st">"trial"</span>,</span></span>
 <span class="r-in"><span>  top <span class="op">=</span> <span class="fl">4</span></span></span>
@@ -461,36 +463,34 @@ text corpus.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3 All trials Attempt + Begin + Completed + Correct + Task</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 All trials             Guidance + Incorrect + Reattempt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                            set size count      share</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         Attempt + Completed + Correct + Task    4  7229 0.35047998</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   Attempt + Incorrect + Task    3  2932 0.14215068</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Attempt + Begin + Completed + Correct + Task    5  2245 0.10884321</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4             Guidance + Incorrect + Reattempt    3   975 0.04727044</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         Attempt + Completed + Correct + Task    4   700 0.35915854</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   Attempt + Incorrect + Task    3   279 0.14315033</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Attempt + Begin + Completed + Correct + Task    5   219 0.11236532</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4             Guidance + Incorrect + Reattempt    3    90 0.04617753</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># ---- Window construction ----</span></span></span>
 <span class="r-in"><span><span class="co"># Hyperedges from windows of three consecutive events within each trial.</span></span></span>
-<span class="r-in"><span><span class="co"># Only sets occurring in at least 1,000 windows are retained.</span></span></span>
+<span class="r-in"><span><span class="co"># Only sets occurring in at least 100 windows are retained.</span></span></span>
 <span class="r-in"><span><span class="fu">hypergraph</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">tutoring_events</span>,</span></span>
+<span class="r-in"><span>  <span class="va">events</span>,</span></span>
 <span class="r-in"><span>  action <span class="op">=</span> <span class="st">"event"</span>,</span></span>
 <span class="r-in"><span>  session <span class="op">=</span> <span class="st">"trial"</span>,</span></span>
 <span class="r-in"><span>  time <span class="op">=</span> <span class="st">"position"</span>,</span></span>
 <span class="r-in"><span>  window <span class="op">=</span> <span class="fl">3</span>,</span></span>
-<span class="r-in"><span>  min_weight <span class="op">=</span> <span class="fl">1000</span></span></span>
+<span class="r-in"><span>  min_weight <span class="op">=</span> <span class="fl">100</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Hypergraph: 15 nodes, 10 hyperedges (sizes 2: 1, 3: 9)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Hypergraph: 15 nodes, 8 hyperedges (sizes 2: 1, 3: 7)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Source: windowed sequences, window = 3, step = 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   (43104 windows from 20626 sequences)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (4102 windows from 1949 sequences)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  hyperedge size                        members weight</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h1    3           Attempt, Begin, Task   2848</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h2    3    Attempt, Completed, Correct   9474</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h3    3         Attempt, Correct, Task   9474</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h4    3       Attempt, Incorrect, Task   3835</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h5    2                Comfort, GiveUp   1231</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h6    3  Completed, Correct, Reattempt   3163</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h7    3   Correct, Guidance, Reattempt   1087</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h8    3   Correct, Question, Reattempt   1561</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h9    3 Guidance, Incorrect, Reattempt   1087</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        h10    3 Incorrect, Question, Reattempt   1616</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h1    3           Attempt, Begin, Task    282</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h2    3    Attempt, Completed, Correct    919</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h3    3         Attempt, Correct, Task    919</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h4    3       Attempt, Incorrect, Task    361</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h5    2                Comfort, GiveUp    109</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h6    3  Completed, Correct, Reattempt    304</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h7    3   Correct, Question, Reattempt    150</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h8    3 Incorrect, Question, Reattempt    153</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A list of sequences can also be supplied directly. Each sequence</span></span></span>
 <span class="r-in"><span><span class="co"># produces windows of two consecutive positions.</span></span></span>

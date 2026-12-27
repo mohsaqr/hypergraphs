@@ -13,7 +13,7 @@ AI turns from 428 of these sessions."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,8 +25,9 @@ AI turns from 428 of these sessions."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
-    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraphs.html">Hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Hypergraph analysis</a></li>
     <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
     <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
@@ -129,24 +130,26 @@ construct a pathway complex with <code><a href="simplicial.html">simplicial()</a
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">bs</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_bootstrap.html">hg_bootstrap</a></span><span class="op">(</span><span class="va">human_long</span>, action <span class="op">=</span> <span class="st">"code"</span>, actor <span class="op">=</span> <span class="st">"session_id"</span>,</span></span>
-<span class="r-in"><span>                    time <span class="op">=</span> <span class="st">"timestamp"</span>, n_boot <span class="op">=</span> <span class="fl">20</span>, max_order <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                    seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># the first 2,000 turns and 20 resamples keep the example short</span></span></span>
+<span class="r-in"><span><span class="va">turns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">human_long</span>, <span class="fl">2000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">bs</span> <span class="op">&lt;-</span> <span class="fu"><a href="hg_bootstrap.html">hg_bootstrap</a></span><span class="op">(</span><span class="va">turns</span>, action <span class="op">=</span> <span class="st">"code"</span>, actor <span class="op">=</span> <span class="st">"session_id"</span>,</span></span>
+<span class="r-in"><span>                   time <span class="op">=</span> <span class="st">"timestamp"</span>, n_boot <span class="op">=</span> <span class="fl">20</span>, max_order <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>                   seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">bs</span>, order_min <span class="op">=</span> <span class="fl">2</span>, top <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   from        to order count probability   ci_lower   ci_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Frustrate -&gt; Specify   Command     2     6  0.05405405 0.02738722 0.07904095</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Frustrate -&gt; Specify   Correct     2     9  0.08108108 0.03276329 0.12788847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Frustrate -&gt; Specify Frustrate     2    21  0.18918919 0.11566507 0.24824375</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Frustrate -&gt; Specify   Inquire     2     8  0.07207207 0.03930894 0.10455508</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Frustrate -&gt; Specify Interrupt     2     9  0.08108108 0.03793060 0.11064680</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Frustrate -&gt; Specify    Refine     2     7  0.06306306 0.02103135 0.10300585</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 from        to order count probability  ci_lower   ci_upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Command -&gt; Inquire   Command     2     6        0.24 0.1006696 0.32500000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Command -&gt; Inquire   Correct     2     6        0.24 0.1490278 0.41195055</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Command -&gt; Inquire   Inquire     2     9        0.36 0.2307692 0.58218750</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Command -&gt; Inquire Interrupt     2     1        0.04 0.0000000 0.11840278</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Command -&gt; Inquire   Request     2     1        0.04 0.0000000 0.08275862</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Command -&gt; Inquire    Verify     2     2        0.08 0.0000000 0.25759804</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   support n_boot_used</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    0.95          20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    0.95          20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    0.95          20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    0.95          20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    0.95          20</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6    0.95          20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     0.9          20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     0.9          20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     0.9          20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     0.9          20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     0.9          20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     0.9          20</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

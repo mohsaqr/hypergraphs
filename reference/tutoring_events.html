@@ -9,7 +9,7 @@ an AI tutor, with one row per event."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,8 +21,9 @@ an AI tutor, with one row per event."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
-    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraphs.html">Hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Hypergraph analysis</a></li>
     <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
     <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
@@ -109,25 +110,28 @@ The data are prepared by <code>data-raw/tutoring_events.R</code>.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">step_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">tutoring_events</span>, node <span class="op">=</span> <span class="st">"event"</span>,</span></span>
-<span class="r-in"><span>                              hyperedge <span class="op">=</span> <span class="st">"trial"</span>, group <span class="op">=</span> <span class="st">"outcome"</span>, top <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># the first 8,000 events keep the example short</span></span></span>
+<span class="r-in"><span><span class="va">events</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tutoring_events</span>, <span class="fl">8000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">step_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">events</span>, node <span class="op">=</span> <span class="st">"event"</span>,</span></span>
+<span class="r-in"><span>                                   hyperedge <span class="op">=</span> <span class="st">"trial"</span>, group <span class="op">=</span> <span class="st">"outcome"</span>,</span></span>
+<span class="r-in"><span>                                   top <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">step_sets</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Hypergraph: 12 nodes, 8 hyperedges (sizes 3: 5, 4: 2, 5: 1)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Source: sets of event per trial, counted within each outcome (top 4 per group)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                hyperedge size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  completed: Attempt + Begin + Completed + Correct + Task    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            completed: Attempt + Begin + Incorrect + Task    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          completed: Attempt + Completed + Correct + Task    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    completed: Attempt + Incorrect + Task    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    completed: Completed + Correct + Guidance + Reattempt    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      stopped: Attempt + Incorrect + Task    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      stopped: Comfort + GiveUp + Stopped    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                stopped: Guidance + Incorrect + Reattempt    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                stopped: Incorrect + Question + Reattempt    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                   members</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Attempt, Begin, Completed, Correct, Task</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           Attempt, Begin, Incorrect, Task</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         Attempt, Completed, Correct, Task</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  Attempt, Incorrect, Task</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Completed, Correct, Guidance, Reattempt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  Attempt, Incorrect, Task</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  Comfort, GiveUp, Stopped</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            Guidance, Incorrect, Reattempt</span>

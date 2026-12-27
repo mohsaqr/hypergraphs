@@ -165,13 +165,14 @@ raise an error of class `hypergraphs_sparse_unsupported`.
 ``` r
 # do the same arbitrators sit together more often than tribunals of the
 # same sizes, drawn from arbitrators with the same number of cases, would?
-tribunals <- hypergraph(icsid_tribunals, node = "arbitrator",
-                        hyperedge = "case")
+# The first 300 tribunals and 49 draws keep the example short.
+seats <- head(icsid_tribunals, 900)
+tribunals <- hypergraph(seats, node = "arbitrator", hyperedge = "case")
 hg_null_test(tribunals, statistic = c("repeated_pairs", "repeated_edges"),
              n = 49, seed = 1)
-#>        statistic observed   null_mean null_lo null_hi        z p_value  n
-#> 1 repeated_pairs      357 232.9183673   217.2   247.8 12.95744    0.02 49
-#> 2 repeated_edges       20   0.7755102     0.0     2.8 24.93560    0.02 49
+#>        statistic observed  null_mean null_lo null_hi         z p_value  n
+#> 1 repeated_pairs      126 71.2244898    57.4      81  8.597129    0.02 49
+#> 2 repeated_edges       13  0.3265306     0.0       1 24.565579    0.02 49
 #>   method
 #> 1   swap
 #> 2   swap

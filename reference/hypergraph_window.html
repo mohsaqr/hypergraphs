@@ -79,7 +79,7 @@ hypergraph_membership(events, node = &quot;event&quot;, hyperedge = &quot;person
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,8 +91,9 @@ hypergraph_membership(events, node = &quot;event&quot;, hyperedge = &quot;person
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
-    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Membership hypergraphs</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraphs.html">Hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
+    <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Hypergraph analysis</a></li>
     <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
     <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
@@ -317,33 +318,35 @@ hyperedges remain.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">hg</span> <span class="op">&lt;-</span> <span class="fu">hypergraph_window</span><span class="op">(</span><span class="va">human_long</span>, action <span class="op">=</span> <span class="st">"code"</span>,</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># the first 2,000 turns keep the example short</span></span></span>
+<span class="r-in"><span><span class="va">turns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">human_long</span>, <span class="fl">2000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">hg</span> <span class="op">&lt;-</span> <span class="fu">hypergraph_window</span><span class="op">(</span><span class="va">turns</span>, action <span class="op">=</span> <span class="st">"code"</span>,</span></span>
 <span class="r-in"><span>                        actor <span class="op">=</span> <span class="st">"session_id"</span>, time <span class="op">=</span> <span class="st">"timestamp"</span>,</span></span>
 <span class="r-in"><span>                        window <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hg</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Hypergraph: 9 nodes, 129 hyperedges (sizes 1: 9, 2: 36, 3: 84)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Hypergraph: 9 nodes, 128 hyperedges (sizes 1: 9, 2: 35, 3: 84)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Source: windowed sequences, window = 3, step = 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   (9762 windows from 526 sequences)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (1831 windows from 87 sequences)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  hyperedge size                     members weight</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h1    1                     Command    163</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h2    2            Command, Correct    140</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h3    3 Command, Correct, Frustrate     55</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h4    3   Command, Correct, Inquire     70</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h5    3 Command, Correct, Interrupt     38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h6    3    Command, Correct, Refine     42</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h7    3   Command, Correct, Request     53</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h8    3   Command, Correct, Specify    152</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         h9    3    Command, Correct, Verify     35</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        h10    2          Command, Frustrate    113</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ... 119 more rows</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h1    1                     Command     26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h2    2            Command, Correct     34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h3    3 Command, Correct, Frustrate     11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h4    3   Command, Correct, Inquire     19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h5    3 Command, Correct, Interrupt     10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h6    3    Command, Correct, Refine     13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h7    3   Command, Correct, Request     14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h8    3   Command, Correct, Specify     34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         h9    3    Command, Correct, Verify      6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        h10    2          Command, Frustrate     18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ... 118 more rows</span>
 <span class="r-in"><span><span class="fu"><a href="hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">hg</span>, sort_by <span class="op">=</span> <span class="st">"weight"</span>, top <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   hyperedge size                     members weight</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       h35    2            Command, Specify    707</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       h33    3   Command, Request, Specify    575</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       h26    3 Command, Interrupt, Specify    334</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      h124    2            Request, Specify    333</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      h120    2             Refine, Specify    293</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      h111    3 Interrupt, Request, Specify    258</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       h35    2            Command, Specify    107</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       h33    3   Command, Request, Specify    104</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      h119    2             Refine, Specify     79</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      h123    2            Request, Specify     59</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       h26    3 Command, Interrupt, Specify     48</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      h110    3 Interrupt, Request, Specify     41</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Tumbling windows over wide-format sequences</span></span></span>
 <span class="r-in"><span><span class="va">wide</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>

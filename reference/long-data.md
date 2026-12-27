@@ -88,22 +88,24 @@ structures:
 ## Examples
 
 ``` r
-bs <- hg_bootstrap(human_long, action = "code", actor = "session_id",
-                    time = "timestamp", n_boot = 20, max_order = 2,
-                    seed = 1)
+# the first 2,000 turns and 20 resamples keep the example short
+turns <- head(human_long, 2000)
+bs <- hg_bootstrap(turns, action = "code", actor = "session_id",
+                   time = "timestamp", n_boot = 20, max_order = 2,
+                   seed = 1)
 hg_get(bs, order_min = 2, top = 6)
-#>                   from        to order count probability   ci_lower   ci_upper
-#> 1 Frustrate -> Specify   Command     2     6  0.05405405 0.02738722 0.07904095
-#> 2 Frustrate -> Specify   Correct     2     9  0.08108108 0.03276329 0.12788847
-#> 3 Frustrate -> Specify Frustrate     2    21  0.18918919 0.11566507 0.24824375
-#> 4 Frustrate -> Specify   Inquire     2     8  0.07207207 0.03930894 0.10455508
-#> 5 Frustrate -> Specify Interrupt     2     9  0.08108108 0.03793060 0.11064680
-#> 6 Frustrate -> Specify    Refine     2     7  0.06306306 0.02103135 0.10300585
+#>                 from        to order count probability  ci_lower   ci_upper
+#> 1 Command -> Inquire   Command     2     6        0.24 0.1006696 0.32500000
+#> 2 Command -> Inquire   Correct     2     6        0.24 0.1490278 0.41195055
+#> 3 Command -> Inquire   Inquire     2     9        0.36 0.2307692 0.58218750
+#> 4 Command -> Inquire Interrupt     2     1        0.04 0.0000000 0.11840278
+#> 5 Command -> Inquire   Request     2     1        0.04 0.0000000 0.08275862
+#> 6 Command -> Inquire    Verify     2     2        0.08 0.0000000 0.25759804
 #>   support n_boot_used
-#> 1    0.95          20
-#> 2    0.95          20
-#> 3    0.95          20
-#> 4    0.95          20
-#> 5    0.95          20
-#> 6    0.95          20
+#> 1     0.9          20
+#> 2     0.9          20
+#> 3     0.9          20
+#> 4     0.9          20
+#> 5     0.9          20
+#> 6     0.9          20
 ```

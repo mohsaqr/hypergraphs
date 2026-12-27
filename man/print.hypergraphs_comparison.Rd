@@ -2,22 +2,23 @@
 % Please edit documentation in R/memory_inference.R
 \name{print.hypergraphs_comparison}
 \alias{print.hypergraphs_comparison}
-\title{Print method for hypergraphs_comparison}
+\title{Print a memory-network comparison}
 \usage{
 \method{print}{hypergraphs_comparison}(x, n = 10L, ...)
 }
 \arguments{
 \item{x}{A \code{hypergraphs_comparison} object.}
 
-\item{n}{Number of rows of the default table to print. Default \code{10}.}
+\item{n}{Number of rows of the default table to print.
+Defaults to \code{10}.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Additional arguments, ignored.}
 }
 \value{
-The input \code{x}, invisibly.
+The input object \code{x}, returned invisibly.
 }
 \description{
-Print method for hypergraphs_comparison
+Print a memory-network comparison
 }
 \examples{
 set.seed(1)

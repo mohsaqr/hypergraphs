@@ -121,16 +121,18 @@
 # method. hypergraphs registers no as.data.frame() method.
 # ---------------------------------------------------------------------------
 
-#' Read a table from any hypergraphs object
+#' Extract tables from hypergraphs objects
 #'
-#' `hg_get()` reads the tables of every object the package returns: a
-#' hypergraph, a memory network, a simplicial complex, an inference result
-#' or a community result. `what` selects the table, and `what = NULL` (the
-#' default) returns the object's primary table. Filters, orderings and `top`
-#' are named arguments of the method for the object's class.
+#' Extract tables from objects returned by the hypergraphs package, including
+#' hypergraphs, memory networks, simplicial complexes, inference results and
+#' community detection results.
+#'
+#' Use `what` to select a table. By default, `hg_get()` returns the primary
+#' table of the object. Available filters and sorting options depend on the
+#' class of `x` and the selected table.
 #'
 #' @section Tables by class:
-#' The first table listed is the default.
+#' Where multiple tables are available, the first is returned by default.
 #' \describe{
 #'   \item{`net_hg` (hypergraphs)}{`"edges"`, `"nodes"`, `"memberships"`,
 #'     `"sets"`, `"state_counts"`, `"edge_data"`; see [hg_get.net_hg()].}
@@ -138,8 +140,8 @@
 #'     `"sentences"`; see [hg_get.text_hypergraph()].}
 #'   \item{`net_temporal_hypergraph`}{`"memberships"`, `"edges"`,
 #'     `"nodes"`.}
-#'   \item{`net_hg_snapshots` ([hg_snapshots()])}{One row of sizes per
-#'     snapshot. Leave `what` as `NULL`.}
+#'   \item{`net_hg_snapshots` ([hg_snapshots()])}{A table containing one row
+#'     of size statistics per snapshot. Leave `what = NULL`.}
 #'   \item{`net_hg_pairwise` ([pairwise_network()])}{`"edges"`, `"nodes"`.}
 #'   \item{`net_hg_topics` ([hg_topics()])}{`"topics"`, `"shares"`,
 #'     `"words"`, `"documents"`, `"restarts"`, `"prevalence"`.}
@@ -147,7 +149,7 @@
 #'     `"affinity"`, `"restarts"`.}
 #'   \item{`hg_classification` ([hg_classify()] with `holdout`)}{
 #'     `"predictions"`, `"accuracy"`, `"classes"`, `"confusion"`.}
-#'   \item{`hg_communities` ([hg_communities()] on a hypergraph)}{
+#'   \item{`hg_communities` ([hg_communities()] applied to a hypergraph)}{
 #'     `"medoid"`, `"partitions"`, `"runs"`, `"sizes"`, `"ami"`, `"ari"`,
 #'     `"nmi"`, `"weights"`; see [hg_get.hg_communities()].}
 #'   \item{`hypergraphs_community_comparison` ([hg_compare_communities()])}{
@@ -155,28 +157,30 @@
 #'   \item{`hypergraphs_motifs` ([hg_motifs()])}{`"test"`, `"draws"`.}
 #'   \item{`net_hon` ([hon()])}{`"rules"`, `"nodes"`, `"pathways"`.}
 #'   \item{`net_honem` ([honem()])}{`"embeddings"`, `"variance"`.}
-#'   \item{`net_hypa` ([hypa()] on sequences)}{`"anomalies"`, `"scores"`,
-#'     `"over"`, `"under"`, `"pathways"`.}
+#'   \item{`net_hypa` ([hypa()] applied to sequences)}{`"anomalies"`,
+#'     `"scores"`, `"over"`, `"under"`, `"pathways"`.}
 #'   \item{`net_mogen` ([mogen()])}{`"orders"`, `"transitions"`, `"paths"`,
 #'     `"pathways"`.}
 #'   \item{`net_markov_order` and `net_markov_order_group`
 #'     ([markov_order()])}{`"orders"`, `"null"`.}
 #'   \item{`net_path_dependence` ([memory()])}{`"contexts"`.}
 #'   \item{`net_markov_stability` and `net_markov_stability_group`
-#'     ([hg_markov_stability()])}{`"states"`,
-#'     `"passage_time"`, `"stationary"`.}
+#'     ([hg_markov_stability()])}{`"states"`, `"passage_time"`,
+#'     `"stationary"`.}
 #'   \item{`hypergraphs_bootstrap` ([hg_bootstrap()])}{`"edges"`.}
-#'   \item{`hypergraphs_hg_comparison` ([hg_compare()] on a hypergraph)}{
-#'     `"nodes"`, one row per node and measure.}
+#'   \item{`hypergraphs_hg_comparison` ([hg_compare()] applied to a
+#'     hypergraph)}{`"nodes"`, with one row per node and measure.}
 #'   \item{`hypergraphs_memory_group` and `hypergraphs_bootstrap_group`}{
-#'     Tables of [hon()] and [hg_bootstrap()] respectively, stacked by group.}
+#'     Tables from [hon()] and [hg_bootstrap()], respectively, combined
+#'     across groups.}
 #'   \item{`hypergraphs_comparison` ([hg_compare()])}{`"edges"`,
 #'     `"global"`.}
-#'   \item{`hypergraphs_memory_communities` ([hg_communities()] on a memory
-#'     network)}{`"states"`, `"physical"`, `"modules"`, `"trials"`,
+#'   \item{`hypergraphs_memory_communities` ([hg_communities()] applied to
+#'     a memory network)}{`"states"`, `"physical"`, `"modules"`, `"trials"`,
 #'     `"first_order"`, `"codelength"`.}
-#'   \item{`hypergraphs_summary` (`summary()` of a result)}{one table per
-#'     part of the summary, named as printed.}
+#'   \item{`hypergraphs_summary` (`summary()` of a result)}{One table for
+#'     each part of the summary, using the names shown in the printed
+#'     summary.}
 #'   \item{`simplicial_complex` ([simplicial()])}{`"simplices"`,
 #'     `"f_vector"`, `"betti"`, `"degree"`, `"validation"`.}
 #'   \item{`q_analysis` ([hg_qanalysis()])}{`"q_levels"`, `"nodes"`.}
@@ -185,121 +189,136 @@
 #'   \item{`persistence_landscape` ([hg_landscape()])}{`"landscape"`.}
 #' }
 #'
-#' @param x A hypergraphs object.
-#' @param what `NULL` (default) for the object's primary table, or the name
-#'   of one of its tables (see *Tables by class*). For a pairwise network,
-#'   choose `"edges"` (default) or `"nodes"`.
-#' @param sort_by Order by a column supported by the selected table. For a
-#'   hypergraph, use `"size"` or `"weight"` for edges, `"degree"` for nodes
-#'   and `"weight"` for memberships. A pairwise network accepts `"weight"`
-#'   for edges and `"degree"` or `"strength"` for nodes. These rankings
-#'   put the largest value first. Leave `NULL` for the original order.
-#' @param top Positive integer limiting rows after filtering and sorting.
-#'   The default `NULL` returns all rows. For grouped [hon()] and
-#'   [hg_bootstrap()] fits, the limit applies within each group. Snapshots,
-#'   motif tests, memory communities and comparisons of community fits
-#'   do not accept `top`.
-#' @param ... Name filters for the selected table. Omit optional filters to
-#'   keep all rows. See *Tables by class* for the available tables.
+#' @param x An object returned by the hypergraphs package.
+#' @param what Name of the table to return. The default, `NULL`, selects
+#'   the primary table of `x`. See *Tables by class* for the available
+#'   tables. For a pairwise network, use `"edges"` (default) or `"nodes"`.
+#' @param sort_by Name of a supported column by which to sort the selected
+#'   table. For hypergraphs, use `"size"` or `"weight"` for edges,
+#'   `"degree"` for nodes, or `"weight"` for memberships. For pairwise
+#'   networks, use `"weight"` for edges or `"degree"` or `"strength"` for
+#'   nodes. These options sort rows in decreasing order. The default,
+#'   `NULL`, preserves the original row order.
+#' @param top Positive integer specifying the maximum number of rows to
+#'   return after filtering and sorting. The default, `NULL`, returns all
+#'   rows. For grouped [hon()] and [hg_bootstrap()] results, the limit
+#'   applies separately to each group. This argument is not supported for
+#'   snapshots, motif tests, memory communities or comparisons of community
+#'   fits.
+#' @param ... Additional named arguments for filtering and sorting the
+#'   selected table. Omit optional filters to retain all rows. See
+#'   *Tables by class* for the available tables.
 #'
 #'   **Text and classification**
 #'   \describe{
-#'     \item{`node`}{Document IDs or a table with a `node` column for
-#'       `"documents"` or classification `"predictions"`.}
-#'     \item{`split`}{Keep predictions for `"train"`, `"test"` or
+#'     \item{`node`}{Document IDs, or a table containing a `node` column,
+#'       used to filter `"documents"` or classification `"predictions"`.}
+#'     \item{`split`}{Select predictions for `"train"`, `"test"` or
 #'       `"unlabelled"` documents.}
-#'     \item{`correct`}{Keep only correct (`TRUE`) or incorrect (`FALSE`)
+#'     \item{`correct`}{Select correct (`TRUE`) or incorrect (`FALSE`)
 #'       test predictions.}
-#'     \item{`sort_by`}{Rank predictions by `"score"` or `"margin"` and
-#'       vocabulary by `"count"` or `"doc_freq"`, largest first.}
+#'     \item{`sort_by`}{Sort predictions by `"score"` or `"margin"`, or
+#'       vocabulary by `"count"` or `"doc_freq"`, in decreasing order.}
 #'   }
 #'
 #'   **Topic models from [hg_topics()]**
 #'   \describe{
-#'     \item{`n`}{Number of words per topic in `"words"` (default `10`).}
-#'     \item{`topic`}{Topic labels such as `"Topic 3"` for `"shares"`,
-#'       `"words"` or `"prevalence"`.}
-#'     \item{`group`}{For `"prevalence"`, identify groups with a document
-#'       column name, a vector named by document ID, or a table of `node` and
-#'       one of `label`, `cluster`, `community` or `predicted`.}
+#'     \item{`n`}{Number of words to return per topic in the `"words"`
+#'       table. The default is `10`.}
+#'     \item{`topic`}{Topic labels, such as `"Topic 3"`, used to filter
+#'       `"shares"`, `"words"` or `"prevalence"`.}
+#'     \item{`group`}{Document groups used to calculate `"prevalence"`.
+#'       Specify groups as the name of a document column, a vector named
+#'       by document ID, or a table containing `node` and one of `label`,
+#'       `cluster`, `community` or `predicted`.}
 #'   }
 #'
 #'   **Community fits from [hg_communities()]**
 #'   \describe{
-#'     \item{`converged`}{Filter IRMM `"runs"` to runs that converged
-#'       (`TRUE`) or reached the iteration limit (`FALSE`).}
-#'     \item{`sort_by`}{Rank `"runs"` by `"n_communities"` or, for IRMM,
-#'       `"modularity"` or `"iterations"`.}
-#'     \item{`community`}{Integer community IDs to keep in memory `"states"`,
-#'       `"physical"` or `"modules"` tables.}
-#'     \item{`overlapping`}{With `"physical"`, set `TRUE` to keep only states
-#'       in multiple communities (default `FALSE`).}
+#'     \item{`converged`}{Filter the IRMM `"runs"` table to retain runs
+#'       that converged (`TRUE`) or reached the iteration limit (`FALSE`).}
+#'     \item{`sort_by`}{Sort `"runs"` by `"n_communities"` or, for IRMM
+#'       results, by `"modularity"` or `"iterations"`.}
+#'     \item{`community`}{Integer community IDs used to filter the
+#'       `"states"`, `"physical"` or `"modules"` tables of memory
+#'       community results.}
+#'     \item{`overlapping`}{For `"physical"`, use `TRUE` to retain only
+#'       states belonging to more than one community. The default is
+#'       `FALSE`.}
 #'   }
 #'
 #'   **Rules, bootstrap samples and comparisons**
 #'   \describe{
 #'     \item{`order_min`}{Minimum context order for [hon()] rules or
 #'       [hg_bootstrap()] edges. Use `2` to exclude first-order rules.}
-#'     \item{`min_support`}{Minimum bootstrap support, from 0 to 1.}
-#'     \item{`measure`}{One or more computed centralities for a hypergraph
-#'       comparison.}
-#'     \item{`significant`}{Use `TRUE` to keep only results below the
-#'       adjusted p-value threshold in [hg_compare()] node or edge tables
-#'       (default `FALSE`).}
-#'     \item{`sort_by`}{Rank rules or bootstrap edges by `"count"` or
-#'       `"probability"`, or bootstrap edges by `"support"`. For comparisons
-#'       use `"p_adj"` (smallest first), `"abs_diff"` (largest first) or
-#'       `"count"` (rule edges only).}
+#'     \item{`min_support`}{Minimum bootstrap support, between 0 and 1.}
+#'     \item{`measure`}{One or more computed centrality measures to retain
+#'       in a hypergraph comparison.}
+#'     \item{`significant`}{Use `TRUE` to retain only rows with adjusted
+#'       p-values below the significance threshold in the node or edge
+#'       tables returned by [hg_compare()]. The default is `FALSE`.}
+#'     \item{`sort_by`}{Sort rules or bootstrap edges by `"count"` or
+#'       `"probability"`, or bootstrap edges by `"support"`. For
+#'       comparisons, use `"p_adj"` (increasing order), `"abs_diff"`
+#'       (decreasing order) or `"count"` (rule edges only).}
 #'   }
 #'
 #'   **Paths and transitions**
 #'   \describe{
-#'     \item{`order`}{Select a context order for [hon()] pathways (default
-#'       all) or a [mogen()] layer for transitions or pathways (default the
-#'       fitted order).}
-#'     \item{`k`}{For [mogen()] `"paths"`, lengths in states, from 2 through
-#'       the highest model order plus 1 (default `2`).}
+#'     \item{`order`}{Context order for [hon()] pathways, or model layer
+#'       for [mogen()] transitions or pathways. The default includes all
+#'       context orders for [hon()] and selects the fitted order for
+#'       [mogen()].}
+#'     \item{`k`}{Path length, measured in states, for the [mogen()]
+#'       `"paths"` table. Must be between 2 and the highest model order
+#'       plus 1. The default is `2`.}
 #'     \item{`min_count`}{Minimum count for [hon()] pathways, [mogen()]
-#'       transitions or pathways (default `1`), or [memory()] contexts
-#'       (default no filter).}
+#'       transitions or pathways, or [memory()] contexts. The default is
+#'       `1` for pathways and transitions; no count filter is applied by
+#'       default to memory contexts.}
 #'     \item{`min_prob`}{Minimum probability for [hon()] or [mogen()]
-#'       pathways (default `0`).}
-#'     \item{`flips`}{With [memory()], select contexts where the most likely
-#'       next state differs from (`TRUE`) or agrees with (`FALSE`) the
-#'       first-order prediction. The default ranking is `sort_by = "kl"`.}
-#'     \item{`type`}{For [hypa()] anomalies and pathways, choose `"all"`,
-#'       `"over"` or `"under"`. The default follows the fit.}
-#'     \item{`order_by`}{Rank HYPA tables except pathways by `"sig"`,
-#'       `"ratio"`, `"freq"` or `"path"`. The default follows the fit. See
-#'       [hg_get.net_hypa()].}
+#'       pathways. The default is `0`.}
+#'     \item{`flips`}{For [memory()] results, select contexts in which the
+#'       most likely next state differs from (`TRUE`) or agrees with
+#'       (`FALSE`) the first-order prediction. The default sorting option
+#'       is `sort_by = "kl"`.}
+#'     \item{`type`}{Select [hypa()] anomalies or pathways using `"all"`,
+#'       `"over"` or `"under"`. The default is inherited from the fitted
+#'       object.}
+#'     \item{`order_by`}{Sort HYPA tables other than `"pathways"` by
+#'       `"sig"`, `"ratio"`, `"freq"` or `"path"`. The default is
+#'       inherited from the fitted object. See [hg_get.net_hypa()].}
 #'   }
 #'
 #'   **Markov stability from [hg_markov_stability()]**
 #'   \describe{
-#'     \item{`from`}{Starting states for `"passage_time"`. Omit to include
-#'       every state.}
-#'     \item{`to`}{Destination states for `"passage_time"`. Omit to include
-#'       every state.}
-#'     \item{`decreasing`}{When `sort_by` names a column, order descending
-#'       (`TRUE`, default) or ascending (`FALSE`).}
+#'     \item{`from`}{Starting states to retain in `"passage_time"`.
+#'       By default, all starting states are included.}
+#'     \item{`to`}{Destination states to retain in `"passage_time"`.
+#'       By default, all destination states are included.}
+#'     \item{`decreasing`}{Logical. When `sort_by` specifies a column,
+#'       sort in decreasing (`TRUE`, the default) or increasing
+#'       (`FALSE`) order.}
 #'   }
 #'
 #'   **Simplicial complexes and persistence**
 #'   \describe{
-#'     \item{`dimension`}{Select one dimension for simplices, validation sets
-#'       or persistent homology. Dimension 0 denotes vertices in a complex or
-#'       components in homology.}
-#'     \item{`normalized`}{For simplicial `"degree"`, divide each count by
-#'       its maximum possible value (`TRUE`) or keep counts (`FALSE`,
-#'       default).}
-#'     \item{`sort_by`}{Use `"persistence"` on the persistence table to list
-#'       the longest-lived features first.}
-#'     \item{`k`}{For a persistence landscape, select one positive integer
-#'       level. The default returns all levels.}
+#'     \item{`dimension`}{Dimension to retain when extracting simplices,
+#'       validation sets or persistent homology. Dimension 0 corresponds
+#'       to vertices in a simplicial complex or connected components in
+#'       homology.}
+#'     \item{`normalized`}{Logical. For the simplicial `"degree"` table,
+#'       divide each count by its maximum possible value (`TRUE`) or
+#'       return the original counts (`FALSE`, the default).}
+#'     \item{`sort_by`}{Use `"persistence"` to sort the persistence table
+#'       from the longest-lived to the shortest-lived features.}
+#'     \item{`k`}{Positive integer specifying the level of a persistence
+#'       landscape to return. By default, all levels are returned.}
 #'   }
-#' @return A base `data.frame`, one row per observation of the selected
-#'   table. An object of a class without a method raises
-#'   `hypergraphs_bad_input`, naming the class.
+#' @return A base `data.frame` with one row per observation in the selected
+#'   table. If no method is available for the class of `x`, an error of
+#'   class `hypergraphs_bad_input` is raised, identifying the unsupported
+#'   class.
 #' @examples
 #' hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 #' hg_get(hg)
@@ -424,41 +443,41 @@ hg_get.default <- function(x, what = NULL, ...) {
 #' @export
 hg_get.hypergraphs_result <- function(x, ...) NextMethod()
 
-#' Print a result of an imported estimator
+#' Print an estimator result
 #'
-#' Prints one line naming the result and its main settings, then the first
-#' rows of its default table, the table [hg_get()] returns.
+#' Prints a one-line description of the result and its main settings,
+#' followed by the first rows of the default table returned by [hg_get()].
 #'
-#' @param x A result of [hon()], [honem()], [mogen()], [markov_order()],
-#'   [memory()], [hg_markov_stability()], [hg_homology()], [hg_landscape()]
-#'   or [hg_qanalysis()].
-#' @param n Number of rows of the table to show. Default `10`.
-#' @param ... Ignored by `print()`. For [hg_get()], use the table and filters
-#'   of the underlying fit. The following options apply to `plot()`.
+#' @param x A result returned by [hon()], [honem()], [mogen()],
+#'   [markov_order()], [memory()], [hg_markov_stability()], [hg_homology()],
+#'   [hg_landscape()] or [hg_qanalysis()].
+#' @param n Number of table rows to print. Defaults to `10`.
+#' @param ... Ignored by `print()`. To extract data with [hg_get()], use
+#'   the table selection and filtering arguments of the underlying fit.
+#'   The following arguments are available for `plot()`:
 #'
-#'   **Plots by input**
 #'   \describe{
-#'     \item{`combined`}{For a persistence diagram, q-analysis or two Markov
-#'       order panels, `TRUE` (default) arranges the panels together. Use
-#'       `FALSE` for a list of separate plots.}
-#'     \item{`panel`}{For [markov_order()], show `"both"` panels (default),
-#'       the information criteria (`"ic"`) or the permutation results
-#'       (`"permutation"`).}
-#'     \item{`dims`}{For [honem()], select two embedding dimensions (default
-#'       `c(1, 2)`).}
-#'     \item{`top`}{For [memory()], maximum number of contexts to display
-#'       (default `15`).}
-#'     \item{`title`}{Optional title for [memory()] or the passage-time
-#'       heatmap.}
-#'     \item{`value_size`}{Size of numbers in a passage-time heatmap (default
-#'       `2.5`). See [cograph::plot_heatmap()] for other style options. The
-#'       method sets the colours, value precision, axis titles and legend
-#'       title.}
+#'     \item{`combined`}{For persistence diagrams, q-analysis and Markov
+#'       order plots with both panels, `TRUE` (default) combines the panels
+#'       into a single plot. Use `FALSE` to return a list of separate plots.}
+#'     \item{`panel`}{For [markov_order()], select both panels (`"both"`,
+#'       the default), the information criteria (`"ic"`) or the permutation
+#'       results (`"permutation"`).}
+#'     \item{`dims`}{For [honem()], two embedding dimensions to plot.
+#'       Defaults to `c(1, 2)`.}
+#'     \item{`top`}{For [memory()], the maximum number of contexts to
+#'       display. Defaults to `15`.}
+#'     \item{`title`}{Optional title for a [memory()] plot or a
+#'       passage-time heatmap.}
+#'     \item{`value_size`}{Text size of the values displayed in a
+#'       passage-time heatmap. Defaults to `2.5`. Other styling arguments
+#'       are described in [cograph::plot_heatmap()]. The method sets the
+#'       colours, value precision, axis titles and legend title.}
 #'   }
 #'
 #'   Higher-order network plots, Markov state panels, barcodes and
-#'   persistence landscapes reject additional arguments.
-#' @return `x`, invisibly.
+#'   persistence landscapes do not accept additional arguments.
+#' @return `print()` returns `x` invisibly.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
 #' print(hon(seqs, max_order = 2), n = 3)
@@ -573,23 +592,27 @@ print.hypergraphs_summary <- function(x, n = 5L, ...) {
   invisible(x)
 }
 
-#' Summaries of results
+#' Summarise estimator results
 #'
-#' `summary()` on a result collects every table of the result, named after
-#' the `what` values of [hg_get()]. `hg_get(summary(x), what = "validation")`
-#' is the same data frame as `hg_get(x, what = "validation")`. Results with
-#' overall figures add them as further one-row or per-group tables. Tables
-#' that a particular result does not hold are left out. The result itself is
-#' not changed.
+#' Collects all available tables from a result into a single summary object.
+#' The tables are named using the corresponding `what` values of [hg_get()]
+#' and can be retrieved in the same way as from the original result. For
+#' example, `hg_get(summary(x), what = "validation")` returns the same
+#' data frame as `hg_get(x, what = "validation")`.
+#'
+#' Overall statistics, where available, are included as additional tables
+#' with one row overall or one row per group. Tables that are not available
+#' for the supplied result are omitted. The original result is unchanged.
 #'
 #' @name result-summary
-#' @param object A result: from [hon()], [honem()], [mogen()],
-#'   [markov_order()], [memory()], [hg_markov_stability()], [hypa()] on
-#'   sequences, [hg_bootstrap()], [hg_compare()], [hg_communities()],
+#' @param object A result returned by [hon()], [honem()], [mogen()],
+#'   [markov_order()], [memory()], [hg_markov_stability()], [hypa()] applied
+#'   to sequences, [hg_bootstrap()], [hg_compare()], [hg_communities()],
 #'   [hg_compare_communities()], [hg_mmsbm()], [hg_motifs()], [simplicial()],
 #'   [hg_homology()], [hg_landscape()] or [hg_qanalysis()].
-#' @return A `hypergraphs_summary` holding data frames, read with
-#'   [hg_get()]. Its print method shows the first rows of each.
+#' @return A `hypergraphs_summary` object containing data frames accessible
+#'   through [hg_get()]. Its print method displays the first rows of each
+#'   table.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
 #'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
@@ -623,39 +646,42 @@ summary.hypergraphs_result <- function(object, ...) {
 
 #' @rdname print.hypergraphs_result
 #' @param y Unused.
-#' @param what For a Markov stability result: `"states"` (default), one
-#'   panel of bars per measure, or `"passage_time"`, the mean first-passage
-#'   times as a heatmap (rows are the starting state).
-#' @param state For a higher-order network from [hon()]: the states whose
-#'   memory nodes are plotted, or `NULL` (default) for every state.
-#' @param type For persistent homology: `"barcode"` (default) or
-#'   `"diagram"`, the Betti curve beside the persistence diagram, whose
-#'   further arguments (such as `combined`) pass through `...`. For
-#'   [mogen()], choose `"ic"` (default) or `"likelihood"`.
-#' @return `plot()` of persistent homology returns a ggplot barcode
-#'   (Ghrist 2008): one bar per feature from the filtration value at which it
-#'   is born to the value at which it dies, one panel per dimension, the
-#'   longest bars at the top. A feature alive at the end of the filtration
-#'   reaches the end with an arrow. A filtration that runs down from the
-#'   largest weight or count, as for a clique or count filtration, is plotted
-#'   from left to right on a logarithmic axis when every value is positive.
-#'   `plot()` returns a ggplot for a persistence landscape (the
-#'   landscapes that are not zero everywhere, one colour and line type
-#'   each), for a Markov stability result, and for a higher-order network
-#'   from [hon()]: a heatmap with one row per memory node, grouped by the
-#'   state it ends in and ordered by the length of its memory, one column
-#'   per next state, and the probability of each next state printed in its
-#'   cell (Xu et al. 2016). Rows that differ within a state show where the
-#'   path to the state changes the next step. Every other result is plotted
-#'   by its estimator's method.
-#' @references
-#' Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-#' higher-order dependencies in networks. \emph{Science Advances}, 2(5),
-#' e1600028. \doi{10.1126/sciadv.1600028}
+#' @param what For a Markov stability result, select `"states"` (default)
+#'   to display a bar plot for each measure, or `"passage_time"` to display
+#'   a heatmap of mean first-passage times, with rows representing starting
+#'   states.
+#' @param state For a higher-order network returned by [hon()], the states
+#'   whose memory nodes are plotted. Use `NULL` (default) to include all
+#'   states.
+#' @param type For persistent homology, select `"barcode"` (default) or
+#'   `"diagram"` to display the Betti curve alongside the persistence
+#'   diagram. Additional arguments, such as `combined`, can be supplied
+#'   through `...`. For [mogen()], select `"ic"` (default) or `"likelihood"`.
+#' @return For persistent homology, `plot()` returns a ggplot barcode by
+#'   default. Each bar represents a feature and extends from its birth
+#'   to its death along the filtration. Each homological dimension has
+#'   a separate panel, with the longest bars at the top. Features that
+#'   persist until the end of the filtration are indicated by arrows.
+#'   Decreasing filtrations, such as clique or count filtrations starting
+#'   at the largest weight or count, are displayed from left to right
+#'   on a logarithmic axis when all filtration values are positive.
 #'
-#' Ghrist, R. (2008). Barcodes: The persistent topology of data.
-#' \emph{Bulletin of the American Mathematical Society}, 45(1), 61-75.
-#' \doi{10.1090/S0273-0979-07-01191-3}
+#'   For a persistence landscape, `plot()` returns a ggplot showing all
+#'   landscapes that are not identically zero, distinguished by colour
+#'   and line type.
+#'
+#'   For a Markov stability result, `plot()` returns a ggplot.
+#'
+#'   For a higher-order network returned by [hon()], `plot()` returns a
+#'   ggplot heatmap of transition probabilities. Rows represent memory
+#'   nodes, grouped by their final state and ordered by memory length.
+#'   Columns represent possible next states, and each cell displays the
+#'   corresponding transition probability. Differences between rows
+#'   within the same state indicate how the preceding path affects the
+#'   distribution of the next state.
+#'
+#'   For all other results, the plot is produced by the corresponding
+#'   estimator's plotting method.
 #' @export
 plot.hypergraphs_result <- function(x, y, what = c("states", "passage_time"),
                                   state = NULL, type = NULL, ...) {

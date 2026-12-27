@@ -2,24 +2,26 @@
 % Please edit documentation in R/simplicial_wrappers.R
 \name{hg_degree}
 \alias{hg_degree}
-\title{Simplicial degree of every node}
+\title{Simplicial degree of nodes}
 \usage{
 hg_degree(sc, normalized = FALSE)
 }
 \arguments{
-\item{sc}{A \code{simplicial_complex} from \code{\link[=simplicial]{simplicial()}}.}
+\item{sc}{A \code{simplicial_complex} object returned by \code{\link[=simplicial]{simplicial()}}.}
 
-\item{normalized}{Logical. Divide each count by its largest possible
-value. Default \code{FALSE}.}
+\item{normalized}{Logical. If \code{TRUE}, divide each count by its maximum
+possible value. Defaults to \code{FALSE}.}
 }
 \value{
-A base \code{data.frame}, one row per node, most connected first:
-\code{node}, one column per dimension (\code{d0}, \code{d1}, ...), and \code{total} (the
-simplices of dimension one and above). The same table is
+A base \code{data.frame} with one row per node, ordered by decreasing
+connectivity. The columns are \code{node}, one column for each simplex
+dimension (\code{d0}, \code{d1}, ...), and \code{total}, which counts simplices of
+dimension one or higher. The same table can be obtained with
 \code{hg_get(sc, what = "degree")}.
 }
 \description{
-How many simplices of each dimension contain each node.
+Count the number of simplices of each dimension that contain each node
+of a simplicial complex.
 }
 \examples{
 adj <- matrix(c(0, 1, 1, 0,
@@ -27,12 +29,6 @@ adj <- matrix(c(0, 1, 1, 0,
                 1, 1, 0, 1,
                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
 hg_degree(simplicial(adj))
-}
-\references{
-Serrano, D. H., & Gomez, D. S. (2020). Centrality measures in simplicial
-complexes: Applications of topological data analysis to network science.
-\emph{Applied Mathematics and Computation}, 382, 125331.
-\doi{10.1016/j.amc.2020.125331}
 }
 \seealso{
 \code{\link[=simplicial]{simplicial()}}

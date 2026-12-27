@@ -24,11 +24,14 @@ Built by \code{data-raw/legal_hypergraphs.R}.
 gfcc_citations
 }
 \description{
-Every citation between the decisions in \link{gfcc_decisions}, grouped into
-citation blocks: an uninterrupted run of cited decisions inside one
-decision, the hyperedge of Coupette, Hartung and Katz (2024). One row per
-citation, dated by both decisions, so backward citations are the rows
-with \code{date_citing > date_cited}.
+Citations between the decisions in \link{gfcc_decisions}, grouped into
+citation blocks. A citation block is an uninterrupted sequence of cited
+decisions within a single citing decision and represents a hyperedge.
+}
+\details{
+Each row represents one citation and includes the dates of both the
+citing and cited decisions. Backward citations can be identified by
+selecting rows for which \code{date_citing > date_cited}.
 }
 \examples{
 head(gfcc_citations)
@@ -36,10 +39,5 @@ blocks <- hypergraph_temporal(gfcc_citations, node = "cited",
                               hyperedge = "block", time = "date_citing",
                               nodes = gfcc_decisions, sparse = TRUE)
 summary(blocks)
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 }
 \keyword{datasets}

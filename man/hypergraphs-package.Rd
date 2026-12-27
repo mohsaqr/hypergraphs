@@ -89,15 +89,6 @@ pairwise network. \code{\link[=hg_sequences]{hg_sequences()}} turns a clustered 
 sequences for the memory family.
 }
 
-\references{
-Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-interactions: Structure and dynamics. \emph{Physics Reports}, 874, 1-92.
-\doi{10.1016/j.physrep.2020.05.004}
-
-Bianconi, G. (2021). \emph{Higher-Order Networks}. Cambridge University Press.
-\doi{10.1017/9781108770996}
-}
 \seealso{
 Useful links:
 \itemize{

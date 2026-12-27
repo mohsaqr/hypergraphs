@@ -94,33 +94,38 @@ print.hypergraphs_memory_group <- function(x, n = 10L, ...) {
   invisible(x)
 }
 
-#' Tables of grouped memory networks and bootstraps
+#' Extract tables from grouped memory networks and bootstrap results
 #'
-#' Select and rank rows within each group, then stack the results with a
-#' `group` column first.
+#' Filter and rank rows separately within each group, then combine the
+#' resulting tables into a single data frame with a leading `group`
+#' column.
 #'
-#' @param ... Ignored by `print()`. For [hg_get()], each group uses the
-#'   options for its own fit.
+#' @param ... Ignored by `print()`. For [hg_get()], arguments are applied
+#'   separately to each group's fitted object.
 #'
-#'   **Grouped networks and bootstraps**
+#'   **Grouped memory networks and bootstrap results**
 #'   \describe{
-#'     \item{`what`}{For [hg_get.net_hon()], choose `"rules"` (default),
-#'       `"nodes"` or `"pathways"`. For [hg_get.hypergraphs_bootstrap()], use
-#'       `"edges"` (default).}
-#'     \item{`order_min`}{Minimum order for rules and bootstrap edges
-#'       (default all).}
-#'     \item{`sort_by`}{Rank rules or bootstrap edges by `"count"` or
-#'       `"probability"`, or edges by `"support"` (default original order).}
-#'     \item{`top`}{Rows per group after filtering and sorting (default
-#'       all).}
-#'     \item{`min_support`}{Minimum bootstrap support from 0 to 1 (default
-#'       all edges).}
-#'     \item{`min_count`}{Minimum rule count for pathways (default `1`).}
-#'     \item{`min_prob`}{Minimum rule probability for pathways (default
-#'       `0`).}
-#'     \item{`order`}{Single context order for pathways (default all).}
+#'     \item{`what`}{Table to return. For [hg_get.net_hon()], choose
+#'       `"rules"` (default), `"nodes"`, or `"pathways"`. For
+#'       [hg_get.hypergraphs_bootstrap()], use `"edges"` (default).}
+#'     \item{`order_min`}{Minimum order of rules or bootstrap edges to
+#'       retain. By default, all orders are included.}
+#'     \item{`sort_by`}{Variable used to rank rows within each group.
+#'       Use `"count"` or `"probability"` for rules and bootstrap edges,
+#'       or `"support"` for bootstrap edges. By default, the original
+#'       row order is retained.}
+#'     \item{`top`}{Maximum number of rows to retain per group after
+#'       filtering and sorting. By default, all rows are retained.}
+#'     \item{`min_support`}{Minimum bootstrap support required to retain
+#'       an edge, ranging from 0 to 1. By default, all edges are included.}
+#'     \item{`min_count`}{Minimum rule count for pathways. Defaults to `1`.}
+#'     \item{`min_prob`}{Minimum rule probability for pathways.
+#'       Defaults to `0`.}
+#'     \item{`order`}{A single context order for which to return pathways.
+#'       By default, all context orders are included.}
 #'   }
-#' @return A data.frame: `group`, then the columns of the requested table.
+#' @return A data frame with a leading `group` column, followed by the
+#'   columns of the requested table.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b"), c("a", "b", "c", "a", "b"),
 #'              c("x", "b", "d", "x", "b"), c("x", "b", "d", "x", "b"))
@@ -139,67 +144,61 @@ hg_get.hypergraphs_memory_group <- function(x, ...) {
   out
 }
 
-#' Compare the rules of two groups of a memory network
+#' Compare higher-order rules between two groups
 #'
-#' Tests whether two groups of sequences differ in their higher-order rule
-#' probabilities. The rule set is extracted from the pooled data of the two
-#' groups; for every pooled rule the statistic is the absolute difference of
-#' the two groups' conditional probabilities, and its null distribution
-#' comes from permuting the group labels over sequences. Per-rule p-values
-#' are Benjamini-Hochberg adjusted; a global test aggregates the rule
-#' differences weighted by pooled counts.
+#' Tests whether the conditional probabilities of higher-order rules differ
+#' between two groups of sequences. Rules are extracted from the pooled data.
+#' For each rule, the test statistic is the absolute difference between the
+#' conditional probabilities in the two groups. The null distribution is
+#' obtained by permuting group labels across sequences. Rule-level p-values
+#' are adjusted using the Benjamini-Hochberg procedure. A global test combines
+#' the absolute differences, weighted by pooled rule counts.
 #'
-#' A rule whose context one group never observes has no difference (`diff`
-#' is `NA`) and is not counted as zero. The global statistic is the
-#' pooled-count-weighted mean absolute difference over the comparable
-#' rules, those whose context both groups observe; in a permutation, a
-#' comparable rule whose context one permuted group lacks is left out of
-#' that permutation's mean. When no rule is comparable (the groups share no
-#' context), the statistic and its p-value are `NA` and the warning
-#' `hypergraphs_undefined_statistic` is raised.
+#' If the context of a rule is not observed in one group, its probability
+#' difference (`diff`) is undefined (`NA`) rather than zero. The global
+#' statistic is the pooled-count-weighted mean absolute difference across
+#' comparable rules, defined as rules whose context is observed in both
+#' groups. In each permutation, comparable rules whose context is absent
+#' from either permuted group are excluded from the mean. If the groups
+#' share no contexts, the global statistic and its p-value are `NA`, and
+#' a `hypergraphs_undefined_statistic` warning is issued.
 #'
-#' The permutation assumes exchangeable sequences. If one person contributes
-#' several sessions, these sessions can move to different groups. Use one
-#' independent sequence per person for a person-level comparison.
+#' The permutation test assumes that sequences are exchangeable. If a person
+#' contributes multiple sessions, those sessions may be assigned to different
+#' groups during permutation. For a person-level comparison, use one
+#' independent sequence per person.
 #'
-#' Per-sequence counts are precomputed once and every permutation is a
-#' weighted aggregation; permutations are drawn before any parallel work, so
-#' `parallel = TRUE` reproduces the serial result under the same `seed`.
-#' Rules whose context is unobserved in a group under some permutation
-#' contribute only their valid permutations (`n_perm_used`).
+#' Counts are computed once for each sequence and combined by weighted
+#' aggregation in each permutation. Permutations are generated before
+#' parallel processing, so `parallel = TRUE` produces the same results
+#' as serial processing with the same `seed`. For each rule, only permutations
+#' in which its context is observed in both groups are used. The number of
+#' valid permutations is recorded in `n_perm_used`.
 #'
-#' @param x A group model from [hon()] with `group`. The estimation settings
-#'   (`max_order`, `min_freq`, `collapse_repeats`) and the data of each group
-#'   are taken from it.
-#' @param groups The two groups to compare, as a character vector of length
-#'   2. May be omitted when the model has exactly two groups.
-#' @param n_perm Integer >= 2. Label permutations. Default `1000`.
-#' @param alpha Significance level for the `significant` flag on the
-#'   adjusted p-values. Default `0.05`.
+#' @param x A grouped model created by [hon()] with the `group` argument.
+#'   The estimation settings (`max_order`, `min_freq`, `collapse_repeats`)
+#'   and the data for each group are obtained from this model.
+#' @param groups Character vector of length two specifying the groups to
+#'   compare. May be omitted if the model contains exactly two groups.
+#' @param n_perm Integer of at least 2 specifying the number of label
+#'   permutations. Defaults to `1000`.
+#' @param alpha Significance level used to determine the `significant` flag
+#'   from the adjusted p-values. Defaults to `0.05`.
 #' @inheritParams hg_bootstrap
-#' @param ... Must be empty: an argument that only the hypergraph method
-#'   ([hg_compare.net_hg()]) takes raises `hypergraphs_bad_input`.
-#' @return An object of class `hypergraphs_comparison` with `print`,
-#'   `summary` and `plot` methods. [hg_get()] returns its rule table, one
-#'   row per pooled rule, with `from`, `to`, `order`, `count`, the two
-#'   groups' counts and probabilities (columns named after the groups),
-#'   `diff` (probability difference, first minus second), `p_value`, `p_adj`
-#'   (Benjamini-Hochberg), `significant` and `n_perm_used`;
-#'   `significant = TRUE` restricts it to the significant rules.
-#'   `hg_get(x, what = "global")` returns the global test, whose `statistic`
-#'   is the pooled-count-weighted mean absolute difference over the rules
-#'   estimated in both groups.
-#' @references
-#' Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-#' higher-order dependencies in networks. \emph{Science Advances} 2(5),
-#' e1600028. \doi{10.1126/sciadv.1600028}
-#'
-#' Good, P. (2005). \emph{Permutation, Parametric and Bootstrap Tests of
-#' Hypotheses} (3rd ed.). Springer.
-#'
-#' Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
-#' rate. \emph{Journal of the Royal Statistical Society B}, 57(1), 289-300.
-#' \doi{10.1111/j.2517-6161.1995.tb02031.x}
+#' @param ... Must be empty. Arguments specific to the hypergraph method
+#'   ([hg_compare.net_hg()]) cause a `hypergraphs_bad_input` error.
+#' @return An object of class `hypergraphs_comparison`, with `print`,
+#'   `summary` and `plot` methods. [hg_get()] returns a rule table with
+#'   one row per pooled rule and columns `from`, `to`, `order`, `count`,
+#'   group-specific counts and probabilities (with column names derived
+#'   from the group names), `diff` (the probability in the first group
+#'   minus that in the second), `p_value`, `p_adj` (Benjamini-Hochberg
+#'   adjusted p-value), `significant` and `n_perm_used`. Use
+#'   `significant = TRUE` to return only significant rules.
+#'   Calling `hg_get(comparison, what = "global")` on the comparison object
+#'   returns the global test, whose `statistic` is the pooled-count-weighted
+#'   mean absolute probability difference across rules estimated in both
+#'   groups.
 #' @examples
 #' set.seed(1)
 #' first_order <- replicate(6, sample(c("a", "b", "c"), 12, replace = TRUE),
@@ -273,20 +272,22 @@ summary.hypergraphs_memory_group <- function(object, ...) .ho_summary(object)
 #' @export
 hg_get.hypergraphs_bootstrap_group <- function(x, ...) hg_get.hypergraphs_memory_group(x, ...)
 
-#' Plot one group of a grouped memory-network bootstrap
+#' Plot bootstrap results for one group of a memory network
 #'
-#' Draws the forest plot of [plot.hypergraphs_bootstrap()] for one group
-#' of a bootstrap of a group model.
+#' Draws a forest plot of the bootstrap results for a selected group using
+#' [plot.hypergraphs_bootstrap()].
 #'
-#' @param x A `hypergraphs_bootstrap_group` from [hg_bootstrap()] on a group
-#'   model from [hon()] with `group`.
-#' @param group The name of the group to plot. May be omitted when the
-#'   bootstrap has one group; otherwise required. A missing or unknown
-#'   group raises `hypergraphs_bad_input`.
-#' @param top Integer. Number of edges to show (by descending count).
-#'   Default `20`.
-#' @param ... Passed to [plot.hypergraphs_bootstrap()].
-#' @return The ggplot object of that group's plot, invisibly.
+#' @param x A `hypergraphs_bootstrap_group` object obtained by applying
+#'   [hg_bootstrap()] to a grouped model created by [hon()] with the
+#'   `group` argument.
+#' @param group Name of the group to plot. May be omitted if the bootstrap
+#'   object contains only one group. Otherwise, a group must be specified.
+#'   A missing required group or an unknown group name causes a
+#'   `hypergraphs_bad_input` error.
+#' @param top Integer specifying the number of edges to display, selected
+#'   in decreasing order of count. Defaults to `20`.
+#' @param ... Additional arguments passed to [plot.hypergraphs_bootstrap()].
+#' @return Invisibly returns the ggplot object for the selected group.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b"), c("a", "b", "c", "a", "b"),
 #'              c("x", "b", "d", "x", "b"), c("x", "b", "d", "x", "b"))

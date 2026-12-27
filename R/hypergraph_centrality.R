@@ -134,22 +134,6 @@
 #' @seealso [hypergraph_cliques()], [pairwise_network()],
 #'   [hg_measures()].
 #'
-#' @references
-#' Benson, A. R. (2019). Three hypergraph eigenvector centralities.
-#' \emph{SIAM Journal on Mathematics of Data Science} 1(2), 293-312.
-#' arXiv:1807.09644.
-#'
-#' Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-#' edge-dependent vertex weights. \emph{Proceedings of the 36th
-#' International Conference on Machine Learning}, PMLR 97, 1172-1181.
-#'
-#' Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-#' random walks, Laplacians, and clustering. \emph{Proceedings of CIKM
-#' 2020}, 495-504. \doi{10.1145/3340531.3412034}
-#'
-#' Estrada, E., & Rodriguez-Velazquez, J. A. (2005). Complex networks as
-#' hypergraphs. *arXiv preprint physics/0505137*.
-#'
 #' @note The `"clique"`, `"Z"`, and `"H"` variants have an independent
 #'   XGI equivalence runner in `local_testing_and_equivalence/`; clique is
 #'   also validated against `igraph::eigen_centrality` (cosine ~ 1).

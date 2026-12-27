@@ -7,36 +7,41 @@
 hg_line_graph(hg, s = 1, what = c("edges", "matrix"))
 }
 \arguments{
-\item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}}, \code{\link[=knn_hypergraph]{knn_hypergraph()}}, or any hypergraphs
-\code{net_hg}.}
+\item{hg}{A hypergraph of class \code{net_hg}, such as one created by
+\code{\link[=text_hypergraph]{text_hypergraph()}} or \code{\link[=knn_hypergraph]{knn_hypergraph()}}.}
 
-\item{s}{Minimum number of shared vertices for two hyperedges to be
-adjacent. A single integer of at least 1; \code{1} (default) is the ordinary
-line graph.}
+\item{s}{A single integer of at least 1 specifying the minimum number of
+vertices that two hyperedges must share to be adjacent. The default, \code{1},
+produces the ordinary line graph.}
 
-\item{what}{\code{"edges"} (default) for the tidy edge list, or \code{"matrix"} for
-the symmetric overlap matrix to hand to a graph engine.}
+\item{what}{Output format. Either \code{"edges"} (default) for an edge list
+or \code{"matrix"} for a symmetric overlap matrix suitable for graph analysis.}
 }
 \value{
-With \code{what = "edges"}, a base data.frame with one row per
-unordered hyperedge pair sharing at least \code{s} vertices, sorted by \code{from}
-then \code{to}, with columns \code{from}, \code{to} (hyperedge names) and \code{weight} (the
-number of shared vertices). A zero-row data.frame with those columns when
-no pair reaches \code{s}. With \code{what = "matrix"}, the symmetric
-\code{n_hyperedges} x \code{n_hyperedges} overlap matrix, zero on the diagonal and
-wherever the overlap is below \code{s}, sparse if \code{hg}'s incidence is sparse.
+If \code{what = "edges"}, a base data frame with one row per unordered
+pair of hyperedges sharing at least \code{s} vertices. The columns are \code{from}
+and \code{to} (hyperedge names) and \code{weight} (the number of shared vertices).
+Rows are sorted by \code{from} and then by \code{to}. If no pair meets the overlap
+threshold, a zero-row data frame with the same columns is returned.
+
+If \code{what = "matrix"}, a symmetric matrix with one row and column per
+hyperedge. Diagonal entries and overlaps below \code{s} are set to zero.
+The matrix is sparse if the incidence matrix of \code{hg} is sparse.
 }
 \description{
-Turns the hyperedges into vertices: two hyperedges are adjacent when they
-share at least \code{s} vertices, and the edge weight is how many they share.
-\code{s = 1} is the ordinary line graph (any overlap connects); raising \code{s}
-keeps only substantial overlaps, which is how walk-based measures on
-hyperedges are parametrised (Aksoy et al. 2020).
+Constructs a graph whose vertices are the hyperedges of a hypergraph.
+Two vertices are adjacent if the corresponding hyperedges share at least
+\code{s} vertices. The weight of each graph edge is the number of shared
+vertices.
 }
 \details{
-This is the projection of the dual: \code{hg_line_graph(hg, s = 1)} returns the
-same pairs as \code{pairwise_network(dual_hypergraph(hg), weighted = FALSE)}, which
-the tests assert.
+With \code{s = 1}, the result is the ordinary line graph. Larger values of \code{s}
+require greater overlap between hyperedges and can be used to parametrise
+walk-based measures on hyperedges.
+
+The ordinary line graph is the pairwise projection of the dual hypergraph.
+Thus, \code{hg_line_graph(hg, s = 1)} returns the same pairs as
+\code{pairwise_network(dual_hypergraph(hg), weighted = FALSE)}.
 }
 \examples{
 hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars",
@@ -44,12 +49,7 @@ hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars",
 hg_line_graph(hg)
 hg_line_graph(hg, s = 2)
 }
-\references{
-Aksoy, S. G., Joslyn, C., Ortiz Marrero, C., Praggastis, B., & Purvine, E.
-(2020). Hypernetwork science via high-order hypergraph walks.
-\emph{EPJ Data Science}, 9(1), 16. \doi{10.1140/epjds/s13688-020-00231-0}
-}
 \seealso{
-\code{\link[=pairwise_network]{pairwise_network()}} for the projection onto vertices,
-\code{\link[=dual_hypergraph]{dual_hypergraph()}} for the role swap itself.
+\code{\link[=pairwise_network]{pairwise_network()}} for the projection onto vertices and
+\code{\link[=dual_hypergraph]{dual_hypergraph()}} for interchanging vertices and hyperedges.
 }

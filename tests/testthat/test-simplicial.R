@@ -993,10 +993,16 @@ test_that("simplicial pathway from mogen errors when optimal_order = 0", {
 
   mog$optimal_order <- 0L
   mog$orders <- 0L
-  expect_error(
-    simplicial(mog, type = "pathway"),
-    "no higher-order transitions"
-  )
+  expect_error(simplicial(mog, type = "pathway"),
+               class = "hypergraphs_bad_input")
+  # the fitted order decides, not the list of orders: a model that selects
+  # order 0 has no pathways even when higher orders were fitted
+  set.seed(1)
+  independent <- mogen(lapply(1:300, \(i) sample(letters[1:6], 8, TRUE)),
+                       max_order = 3, criterion = "bic")
+  expect_identical(as.integer(independent$optimal_order), 0L)
+  expect_error(simplicial(independent, type = "pathway"),
+               class = "hypergraphs_bad_input")
 })
 
 test_that("simplicial pathway from mogen with empty transitions returns empty", {

@@ -45,6 +45,15 @@
         "it with a transition method or pass the sequences."), data$method),
         class = "nestimate_bad_input", call = NULL))
     }
+    # the layer of an mcml built from an edge list holds one transition (and
+    # its weight) per row, not one sequence per row
+    if (identical(attr(data$data, "source"), "edgelist")) {
+      stop(errorCondition(paste(
+        "This network was built from an edge list: its data hold one",
+        "weighted transition per row, not sequences of states. Pass the",
+        "sequences, or build the network from them."),
+        class = "nestimate_bad_input", call = NULL))
+    }
   }
   if (inherits(data, "tna")) {
     if (is.null(data$data)) { # nocov start
@@ -181,7 +190,7 @@
   ), class = c("netobject", "cograph_network"))
   # the declaration and the columns it names travel with the data
   if (!is.null(x$metadata)) out$metadata <- x$metadata
-  out
+  .stamp_node_fill(out)
 }
 
 #' Extract a tidy edge list from a weight matrix
@@ -259,7 +268,8 @@
 #' Wrap a weight matrix + optional data into a minimal netobject
 #' @noRd
 .wrap_netobject <- function(mat, data = NULL, method = "relative",
-                            directed = TRUE, inits = NULL) {
+                            directed = TRUE, inits = NULL,
+                            params = list()) {
   if (!is.matrix(mat) || !is.numeric(mat)) {
     stop(errorCondition(
       "'mat' must be a numeric matrix.",
@@ -313,7 +323,7 @@
     }
   }
 
-  structure(
+  .stamp_node_fill(structure(
     list(
       data       = data,
       weights    = mat,
@@ -322,7 +332,7 @@
       edges      = edges,
       directed   = directed,
       method     = method,
-      params     = list(),
+      params     = params,
       scaling    = NULL,
       threshold  = 0,
       n_nodes    = length(states),
@@ -333,7 +343,96 @@
       node_groups = NULL
     ),
     class = c("netobject", "cograph_network")
-  )
+  ))
+}
+
+# Node colours of a netobject (private copies of Nestimate's, kept
+# source-identical): the fill and label colour that cograph reads from
+# `meta$splot$defaults`.
+.okabe_ito <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2",
+                "#D55E00", "#CC79A7", "#999999", "#000000")
+
+.palette_of <- function(x) {
+  if (inherits(x, "netobject_group")) attr(x, "state_colors", exact = TRUE)
+  else x[["state_colors"]]
+}
+
+.base_of <- function(x) {
+  if (inherits(x, "netobject_group")) attr(x, "palette_base", exact = TRUE)
+  else x[["palette_base"]]
+}
+
+.order_keys <- function(keys) {
+  keys <- unique(as.character(keys))
+  numeric_keys <- length(keys) > 0L &&
+    all(grepl("^-?[0-9]+([.][0-9]+)?$", keys))
+  if (numeric_keys) keys[order(as.numeric(keys))] else sort(keys)
+}
+
+.fill_state_colors <- function(keys, user_colors) {
+  keys <- as.character(keys)
+  named <- keys %in% names(user_colors)
+  out <- character(length(keys))
+  out[named] <- unname(user_colors[keys[named]])
+  spare <- setdiff(.okabe_ito, unique(out[named]))
+  if (!length(spare)) spare <- .okabe_ito
+  out[!named] <- rep_len(spare, sum(!named))
+  out
+}
+
+.object_states <- function(x) {
+  if (inherits(x, "mcml")) {
+    states <- unlist(lapply(x$clusters, function(z) z$labels),
+                     use.names = FALSE)
+    return(unique(c(states, names(x$clusters))))
+  }
+  if (inherits(x, "netobject_group")) {
+    members <- Filter(function(z) inherits(z, "netobject"), x)
+    return(unique(unlist(lapply(members, .object_states),
+                         use.names = FALSE)))
+  }
+  nodes <- x[["nodes"]]
+  if (is.null(nodes)) {
+    return(union(names(.palette_of(x)), names(.base_of(x))) %||%
+             character(0))
+  }
+  unique(as.character(nodes[["labels"]] %||% nodes[["label"]] %||%
+                        nodes[["name"]]))
+}
+
+.resolve_state_colors <- function(x) {
+  keys <- as.character(.object_states(x))
+  explicit <- .palette_of(x) %||% character(0)
+  explicit <- explicit[names(explicit) %in% keys]
+  base <- .base_of(x) %||% character(0)
+  base <- base[setdiff(names(base), names(explicit))]
+  base <- base[!(unname(base) %in% unname(explicit))]
+  dealt <- .order_keys(keys)
+  if (inherits(x, "mcml")) {
+    states <- unique(as.character(unlist(lapply(x$clusters,
+      function(z) z$labels), use.names = FALSE)))
+    dealt <- c(.order_keys(states), .order_keys(setdiff(keys, states)))
+  }
+  stats::setNames(.fill_state_colors(dealt, c(explicit, base)), dealt)[keys]
+}
+
+.label_contrast <- function(fill) {
+  rgb <- grDevices::col2rgb(fill) / 255
+  lin <- ifelse(rgb <= 0.03928, rgb / 12.92, ((rgb + 0.055) / 1.055)^2.4)
+  lum <- colSums(lin * c(0.2126, 0.7152, 0.0722))
+  ifelse((lum + 0.05) / 0.05 < 3, "white", "black")
+}
+
+.stamp_node_fill <- function(x) {
+  keys <- .object_states(x)
+  if (!length(keys)) return(x)
+  nodes <- x[["nodes"]]
+  per_node <- as.character(nodes[["labels"]] %||% nodes[["label"]] %||%
+                             nodes[["name"]] %||% keys)
+  fill <- unname(.resolve_state_colors(x)[per_node])
+  x$meta$splot$defaults$node_fill <- fill
+  x$meta$splot$defaults$label_color <- .label_contrast(fill)
+  x
 }
 
 #' Sequences of a Nestimate clustering, split by group

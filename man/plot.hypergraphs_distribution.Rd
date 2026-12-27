@@ -19,8 +19,8 @@ A ggplot object.
 \description{
 The table returned by \code{\link[=hg_edges]{hg_edges()}} and \code{\link[=hg_measures]{hg_measures()}} with
 \code{what = "distribution"}: one row per distinct observed value with its
-count, proportion and complementary cumulative share, the CCDF that the
-descriptive figures of Coupette et al. (2024) draw on a logarithmic axis.
+count, proportion and complementary cumulative share (the CCDF), which
+the plot draws on a logarithmic axis.
 A grouping column (\code{time}, \code{s}) present in the table gives one curve per
 group.
 }

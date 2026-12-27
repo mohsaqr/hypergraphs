@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_communities.R
 \name{hg_community_quality}
 \alias{hg_community_quality}
-\title{Quality of a projected-hypergraph partition}
+\title{Evaluate partition quality on a hypergraph projection}
 \usage{
 hg_community_quality(
   hg,
@@ -14,35 +14,49 @@ hg_community_quality(
 )
 }
 \arguments{
-\item{hg}{A static \code{net_hg}.}
+\item{hg}{A static \code{net_hg} object.}
 
-\item{partition}{An \code{\link[=hg_communities]{hg_communities()}} result, a tidy node/label table, or a
-named label vector. Every projected node needs one non-missing label; a
-node repeated with different labels raises \code{hypergraphs_bad_input}.}
+\item{partition}{Community assignments supplied as an
+\code{\link[=hg_communities]{hg_communities()}} result, a tidy table of nodes and community
+labels, or a named vector of community labels. Each node in the
+projection must have a single non-missing community label.
+If a node is assigned conflicting labels, an error of class
+\code{hypergraphs_bad_input} is raised.}
 
-\item{method}{The projection the partition is scored on: the
-\code{"association"} graph (default) or the undirected \code{"citation"} graph.}
+\item{method}{Character string specifying the projection on which
+to evaluate the partition: \code{"association"} (default) for the
+association graph or \code{"citation"} for the undirected citation graph.}
 
-\item{duplicate_edges}{Count repeated member sets each time (\code{"count"},
-the default) or once (\code{"collapse"}).}
+\item{duplicate_edges}{How to handle hyperedges with identical member
+sets. Use \code{"count"} (default) to count every occurrence or
+\code{"collapse"} to count each distinct member set once.}
 
-\item{self_association}{For \code{"association"}, set \code{TRUE} to include a
-source-to-member term. The default is \code{FALSE}.}
+\item{self_association}{Logical. For \code{method = "association"}, whether
+to include a source-to-member term. Defaults to \code{FALSE}.}
 
-\item{edge_source}{Source node for each hyperedge, required for citation
-or self-association. \code{NULL} uses the \code{source} attribute. Supply a column
-name, a vector in edge order or named by edge, or a data frame with
+\item{edge_source}{Source node of each hyperedge. Required for the
+citation projection or when \code{self_association = TRUE}. If \code{NULL},
+uses the \code{source} attribute. Supply a column name, a vector in
+hyperedge order, a vector named by hyperedge, or a data frame with
 \code{edge} and \code{source} columns.}
 }
 \value{
-A one-row data frame with \code{coverage}, \code{weighted_coverage},
-\code{performance}, \code{modularity}, \code{conductance} and \code{n_communities}.
+A one-row data frame with columns \code{coverage},
+\code{weighted_coverage}, \code{performance}, \code{modularity}, \code{conductance}
+and \code{n_communities}.
 }
 \description{
-Reports graph-partition diagnostics on the association projection:
-unweighted coverage, weighted coverage, performance, weighted modularity,
-and conductance. Conductance is the maximum (worst) community conductance
-\eqn{cut(S, \bar S) / min(vol(S), vol(\bar S))}; lower is better.
+Computes graph partition quality measures on a hypergraph projection,
+using the association projection by default. The measures include
+unweighted coverage, weighted coverage, performance, weighted
+modularity and conductance.
+}
+\details{
+Conductance is reported as the maximum (worst) conductance across
+all communities. For a community \eqn{S}, conductance is defined as
+\eqn{cut(S, \bar S) / min(vol(S), vol(\bar S))}, where \eqn{\bar S}
+is the complement of the community. Lower conductance indicates
+a better partition.
 }
 \examples{
 meetings <- data.frame(
@@ -53,16 +67,4 @@ meetings <- data.frame(
 hg <- hypergraph_membership(meetings, node = "member", hyperedge = "meeting")
 groups <- c(a = "A", b = "A", c = "A", x = "B", y = "B", z = "B")
 hg_community_quality(hg, groups)
-}
-\references{
-Fortunato, S. (2010). Community detection in graphs. \emph{Physics Reports},
-486(3-5), 75-174. \doi{10.1016/j.physrep.2009.11.002}
-
-Newman, M. E. J., & Girvan, M. (2004). Finding and evaluating community
-structure in networks. \emph{Physical Review E}, 69, 026113.
-\doi{10.1103/PhysRevE.69.026113}
-
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-\emph{Philosophical Transactions of the Royal Society A}, 382, 20230141.
-\doi{10.1098/rsta.2023.0141}
 }

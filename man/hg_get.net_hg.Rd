@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph.R
 \name{hg_get.net_hg}
 \alias{hg_get.net_hg}
-\title{Tables of a hypergraph}
+\title{Extract tables from a hypergraph}
 \usage{
 \method{hg_get}{net_hg}(
   x,
@@ -15,51 +15,63 @@
 \arguments{
 \item{x}{A \code{net_hg} object.}
 
-\item{what}{\code{"edges"} (default) for one row per hyperedge, \code{"nodes"}
-for one row per node, or \code{"memberships"} for one row per node-in-
-hyperedge cell of the incidence matrix. A hypergraph of clustered
-sequences (\code{\link[=hypergraph_membership]{hypergraph_membership()}} on a clustering of sequences) also has
-\code{"sets"} and \code{"state_counts"}. \code{"edge_data"} returns the per-hyperedge
-attribute table a constructor attached.}
+\item{what}{Character string specifying the table to return:
+\code{"edges"} (default) for hyperedges, \code{"nodes"} for nodes, or
+\code{"memberships"} for nonzero entries of the incidence matrix.
+Hypergraphs constructed by applying \code{\link[=hypergraph_membership]{hypergraph_membership()}} to
+clustered sequences also provide \code{"sets"} and \code{"state_counts"}.
+Use \code{"edge_data"} to retrieve hyperedge attributes supplied by the
+constructor.}
 
-\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
-\item{sort_by}{Rank from largest to smallest by \code{"size"} or \code{"weight"}
-on \code{"edges"}, \code{"degree"} on \code{"nodes"}, or \code{"weight"} on \code{"memberships"}.
-\code{NULL} keeps construction order. The \code{"sets"}, \code{"state_counts"} and
-\code{"edge_data"} tables have a fixed order.}
+\item{sort_by}{Character string specifying the column by which to sort
+rows in decreasing order. Valid values are \code{"size"}, or \code{"weight"} where
+that column exists, for \code{"edges"}, \code{"degree"} for \code{"nodes"}, and \code{"weight"} for \code{"memberships"}.
+The default, \code{NULL}, preserves the construction order. The \code{"sets"},
+\code{"state_counts"} and \code{"edge_data"} tables have a fixed order.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter and after \code{sort_by}, so \code{sort_by} and
-\code{top} compose. Default \code{NULL} returns every row.}
+\item{top}{Integer specifying the maximum number of rows to return, or
+\code{NULL} (default) to return all rows. Applied after filtering and
+sorting. Combine with \code{sort_by} to retrieve the highest-ranked rows.}
 }
 \value{
-A data.frame. For \code{what = "edges"}, one row per hyperedge with
-columns \code{hyperedge} (character id), \code{size} (integer), \code{members}
-(the member nodes, comma separated), and, for a hypergraph of windows
-(\code{\link[=hypergraph_window]{hypergraph_window()}}), \code{weight} (the number of windows with that
-member set). \code{sort_by} is \code{"size"}, or \code{"weight"} where it exists. For \code{what = "nodes"}, one row per node with columns \code{node}
-and \code{degree} (the number of hyperedges it belongs to), plus \code{block}
-for a hypergraph with planted blocks (\code{\link[=random_hypergraph]{random_hypergraph()}} with \code{type = "sbm"}); \code{sort_by = "degree"} orders it. For \code{what = "memberships"}, one row per non-zero
-incidence cell with columns \code{node}, \code{hyperedge} and \code{weight} (the
-incidence value: 1 for a binary hypergraph, the summed weight for a
-weighted one), in hyperedge order; \code{sort_by = "weight"} orders it.
-For \code{what = "sets"}, one row per hyperedge with \code{group}, \code{hyperedge},
-\code{set} (the states joined by \code{" + "}), \code{size}, \code{count} (sequences of the
-group with exactly that set) and \code{share} (\code{count} over the group's
-sequences), in group order and decreasing count. For
-\code{what = "state_counts"}, one row per group and state with \code{group},
-\code{node}, \code{count} (sequences of the group containing the state) and
-\code{share}. For \code{what = "edge_data"}, one row per hyperedge with \code{edge}
-and its attributes; asking for it of a hypergraph without an attribute
-table raises \code{hypergraphs_bad_input}.
+A \code{data.frame} whose rows and columns depend on \code{what}:
+\itemize{
+\item \code{"edges"}: One row per hyperedge, with columns \code{hyperedge}
+(character identifier), \code{size} (integer number of distinct members),
+\code{members} (comma-separated member nodes). Hypergraphs constructed
+with \code{\link[=hypergraph_window]{hypergraph_window()}} also have \code{weight}, the number of windows
+with exactly that member set. The other constructors give no
+\code{weight} column.
+\item \code{"nodes"}: One row per node, with columns \code{node} and \code{degree}
+(the number of hyperedges containing the node). Also includes
+\code{block} for hypergraphs with planted blocks constructed with
+\code{\link[=random_hypergraph]{random_hypergraph()}} using \code{type = "sbm"}.
+\item \code{"memberships"}: One row per nonzero entry of the incidence matrix,
+with columns \code{node}, \code{hyperedge} and \code{weight}. The weight is the
+incidence value: 1 for binary hypergraphs and the summed membership
+weight for weighted hypergraphs. Rows are in hyperedge order unless
+sorted by weight.
+\item \code{"sets"}: One row per hyperedge, with columns \code{group}, \code{hyperedge},
+\code{set} (member states joined by \code{" + "}), \code{size}, \code{count} (the number
+of sequences in the group with exactly that set of states) and
+\code{share} (the count divided by the total number of sequences in the
+group). Rows are ordered by group and decreasing count within
+each group.
+\item \code{"state_counts"}: One row per combination of group and state, with
+columns \code{group}, \code{node}, \code{count} (the number of sequences in the
+group containing the state) and \code{share} (the proportion of sequences
+in the group containing the state).
+\item \code{"edge_data"}: One row per hyperedge, with column \code{edge} and
+additional columns containing hyperedge attributes. Raises
+\code{hypergraphs_bad_input} if the hypergraph has no attribute table.
+}
 }
 \description{
-One row per hyperedge: its identifier, size (number of distinct member
-states), the member states, and its weight (for hypergraphs built by
-\code{\link[=hypergraph_window]{hypergraph_window()}}, the number of windows collapsed into the
-hyperedge; \code{NA} for the other constructors, whose hyperedges are
-unweighted).
+Extract hyperedges, nodes, memberships or other information from a
+hypergraph as a data frame. By default, returns one row per hyperedge
+with its identifier, size, member states and weight.
 }
 \examples{
 hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)

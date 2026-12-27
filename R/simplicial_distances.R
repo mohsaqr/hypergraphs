@@ -97,44 +97,47 @@
   invisible(NULL)
 }
 
-#' Wasserstein Distance Between Persistence Diagrams
+#' Wasserstein distance between persistence diagrams
 #'
 #' Computes the finite-order Wasserstein distance between persistence
-#' diagrams. For order \eqn{q}, it minimizes the sum of powered matching
-#' costs over bijections between diagram points and copies of the diagonal,
-#' then takes the \eqn{q}-th root. Point-to-point costs use an
-#' \eqn{L_p} ground metric; `internal_p = Inf` gives the usual
+#' diagrams. For order \eqn{q}, the distance is the \eqn{q}-th root of
+#' the minimum sum of matching costs raised to the power \eqn{q}, taken
+#' over all bijections between diagram points augmented with copies of
+#' the diagonal. Point-to-point costs are measured using an \eqn{L_p}
+#' ground metric. The default, `internal_p = Inf`, corresponds to the
 #' \eqn{L_\infty} convention used by GUDHI.
 #'
-#' Finite points may match the diagonal. Essential classes are matched only
-#' to essential classes, and a dimension whose essential counts differ has
-#' distance `Inf`. An [hg_homology()] result marks its essential classes
-#' itself (`death = Inf` in Vietoris--Rips mode, `death = 0` in clique mode
-#' and for a window complex); in a data.frame an essential class is written
-#' with `death = Inf`, and `death = 0` is an ordinary finite death. The
-#' finite assignment is solved exactly with a native Hungarian algorithm, so
-#' no optional optimization package is required. Distances are computed on
-#' rescaled coordinates, so large orders and wide coordinate ranges do not
-#' overflow.
+#' Finite points can be matched to the diagonal, whereas essential
+#' classes can only be matched to other essential classes. If the
+#' diagrams contain different numbers of essential classes in a given
+#' dimension, the distance for that dimension is `Inf`.
 #'
-#' @param d1,d2 `persistent_homology` objects from
-#'   [hg_homology()], or data.frames with columns
-#'   `dimension`, `birth`, `death` (finite births; deaths finite or `Inf`).
-#'   An invalid diagram raises `hypergraphs_bad_input`.
-#' @param dimension Integer vector of dimensions to compare. `NULL`
-#'   (default) compares all dimensions appearing in either diagram.
-#' @param order Finite Wasserstein order, a number greater than or equal to
-#'   one. The common choices are `1` and `2`.
-#' @param internal_p Ground-metric order, a number greater than or equal to
-#'   one or `Inf` (the default).
+#' Objects returned by [hg_homology()] identify essential classes
+#' internally: `death = Inf` in Vietoris--Rips mode and `death = 0`
+#' in clique mode or for a window complex. In a data frame, essential
+#' classes must have `death = Inf`; a death value of zero is treated
+#' as finite.
 #'
-#' @return Named numeric vector, one value per requested dimension. Names are
-#'   `"dim_<k>"`.
+#' The finite assignment problem is solved exactly using a native
+#' implementation of the Hungarian algorithm. No optional optimization
+#' package is required. Coordinates are rescaled before computing
+#' distances to prevent overflow for large orders or wide coordinate
+#' ranges.
 #'
-#' @references
-#' Kerber, M., Morozov, D., & Nigmetov, A. (2017). Geometry helps to compare
-#' persistence diagrams. *Journal of Experimental Algorithmics*, 22, 1--20.
-#' \doi{10.1145/3064175}
+#' @param d1,d2 `persistent_homology` objects returned by
+#'   [hg_homology()], or data frames with columns `dimension`, `birth`,
+#'   and `death`. Birth values must be finite; death values may be
+#'   finite or `Inf`. Invalid diagrams raise `hypergraphs_bad_input`.
+#' @param dimension Integer vector specifying the homological dimensions
+#'   to compare. The default, `NULL`, compares all dimensions present
+#'   in either diagram.
+#' @param order Finite numeric value greater than or equal to one,
+#'   specifying the Wasserstein order. Common choices are `1` and `2`.
+#' @param internal_p Numeric value greater than or equal to one,
+#'   specifying the order of the ground metric. The default is `Inf`.
+#'
+#' @return A named numeric vector containing one distance per requested
+#'   dimension, with names of the form `"dim_<k>"`.
 #'
 #' @examples
 #' d1 <- data.frame(dimension = 0L, birth = 0, death = 2)
@@ -350,17 +353,21 @@ hg_wasserstein <- function(d1, d2, dimension = NULL, order = 1,
 # Persistence landscapes (Bubenik 2015)
 # =========================================================================
 
-#' Table of a persistence landscape
+#' Extract a persistence landscape as a table
 #'
-#' @param x A `persistence_landscape` object from [hg_landscape()].
-#' @param what `"landscape"`, the only table.
-#' @param ... Not used; an unknown argument is refused with
-#'   `hypergraphs_bad_input`.
-#' @param k Integer or `NULL`. Keep only this landscape level.
-#' @return A data.frame, one row per (level, grid point): `k` (landscape
-#'   level), `t` (filtration value), `value` (landscape height).
-#' @param top Integer or `NULL`. Return only the first `top` rows, applied
-#'   after the `k` filter. Default `NULL` returns every row.
+#' @param x A `persistence_landscape` object returned by [hg_landscape()].
+#' @param what The table to extract. The only supported value is
+#'   `"landscape"`.
+#' @param ... Unused. Unknown arguments raise `hypergraphs_bad_input`.
+#' @param k Integer specifying the landscape level to retain, or `NULL`
+#'   to retain all levels.
+#' @param top Integer specifying the maximum number of rows to return
+#'   after filtering by `k`. The default, `NULL`, returns all remaining
+#'   rows.
+#' @return A data frame with one row per landscape level and grid point,
+#'   containing the columns `k` (landscape level), `t` (filtration
+#'   value), and `value` (landscape height).
+#'
 #' @examples
 #' set.seed(1)
 #' w <- matrix(runif(36), 6, 6, dimnames = list(letters[1:6], letters[1:6]))

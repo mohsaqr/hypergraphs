@@ -21,127 +21,187 @@ hg_topic_quality(
 \method{plot}{hypergraphs_topic_quality}(x, ...)
 }
 \arguments{
-\item{hg}{The document hypergraph the topics describe: a bag-of-words
-\code{\link[=text_hypergraph]{text_hypergraph()}} with documents as nodes (the default construction).}
+\item{hg}{A bag-of-words document hypergraph constructed with
+\code{\link[=text_hypergraph]{text_hypergraph()}}, using documents as nodes (the default).}
 
-\item{clusters}{The tidy table returned by \code{\link[=hg_cluster]{hg_cluster()}} (columns
-\code{node}, \code{cluster}), or a named vector of cluster labels. \code{NULL} when
-only \code{words} are scored.}
+\item{clusters}{A data frame returned by \code{\link[=hg_cluster]{hg_cluster()}}, with columns
+\code{node} and \code{cluster}, or a named vector of cluster labels.
+Set to \code{NULL} when scoring only supplied topic words.}
 
-\item{words}{\code{NULL} (default); a data.frame of topic words with columns
-\code{word} and \code{topic} (or \code{cluster}, so \code{\link[=hg_keywords]{hg_keywords()}} output is passed
-as it is) and optionally \code{rank} (the order within a topic; row order
-otherwise); or a character matrix with one column per topic and rows in
-rank order, as \code{topicmodels::terms()} returns it (column names are the
-topic labels). Every word must be in the vocabulary of \code{hg}. With
-\code{clusters} too, every topic must be a cluster label.}
+\item{words}{Topic words supplied in one of two formats:
+\itemize{
+\item A data frame with columns \code{word} and \code{topic} (or \code{cluster}, allowing
+the output of \code{\link[=hg_keywords]{hg_keywords()}} to be used directly). An optional
+\code{rank} column specifies the order of words within each topic.
+Otherwise, row order is used.
+\item A character matrix with one column per topic and words in rank
+order within each column, as returned by \code{topicmodels::terms()}.
+Column names specify the topic labels.
+}
 
-\item{n}{Top words per topic to score (default \code{10}).}
+All supplied words must occur in the vocabulary of \code{hg}. If \code{clusters}
+is also supplied, every topic label must be a cluster label.
+The default is \code{NULL}.}
 
-\item{min_docs}{Support floor: with \code{clusters} and no \code{words}, keep only
-words found in at least this many of the cluster's documents (default
-\code{1}).}
+\item{n}{Number of top words to score per topic. Defaults to \code{10}.}
 
-\item{coherence}{\code{"umass"} (default), \code{"npmi"} or \code{"npmi_cluster"}; see
-Details.}
+\item{min_docs}{Minimum number of documents in a cluster in which a
+word must occur to be eligible for selection. Used only when
+\code{clusters} is supplied and \code{words} is not. Defaults to \code{1}.}
 
-\item{exclusivity}{\code{"frex"} (default), \code{"share"} or \code{"none"}; see Details.}
+\item{coherence}{Coherence measure: \code{"umass"} (default), \code{"npmi"}, or
+\code{"npmi_cluster"}. See Details.}
 
-\item{sort_by}{How a cluster's top words are chosen when \code{words} is not
-given: \code{"probability"} (default) or \code{"share"}; see Details.}
+\item{exclusivity}{Exclusivity measure: \code{"frex"} (default), \code{"share"},
+or \code{"none"}. See Details.}
 
-\item{frexw}{Weight on exclusivity in FREX, in (0, 1) (default \code{0.7}, as
-in \code{stm}).}
+\item{sort_by}{Ranking criterion for selecting the top words of a
+cluster when \code{words} is not supplied: \code{"probability"} (default) or
+\code{"share"}. See Details.}
+
+\item{frexw}{Weight assigned to exclusivity in the FREX calculation.
+Must be strictly between zero and one. Defaults to \code{0.7}, as in \code{stm}.}
 
 \item{topics}{A mixed-membership topic model of \code{hg} fitted by
-\code{\link[=hg_topics]{hg_topics()}}. Its topics are scored on their most probable words, and
-FREX is computed from its word distributions \eqn{P(w \mid z)}, as
-\code{stm} computes it from an STM's. \code{size} is then the topic's expected
-number of documents (its summed shares). Give \code{topics} instead of
-\code{clusters} and \code{words}.}
+\code{\link[=hg_topics]{hg_topics()}}. Each topic is scored using its most probable words.
+FREX is calculated from the model's topic-specific word distributions,
+\eqn{P(w \mid z)}, in the same way as for an STM fitted with \code{stm}.
+The returned topic size is the expected number of documents in the
+topic, calculated as the sum of its document-level topic proportions.
+Supply \code{topics} instead of \code{clusters} and \code{words}.}
 
 \item{x}{A table returned by the verb.}
 
 \item{...}{Unused; for S3 consistency.}
 }
 \value{
-A base \code{data.frame} of class \code{hypergraphs_topic_quality}, one row per
-topic (cluster labels in natural order, or topics of \code{words} in natural
-order): \code{topic}, \code{size} (the cluster's documents; \code{NA} without
-\code{clusters}), \code{n_words} (top words scored), \code{coherence}, \code{exclusivity}
-(\code{NA} for fewer than two words, or \code{exclusivity = "none"}),
-\code{coherence_type} and \code{exclusivity_type}. \code{plot()} plots exclusivity
-against coherence with one labelled point per topic. Raises
-\code{hypergraphs_bad_input} for unknown node names, a malformed \code{words}
-table, words outside the vocabulary, topics of \code{words} that are not
-cluster labels, a measure that needs \code{clusters} without them, or a
-hypergraph whose nodes are not documents.
+A base \code{data.frame} of class \code{hypergraphs_topic_quality}, with
+one row per topic and the following columns:
+\itemize{
+\item \code{topic}: topic label. Cluster labels and supplied topic labels
+are returned in natural order.
+\item \code{size}: number of documents in the cluster, or expected number of
+documents when \code{topics} is supplied. \code{NA} when scoring only supplied
+topic words.
+\item \code{n_words}: number of top words scored.
+\item \code{coherence}: coherence score, or \code{NA} if fewer than two words
+are scored.
+\item \code{exclusivity}: exclusivity score, or \code{NA} if no word is scored
+or \code{exclusivity = "none"}.
+\item \code{coherence_type}: coherence measure used.
+\item \code{exclusivity_type}: exclusivity measure used.
+}
+
+The \code{plot()} method plots exclusivity against coherence, with one
+labelled point per topic.
+
+Raises an error of class \code{hypergraphs_bad_input} if node names are
+unknown, \code{words} is malformed, supplied words are outside the
+hypergraph vocabulary, supplied topic labels do not match cluster
+labels when both \code{words} and \code{clusters} are given, a measure requiring
+\code{clusters} is selected without supplying them, or the hypergraph
+nodes are not documents.
 }
 \description{
-Scores the top words of each topic on two axes, with the published
-definitions that topic-model software reports, so hypergraph topics and
-topics from another model (LDA, STM) can be compared on the same corpus.
-The corpus is the document hypergraph: its documents are the reference
-collection and a word's documents are the documents it occurs in.
+Measures the coherence and exclusivity of the top words in each topic.
+The measures allow topics derived from a document hypergraph to be
+compared with topics from other models, such as LDA or STM, using the
+same definitions and reference corpus. The documents in the hypergraph
+form the reference corpus, and word occurrences are determined from
+these documents.
 }
 \details{
-\strong{Topics.} A topic is either a cluster of documents (\code{clusters}, from
-\code{\link[=hg_cluster]{hg_cluster()}} or any labelling) or a list of words (\code{words}, e.g. the
-top terms of a fitted LDA or STM model), or both. For a cluster, the word
-distribution is the plug-in estimate
+\strong{Topic representation}
+
+Topics can be supplied as clusters of documents (\code{clusters}), ranked
+lists of words (\code{words}), or both. Document clusters can be obtained from
+\code{\link[=hg_cluster]{hg_cluster()}} or supplied independently. Alternatively, topics can be
+supplied as a mixed-membership model fitted by \code{\link[=hg_topics]{hg_topics()}}.
+
+For a document cluster, the word probability distribution is estimated as
 \eqn{\beta_{kw} = c_{kw} / \sum_v c_{kv}}, where \eqn{c_{kw}} is the
-token count of word \eqn{w} in the cluster's documents, over the words
-that occur in some clustered document; its top words are the \code{n} most
-probable (\code{sort_by = "probability"}, ties in vocabulary order, as
-\code{stm} ranks \eqn{\beta}) or the \code{n} with the largest share of their
-corpus count in the cluster (\code{sort_by = "share"}, the ranking of
-\code{\link[=hg_keywords]{hg_keywords()}} with \code{sort_by = "share"}), keeping words found in at least
-\code{min_docs} of the cluster's documents. Given \code{words}, those words are
-scored in their given order.
+token count of word \eqn{w} in cluster \eqn{k}. The vocabulary consists
+of words occurring in at least one clustered document.
 
-\strong{Coherence} (\verb{coherence =}), with \eqn{D(v)} the number of documents
-containing \eqn{v}, \eqn{D(v, u)} the number containing both, \eqn{N}
-the number of documents and \eqn{v_1, \dots, v_M} the top words in rank
-order:
+The top \code{n} words of each cluster are selected by either:
 \itemize{
-\item \code{"umass"} (default): the UMass coherence of Mimno et al. (2011),
+\item \code{"probability"} (default): decreasing word probability
+\eqn{\beta_{kw}}, with ties resolved in vocabulary order. This is
+the ranking used by \code{stm}.
+\item \code{"share"}: decreasing proportion of each word's corpus count that
+occurs in the cluster, as in \code{\link[=hg_keywords]{hg_keywords()}} with \code{sort_by = "share"}.
+}
+
+Only words occurring in at least \code{min_docs} documents of the cluster
+are eligible for selection. When \code{words} is supplied, the words are
+scored in the supplied rank order.
+
+\strong{Coherence}
+
+Coherence measures the tendency of a topic's top words to occur together
+in documents. Let \eqn{D(v)} be the number of documents containing word
+\eqn{v}, \eqn{D(v,u)} the number containing both words, \eqn{N} the total
+number of documents, and \eqn{v_1, \dots, v_M} the top words in rank order.
+
+The available coherence measures are:
+\itemize{
+\item \code{"umass"} (default): UMass coherence, calculated as
 \eqn{\sum_{m=2}^{M} \sum_{l=1}^{m-1} \log\{(D(v_m, v_l) + \epsilon) /
-  (D(v_l) + \epsilon)\}}, a sum over the \eqn{M(M-1)/2} pairs that
-conditions on the higher-ranked word, counted on the whole corpus, with
-\eqn{\epsilon = 0.01} in numerator and denominator as in
-\code{stm::semanticCoherence()} (Roberts et al. 2019); Mimno et al. add 1 to
-the numerator only. At most 0; closer to 0 is more coherent.
-\item \code{"npmi"}: the mean normalised pointwise mutual information over the
-word pairs (Bouma 2009; the topic-coherence measure of Lau et al.
-2014), with document co-occurrence probabilities \eqn{p(v) = D(v)/N}
-and \eqn{p(v, u) = D(v, u)/N} on the whole corpus:
-\eqn{\log\{p(v,u) / (p(v)p(u))\} / -\log p(v,u)}; -1 for a pair that
-never co-occurs (the limit), 1 for a pair present in every document.
-\item \code{"npmi_cluster"}: the same NPMI counted only on the cluster's own
-documents (the definition this verb used before 0.6.0; needs
-\code{clusters}). It rewards words that co-occur inside the topic whatever
-they do elsewhere, so it is not comparable with published values.
+  (D(v_l) + \epsilon)\}}.
+The sum is taken over all \eqn{M(M-1)/2} word pairs, conditioning on
+the higher-ranked word in each pair. Document counts are calculated
+over the entire corpus. The smoothing constant \eqn{\epsilon = 0.01}
+is added to both the numerator and denominator, matching
+\code{stm::semanticCoherence()}. The original UMass definition instead
+adds 1 to the numerator only. Values are non-positive, with values
+closer to zero indicating greater coherence.
+\item \code{"npmi"}: mean normalised pointwise mutual information (NPMI) over
+all word pairs. For a pair of words, NPMI is calculated as
+\eqn{\log\{p(v,u) / (p(v)p(u))\} / -\log p(v,u)},
+where \eqn{p(v) = D(v)/N} and \eqn{p(v,u) = D(v,u)/N} are document
+occurrence and co-occurrence probabilities estimated over the entire
+corpus. A pair that never co-occurs is assigned the limiting value
+of -1, and a pair occurring in every document is assigned 1.
+\item \code{"npmi_cluster"}: NPMI calculated using only the documents belonging
+to the cluster. Requires \code{clusters}. This measure rewards
+co-occurrence within a cluster regardless of word occurrences
+elsewhere in the corpus. It was the coherence measure used before
+version 0.6.0 and is not comparable with published NPMI values,
+which are computed over the whole corpus.
 }
 
-\strong{Exclusivity} (\verb{exclusivity =}), which needs the cluster word
-distributions and so \code{clusters}:
+\strong{Exclusivity}
+
+Exclusivity measures how strongly a topic's top words are associated
+with that topic relative to other topics. Its calculation requires
+topic word distributions, and therefore \code{clusters}.
+
+The available exclusivity measures are:
 \itemize{
-\item \code{"frex"} (default): the sum over the top words of FREX (Bischof &
-Airoldi 2012), the weighted harmonic mean of a word's rank in the
-topic's distribution and its rank in exclusivity
-\eqn{\beta_{kw} / \sum_j \beta_{jw}}, both as empirical CDFs over the
-vocabulary: \eqn{1 / (w / \mathrm{ex} + (1 - w) / \mathrm{fr})} with
-weight \code{frexw} on exclusivity, exactly as \code{stm::exclusivity()} computes
-it. Between 0 and \code{n}; larger is more exclusive.
-\item \code{"share"}: the mean over the top words of the share of the word's
-corpus count that falls in the cluster, \eqn{c_{kw} / \sum_j c_{jw}}
-(the definition used before 0.6.0); 1 when the cluster owns its words.
-\item \code{"none"}: no exclusivity (\code{NA}); the choice when only \code{words} are
-given.
+\item \code{"frex"} (default): the sum of FREX scores over the top words.
+FREX combines a word's frequency and exclusivity ranks using a
+weighted harmonic mean. The frequency rank is based on
+\eqn{\beta_{kw}} and the exclusivity rank on
+\eqn{\beta_{kw} / \sum_j \beta_{jw}}. Both ranks are calculated
+as empirical cumulative distribution functions over the vocabulary.
+The FREX score is
+\eqn{1 / (w / \mathrm{ex} + (1 - w) / \mathrm{fr})},
+where \eqn{w} is the weight on exclusivity, specified by \code{frexw}.
+The calculation matches that used by \code{stm::exclusivity()}.
+Topic-level scores range from zero to \code{n}, with larger values
+indicating greater exclusivity.
+\item \code{"share"}: the mean proportion of each top word's corpus count
+occurring in the cluster, calculated as
+\eqn{c_{kw} / \sum_j c_{jw}}. A value of 1 indicates that all
+occurrences of the top words belong to the cluster. This was the
+exclusivity measure used before version 0.6.0.
+\item \code{"none"}: does not calculate exclusivity and returns \code{NA}. Use this
+option when supplying \code{words} without \code{clusters}.
 }
 
-The measures before 0.6.0 are
-\verb{coherence = "npmi_cluster", exclusivity = "share", sort_by = "share"}.
+To reproduce the measures used before version 0.6.0, specify
+\code{coherence = "npmi_cluster"}, \code{exclusivity = "share"}, and
+\code{sort_by = "share"}.
 }
 \examples{
 hg <- text_hypergraph(c(
@@ -157,27 +217,4 @@ hg_topic_quality(hg, topics, n = 3, coherence = "npmi")
 lda_words <- data.frame(topic = c("t1", "t1", "t2", "t2"),
                         word = c("soup", "salt", "telescope", "stars"))
 hg_topic_quality(hg, words = lda_words, exclusivity = "none")
-}
-\references{
-Mimno, D., Wallach, H. M., Talley, E., Leenders, M., & McCallum, A.
-(2011). Optimizing semantic coherence in topic models. \emph{Proceedings of
-the 2011 Conference on Empirical Methods in Natural Language Processing
-(EMNLP)}, 262--272. \url{https://aclanthology.org/D11-1024/}
-
-Bouma, G. (2009). Normalized (pointwise) mutual information in
-collocation extraction. \emph{Proceedings of GSCL}, 31--40.
-
-Lau, J. H., Newman, D., & Baldwin, T. (2014). Machine reading tea leaves:
-Automatically evaluating topic coherence and topic model quality.
-\emph{Proceedings of the 14th Conference of the European Chapter of the
-Association for Computational Linguistics (EACL)}, 530--539.
-\doi{10.3115/v1/E14-1056}
-
-Bischof, J. M., & Airoldi, E. M. (2012). Summarizing topical content with
-word frequency and exclusivity. \emph{Proceedings of the 29th International
-Conference on Machine Learning (ICML)}. arXiv:1206.4631.
-
-Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-for structural topic models. \emph{Journal of Statistical Software}, 91(2),
-1--40. \doi{10.18637/jss.v091.i02}
 }

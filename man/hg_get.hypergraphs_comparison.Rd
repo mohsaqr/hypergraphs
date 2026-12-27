@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_inference.R
 \name{hg_get.hypergraphs_comparison}
 \alias{hg_get.hypergraphs_comparison}
-\title{Tables of a memory-network comparison}
+\title{Extract tables from a memory-network comparison}
 \usage{
 \method{hg_get}{hypergraphs_comparison}(
   x,
@@ -14,36 +14,39 @@
 )
 }
 \arguments{
-\item{x}{A \code{hypergraphs_comparison} object from \code{\link[=hg_compare]{hg_compare()}}.}
+\item{x}{A \code{hypergraphs_comparison} object returned by \code{\link[=hg_compare]{hg_compare()}}.}
 
-\item{what}{\code{"edges"} (default), one row per pooled rule edge, or
-\code{"global"}, one row with the global permutation test: \code{statistic} (the
-weighted mean absolute difference), \code{p_value}, \code{n_comparable} (rules
-estimated in both groups), \code{n_rules} and \code{n_perm_used}, the
-permutations with a defined statistic.}
+\item{what}{Character string specifying the table to return.
+\code{"edges"} (the default) returns one row per pooled rule edge.
+\code{"global"} returns a single row containing the global permutation
+test results: \code{statistic} (the weighted mean absolute difference),
+\code{p_value}, \code{n_comparable} (the number of rules estimated in both
+groups), \code{n_rules} and \code{n_perm_used} (the number of permutations
+for which the statistic is defined).}
 
-\item{...}{Must be empty: an argument this method does not take raises
-\code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unrecognised arguments raise a
+\code{hypergraphs_bad_input} error.}
 
-\item{significant}{Logical. \code{TRUE} restricts to edges whose adjusted
-p-value falls below the object's \code{alpha}. Default \code{FALSE} (all
-edges).}
+\item{significant}{Logical. If \code{TRUE}, retain only edges with an
+adjusted p-value below the object's \code{alpha}. Defaults to \code{FALSE},
+which retains all edges.}
 
-\item{sort_by}{\code{NULL} (order/from/to, default), \code{"abs_diff"},
-\code{"count"}, or \code{"p_adj"} - sort by absolute difference or count
-(largest first) or adjusted p-value (smallest first), ties broken by
-from/to.}
+\item{sort_by}{Specifies how rows are sorted. \code{NULL} (the default)
+sorts by order, \code{from} and \code{to}. \code{"abs_diff"} and \code{"count"} sort
+by decreasing absolute difference and count, respectively.
+\code{"p_adj"} sorts by increasing adjusted p-value. Ties are broken
+by \code{from} and \code{to}.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter and after \code{sort_by}, so \code{sort_by} and
-\code{top} compose. Default \code{NULL} returns every row.}
+\item{top}{Integer or \code{NULL}. Number of rows to retain after
+filtering and sorting. Defaults to \code{NULL}, which retains all rows.}
 }
 \value{
-A data.frame: for \code{"edges"} one row per pooled rule edge (see
-\code{\link[=hg_compare]{hg_compare()}} for the columns), for \code{"global"} one row.
+A data frame with one row per pooled rule edge for
+\code{what = "edges"} (see \code{\link[=hg_compare]{hg_compare()}} for the columns), or a
+single row for \code{what = "global"}.
 }
 \description{
-Tables of a memory-network comparison
+Extract tables from a memory-network comparison
 }
 \examples{
 set.seed(1)

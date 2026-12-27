@@ -3,7 +3,7 @@
 \name{hg_get.hypergraphs_hypa}
 \alias{hg_get.hypergraphs_hypa}
 \alias{hg_get.net_hypa}
-\title{Tables of a path-anomaly (HYPA) fit}
+\title{Extract tables from a HYPA fit}
 \usage{
 \method{hg_get}{hypergraphs_hypa}(x, ...)
 
@@ -17,55 +17,70 @@
 )
 }
 \arguments{
-\item{x}{A \code{net_hypa} object from \code{\link[=hypa]{hypa()}} on sequences.}
+\item{x}{A \code{net_hypa} object returned by \code{\link[=hypa]{hypa()}} for sequence data.}
 
-\item{...}{For a result from \code{\link[=hypa]{hypa()}}, supply \code{what}, \code{type}, \code{order_by}
-and \code{top} as described here. The underlying \code{net_hypa} method
-rejects any other arguments with \code{hypergraphs_bad_input}.}
+\item{...}{For objects returned by \code{\link[=hypa]{hypa()}}, the accepted arguments
+are \code{what}, \code{type}, \code{order_by} and \code{top}, as described here. The
+\code{net_hypa} method raises a \code{hypergraphs_bad_input} error if any other
+arguments are supplied.}
 
-\item{what}{\code{"anomalies"} (default) for the anomalous paths selected by
-\code{type}, \code{"scores"} for every scored path, \code{"over"} or \code{"under"} for the
-paths flagged as over- or under-represented with all their columns,
-or \code{"pathways"} for the anomalous paths written as pathways
-(\code{"a b -> c"}: the context states, then the next state), the form
-\code{\link[=simplicial]{simplicial()}} turns into simplices.}
+\item{what}{Character string specifying the table to return:
+\code{"anomalies"} (the default) returns the anomalous paths selected by
+\code{type}; \code{"scores"} returns all scored paths; \code{"over"} and \code{"under"}
+return the paths flagged as over- and under-represented, respectively,
+with all their columns; and \code{"pathways"} returns the anomalous paths
+in pathway notation (\code{"a b -> c"}, where the context states precede
+the next state), as accepted by \code{\link[=simplicial]{simplicial()}} for conversion into
+simplices.}
 
-\item{type}{For \code{"anomalies"} and \code{"pathways"}: \code{"all"}, \code{"over"} or
-\code{"under"}. Default: the \code{type} given to \code{\link[=hypa]{hypa()}}, else \code{"all"}. Given
-with another table it raises \code{hypergraphs_bad_input}.}
+\item{type}{Character string specifying which anomalous paths to
+include: \code{"all"}, \code{"over"} or \code{"under"}. Applies only when \code{what}
+is \code{"anomalies"} or \code{"pathways"}. Defaults to the value supplied to
+\code{\link[=hypa]{hypa()}}, or \code{"all"} if none was supplied. Specifying \code{type} for
+any other table raises a \code{hypergraphs_bad_input} error.}
 
-\item{order_by}{\code{"sig"} (smallest adjusted score of the flagged direction
-first), \code{"ratio"} (largest deviation first: highest ratio for
-over-represented paths, lowest for under-represented ones, largest
-absolute log ratio when both directions are listed), \code{"freq"} (most
-observed first) or \code{"path"} (alphabetical). Default: the \code{order_by}
-given to \code{\link[=hypa]{hypa()}}, else \code{"sig"}. For \code{"scores"}, \code{"sig"} sorts by the
-smaller of the two raw tails, \code{p_under} and \code{p_over}, so the paths
-that depart most from the null in either direction come first. Given
-with \code{what = "pathways"} it raises \code{hypergraphs_bad_input}.}
+\item{order_by}{Character string specifying the sort order:
+\code{"sig"} (increasing adjusted tail score for the flagged direction),
+\code{"ratio"} (decreasing deviation from the expected count: decreasing
+ratio for over-represented paths, increasing ratio for
+under-represented paths, or decreasing absolute log ratio when both
+directions are included), \code{"freq"} (decreasing observed count) or
+\code{"path"} (alphabetical order). Defaults to the value supplied to
+\code{\link[=hypa]{hypa()}}, or \code{"sig"} if none was supplied. For \code{what = "scores"},
+\code{"sig"} sorts by the smaller of the two unadjusted tail scores,
+\code{p_under} and \code{p_over}, placing the paths with the strongest
+departures from the null model in either direction first.
+Specifying \code{order_by} with \code{what = "pathways"} raises a
+\code{hypergraphs_bad_input} error.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter and after \code{order_by}. Default \code{NULL}
-returns every row.}
+\item{top}{Integer or \code{NULL}. Maximum number of rows to return after
+filtering and sorting. The default, \code{NULL}, returns all rows.}
 }
 \value{
-A data.frame. For \code{"anomalies"}, one row per anomalous path:
-\code{path}, \code{count}, \code{expected}, \code{ratio}, \code{p_adj} (the adjusted tail score
-of the path's own direction), \code{direction}, and \code{order} when several
-orders were scored. For \code{"scores"}, \code{"over"} and \code{"under"}, one row per
-path with every column of the fit: \code{path}, \code{from}, \code{to}, \code{count},
-\code{expected}, \code{ratio}, the tail scores (\code{p_value}, an alias of \code{p_under},
-the lower tail \eqn{P(X \le f)}; \code{p_over}, the strict upper tail
-\eqn{P(X > f)}; \code{p_adj_under}, \code{p_adj_over}), the \code{direction}
-(\code{"over"}, \code{"under"} or \code{"normal"}) and the path \code{order}. \code{"scores"}
-holds every possible path: the observed ones and the unobserved ones
-the observed transitions permit (\code{count} 0). For \code{"pathways"}, one row
-per anomalous path with the column \code{pathway}. The strict upper tail
-excludes the observation itself. Use over-representation flags for
-screening, as discussed in \code{\link[=hypa.default]{hypa.default()}}.
+A data frame whose structure depends on \code{what}:
+\describe{
+\item{\code{"anomalies"}}{One row per selected anomalous path, with
+columns \code{path}, \code{count}, \code{expected}, \code{ratio}, \code{p_adj}
+(the adjusted tail score for the path's flagged direction),
+\code{direction} and, if multiple path orders were scored, \code{order}.}
+\item{\code{"scores"}, \code{"over"}, \code{"under"}}{One row per selected path,
+with all columns of the fit: \code{path}, \code{from}, \code{to}, \code{count},
+\code{expected}, \code{ratio}, \code{p_value} (an alias for \code{p_under}, the
+lower-tail probability \eqn{P(X \le f)}), \code{p_over} (the strict
+upper-tail probability \eqn{P(X > f)}), \code{p_adj_under},
+\code{p_adj_over}, \code{direction} (\code{"over"}, \code{"under"} or \code{"normal"})
+and \code{order}. The \code{"scores"} table includes all observed paths
+and all unobserved paths permitted by the observed transitions
+(with \code{count} equal to zero).}
+\item{\code{"pathways"}}{One row per selected anomalous path, with
+a single column, \code{pathway}.}
+}
+The strict upper-tail probability excludes the observed count.
+Over-representation flags should be used for screening, as discussed
+in \code{\link[=hypa.default]{hypa.default()}}.
 }
 \description{
-Tables of a path-anomaly (HYPA) fit
+Extract tables from a HYPA fit
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),

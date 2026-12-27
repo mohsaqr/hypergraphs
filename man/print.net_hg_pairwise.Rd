@@ -2,14 +2,15 @@
 % Please edit documentation in R/hypergraph_project.R
 \name{print.net_hg_pairwise}
 \alias{print.net_hg_pairwise}
-\title{Print the pairwise network of a hypergraph}
+\title{Print a pairwise hypergraph network}
 \usage{
 \method{print}{net_hg_pairwise}(x, n = 10L, ...)
 }
 \arguments{
-\item{x}{A \code{net_hg_pairwise} from \code{\link[=pairwise_network]{pairwise_network()}}.}
+\item{x}{An object of class \code{net_hg_pairwise}, created by
+\code{\link[=pairwise_network]{pairwise_network()}}.}
 
-\item{n}{The number of strongest edges shown. Default \code{10}.}
+\item{n}{Number of highest-weight edges to display. Defaults to \code{10}.}
 
 \item{...}{Unused.}
 }
@@ -17,8 +18,9 @@
 \code{x}, invisibly.
 }
 \description{
-Prints the number of nodes and edges, the range of the weights and the
-strongest edges of a network returned by \code{\link[=pairwise_network]{pairwise_network()}}.
+Prints a summary of a network created by \code{\link[=pairwise_network]{pairwise_network()}}, including
+the number of nodes and edges, the range of edge weights, and the edges
+with the highest weights.
 }
 \examples{
 meetings <- data.frame(

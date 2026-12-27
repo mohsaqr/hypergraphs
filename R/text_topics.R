@@ -20,32 +20,46 @@
   factor(groups, levels = .thg_kw_natural(levels(groups)))
 }
 
-#' Topic sizes
+#' Summarise topic sizes
 #'
-#' Counts the documents of each cluster of a clustered hypergraph, as a
-#' number and as a share of the clustered documents, and, when a weight per
-#' document is given (a repeat count, a citation count), the weighted size
-#' and share as well.
+#' Computes the number and proportion of clustered documents assigned to
+#' each cluster of a document hypergraph. If document weights are supplied,
+#' such as repetition counts or citation counts, also computes the total
+#' weight and weighted proportion of each cluster.
 #'
-#' @param hg The document hypergraph the clustering was computed on.
-#' @param clusters The tidy table returned by [hg_cluster()] (columns
-#'   `node`, `cluster`), a named vector of cluster labels, or the name of a
-#'   column of the hypergraph's document table.
-#' @param weights `NULL` (default), or a numeric vector named by document
-#'   giving each document's weight: finite, non-negative, one per document.
-#' @return A base `data.frame` of class `hypergraphs_topic_sizes`, one row per
-#'   topic in natural order: `topic`, `n`, `share`, and with `weights`
-#'   also `weighted_n` and `weighted_share`. When every clustered document
-#'   has weight zero the weighted shares are undefined and reported as
-#'   `NA`. `plot()` plots the shares as
-#'   horizontal bars, weighted beside unweighted when both exist. Raises
-#'   `hypergraphs_bad_input` for unknown node names, a node given two
-#'   different clusters, or weights that do not name every clustered
-#'   document once with a finite non-negative value.
-#' @references
-#' Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-#' for structural topic models. \emph{Journal of Statistical Software},
-#' 91(2), 1-40. \doi{10.18637/jss.v091.i02}
+#' @param hg The document hypergraph on which the clustering was computed.
+#' @param clusters Cluster assignments specified as the tidy table returned
+#'   by [hg_cluster()], with columns `node` and `cluster`, a named vector
+#'   of cluster labels, or the name of a column in the hypergraph's
+#'   document table.
+#' @param weights A numeric vector of finite, non-negative document weights,
+#'   named by document, with exactly one weight per clustered document.
+#'   Defaults to `NULL`, in which case only unweighted sizes and
+#'   proportions are computed.
+#' @return A base `data.frame` of class `hypergraphs_topic_sizes` with one
+#'   row per topic, in natural order, and the following columns:
+#'   \describe{
+#'     \item{`topic`}{Topic label.}
+#'     \item{`n`}{Number of documents assigned to the topic.}
+#'     \item{`share`}{Proportion of all clustered documents assigned to
+#'       the topic.}
+#'     \item{`weighted_n`}{Sum of document weights within the topic.}
+#'     \item{`weighted_share`}{Proportion of the total weight of clustered
+#'       documents assigned to the topic.}
+#'   }
+#'
+#'   The columns `weighted_n` and `weighted_share` are included only when
+#'   `weights` is supplied. If all clustered documents have zero weight,
+#'   weighted proportions are undefined and returned as `NA`.
+#'
+#'   The `plot()` method displays topic proportions as horizontal bars,
+#'   with weighted and unweighted proportions shown side by side when
+#'   both are available.
+#'
+#'   The function raises a `hypergraphs_bad_input` error if any node names
+#'   are unknown, a node is assigned to two different clusters, or the
+#'   supplied weights do not provide exactly one finite, non-negative
+#'   value for each clustered document.
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots",
@@ -124,128 +138,166 @@ plot.hypergraphs_topic_sizes <- function(x, ...) {
 
 #' Topic coherence and exclusivity
 #'
-#' Scores the top words of each topic on two axes, with the published
-#' definitions that topic-model software reports, so hypergraph topics and
-#' topics from another model (LDA, STM) can be compared on the same corpus.
-#' The corpus is the document hypergraph: its documents are the reference
-#' collection and a word's documents are the documents it occurs in.
+#' Measures the coherence and exclusivity of the top words in each topic.
+#' The measures allow topics derived from a document hypergraph to be
+#' compared with topics from other models, such as LDA or STM, using the
+#' same definitions and reference corpus. The documents in the hypergraph
+#' form the reference corpus, and word occurrences are determined from
+#' these documents.
 #'
-#' **Topics.** A topic is either a cluster of documents (`clusters`, from
-#' [hg_cluster()] or any labelling) or a list of words (`words`, e.g. the
-#' top terms of a fitted LDA or STM model), or both. For a cluster, the word
-#' distribution is the plug-in estimate
+#' **Topic representation**
+#'
+#' Topics can be supplied as clusters of documents (`clusters`), ranked
+#' lists of words (`words`), or both. Document clusters can be obtained from
+#' [hg_cluster()] or supplied independently. Alternatively, topics can be
+#' supplied as a mixed-membership model fitted by [hg_topics()].
+#'
+#' For a document cluster, the word probability distribution is estimated as
 #' \eqn{\beta_{kw} = c_{kw} / \sum_v c_{kv}}, where \eqn{c_{kw}} is the
-#' token count of word \eqn{w} in the cluster's documents, over the words
-#' that occur in some clustered document; its top words are the `n` most
-#' probable (`sort_by = "probability"`, ties in vocabulary order, as
-#' `stm` ranks \eqn{\beta}) or the `n` with the largest share of their
-#' corpus count in the cluster (`sort_by = "share"`, the ranking of
-#' [hg_keywords()] with `sort_by = "share"`), keeping words found in at least
-#' `min_docs` of the cluster's documents. Given `words`, those words are
-#' scored in their given order.
+#' token count of word \eqn{w} in cluster \eqn{k}. The vocabulary consists
+#' of words occurring in at least one clustered document.
 #'
-#' **Coherence** (`coherence =`), with \eqn{D(v)} the number of documents
-#' containing \eqn{v}, \eqn{D(v, u)} the number containing both, \eqn{N}
-#' the number of documents and \eqn{v_1, \dots, v_M} the top words in rank
-#' order:
-#' * `"umass"` (default): the UMass coherence of Mimno et al. (2011),
+#' The top `n` words of each cluster are selected by either:
+#' * `"probability"` (default): decreasing word probability
+#'   \eqn{\beta_{kw}}, with ties resolved in vocabulary order. This is
+#'   the ranking used by `stm`.
+#' * `"share"`: decreasing proportion of each word's corpus count that
+#'   occurs in the cluster, as in [hg_keywords()] with `sort_by = "share"`.
+#'
+#' Only words occurring in at least `min_docs` documents of the cluster
+#' are eligible for selection. When `words` is supplied, the words are
+#' scored in the supplied rank order.
+#'
+#' **Coherence**
+#'
+#' Coherence measures the tendency of a topic's top words to occur together
+#' in documents. Let \eqn{D(v)} be the number of documents containing word
+#' \eqn{v}, \eqn{D(v,u)} the number containing both words, \eqn{N} the total
+#' number of documents, and \eqn{v_1, \dots, v_M} the top words in rank order.
+#'
+#' The available coherence measures are:
+#'
+#' * `"umass"` (default): UMass coherence, calculated as
 #'   \eqn{\sum_{m=2}^{M} \sum_{l=1}^{m-1} \log\{(D(v_m, v_l) + \epsilon) /
-#'   (D(v_l) + \epsilon)\}}, a sum over the \eqn{M(M-1)/2} pairs that
-#'   conditions on the higher-ranked word, counted on the whole corpus, with
-#'   \eqn{\epsilon = 0.01} in numerator and denominator as in
-#'   `stm::semanticCoherence()` (Roberts et al. 2019); Mimno et al. add 1 to
-#'   the numerator only. At most 0; closer to 0 is more coherent.
-#' * `"npmi"`: the mean normalised pointwise mutual information over the
-#'   word pairs (Bouma 2009; the topic-coherence measure of Lau et al.
-#'   2014), with document co-occurrence probabilities \eqn{p(v) = D(v)/N}
-#'   and \eqn{p(v, u) = D(v, u)/N} on the whole corpus:
-#'   \eqn{\log\{p(v,u) / (p(v)p(u))\} / -\log p(v,u)}; -1 for a pair that
-#'   never co-occurs (the limit), 1 for a pair present in every document.
-#' * `"npmi_cluster"`: the same NPMI counted only on the cluster's own
-#'   documents (the definition this verb used before 0.6.0; needs
-#'   `clusters`). It rewards words that co-occur inside the topic whatever
-#'   they do elsewhere, so it is not comparable with published values.
+#'   (D(v_l) + \epsilon)\}}.
+#'   The sum is taken over all \eqn{M(M-1)/2} word pairs, conditioning on
+#'   the higher-ranked word in each pair. Document counts are calculated
+#'   over the entire corpus. The smoothing constant \eqn{\epsilon = 0.01}
+#'   is added to both the numerator and denominator, matching
+#'   `stm::semanticCoherence()`. The original UMass definition instead
+#'   adds 1 to the numerator only. Values are non-positive, with values
+#'   closer to zero indicating greater coherence.
 #'
-#' **Exclusivity** (`exclusivity =`), which needs the cluster word
-#' distributions and so `clusters`:
-#' * `"frex"` (default): the sum over the top words of FREX (Bischof &
-#'   Airoldi 2012), the weighted harmonic mean of a word's rank in the
-#'   topic's distribution and its rank in exclusivity
-#'   \eqn{\beta_{kw} / \sum_j \beta_{jw}}, both as empirical CDFs over the
-#'   vocabulary: \eqn{1 / (w / \mathrm{ex} + (1 - w) / \mathrm{fr})} with
-#'   weight `frexw` on exclusivity, exactly as `stm::exclusivity()` computes
-#'   it. Between 0 and `n`; larger is more exclusive.
-#' * `"share"`: the mean over the top words of the share of the word's
-#'   corpus count that falls in the cluster, \eqn{c_{kw} / \sum_j c_{jw}}
-#'   (the definition used before 0.6.0); 1 when the cluster owns its words.
-#' * `"none"`: no exclusivity (`NA`); the choice when only `words` are
-#'   given.
+#' * `"npmi"`: mean normalised pointwise mutual information (NPMI) over
+#'   all word pairs. For a pair of words, NPMI is calculated as
+#'   \eqn{\log\{p(v,u) / (p(v)p(u))\} / -\log p(v,u)},
+#'   where \eqn{p(v) = D(v)/N} and \eqn{p(v,u) = D(v,u)/N} are document
+#'   occurrence and co-occurrence probabilities estimated over the entire
+#'   corpus. A pair that never co-occurs is assigned the limiting value
+#'   of -1, and a pair occurring in every document is assigned 1.
 #'
-#' The measures before 0.6.0 are
-#' `coherence = "npmi_cluster", exclusivity = "share", sort_by = "share"`.
+#' * `"npmi_cluster"`: NPMI calculated using only the documents belonging
+#'   to the cluster. Requires `clusters`. This measure rewards
+#'   co-occurrence within a cluster regardless of word occurrences
+#'   elsewhere in the corpus. It was the coherence measure used before
+#'   version 0.6.0 and is not comparable with published NPMI values,
+#'   which are computed over the whole corpus.
 #'
-#' @param hg The document hypergraph the topics describe: a bag-of-words
-#'   [text_hypergraph()] with documents as nodes (the default construction).
-#' @param clusters The tidy table returned by [hg_cluster()] (columns
-#'   `node`, `cluster`), or a named vector of cluster labels. `NULL` when
-#'   only `words` are scored.
+#' **Exclusivity**
+#'
+#' Exclusivity measures how strongly a topic's top words are associated
+#' with that topic relative to other topics. Its calculation requires
+#' topic word distributions, and therefore `clusters`.
+#'
+#' The available exclusivity measures are:
+#'
+#' * `"frex"` (default): the sum of FREX scores over the top words.
+#'   FREX combines a word's frequency and exclusivity ranks using a
+#'   weighted harmonic mean. The frequency rank is based on
+#'   \eqn{\beta_{kw}} and the exclusivity rank on
+#'   \eqn{\beta_{kw} / \sum_j \beta_{jw}}. Both ranks are calculated
+#'   as empirical cumulative distribution functions over the vocabulary.
+#'   The FREX score is
+#'   \eqn{1 / (w / \mathrm{ex} + (1 - w) / \mathrm{fr})},
+#'   where \eqn{w} is the weight on exclusivity, specified by `frexw`.
+#'   The calculation matches that used by `stm::exclusivity()`.
+#'   Topic-level scores range from zero to `n`, with larger values
+#'   indicating greater exclusivity.
+#'
+#' * `"share"`: the mean proportion of each top word's corpus count
+#'   occurring in the cluster, calculated as
+#'   \eqn{c_{kw} / \sum_j c_{jw}}. A value of 1 indicates that all
+#'   occurrences of the top words belong to the cluster. This was the
+#'   exclusivity measure used before version 0.6.0.
+#'
+#' * `"none"`: does not calculate exclusivity and returns `NA`. Use this
+#'   option when supplying `words` without `clusters`.
+#'
+#' To reproduce the measures used before version 0.6.0, specify
+#' `coherence = "npmi_cluster"`, `exclusivity = "share"`, and
+#' `sort_by = "share"`.
+#'
+#' @param hg A bag-of-words document hypergraph constructed with
+#'   [text_hypergraph()], using documents as nodes (the default).
+#' @param clusters A data frame returned by [hg_cluster()], with columns
+#'   `node` and `cluster`, or a named vector of cluster labels.
+#'   Set to `NULL` when scoring only supplied topic words.
 #' @param topics A mixed-membership topic model of `hg` fitted by
-#'   [hg_topics()]. Its topics are scored on their most probable words, and
-#'   FREX is computed from its word distributions \eqn{P(w \mid z)}, as
-#'   `stm` computes it from an STM's. `size` is then the topic's expected
-#'   number of documents (its summed shares). Give `topics` instead of
-#'   `clusters` and `words`.
-#' @param words `NULL` (default); a data.frame of topic words with columns
-#'   `word` and `topic` (or `cluster`, so [hg_keywords()] output is passed
-#'   as it is) and optionally `rank` (the order within a topic; row order
-#'   otherwise); or a character matrix with one column per topic and rows in
-#'   rank order, as `topicmodels::terms()` returns it (column names are the
-#'   topic labels). Every word must be in the vocabulary of `hg`. With
-#'   `clusters` too, every topic must be a cluster label.
-#' @param n Top words per topic to score (default `10`).
-#' @param min_docs Support floor: with `clusters` and no `words`, keep only
-#'   words found in at least this many of the cluster's documents (default
-#'   `1`).
-#' @param coherence `"umass"` (default), `"npmi"` or `"npmi_cluster"`; see
-#'   Details.
-#' @param exclusivity `"frex"` (default), `"share"` or `"none"`; see Details.
-#' @param sort_by How a cluster's top words are chosen when `words` is not
-#'   given: `"probability"` (default) or `"share"`; see Details.
-#' @param frexw Weight on exclusivity in FREX, in (0, 1) (default `0.7`, as
-#'   in `stm`).
-#' @return A base `data.frame` of class `hypergraphs_topic_quality`, one row per
-#'   topic (cluster labels in natural order, or topics of `words` in natural
-#'   order): `topic`, `size` (the cluster's documents; `NA` without
-#'   `clusters`), `n_words` (top words scored), `coherence`, `exclusivity`
-#'   (`NA` for fewer than two words, or `exclusivity = "none"`),
-#'   `coherence_type` and `exclusivity_type`. `plot()` plots exclusivity
-#'   against coherence with one labelled point per topic. Raises
-#'   `hypergraphs_bad_input` for unknown node names, a malformed `words`
-#'   table, words outside the vocabulary, topics of `words` that are not
-#'   cluster labels, a measure that needs `clusters` without them, or a
-#'   hypergraph whose nodes are not documents.
-#' @references
-#' Mimno, D., Wallach, H. M., Talley, E., Leenders, M., & McCallum, A.
-#' (2011). Optimizing semantic coherence in topic models. *Proceedings of
-#' the 2011 Conference on Empirical Methods in Natural Language Processing
-#' (EMNLP)*, 262--272. <https://aclanthology.org/D11-1024/>
+#'   [hg_topics()]. Each topic is scored using its most probable words.
+#'   FREX is calculated from the model's topic-specific word distributions,
+#'   \eqn{P(w \mid z)}, in the same way as for an STM fitted with `stm`.
+#'   The returned topic size is the expected number of documents in the
+#'   topic, calculated as the sum of its document-level topic proportions.
+#'   Supply `topics` instead of `clusters` and `words`.
+#' @param words Topic words supplied in one of two formats:
+#'   * A data frame with columns `word` and `topic` (or `cluster`, allowing
+#'     the output of [hg_keywords()] to be used directly). An optional
+#'     `rank` column specifies the order of words within each topic.
+#'     Otherwise, row order is used.
+#'   * A character matrix with one column per topic and words in rank
+#'     order within each column, as returned by `topicmodels::terms()`.
+#'     Column names specify the topic labels.
 #'
-#' Bouma, G. (2009). Normalized (pointwise) mutual information in
-#' collocation extraction. *Proceedings of GSCL*, 31--40.
+#'   All supplied words must occur in the vocabulary of `hg`. If `clusters`
+#'   is also supplied, every topic label must be a cluster label.
+#'   The default is `NULL`.
+#' @param n Number of top words to score per topic. Defaults to `10`.
+#' @param min_docs Minimum number of documents in a cluster in which a
+#'   word must occur to be eligible for selection. Used only when
+#'   `clusters` is supplied and `words` is not. Defaults to `1`.
+#' @param coherence Coherence measure: `"umass"` (default), `"npmi"`, or
+#'   `"npmi_cluster"`. See Details.
+#' @param exclusivity Exclusivity measure: `"frex"` (default), `"share"`,
+#'   or `"none"`. See Details.
+#' @param sort_by Ranking criterion for selecting the top words of a
+#'   cluster when `words` is not supplied: `"probability"` (default) or
+#'   `"share"`. See Details.
+#' @param frexw Weight assigned to exclusivity in the FREX calculation.
+#'   Must be strictly between zero and one. Defaults to `0.7`, as in `stm`.
+#' @return A base `data.frame` of class `hypergraphs_topic_quality`, with
+#'   one row per topic and the following columns:
+#'   * `topic`: topic label. Cluster labels and supplied topic labels
+#'     are returned in natural order.
+#'   * `size`: number of documents in the cluster, or expected number of
+#'     documents when `topics` is supplied. `NA` when scoring only supplied
+#'     topic words.
+#'   * `n_words`: number of top words scored.
+#'   * `coherence`: coherence score, or `NA` if fewer than two words
+#'     are scored.
+#'   * `exclusivity`: exclusivity score, or `NA` if no word is scored
+#'     or `exclusivity = "none"`.
+#'   * `coherence_type`: coherence measure used.
+#'   * `exclusivity_type`: exclusivity measure used.
 #'
-#' Lau, J. H., Newman, D., & Baldwin, T. (2014). Machine reading tea leaves:
-#' Automatically evaluating topic coherence and topic model quality.
-#' *Proceedings of the 14th Conference of the European Chapter of the
-#' Association for Computational Linguistics (EACL)*, 530--539.
-#' \doi{10.3115/v1/E14-1056}
+#'   The `plot()` method plots exclusivity against coherence, with one
+#'   labelled point per topic.
 #'
-#' Bischof, J. M., & Airoldi, E. M. (2012). Summarizing topical content with
-#' word frequency and exclusivity. *Proceedings of the 29th International
-#' Conference on Machine Learning (ICML)*. arXiv:1206.4631.
-#'
-#' Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-#' for structural topic models. *Journal of Statistical Software*, 91(2),
-#' 1--40. \doi{10.18637/jss.v091.i02}
+#'   Raises an error of class `hypergraphs_bad_input` if node names are
+#'   unknown, `words` is malformed, supplied words are outside the
+#'   hypergraph vocabulary, supplied topic labels do not match cluster
+#'   labels when both `words` and `clusters` are given, a measure requiring
+#'   `clusters` is selected without supplying them, or the hypergraph
+#'   nodes are not documents.
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots",
@@ -332,7 +384,18 @@ hg_topic_quality <- function(hg, clusters = NULL, words = NULL, n = 10L,
              npmi = .thg_npmi(.thg_present_words(present, top_words)),
              npmi_cluster = .thg_npmi(.thg_present_words(present, top_words)[docs, , drop = FALSE]))
     }
+    unclustered <- if (is.null(counts)) character(0) else
+      setdiff(top_words, colnames(counts))
     exclusivity_value <- if (length(top_words) == 0L) {
+      NA_real_
+    } else if (length(unclustered) > 0L &&
+               !identical(exclusivity, "none")) {
+      warning(warningCondition(
+        sprintf(paste0("topic \"%s\": %s occur(s) in no clustered document; ",
+                       "its exclusivity is NA."), topic,
+                paste(sprintf("\"%s\"", unclustered), collapse = ", ")),
+        class = "hypergraphs_undefined_statistic"
+      ))
       NA_real_
     } else {
       switch(exclusivity,
@@ -589,36 +652,55 @@ plot.hypergraphs_topic_quality <- function(x, ...) {
 
 #' Soft topic membership from the spectral embedding
 #'
-#' Turns a hard partition into a membership of every document in every
-#' topic. The documents are placed in the spectral embedding of the
-#' hypergraph Laplacian that [hg_cluster()] cuts (the same `type` and
-#' `edge_weights`), each topic's centre is the mean position of its
-#' documents, and the membership of a document in a topic is the fuzzy
-#' c-means weight with fuzziness 2: the inverse squared distance to that
-#' centre, normalised over the topics. A document at a centre has
-#' membership 1 there (shared equally when several centres coincide); a
-#' document halfway between two centres has 0.5 in
-#' each. The values sum to one over the topics, so their level depends on
-#' the number of topics `k`: the uniform value is `1 / k`, and with many
-#' topics even a clearly assigned document has a modest membership. Read
-#' them as ratios between topics (a document with 0.15 and 0.11 in two
-#' topics is 1.4 times closer to the first), not as probabilities of
-#' belonging.
+#' Calculates soft topic memberships from a hard partition of documents.
+#' Each document is assigned a membership weight for every topic based
+#' on its distance from the topic centres in the spectral embedding.
 #'
-#' @param hg The document hypergraph the clustering was computed on.
-#' @param clusters The tidy table returned by [hg_cluster()] (columns
-#'   `node`, `cluster`), or a named vector of cluster labels.
+#' Documents are embedded using the same hypergraph Laplacian as
+#' [hg_cluster()], with the same `type` and `edge_weights` arguments.
+#' Each topic centre is the mean position of the documents assigned to
+#' that topic.
+#'
+#' Membership weights are calculated using fuzzy c-means with a fuzziness
+#' parameter of 2. A document's membership in a topic is proportional to
+#' the inverse squared distance between the document and the topic
+#' centre. Weights are normalised to sum to one across all topics for
+#' each document.
+#'
+#' A document located exactly at a topic centre has membership 1 in
+#' that topic. If several topic centres coincide at the document's
+#' position, membership is divided equally among them. With two topics,
+#' a document halfway between their centres has membership 0.5 in each.
+#'
+#' Membership weights depend on the number of topics `k`. Uniform
+#' membership corresponds to `1 / k`, so individual weights may be
+#' relatively small when there are many topics, even for documents with
+#' a clear preference for one topic. Interpret the weights as measures
+#' of relative association rather than probabilities of topic membership.
+#' For example, weights of 0.15 and 0.11 indicate that a document's
+#' membership in the first topic is approximately 1.4 times its
+#' membership in the second.
+#'
+#' @param hg The document hypergraph used to obtain the clustering.
+#' @param clusters A data frame returned by [hg_cluster()], with columns
+#'   `node` and `cluster`, or a named vector of cluster labels.
 #' @inheritParams hg_cluster
-#' @return A base `data.frame` of class `hypergraphs_membership`, one row per
-#'   document and topic: `node`, `cluster` (the hard label), `topic`,
-#'   `membership` (rows of one document sum to one). `plot()` plots, per
-#'   topic, the distribution of its documents' membership in it: a topic
-#'   whose documents sit near 1 is compact, one whose documents spread
-#'   towards 0.5 overlaps its neighbours. Raises `hypergraphs_bad_input` for
-#'   unknown node names.
-#' @references
-#' Bezdek, J. C. (1981). *Pattern Recognition with Fuzzy Objective Function
-#' Algorithms*. Plenum.
+#' @return A base `data.frame` of class `hypergraphs_membership`, with
+#'   one row per document and topic combination and the following columns:
+#'   * `node`: document node name.
+#'   * `cluster`: cluster label from the hard partition.
+#'   * `topic`: topic label for which membership is calculated.
+#'   * `membership`: soft membership weight. Weights sum to one across
+#'     all topics for each document.
+#'
+#'   The `plot()` method shows, for each topic, the distribution of
+#'   membership weights of the documents assigned to that topic.
+#'   Weights concentrated near 1 indicate a compact topic, whereas
+#'   weights extending towards 0.5 indicate overlap with neighbouring
+#'   topics.
+#'
+#'   Raises an error of class `hypergraphs_bad_input` if unknown node
+#'   names are supplied.
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots",
@@ -689,62 +771,92 @@ plot.hypergraphs_membership <- function(x, ...) {
     ggplot2::theme_minimal(base_size = 12)
 }
 
-#' Co-clustering of nodes and hyperedges (documents and words)
+#' Joint clustering of nodes and hyperedges
 #'
-#' Clusters the nodes and the hyperedges of a hypergraph together, so that
-#' each cluster is a pair: a set of documents and the set of words that
-#' characterises them, from one spectral cut of the document-word bipartite
-#' graph (Dhillon 2001). With \eqn{A} the incidence matrix (nodes by
-#' hyperedges, the stored weights: counts or tf-idf on a
-#' [text_hypergraph()]), \eqn{D_1} and \eqn{D_2} its row and column sums,
-#' the scaled matrix \eqn{A_n = D_1^{-1/2} A D_2^{-1/2}} is decomposed by
-#' SVD; its leading singular pair is trivial, the next
-#' \eqn{\ell = \lceil \log_2 k \rceil} left and right singular vectors
-#' \eqn{U, V} give the embedding
-#' \eqn{Z = [D_1^{-1/2} U;\ D_2^{-1/2} V]}, one row per node and per
-#' hyperedge, and k-means on the rows of \eqn{Z} gives the `k` co-clusters
-#' (Dhillon 2001, Algorithm Multipartition).
+#' Partitions the nodes and hyperedges of a hypergraph simultaneously
+#' using spectral co-clustering. For a document-word hypergraph, each
+#' co-cluster consists of a set of documents and a set of words that
+#' characterise them.
 #'
-#' For a binary incidence with unit hyperedge weights, the node half of the
-#' embedding spans the same space as the Zhou et al. (2007) hypergraph
-#' Laplacian eigenvectors that [hg_cluster()] cuts (the squared singular
-#' values are one minus the Laplacian eigenvalues), so co-clustering reads
-#' the same cut on both sides of the bipartite graph; with other weights the
-#' two differ, because the Zhou Laplacian reads only the binary pattern.
-#' A cluster may hold nodes and no hyperedges, or the reverse.
+#' Let \eqn{A} be the incidence matrix, with nodes as rows, hyperedges as
+#' columns and entries given by the stored incidence weights (counts or
+#' tf-idf weights for a [text_hypergraph()]). Let \eqn{D_1} and \eqn{D_2}
+#' be the diagonal matrices of row and column sums, respectively.
+#' The normalised incidence matrix
+#' \eqn{A_n = D_1^{-1/2} A D_2^{-1/2}} is decomposed using singular
+#' value decomposition (SVD).
 #'
-#' @param hg A [text_hypergraph()] (or any hypergraphs `net_hg`) with no empty
-#'   node or hyperedge.
-#' @param k Number of co-clusters, at least 2.
-#' @param seed Seed for the k-means starts, one whole number; the caller's
-#'   random number stream is restored on exit. `NULL` (default) uses the
-#'   current stream.
-#' @param nstart Number of k-means starts (default `25L`).
-#' @param what `"clusters"` (default) for the assignment, or `"embedding"` for
-#'   the assignment plus the embedding coordinates `dim1..dimL`.
-#' @param role Which rows to return: `"all"` (default), `"node"` (on a
-#'   document hypergraph, the documents) or `"hyperedge"` (the words).
-#' @return A base `data.frame`, one row per node and then per hyperedge
-#'   (filtered by `role`), with columns `node` (the node or hyperedge name),
-#'   `role` (`"node"` or `"hyperedge"`) and `cluster` (`"Cluster 1"`, ...,
-#'   numbered by first appearance in that row order); with
-#'   `what = "embedding"` also `dim1..dimL`. Raises `hypergraphs_bad_input` for
-#'   a `k` that is not a whole number from 2 to the number of rows, a `k`
-#'   whose \eqn{\ell + 1} singular pairs the incidence does not have
-#'   (\eqn{\ell + 1 > \min(m, n)} for an \eqn{m \times n} incidence, so
-#'   \eqn{k \le 2^{\min(m, n) - 1}}), an embedding with fewer distinct rows
-#'   than `k`, or an empty node or hyperedge (zero degree, where the scaling
-#'   is undefined).
-#' @references
-#' Dhillon, I. S. (2001). Co-clustering documents and words using bipartite
-#' spectral graph partitioning. *Proceedings of the Seventh ACM SIGKDD
-#' International Conference on Knowledge Discovery and Data Mining*,
-#' 269--274. \doi{10.1145/502512.502550}
+#' After discarding the leading singular pair, the next
+#' \eqn{\ell = \lceil \log_2 k \rceil} left and right singular vectors,
+#' collected in matrices \eqn{U} and \eqn{V}, define the joint embedding
+#' \eqn{Z = [D_1^{-1/2} U;\ D_2^{-1/2} V]}.
+#' The embedding contains one row per node and one row per hyperedge.
+#' K-means clustering of these rows produces `k` co-clusters.
 #'
-#' Zhou, D., Huang, J., & Schölkopf, B. (2007). Learning with hypergraphs:
-#' Clustering, classification, and embedding. *Advances in Neural Information
-#' Processing Systems 19*, 1601--1608.
-#' \doi{10.7551/mitpress/7503.003.0205}
+#' For a binary incidence matrix with unit hyperedge weights, the node
+#' embedding spans the same space as the hypergraph Laplacian eigenvectors
+#' used by [hg_cluster()]: the squared singular values equal one minus
+#' the corresponding Laplacian eigenvalues. Co-clustering therefore
+#' extends the same spectral partition to both sides of the bipartite
+#' graph. With other weights, the two methods differ because the
+#' Laplacian uses only the binary incidence pattern.
+#'
+#' A co-cluster may contain only nodes or only hyperedges.
+#'
+#' @param hg A hypergraph of class `net_hg`, such as one created by
+#'   [text_hypergraph()]. All nodes and hyperedges must be non-empty.
+#' @param k Number of co-clusters. An integer greater than or equal to 2.
+#' @param seed A single integer specifying the random seed for k-means.
+#'   If supplied, the caller's random number generator state is restored
+#'   on exit. The default, `NULL`, uses the current random number stream.
+#' @param nstart Number of random starts for k-means. Defaults to `25L`.
+#' @param what Character string specifying the output: `"clusters"`
+#'   (default) for cluster assignments only, or `"embedding"` for cluster
+#'   assignments and embedding coordinates.
+#' @section Identified partitions:
+#' The leading singular pair is discarded and the next
+#' \eqn{\ell = \lceil \log_2 k \rceil} pairs are used for clustering.
+#' The resulting spectral subspace is uniquely determined only if the
+#' retained singular values are separated from the discarded ones.
+#'
+#' A disconnected hypergraph has a leading singular value of 1 for
+#' each connected component. Likewise, a tie between the last retained
+#' singular value and the first subsequent discarded value allows
+#' rotations between the corresponding singular vectors. In either
+#' case, the resulting partition depends on the SVD routine.
+#' A warning of class `hypergraphs_tied_spectrum` identifies the tied
+#' singular values.
+#'
+#' For disconnected hypergraphs, cluster each connected component
+#' separately.
+#'
+#' @param role Character string specifying which rows to return:
+#'   `"all"` (default) for both nodes and hyperedges, `"node"` for nodes
+#'   (documents in a document-word hypergraph), or `"hyperedge"` for
+#'   hyperedges (words in a document-word hypergraph).
+#' @return A base `data.frame` with one row per node followed by one row
+#'   per hyperedge, subject to filtering by `role`. The columns are:
+#'   \describe{
+#'     \item{`node`}{Node or hyperedge name.}
+#'     \item{`role`}{Either `"node"` or `"hyperedge"`.}
+#'     \item{`cluster`}{Cluster label (`"Cluster 1"`, `"Cluster 2"`, etc.),
+#'       numbered in order of first appearance.}
+#'   }
+#'   If `what = "embedding"`, the data frame also contains the embedding
+#'   coordinates in columns `dim1`, ..., `dimL`.
+#'
+#'   An error of class `hypergraphs_bad_input` is raised if:
+#'   \itemize{
+#'     \item `k` is not a whole number between 2 and the total number
+#'       of nodes and hyperedges.
+#'     \item The incidence matrix has fewer than \eqn{\ell + 1} singular
+#'       pairs. For an \eqn{m \times n} incidence matrix, this requires
+#'       \eqn{\ell + 1 \le \min(m, n)}, or equivalently
+#'       \eqn{k \le 2^{\min(m, n) - 1}}.
+#'     \item The embedding contains fewer than `k` distinct rows.
+#'     \item The hypergraph contains an empty node or hyperedge, for
+#'       which the normalisation is undefined because its degree is zero.
+#'   }
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots",
@@ -785,12 +897,16 @@ hg_cocluster <- function(hg, k, seed = NULL, nstart = 25L,
   }
   scaled <- Matrix::Diagonal(x = 1 / sqrt(row_sum)) %*% incidence %*%
     Matrix::Diagonal(x = 1 / sqrt(col_sum))
+  # one pair more than is used, where the incidence has it, so that a tie
+  # at the edge of the kept pairs can be seen
+  n_pairs <- min(n_vectors + 2L, min(dim(incidence)))
   decomposition <- if (methods::is(incidence, "sparseMatrix") &&
-                       n_vectors + 1L < min(dim(incidence))) {
-    RSpectra::svds(scaled, k = n_vectors + 1L)
+                       n_pairs < min(dim(incidence))) {
+    RSpectra::svds(scaled, k = n_pairs)
   } else {
-    svd(as.matrix(scaled), nu = n_vectors + 1L, nv = n_vectors + 1L)
+    svd(as.matrix(scaled), nu = n_pairs, nv = n_pairs)
   }
+  .thg_cocluster_check_spectrum(decomposition$d, n_vectors)
   keep <- seq_len(n_vectors) + 1L   # drop the trivial leading pair
   u <- decomposition$u[, keep, drop = FALSE]
   v <- decomposition$v[, keep, drop = FALSE]
@@ -829,4 +945,24 @@ hg_cocluster <- function(hg, k, seed = NULL, nstart = 25L,
   }
   rownames(out) <- NULL
   out
+}
+
+# The kept singular pairs 2..(l + 1) are identified only when value 1 is
+# simple (a connected hypergraph) and value l + 1 is apart from value l + 2.
+.thg_cocluster_check_spectrum <- function(d, n_vectors) {
+  close <- function(a, b) abs(a - b) < sqrt(.Machine$double.eps) * max(1, abs(a))
+  tied_top <- length(d) >= 2L && close(d[[1L]], d[[2L]])
+  last <- n_vectors + 1L
+  tied_end <- length(d) > last && close(d[[last]], d[[last + 1L]])
+  if (tied_top || tied_end) {
+    at <- if (tied_top) c(1L, 2L) else c(last, last + 1L)
+    warning(warningCondition(sprintf(paste0(
+      "singular values %d and %d of the scaled incidence coincide (%.6g)%s, ",
+      "so the singular vectors do not identify the co-clusters and the ",
+      "partition depends on the SVD routine"), at[[1L]], at[[2L]],
+      d[[at[[1L]]]],
+      if (tied_top) ": the hypergraph is not connected" else ""),
+      class = "hypergraphs_tied_spectrum", call = NULL))
+  }
+  invisible(NULL)
 }

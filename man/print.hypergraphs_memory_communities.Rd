@@ -9,12 +9,12 @@
 \arguments{
 \item{x}{A \code{hypergraphs_memory_communities} object.}
 
-\item{n}{Number of rows of the default table to print. Default \code{10}.}
+\item{n}{Number of rows of the default table to print. Defaults to \code{10}.}
 
 \item{...}{Ignored.}
 }
 \value{
-\code{x}, invisibly.
+The object \code{x}, invisibly.
 }
 \description{
 Print a memory-network community result

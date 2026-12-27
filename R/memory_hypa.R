@@ -3,47 +3,62 @@
 # hypa() on sequences returns the path-anomaly object of the HYPA builder
 # unchanged; its tables are read here.
 
-#' Tables of a path-anomaly (HYPA) fit
+#' Extract tables from a HYPA fit
 #'
-#' @param x A `net_hypa` object from [hypa()] on sequences.
-#' @param what `"anomalies"` (default) for the anomalous paths selected by
-#'   `type`, `"scores"` for every scored path, `"over"` or `"under"` for the
-#'   paths flagged as over- or under-represented with all their columns,
-#'   or `"pathways"` for the anomalous paths written as pathways
-#'   (`"a b -> c"`: the context states, then the next state), the form
-#'   [simplicial()] turns into simplices.
-#' @param ... For a result from [hypa()], supply `what`, `type`, `order_by`
-#'   and `top` as described here. The underlying `net_hypa` method
-#'   rejects any other arguments with `hypergraphs_bad_input`.
-#' @param type For `"anomalies"` and `"pathways"`: `"all"`, `"over"` or
-#'   `"under"`. Default: the `type` given to [hypa()], else `"all"`. Given
-#'   with another table it raises `hypergraphs_bad_input`.
-#' @param order_by `"sig"` (smallest adjusted score of the flagged direction
-#'   first), `"ratio"` (largest deviation first: highest ratio for
-#'   over-represented paths, lowest for under-represented ones, largest
-#'   absolute log ratio when both directions are listed), `"freq"` (most
-#'   observed first) or `"path"` (alphabetical). Default: the `order_by`
-#'   given to [hypa()], else `"sig"`. For `"scores"`, `"sig"` sorts by the
-#'   smaller of the two raw tails, `p_under` and `p_over`, so the paths
-#'   that depart most from the null in either direction come first. Given
-#'   with `what = "pathways"` it raises `hypergraphs_bad_input`.
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `order_by`. Default `NULL`
-#'   returns every row.
-#' @return A data.frame. For `"anomalies"`, one row per anomalous path:
-#'   `path`, `count`, `expected`, `ratio`, `p_adj` (the adjusted tail score
-#'   of the path's own direction), `direction`, and `order` when several
-#'   orders were scored. For `"scores"`, `"over"` and `"under"`, one row per
-#'   path with every column of the fit: `path`, `from`, `to`, `count`,
-#'   `expected`, `ratio`, the tail scores (`p_value`, an alias of `p_under`,
-#'   the lower tail \eqn{P(X \le f)}; `p_over`, the strict upper tail
-#'   \eqn{P(X > f)}; `p_adj_under`, `p_adj_over`), the `direction`
-#'   (`"over"`, `"under"` or `"normal"`) and the path `order`. `"scores"`
-#'   holds every possible path: the observed ones and the unobserved ones
-#'   the observed transitions permit (`count` 0). For `"pathways"`, one row
-#'   per anomalous path with the column `pathway`. The strict upper tail
-#'   excludes the observation itself. Use over-representation flags for
-#'   screening, as discussed in [hypa.default()].
+#' @param x A `net_hypa` object returned by [hypa()] for sequence data.
+#' @param what Character string specifying the table to return:
+#'   `"anomalies"` (the default) returns the anomalous paths selected by
+#'   `type`; `"scores"` returns all scored paths; `"over"` and `"under"`
+#'   return the paths flagged as over- and under-represented, respectively,
+#'   with all their columns; and `"pathways"` returns the anomalous paths
+#'   in pathway notation (`"a b -> c"`, where the context states precede
+#'   the next state), as accepted by [simplicial()] for conversion into
+#'   simplices.
+#' @param ... For objects returned by [hypa()], the accepted arguments
+#'   are `what`, `type`, `order_by` and `top`, as described here. The
+#'   `net_hypa` method raises a `hypergraphs_bad_input` error if any other
+#'   arguments are supplied.
+#' @param type Character string specifying which anomalous paths to
+#'   include: `"all"`, `"over"` or `"under"`. Applies only when `what`
+#'   is `"anomalies"` or `"pathways"`. Defaults to the value supplied to
+#'   [hypa()], or `"all"` if none was supplied. Specifying `type` for
+#'   any other table raises a `hypergraphs_bad_input` error.
+#' @param order_by Character string specifying the sort order:
+#'   `"sig"` (increasing adjusted tail score for the flagged direction),
+#'   `"ratio"` (decreasing deviation from the expected count: decreasing
+#'   ratio for over-represented paths, increasing ratio for
+#'   under-represented paths, or decreasing absolute log ratio when both
+#'   directions are included), `"freq"` (decreasing observed count) or
+#'   `"path"` (alphabetical order). Defaults to the value supplied to
+#'   [hypa()], or `"sig"` if none was supplied. For `what = "scores"`,
+#'   `"sig"` sorts by the smaller of the two unadjusted tail scores,
+#'   `p_under` and `p_over`, placing the paths with the strongest
+#'   departures from the null model in either direction first.
+#'   Specifying `order_by` with `what = "pathways"` raises a
+#'   `hypergraphs_bad_input` error.
+#' @param top Integer or `NULL`. Maximum number of rows to return after
+#'   filtering and sorting. The default, `NULL`, returns all rows.
+#' @return A data frame whose structure depends on `what`:
+#'   \describe{
+#'     \item{`"anomalies"`}{One row per selected anomalous path, with
+#'       columns `path`, `count`, `expected`, `ratio`, `p_adj`
+#'       (the adjusted tail score for the path's flagged direction),
+#'       `direction` and, if multiple path orders were scored, `order`.}
+#'     \item{`"scores"`, `"over"`, `"under"`}{One row per selected path,
+#'       with all columns of the fit: `path`, `from`, `to`, `count`,
+#'       `expected`, `ratio`, `p_value` (an alias for `p_under`, the
+#'       lower-tail probability \eqn{P(X \le f)}), `p_over` (the strict
+#'       upper-tail probability \eqn{P(X > f)}), `p_adj_under`,
+#'       `p_adj_over`, `direction` (`"over"`, `"under"` or `"normal"`)
+#'       and `order`. The `"scores"` table includes all observed paths
+#'       and all unobserved paths permitted by the observed transitions
+#'       (with `count` equal to zero).}
+#'     \item{`"pathways"`}{One row per selected anomalous path, with
+#'       a single column, `pathway`.}
+#'   }
+#'   The strict upper-tail probability excludes the observed count.
+#'   Over-representation flags should be used for screening, as discussed
+#'   in [hypa.default()].
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
 #'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
@@ -127,8 +142,14 @@ hg_get.net_hypa <- function(x, what = c("anomalies", "scores", "over",
 .hypa_sort <- function(d, dir, order_by) {
   if (is.null(d) || !nrow(d)) return(d)
   key <- switch(order_by,
-                sig = if (dir == "over") .ho_order(d$p_over, d$path) else
-                  .ho_order(d$p_under, d$path),
+                # the adjusted tail is the one reported: with several orders
+                # the correction is not monotone in the raw tail
+                sig = if (dir == "over") {
+                  .ho_order(d$p_adjusted_over %||% d$p_over, d$p_over, d$path)
+                } else {
+                  .ho_order(d$p_adjusted_under %||% d$p_under, d$p_under,
+                            d$path)
+                },
                 ratio = if (dir == "over") .ho_order(-d$ratio, d$path) else
                   .ho_order(d$ratio, d$path),
                 freq = .ho_order(-d$observed, d$path),

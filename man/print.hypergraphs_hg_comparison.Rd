@@ -7,14 +7,15 @@
 \method{print}{hypergraphs_hg_comparison}(x, n = 10L, ...)
 }
 \arguments{
-\item{x}{A \code{hypergraphs_hg_comparison} object.}
+\item{x}{An object of class \code{hypergraphs_hg_comparison}.}
 
-\item{n}{Number of rows of the table to print. Default \code{10}.}
+\item{n}{Number of rows of the comparison table to print. Defaults
+to \code{10}.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Additional arguments. Ignored.}
 }
 \value{
-The input \code{x}, invisibly.
+The input object \code{x}, invisibly.
 }
 \description{
 Print a hypergraph comparison

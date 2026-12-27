@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_edge_centrality.R
 \name{hg_edge_centrality}
 \alias{hg_edge_centrality}
-\title{s-betweenness and s-closeness centrality of hyperedges}
+\title{s-Betweenness and s-closeness centrality of hyperedges}
 \usage{
 hg_edge_centrality(
   hg,
@@ -20,52 +20,61 @@ hg_edge_centrality(
 )
 }
 \arguments{
-\item{hg}{A static \code{net_hg} or a \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
+\item{hg}{A static \code{net_hg} object or a \code{\link[=hypergraph_temporal]{hypergraph_temporal()}} object.}
 
-\item{s}{One or more positive integer intersection thresholds.}
+\item{s}{One or more positive integers specifying the minimum number of
+shared vertices.}
 
-\item{measure}{Any of \code{"betweenness"} and \code{"closeness"}.}
+\item{measure}{One or both of \code{"betweenness"} and \code{"closeness"}.}
 
-\item{normalized}{Use NetworkX/HypergraphX normalization: undirected
-betweenness is scaled by \code{2 / ((n - 1) * (n - 2))}, and closeness uses
-the Wasserman--Faust correction for disconnected line graphs.}
+\item{normalized}{Whether to normalize centrality scores. Following the
+NetworkX and HypergraphX conventions, undirected betweenness is scaled
+by \code{2 / ((n - 1) * (n - 2))}, where \code{n} is the number of vertices in
+the line graph. Closeness uses the Wasserman--Faust correction for
+disconnected line graphs.}
 
-\item{top}{Optional number of highest-scoring hyperedges to retain per
-\verb{(time, s, measure)} group.}
+\item{top}{Optional number of hyperedges with the highest centrality
+scores to retain for each combination of time, \code{s} and measure.}
 
-\item{start, end}{Bounds of the measured period, as numbers on the
-hypergraph's clock or dates for a calendar hypergraph. Default: the
-observation window.}
+\item{start, end}{Start and end of the measurement period, given as
+numbers on the hypergraph's time scale or as dates for a calendar
+hypergraph. Defaults to the observation period.}
 
-\item{step}{How often to measure, in the hypergraph's time unit. \code{NULL}
-(default) measures at every event time.}
+\item{step}{Interval between consecutive measurements, expressed in the
+hypergraph's time unit. The default, \code{NULL}, selects event times.}
 
-\item{window}{How much time each measurement covers. Defaults to \code{step}
-when a step is given (a partition of the period) and to \code{0} otherwise
-(a point sample); larger than \code{step} gives a rolling window; \code{"all"}
-measures the whole period as one window.}
+\item{window}{Width of each measurement window. Defaults to \code{step} when
+specified, partitioning the measurement period into consecutive windows,
+and to \code{0} otherwise, producing point-in-time snapshots. A width
+greater than \code{step} produces overlapping rolling windows. Use \code{"all"}
+to measure the entire period in a single window.}
 
-\item{at}{Instants to measure instead of a grid; may be a vector.}
+\item{at}{A single time value or a vector of time values specifying the
+measurement times instead of a measurement grid.}
 
-\item{snapshot_mode}{For temporal input, count memberships active in
-each window (\code{"active"}, default) or include earlier memberships
-(\code{"cumulative"}). Use \code{start}, \code{end}, \code{step}, \code{window} and \code{at} as in
-\code{\link[=hg_snapshots]{hg_snapshots()}}. Omit the time settings for a static hypergraph.}
+\item{snapshot_mode}{For temporal hypergraphs, include only memberships
+active within each snapshot window (\code{"active"}, the default) or also
+include earlier memberships (\code{"cumulative"}). The arguments \code{start},
+\code{end}, \code{step}, \code{window} and \code{at} are interpreted as in \code{\link[=hg_snapshots]{hg_snapshots()}}.
+Omit the time arguments for static hypergraphs.}
 
-\item{multiedges}{Keep distinct edge identities with identical member sets?
-\code{TRUE} matches a multi-hypergraph; \code{FALSE} collapses them to one edge and
-records their counts in \code{edge_multiplicity}.}
+\item{multiedges}{Logical. If \code{TRUE}, retain distinct hyperedges with
+identical member sets, as in a multi-hypergraph. If \code{FALSE}, collapse
+them into a single hyperedge and record their multiplicity in
+\code{edge_multiplicity}.}
 }
 \value{
-A tidy data frame with \code{edge}, \code{s}, \code{measure}, and \code{value}; temporal
-input adds a leading \code{time} column, the snapshot time: a date for a
-calendar hypergraph, the number on its clock otherwise.
+A tidy data frame with columns \code{edge}, \code{s}, \code{measure} and
+\code{value}. For temporal hypergraphs, an additional leading column,
+\code{time}, gives the snapshot time as a date for calendar-based
+hypergraphs or a numeric value otherwise.
 }
 \description{
-Hyperedges become vertices in the unweighted s-line graph: two are
-adjacent when they share at least \code{s} nodes. Betweenness and closeness are
-then ordinary shortest-path vertex centralities on that graph. At \code{s = 1}
-these are the paper's hyperedge 1-betweenness and 1-closeness.
+Compute hyperedge centrality using the unweighted s-line graph, in which
+each vertex represents a hyperedge and two vertices are adjacent if their
+hyperedges share at least \code{s} vertices. Betweenness and closeness are
+computed from shortest paths in this graph. Setting \code{s = 1} gives
+hyperedge 1-betweenness and 1-closeness.
 }
 \examples{
 h <- hypergraph_membership(
@@ -74,9 +83,4 @@ h <- hypergraph_membership(
   node = "member", hyperedge = "event"
 )
 hg_edge_centrality(h, s = 1)
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 }

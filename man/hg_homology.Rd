@@ -2,50 +2,59 @@
 % Please edit documentation in R/simplicial_wrappers.R
 \name{hg_homology}
 \alias{hg_homology}
-\title{Persistent homology of a weighted network or a distance matrix}
+\title{Persistent homology of a weighted network or distance matrix}
 \usage{
 hg_homology(x, n_steps = 20L, max_dim = 3L, type = "clique", max_scale = NULL)
 }
 \arguments{
-\item{x}{A square matrix, a network object carrying one (\code{netobject},
-\code{tna}), points for \code{type = "vr"} (see \code{\link[=simplicial]{simplicial()}}), a
-\code{simplicial_complex} built with \code{type = "vr"} (its stored
-filtration is used as is), a window complex from
-\code{simplicial(type = "window")}, or the closure of a hypergraph from
-\code{simplicial(type = "hypergraph")}, whose count filtration counts
-hyperedges in place of windows. For a window complex the filtration is
-the count filtration (Petri et al. 2013): the complex at count \code{t} holds
-the sets of actions observed in at least \code{t} windows and their faces, so
-a class is born at the count where it appears and dies at a lower count;
-\code{birth}, \code{death} and the Betti-curve \code{threshold} are counts, and
-\code{n_steps} is not used (every observed count is a threshold). A class
-that never dies (essential) has \code{death = 0} and \code{persistence = birth},
-as in clique mode, and every row of the Betti curve, the last
-included, counts the Z/2 classes alive at that count in the complex
-truncated at \code{max_dim}.}
+\item{x}{A square matrix; a network object containing such a matrix
+(\code{netobject} or \code{tna}); a set of points for \code{type = "vr"} (see
+\code{\link[=simplicial]{simplicial()}}); a \code{simplicial_complex} constructed with
+\code{type = "vr"}; a window complex constructed with
+\code{simplicial(type = "window")}; or the simplicial closure of a
+hypergraph constructed with \code{simplicial(type = "hypergraph")}.
+For a Vietoris-Rips complex, the stored filtration is used unchanged.
 
-\item{n_steps}{Grid points of the reported Betti curve. Default \code{20}; the
-persistence diagram itself is exact.}
+For a window complex, a count filtration is used. At threshold \code{t},
+the complex contains all sets of actions observed in at least \code{t}
+windows and their faces. A homology class is born at the count at
+which it first appears and dies at a lower count. The \code{birth} and
+\code{death} values in the persistence diagram and the \code{threshold} values
+in the Betti curves are therefore counts. The \code{n_steps} argument is
+ignored because every observed count is used as a threshold.
+As in clique mode, essential classes (those that never die) have
+\code{death = 0} and \code{persistence = birth}. Every row of the Betti curve,
+including the last, counts the homology classes over Z/2 that are
+alive at the corresponding threshold in the complex truncated at
+\code{max_dim}.
 
-\item{max_dim}{Highest simplex dimension tracked. Default \code{3}.}
+The count filtration for a hypergraph closure is defined in the same
+way, using hyperedge counts instead of window counts.}
 
-\item{type}{\code{"clique"} (default) or \code{"vr"} (alias \code{"rips"}).}
+\item{n_steps}{Number of grid points used to report the Betti curves.
+Defaults to \code{20}. The persistence diagram is computed exactly,
+independently of this argument.}
 
-\item{max_scale}{For \code{type = "vr"}: the longest edge admitted. \code{NULL}
-uses the largest distance.}
+\item{max_dim}{Maximum simplex dimension to include. Defaults to \code{3}.}
+
+\item{type}{Filtration type: \code{"clique"} (the default) or \code{"vr"}
+(equivalently, \code{"rips"}).}
+
+\item{max_scale}{Maximum edge length admitted to the Vietoris-Rips
+filtration (\code{type = "vr"}). If \code{NULL}, the largest distance is used.}
 }
 \value{
-A \code{persistent_homology} object. Read it with \code{\link[=hg_get]{hg_get()}}: the
-persistence diagram (\code{what = "persistence"}, the default) or the Betti
-curves (\code{"betti"}).
+A \code{persistent_homology} object. Use \code{\link[=hg_get]{hg_get()}} to extract the
+persistence diagram (\code{what = "persistence"}, the default) or the
+Betti curves (\code{what = "betti"}).
 }
 \description{
-Tracks the homology classes (components, loops, voids) of a filtration:
-a weighted clique filtration of a similarity matrix (\code{type = "clique"},
-strongest edges first) or a Vietoris-Rips filtration of a distance
-matrix (\code{type = "vr"}). Every class is paired with the simplex that
-creates it (birth) and the one that destroys it (death), by exact
-boundary-matrix reduction over Z/2.
+Computes persistent homology for a weighted clique filtration of a
+similarity matrix (\code{type = "clique"}), adding the strongest edges first,
+or a Vietoris-Rips filtration of a distance matrix (\code{type = "vr"}).
+Homology classes, such as connected components, loops, and voids, are
+tracked throughout the filtration. Birth and death simplices are paired
+by exact boundary matrix reduction over Z/2.
 }
 \examples{
 set.seed(1)
@@ -54,15 +63,6 @@ w <- (w + t(w)) / 2
 diag(w) <- 0
 ph <- hg_homology(w, n_steps = 10)
 hg_get(ph, sort_by = "persistence")
-}
-\references{
-Edelsbrunner, H., Letscher, D., & Zomorodian, A. (2002). Topological
-persistence and simplification. \emph{Discrete & Computational Geometry},
-28, 511--533. \doi{10.1007/s00454-002-2885-2}
-
-Petri, G., Scolamiero, M., Donato, I., & Vaccarino, F. (2013).
-Topological strata of weighted complex networks. \emph{PLoS ONE}, 8(6),
-e66506. \doi{10.1371/journal.pone.0066506}
 }
 \seealso{
 \code{\link[=hg_landscape]{hg_landscape()}}, \code{\link[=hg_bottleneck]{hg_bottleneck()}}, \code{\link[=hg_wasserstein]{hg_wasserstein()}}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_communities.R
 \name{hg_communities.net_hg}
 \alias{hg_communities.net_hg}
-\title{Stable Infomap communities of a hypergraph projection}
+\title{Stable community detection in hypergraphs}
 \usage{
 \method{hg_communities}{net_hg}(
   x,
@@ -24,95 +24,153 @@
 )
 }
 \arguments{
-\item{x}{A static \code{net_hg}.}
+\item{x}{A static \code{net_hg} object.}
 
-\item{n_runs}{Number of independent seeded Infomap or IRMM runs (default 50).}
+\item{n_runs}{Number of independent seeded runs of Infomap or IRMM.
+Defaults to 50.}
 
-\item{trials}{Infomap trials within each run (default 100).}
+\item{trials}{Number of Infomap trials per run. Defaults to 100.}
 
-\item{seeds}{Integer seeds. \code{NULL} uses \code{seq_len(n_runs)}.}
+\item{seeds}{Integer vector of seeds for the independent runs.
+If \code{NULL}, uses \code{seq_len(n_runs)}.}
 
-\item{method}{Which graph Infomap runs on: the \code{"association"} projection
-(default; the paper's hypergraph-derived representations \code{bh}, \code{bhs},
-\code{mh}, \code{mhs}) or the \code{"citation"} projection (its classic graph
-representations \code{bg}, \code{mg}, and with \code{directed = FALSE} their undirected
-variants \code{bgu}, \code{mgu}). See \code{\link[=pairwise_network]{pairwise_network()}}.}
+\item{method}{Pairwise projection used by Infomap. One of:
+\itemize{
+\item \code{"association"} (default): the normalized association graph,
+corresponding to the hypergraph-derived representations \code{bh}, \code{bhs},
+\code{mh} and \code{mhs}.
+\item \code{"citation"}: the source-to-member graph, corresponding to the
+classic graph representations \code{bg} and \code{mg}, or their undirected
+variants \code{bgu} and \code{mgu} when \code{directed = FALSE}.
+}
 
-\item{duplicate_edges}{Count repeated member sets each time (\code{"count"},
-the default) or once (\code{"collapse"}).}
+See \code{\link[=pairwise_network]{pairwise_network()}}.}
 
-\item{self_association}{For \code{"association"}, set \code{TRUE} to include a
-source-to-member term. The default is \code{FALSE}.}
+\item{duplicate_edges}{How to handle hyperedges with identical member
+sets. Use \code{"count"} (default) to count every occurrence or
+\code{"collapse"} to count each distinct member set once.}
 
-\item{edge_source}{Source node for each hyperedge, required for citation
-or self-association. \code{NULL} uses the \code{source} attribute. Supply a column
-name, a vector in edge order or named by edge, or a data frame with
+\item{self_association}{Logical. For \code{method = "association"}, whether
+to include a source-to-member term. Defaults to \code{FALSE}.}
+
+\item{edge_source}{Source node of each hyperedge. Required for the
+citation projection or when \code{self_association = TRUE}. If \code{NULL},
+uses the \code{source} attribute. Supply a column name, a vector in
+hyperedge order, a vector named by hyperedge, or a data frame with
 \code{edge} and \code{source} columns.}
 
-\item{directed}{For \code{method = "citation"}: run Infomap with directed flow
-on the source-to-member graph? Default \code{FALSE}.}
+\item{directed}{Logical. For \code{method = "citation"}, whether Infomap
+uses directed flow on the source-to-member graph. Defaults to \code{FALSE}.}
 
-\item{type}{The community algorithm: \code{"infomap"} (default; Infomap on the
-projection chosen by \code{method}, as in Coupette et al. 2024) or \code{"irmm"}
-(iteratively reweighted modularity maximisation, Kumar et al. 2020:
-Louvain on the random-walk clique reduction
-\eqn{A = H W (D_e - I)^{-1} H^T}, then every hyperedge is reweighted
-to \eqn{w'(e) = \frac{1}{m}\sum_{i=1}^{c} \frac{\delta(e) + c}{k_i(e) + 1}}
-and averaged with its previous weight, until the largest weight change
-is at most \code{delta}). IRMM reads the hypergraph directly, so \code{trials},
+\item{type}{Community detection algorithm. One of:
+\itemize{
+\item \code{"infomap"} (default): Infomap on the pairwise projection specified
+by \code{method}.
+\item \code{"irmm"}: iteratively reweighted modularity maximisation. Applies
+Louvain community detection to the random-walk clique reduction
+\eqn{A = H W (D_e - I)^{-1} H^T}. Each hyperedge is then assigned
+a new weight
+\eqn{w'(e) = \frac{1}{m}\sum_{i=1}^{c} \frac{\delta(e) + c}{k_i(e) + 1}},
+which is averaged with its previous weight. This process continues
+until the largest weight change is at most \code{delta} or \code{max_iter}
+is reached.
+}
+
+IRMM operates directly on the hypergraph. The arguments \code{trials},
 \code{method}, \code{duplicate_edges}, \code{self_association}, \code{edge_source} and
-\code{directed} do not apply to it and raise \code{hypergraphs_bad_input} when
-supplied. Each of the \code{n_runs} runs is one full IRMM fit whose Louvain
-steps draw from R's RNG under that run's seed (the caller's RNG state is
-restored); igraph is required.}
+\code{directed} do not apply and, if supplied, raise a
+\code{hypergraphs_bad_input} error. Each of the \code{n_runs} runs is a complete
+IRMM fit. The Louvain steps use R's random number generator with the
+seed assigned to that run. The caller's RNG state is restored after
+fitting. The igraph package is required for IRMM.}
 
-\item{delta}{For \code{type = "irmm"}: stop when no hyperedge weight changes by
-more than \code{delta} in a pass (default 0.01, the paper's threshold).}
+\item{delta}{Convergence threshold for \code{type = "irmm"}. Reweighting
+stops when no hyperedge weight changes by more than \code{delta} in a
+single pass. Defaults to 0.01.}
 
-\item{max_iter}{For \code{type = "irmm"}: maximum reweighting passes (default
-50). A run that hits it is flagged \code{converged = FALSE} in the \code{"runs"}
-table and raises one \code{hypergraphs_no_converge} warning.}
+\item{max_iter}{Maximum number of reweighting passes for
+\code{type = "irmm"}. Defaults to 50. A run that reaches this limit is
+marked as \code{converged = FALSE} in the \code{"runs"} table and raises one
+\code{hypergraphs_no_converge} warning.}
 
-\item{edge_weights}{For \code{type = "irmm"}: initial positive hyperedge
-weights (one per hyperedge, or one value recycled). \code{NULL} uses the
-window counts of a \code{\link[=hypergraph_window]{hypergraph_window()}}, else unit weights.}
+\item{edge_weights}{Initial positive hyperedge weights for
+\code{type = "irmm"}. Supply one weight per hyperedge or a single weight
+to be recycled. If \code{NULL}, uses the window counts of a
+\code{\link[=hypergraph_window]{hypergraph_window()}} object, or unit weights otherwise.}
 
-\item{parallel}{Logical. Run the \code{n_runs} independent runs with
-\code{parallel::mclapply} (not on Windows, where they run serially).
-Default \code{FALSE}. Every run is seeded by its own entry of \code{seeds}, so
-the result is identical to the serial one.}
+\item{parallel}{Logical. Whether to execute the \code{n_runs} independent
+runs in parallel using \code{parallel::mclapply()}. Defaults to \code{FALSE}.
+On Windows, runs are executed serially. Each run uses its
+corresponding seed in \code{seeds}, so parallel and serial execution
+produce identical results.}
 
-\item{n_cores}{Integer. Cores when \code{parallel = TRUE} (default 2).}
+\item{n_cores}{Integer. Number of cores to use when \code{parallel = TRUE}.
+Defaults to 2.}
 
-\item{...}{Must be empty: an argument that only the memory-network
-method takes raises \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Supplying an argument supported only by the
+memory-network method raises a \code{hypergraphs_bad_input} error.}
 }
 \value{
-An \code{hg_communities} object with \code{print} and \code{plot} methods.
-\code{\link[=hg_get]{hg_get()}} returns the medoid partition, one row per node with its
-\code{community}, and through \code{what} every run's partition, the runs, the
-community sizes and the AMI, ARI and NMI between runs (see
-\code{\link[=hg_get.hg_communities]{hg_get.hg_communities()}}). For Infomap the \code{"runs"} table has \code{run},
-\code{seed}, \code{n_communities} and \code{codelength}: the two-level map equation
-(Rosvall & Bergstrom 2008), in bits, of that run's partition, with the
-flow model of current Infomap (the authors' code, \code{infomap} 2.x).
-Undirected graphs need no teleportation: node flow is strength over total
-strength. With \code{directed = TRUE} the flow is PageRank with teleportation
-0.15 to nodes in proportion to their out-weight, unrecorded (Lambiotte &
-Rosvall 2012): only link steps are encoded. The partition comes from
-igraph's Infomap; igraph's own codelength (which records teleportation
-also on undirected graphs) is not reported. For \code{type = "irmm"} it has \code{run}, \code{seed}, \code{n_communities},
-\code{iterations}, \code{converged}, \code{max_weight_change} and \code{modularity} (the
-linear hypergraph modularity of \code{\link[=hg_modularity]{hg_modularity()}}), \code{projection} is the
-reweighted clique reduction of the medoid run, and
-\code{hg_get(fit, what = "weights")} gives one row per hyperedge with
-\code{edge}, \code{size}, \code{initial_weight} and the medoid run's final \code{weight}.
+An \code{hg_communities} object with \code{print()} and \code{plot()} methods.
+By default, \code{\link[=hg_get]{hg_get()}} returns the medoid partition, with one row per
+node and its assigned \code{community}. The \code{what} argument also provides
+access to individual partitions, run summaries, community sizes and
+pairwise AMI, ARI and NMI scores. See \code{\link[=hg_get.hg_communities]{hg_get.hg_communities()}}.
+
+For Infomap, the \code{"runs"} table contains the following columns:
+\itemize{
+\item \code{run}: run identifier.
+\item \code{seed}: random seed used for the run.
+\item \code{n_communities}: number of detected communities.
+\item \code{codelength}: two-level map equation codelength, in bits, of the
+resulting partition.
+}
+
+Codelength is computed using the flow model implemented in Infomap
+2.x. For undirected graphs, node flow is proportional to node
+strength, with no teleportation. For directed graphs, node flow is
+based on PageRank with a teleportation probability of 0.15 and
+teleportation targets weighted by outgoing node strength. Teleportation
+is unrecorded, so only steps along links contribute to the encoding.
+
+For undirected graphs, partitions are obtained from igraph's Infomap
+implementation. Its reported codelength, which includes teleportation
+even for undirected graphs, is not used. For directed graphs, the
+initial partition from igraph is refined by moving nodes between
+communities using the flow model described above. For directed graphs
+with at most 500 nodes, each run also searches for a partition starting
+with one community per node and retains the partition with the
+shorter codelength.
+
+For IRMM, the \code{"runs"} table contains the following columns:
+\itemize{
+\item \code{run}: run identifier.
+\item \code{seed}: random seed used for the run.
+\item \code{n_communities}: number of detected communities.
+\item \code{iterations}: number of reweighting passes.
+\item \code{converged}: whether the convergence threshold was reached.
+\item \code{max_weight_change}: largest hyperedge weight change in the final
+pass.
+\item \code{modularity}: linear hypergraph modularity, as computed by
+\code{\link[=hg_modularity]{hg_modularity()}}.
+}
+
+For IRMM, \code{projection} contains the final reweighted clique reduction
+of the medoid run. Calling \code{hg_get(fit, what = "weights")} returns
+one row per hyperedge, with columns \code{edge}, \code{size}, \code{initial_weight}
+and \code{weight}, where \code{weight} is the final weight from the medoid run.
 }
 \description{
-The hypergraph method of \code{\link[=hg_communities]{hg_communities()}}. Builds the normalized association graph of Coupette et al. (2024), runs
-Infomap repeatedly, compares every pair of partitions with AMI, ARI and
-NMI, and returns the run with the largest summed AMI as the medoid. The
-paper uses 50 seeds and 100 Infomap trials per seed, which are the defaults.
+The hypergraph method of \code{\link[=hg_communities]{hg_communities()}}. Detects communities using
+repeated runs of Infomap on a pairwise projection of the hypergraph or
+iteratively reweighted modularity maximisation (IRMM). Computes adjusted
+mutual information (AMI), adjusted Rand index (ARI) and normalized mutual
+information (NMI) for every pair of partitions. The partition with the
+largest sum of pairwise AMI scores is selected as the medoid.
+}
+\details{
+By default, Infomap is run on the normalized association graph using
+50 independent seeds and 100 trials per seed.
 }
 \examples{
 dat <- data.frame(
@@ -128,29 +186,6 @@ if (requireNamespace("igraph", quietly = TRUE)) {
   hg_get(irmm, what = "runs")
 }
 }
-\references{
-Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks
-on complex networks reveal community structure. \emph{Proceedings of the
-National Academy of Sciences}, 105(4), 1118-1123.
-\doi{10.1073/pnas.0706851105}
-
-Lambiotte, R., & Rosvall, M. (2012). Ranking and clustering of nodes in
-networks with smart teleportation. \emph{Physical Review E}, 85(5), 056107.
-\doi{10.1103/PhysRevE.85.056107}
-
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
-
-Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy, S., &
-Ravindran, B. (2020). Hypergraph clustering by iteratively reweighted
-modularity maximization. \emph{Applied Network Science}, 5, 52.
-\doi{10.1007/s41109-020-00300-3}
-
-Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
-Fast unfolding of communities in large networks. \emph{Journal of Statistical
-Mechanics}, 2008(10), P10008. \doi{10.1088/1742-5468/2008/10/P10008}
-}
 \seealso{
-\code{\link[=hg_modularity]{hg_modularity()}} to score any partition.
+\code{\link[=hg_modularity]{hg_modularity()}} for computing the modularity of a partition.
 }

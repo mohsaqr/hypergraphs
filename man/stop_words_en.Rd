@@ -2,27 +2,32 @@
 % Please edit documentation in R/text_stopwords.R
 \name{stop_words_en}
 \alias{stop_words_en}
-\title{English function-word stop list}
+\title{English stop-word lists}
 \usage{
 stop_words_en(type = c("minimal", "snowball"))
 }
 \arguments{
-\item{type}{\code{"minimal"} (default) or \code{"snowball"}.}
+\item{type}{Stop-word list to return: \code{"minimal"} (default) or
+\code{"snowball"}.}
 }
 \value{
 A sorted character vector of lowercase English function words.
-Raises \code{hypergraphs_bad_input} for an unknown \code{type}.
+An unknown \code{type} raises \code{hypergraphs_bad_input}.
 }
 \description{
-A fixed list of English function words for the \code{stop_words} argument of
-\code{\link[=text_hypergraph]{text_hypergraph()}} and \code{\link[=clean_text]{clean_text()}}. \code{type = "minimal"} (the default)
-is a small list of articles, prepositions, conjunctions and auxiliaries,
-deliberately minimal and versioned with the package. \code{type = "snowball"}
-is the English stop list of the Snowball project (Porter 2001), 174 words
-that add the personal pronouns, the forms of "do" and the contractions
-("i", "you", "don't", "i'm"), which chat messages and other informal text
-are full of. Corpus-specific boilerplate (e.g. "study", "results" in an
-abstract corpus) is added by the caller, as in
+Returns a predefined list of English function words for the \code{stop_words}
+argument of \code{\link[=text_hypergraph]{text_hypergraph()}} and \code{\link[=clean_text]{clean_text()}}.
+}
+\details{
+The minimal list (\code{type = "minimal"}) contains a small set of articles,
+prepositions, conjunctions and auxiliary verbs. It is deliberately
+kept small and versioned with the package. The Snowball English stop
+list (\code{type = "snowball"}) contains 174 words and also includes personal
+pronouns, forms of "do" and contractions such as "don't" and "i'm",
+which are common in conversations and other informal text.
+
+To remove additional corpus-specific words, such as "study" and
+"results" from a collection of abstracts, extend the list with
 \code{c(stop_words_en(), "study", "results")}.
 }
 \examples{
@@ -32,12 +37,4 @@ hg <- text_hypergraph(
 )
 hg_get(hg, what = "vocabulary")
 length(stop_words_en(type = "snowball"))
-}
-\references{
-Manning, C. D., Raghavan, P., & Schütze, H. (2008). \emph{Introduction to
-Information Retrieval}. Cambridge University Press.
-\doi{10.1017/CBO9780511809071}
-
-Porter, M. F. (2001). Snowball: A language for stemming algorithms.
-\url{https://snowballstem.org/texts/introduction.html}
 }

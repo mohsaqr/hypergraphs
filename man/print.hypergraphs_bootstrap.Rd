@@ -2,22 +2,23 @@
 % Please edit documentation in R/memory_inference.R
 \name{print.hypergraphs_bootstrap}
 \alias{print.hypergraphs_bootstrap}
-\title{Print method for hypergraphs_bootstrap}
+\title{Print a higher-order network bootstrap result}
 \usage{
 \method{print}{hypergraphs_bootstrap}(x, n = 10L, ...)
 }
 \arguments{
 \item{x}{A \code{hypergraphs_bootstrap} object.}
 
-\item{n}{Number of rows of the default table to print. Default \code{10}.}
+\item{n}{Number of rows of the default table to print.
+Defaults to \code{10}.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Additional arguments. Ignored.}
 }
 \value{
-The input \code{x}, invisibly.
+The input object \code{x}, invisibly.
 }
 \description{
-Print method for hypergraphs_bootstrap
+Print a higher-order network bootstrap result
 }
 \examples{
 seqs <- list(

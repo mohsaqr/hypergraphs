@@ -2,42 +2,59 @@
 # read as a binary graph, a multi-graph, a binary hypergraph and a
 # multi-hypergraph, with the edge count and degree statistics of each.
 
-#' Graph and hypergraph representations of the same data
+#' Compare graph and hypergraph representations
 #'
-#' Reports, side by side, the four ways Coupette et al. (2024, Table 2) model
-#' one dataset: the hypergraph as it is (`mh`, repeated member sets counted
-#' separately), the binary hypergraph of distinct member sets (`bh`), and the
-#' graph the hypergraph reduces to, with (`mg`) or without (`bg`) edge
-#' multiplicities. The graph is the clique expansion for collaboration data
-#' (every pair of members of a tribunal is an edge) or the citation graph
-#' for data with hyperedge sources (the citing decision is joined to every
-#' decision in the block). The degree statistics show how much the choice
-#' of representation changes what a node looks like.
+#' Compares four representations of the same data:
 #'
-#' In a citation graph, `mg` counts each cited decision once per block.
-#' Repeated citations within the same block share a single membership.
-#' For [gfcc_citations] this gives 77,279 edges from 77,284 citation rows.
-#' Count the original rows when every citation occurrence matters.
+#' - `bg`: a binary graph with distinct edges.
+#' - `mg`: a multigraph retaining edge multiplicities.
+#' - `bh`: a binary hypergraph with distinct hyperedge member sets.
+#' - `mh`: a multihypergraph retaining repeated hyperedge member sets as
+#'   separate hyperedges.
 #'
-#' @param hg A static `net_hg`, typically a snapshot of a
-#'   [hypergraph_temporal()].
-#' @param graph `"clique"` (default) or `"citation"`, the graph projection
-#'   compared; see [pairwise_network()]. `"citation"` needs hyperedge sources.
-#' @param edge_source For `graph = "citation"`, give a hyperedge attribute
-#'   name, a vector of source nodes in hyperedge order or named by edge,
-#'   or a data frame with `edge` and `source` columns. The default `NULL`
-#'   reads the `source` attribute. See [pairwise_network()].
-#' @return A base data.frame with one row per representation, in the order
-#'   `bg`, `mg`, `bh`, `mh`, and columns `representation`, `type` (`"graph"`
-#'   or `"hypergraph"`), `n_nodes`, `n_edges`, `mean_degree`, `median_degree`.
-#'   A directed citation graph adds `median_out_degree` and
-#'   `median_in_degree`, and its `mean_degree` is the mean out-degree, which
-#'   equals the mean in-degree. Hypergraph degree is the number of hyperedges
-#'   containing a node; every node of the hypergraph counts, including nodes
-#'   in no hyperedge.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
+#' The graph representations are obtained by projecting the hypergraph onto
+#' a graph. For collaboration data, the clique expansion connects every
+#' pair of nodes belonging to the same hyperedge, such as members of a
+#' tribunal. For citation data with hyperedge sources, the citation graph
+#' connects each citing decision to every cited decision in its citation
+#' block.
+#'
+#' The resulting degree statistics allow comparisons of node connectivity
+#' across the four representations.
+#'
+#' In the citation multigraph (`mg`), each cited decision is counted once
+#' per citation block because repeated citations within a block correspond
+#' to a single hyperedge membership. For [gfcc_citations], this results in
+#' 77,279 edges from 77,284 citation rows. Use the original citation rows
+#' when individual citation occurrences need to be counted.
+#'
+#' @param hg A static hypergraph of class `net_hg`, typically a snapshot
+#'   of a temporal hypergraph created by [hypergraph_temporal()].
+#' @param graph Graph projection to use for the comparison. Either
+#'   `"clique"` (default) or `"citation"`. The latter requires hyperedge
+#'   sources. See [pairwise_network()].
+#' @param edge_source For `graph = "citation"`, the source nodes of the
+#'   hyperedges. Specify a hyperedge attribute name, a vector of source
+#'   nodes in hyperedge order or named by hyperedge, or a data frame with
+#'   `edge` and `source` columns. The default, `NULL`, uses the `source`
+#'   hyperedge attribute. See [pairwise_network()].
+#' @return A base data frame with one row per representation, in the order
+#'   `bg`, `mg`, `bh`, `mh`, and the following columns:
+#'
+#'   - `representation`: representation identifier.
+#'   - `type`: either `"graph"` or `"hypergraph"`.
+#'   - `n_nodes`: number of nodes.
+#'   - `n_edges`: number of edges or hyperedges.
+#'   - `mean_degree`: mean node degree.
+#'   - `median_degree`: median node degree.
+#'
+#'   For a directed citation graph, the data frame also includes
+#'   `median_out_degree` and `median_in_degree`. The `mean_degree` column
+#'   gives the mean out-degree, which equals the mean in-degree.
+#'
+#'   In a hypergraph, the degree of a node is the number of hyperedges
+#'   containing it. Degree statistics include all nodes of the hypergraph,
+#'   including those that do not belong to any hyperedge.
 #' @examples
 #' tribunals <- data.frame(
 #'   member = c("p1", "a1", "a2", "p2", "a1", "a3", "p1", "a1", "a2"),

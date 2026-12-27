@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_window.R
 \name{hypergraph_window}
 \alias{hypergraph_window}
-\title{Build a hypergraph of windows of events}
+\title{Build a hypergraph from event windows}
 \usage{
 hypergraph_window(
   data,
@@ -22,120 +22,142 @@ hypergraph_window(
 )
 }
 \arguments{
-\item{data}{Sequences in any form described in \link{sequence-input}: a long
-event table, a wide data.frame or character matrix (one sequence per
-row, trailing \code{NA}s stripped), or a list of character vectors. A
-list's names, when it has them, identify its sequences and must be
-unique and non-empty (\code{hypergraphs_bad_input} otherwise).}
+\item{data}{Sequences in any of the formats described in
+\link{sequence-input}: a long event table, a wide data frame or character
+matrix with one sequence per row and trailing \code{NA}s removed, or a
+list of character vectors. If the list is named, its names identify
+the sequences and must be unique and non-empty. Otherwise, a
+\code{hypergraphs_bad_input} error is raised.}
 
-\item{window}{Integer of at least 2 (default \code{3}). Count sequence
-positions, or rows when \code{codes} is given.}
+\item{window}{Integer of at least 2 specifying the window size in
+sequence positions, or in event rows when \code{codes} is supplied.
+Defaults to \code{3}.}
 
-\item{step}{Integer >= 1. Offset between consecutive window starts:
-\code{1} slides, \code{window} tumbles. For sequences of states only; with
-\code{codes}, \code{mode} sets the windows and \code{step} raises
-\code{hypergraphs_bad_input}.}
+\item{step}{Integer of at least 1 specifying the distance between
+successive window starts. Use \code{1} for sliding windows or \code{window}
+for tumbling windows. Applies only to sequences of states. When
+\code{codes} is supplied, windows are controlled by \code{mode}, and specifying
+\code{step} raises a \code{hypergraphs_bad_input} error.}
 
-\item{action}{Column of observed states for a long event table. Leave
-\code{NULL} for wide tables, lists or messages with separate \code{codes}
-columns. With \code{codes}, \code{actor}, \code{session} and \code{time} still identify
-and order the messages in each sequence.}
+\item{action}{Name of the column containing observed states in a long
+event table. Leave as \code{NULL} for wide tables, lists or coded events
+with separate code columns. When \code{codes} is supplied, \code{actor},
+\code{session} and \code{time} are still used to identify and order events
+within sequences.}
 
-\item{actor}{Column name or names identifying an actor. With \code{NULL},
-events are pooled across actors.}
+\item{actor}{Column name or names identifying actors. If \code{NULL}, the
+default, events are pooled across actors.}
 
-\item{time}{Column of timestamps, Unix times or positions. The default
-\code{NULL} keeps row order.}
+\item{time}{Name of the column containing timestamps, Unix times, or
+positions. If \code{NULL}, the default, the original row order is used.}
 
-\item{session}{Column name or names that separate sessions within each
-actor. The default \code{NULL} uses no session identifier.}
+\item{session}{Column name or names identifying sessions within each
+actor. If \code{NULL}, the default, no session identifier is used.}
 
-\item{time_threshold}{Start a sequence when a time gap exceeds this many
-seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
-splitting.}
+\item{time_threshold}{Maximum time gap, in seconds, between consecutive
+events in a sequence. A longer gap starts a new sequence.
+Defaults to \code{900} (15 minutes). Set to \code{FALSE} to disable splitting
+by time gaps.}
 
-\item{timezone}{Time zone for timestamps that lack one. The default is
-\code{"UTC"}.}
+\item{timezone}{Time zone to use for timestamps without time zone
+information. Defaults to \code{"UTC"}.}
 
-\item{min_size}{Integer >= 1. Drop hyperedges with fewer distinct states
-after collapsing. The default \code{1} keeps everything.}
+\item{min_size}{Integer of at least 1 specifying the minimum number
+of distinct states in a hyperedge after combining identical windows.
+Smaller hyperedges are discarded. Defaults to \code{1}, retaining
+hyperedges of all sizes.}
 
-\item{min_weight}{Integer >= 1. Drop hyperedges observed in fewer than
-\code{min_weight} windows, keeping only recurrent state combinations (the
-role \code{min_freq} plays in rule extraction). The default \code{1} keeps
-everything. With \code{min_size} and \code{min_weight} at their defaults, the
-\code{weight} column of \code{\link[=hg_get]{hg_get()}} sums to the number of non-empty full
-windows.}
+\item{min_weight}{Integer of at least 1 specifying the minimum number
+of windows that must share a member set for the corresponding
+hyperedge to be retained. This filters state combinations by their
+frequency, analogously to \code{min_freq} in rule extraction.
+Defaults to \code{1}, retaining all observed combinations. With
+\code{min_size} and \code{min_weight} at their defaults, the sum of the
+\code{weight} column returned by \code{\link[=hg_get]{hg_get()}} equals the number of
+non-empty full windows.}
 
-\item{collapse}{\code{TRUE} (default) merges windows with the same set of
-states into one hyperedge weighted by its number of windows. \code{FALSE}
-keeps every window as a hyperedge of its own, in sequence order and in
-order of position, named by its positions (\code{"1-3"}, or
-\code{"sequence_2:1-3"} when there are several sequences); the edge
-metadata (\code{edge_data}) then records each window's \code{sequence}, \code{start}
-and \code{end} position, every window count is 1, and \code{min_weight} does not
-apply. The ordered windows of one sequence are the input of
-\code{plot(type = "storyline")}.}
+\item{collapse}{Logical. If \code{TRUE} (the default), combine windows with
+identical member sets into a single hyperedge weighted by the number
+of windows it represents. If \code{FALSE}, retain each window as a separate
+hyperedge, ordered by sequence and then by position. Hyperedge names
+identify the window positions, for example \code{"1-3"} for a single
+sequence or \code{"sequence_2:1-3"} for multiple sequences. The hyperedge
+metadata (\code{edge_data}) records the \code{sequence}, \code{start} and \code{end}
+positions of each window. All window counts are 1, and \code{min_weight}
+does not apply. The ordered windows of a single sequence can be
+used with \code{plot(type = "storyline")}.}
 
-\item{codes}{\code{NULL} (default) or the names of at least two code columns
-of a data.frame with one row per event: numeric or logical, never
-negative. Not used with \code{action}.}
+\item{codes}{\code{NULL} (the default) or a character vector specifying at
+least two code columns in a data frame with one row per event. Code
+columns must contain numeric or logical values, with no negative
+values. Cannot be used with \code{action}.}
 
-\item{mode}{With \code{codes}: \code{"non-overlapping"} (default) or
-\code{"overlapping"}, as described above. Given without \code{codes}, it raises
-\code{hypergraphs_bad_input}.}
+\item{mode}{Windowing method for coded events: \code{"non-overlapping"}
+(the default) or \code{"overlapping"}. See the description above for
+details. Specifying \code{mode} without \code{codes} raises a
+\code{hypergraphs_bad_input} error.}
 }
 \value{
-A \code{net_hg}, as from \code{\link[=hypergraph_cliques]{hypergraph_cliques()}} and
-\code{\link[=hypergraph_membership]{hypergraph_membership()}}, whose incidence holds the number of occurrences
-of each state within the windows of a hyperedge. \code{\link[=hg_get]{hg_get()}} returns one
-row per hyperedge, with \code{weight}, the number of windows that share its
-member set.
+A \code{net_hg} object, as returned by \code{\link[=hypergraph_cliques]{hypergraph_cliques()}} and
+\code{\link[=hypergraph_membership]{hypergraph_membership()}}. Its incidence matrix records the number
+of occurrences of each state across the windows represented by each
+hyperedge. \code{\link[=hg_get]{hg_get()}} returns one row per hyperedge, with a \code{weight}
+column giving the number of windows that share its member set.
 }
 \description{
-\code{hypergraph(type = "window")}, or for short \code{hypergraph_window()}, builds
-a hypergraph from sequences, an event log or coded events. A fixed-size
-window moves over each sequence and the distinct states observed inside
-one window form one hyperedge (Ding et al. 2020). Windows whose distinct
-state sets coincide collapse into a single hyperedge whose weight is the
-number of such windows (\code{window_counts}); the incidence cells hold the
-total within-window occurrences of each state, so the incidence matrix
-carries edge-dependent vertex weights (Chitra & Raphael 2019) that
-\code{\link[=hg_cluster]{hg_cluster()}} with \code{type = "random_walk"} uses directly. The
-window counts are the default hyperedge weights of the whole Laplacian
-family (\code{\link[=hg_laplacian]{hg_laplacian()}}, \code{\link[=hg_cluster]{hg_cluster()}},
-\code{\link[=hg_classify]{hg_classify()}}).
+\code{hypergraph(type = "window")}, or equivalently \code{hypergraph_window()},
+constructs a hypergraph from sequences, an event log or coded events.
+A fixed-size window moves along each sequence, and the set of distinct
+states observed within each window forms a hyperedge.
 
-\code{step = 1} (default) gives sliding windows; \code{step = window} gives
-tumbling (non-overlapping) windows. Only full windows are formed: a
-sequence shorter than \code{window} contributes none. \code{NA} states are
-excluded from a window's set, and a window containing only \code{NA}s is
-skipped. The printed hypergraph reports how many windows were formed
-from how many sequences.
+By default, windows containing the same set of states are combined into
+a single hyperedge. Its weight is the number of such windows, stored in
+\code{window_counts}. Each incidence matrix entry records the total number
+of occurrences of a state across the windows represented by that
+hyperedge. These entries provide edge-dependent vertex weights used
+directly by \code{\link[=hg_cluster]{hg_cluster()}} with \code{type = "random_walk"}. Window counts
+serve as the default hyperedge weights in \code{\link[=hg_laplacian]{hg_laplacian()}},
+\code{\link[=hg_cluster]{hg_cluster()}} and \code{\link[=hg_classify]{hg_classify()}}.
 
-Coded events, such as chat messages coded for several processes at once,
-are given as one row per event with one column per code (\code{codes}). A
-code is active in a row when its column holds a positive value (a 1, a
-count or a rank) or \code{TRUE}; zero and \code{NA} are inactive. The rows are put
-into sequences as a long event table is, by \code{actor}, \code{session}, \code{time}
-and \code{time_threshold}, and a window is then \code{window} consecutive rows
-whose active codes form the hyperedge (the moving stanza windows of
-Siebert-Evenstone et al. 2017). \code{mode = "non-overlapping"} (default)
-cuts each sequence into consecutive blocks of \code{window} rows, the last
-block holding the rows that remain. \code{mode = "overlapping"} forms one
-window per row (step 1) and only full windows, so a sequence shorter than
-\code{window} contributes none.
+For sequences of states, \code{step = 1} (the default) produces sliding
+windows, while \code{step = window} produces tumbling (non-overlapping)
+windows. Only complete windows are formed. Sequences shorter than
+\code{window} contribute no windows. Missing states (\code{NA}) are excluded
+from the member set, and windows containing only missing states are
+skipped. The printed hypergraph reports the numbers of windows and
+sequences.
 
-For one unordered set per actor, use
+Coded events, such as chat messages assigned multiple codes, are
+represented by one row per event and one column per code. The code
+columns are specified using \code{codes}. A code is active if its value is
+positive (for example, an indicator, count or rank) or \code{TRUE}.
+Zero and missing values are treated as inactive.
+
+Events are grouped and ordered into sequences using \code{actor}, \code{session},
+\code{time} and \code{time_threshold}, as for a long event table. Each window
+consists of consecutive event rows, and its hyperedge contains all
+codes active within those rows.
+
+With coded events, \code{mode = "non-overlapping"} (the default) divides
+each sequence into consecutive blocks of \code{window} rows, retaining
+any remaining rows as a final, possibly shorter block.
+\code{mode = "overlapping"} advances the window by one row at a time
+and retains only complete windows. Sequences shorter than \code{window}
+therefore contribute no windows in overlapping mode.
+
+To construct a single unordered set of events per actor, use
 \code{hypergraph(events, action = "event", actor = "person")} or
 \code{hypergraph_membership(events, node = "event", hyperedge = "person")}.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} for an argument out of range, an input that is
-not sequences, or a state label holding the control character U+0001;
-\code{hypergraphs_empty_result} (also a \code{hypergraphs_bad_input}) when no window
-or no hyperedge remains.
+A \code{hypergraphs_bad_input} error is raised if an argument is outside
+its permitted range, the input does not represent sequences, or a
+state label contains the control character U+0001.
+
+A \code{hypergraphs_empty_result} error, which also inherits from
+\code{hypergraphs_bad_input}, is raised if no windows are formed or no
+hyperedges remain.
 }
 
 \examples{
@@ -162,21 +184,6 @@ chat <- data.frame(
 hypergraph_window(chat, codes = c("plan", "monitor", "emotion"),
                   actor = "group", time = "sent", window = 2)
 
-}
-\references{
-Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
-Hypergraph attention networks for inductive text classification.
-\emph{Proceedings of EMNLP 2020}, 4927-4936.
-\doi{10.18653/v1/2020.emnlp-main.399}
-
-Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-edge-dependent vertex weights. \emph{Proceedings of the 36th
-International Conference on Machine Learning}, PMLR 97, 1172-1181.
-
-Siebert-Evenstone, A. L., Arastoopour Irgens, G., Collier, W., Swiecki,
-Z., Ruis, A. R., & Williamson Shaffer, D. (2017). In search of conversational grain size:
-Modelling semantic structure using moving stanza windows. \emph{Journal
-of Learning Analytics}, 4(3), 123-139. \doi{10.18608/jla.2017.43.7}
 }
 \seealso{
 \code{\link[=hypergraph_cliques]{hypergraph_cliques()}}, \code{\link[=hypergraph_membership]{hypergraph_membership()}},

@@ -4,7 +4,7 @@
 \alias{hg_keywords}
 \alias{print.hypergraphs_keywords}
 \alias{plot.hypergraphs_keywords}
-\title{Characteristic words (keywords) per cluster}
+\title{Characteristic words by cluster}
 \usage{
 hg_keywords(
   hg,
@@ -23,127 +23,169 @@ hg_keywords(
 \method{plot}{hypergraphs_keywords}(x, value = c("score", "share"), label = TRUE, ncol = NULL, ...)
 }
 \arguments{
-\item{hg}{The hypergraph the clustering was computed on, or the
+\item{hg}{The hypergraph used to compute the clustering, or a
 sentence hypergraph of the same documents (see Sentence scope).}
 
-\item{clusters}{The tidy table returned by \code{\link[=hg_cluster]{hg_cluster()}} (columns
-\code{node}, \code{cluster}), a named vector of cluster labels, or the name of a
-column of the hypergraph's document table, so a group variable of the
-corpus such as \code{"period"} gives its words directly.}
+\item{clusters}{Cluster membership specified as a table returned
+by \code{\link[=hg_cluster]{hg_cluster()}} (with columns \code{node} and \code{cluster}), a named
+vector of cluster labels, or the name of a column in the
+hypergraph's document table. The latter allows characteristic
+words to be computed directly for groups defined by a document
+variable, such as \code{"period"}.}
 
-\item{n}{Keywords per cluster (default \code{10}); \code{Inf} returns all.}
+\item{n}{Maximum number of keywords to return per cluster for each
+score type. Defaults to \code{10}. Use \code{Inf} to return all eligible
+words.}
 
-\item{type}{Which score ranks the words: any of \code{"mass"},
-\code{"frequency"}, \code{"ctfidf"}, \code{"centrality"}. Several at once give one
-block of rows per score. Default \code{"mass"}, or none when only
-\code{scores} is wanted.}
+\item{type}{Character vector specifying the scoring methods:
+\code{"mass"}, \code{"frequency"}, \code{"ctfidf"} or \code{"centrality"}. If several
+methods are specified, results are returned separately for each.
+Defaults to \code{"mass"}, or to no internal scoring method when only
+external \code{scores} are requested.}
 
-\item{sort_by}{\code{"score"} (default) ranks a cluster's words by the
-selected score, the heavy vocabulary; \code{"share"} ranks them by the
-fraction of the word's total score that falls in the cluster, the
-distinctive vocabulary. Ties are broken by the other column, then
-alphabetically.}
+\item{sort_by}{Ranking criterion. Use \code{"score"} (default) to
+identify words with the highest scores within each cluster, or
+\code{"share"} to identify words whose total score is concentrated
+in that cluster. Ties are broken using the other criterion and
+then alphabetical order.}
 
-\item{min_docs}{Keep only words that occur in at least this many of the
-cluster's documents (default \code{1}). The support floor that stops
-\code{sort_by = "share"} from surfacing words a cluster owns because they
-occur once.}
+\item{min_docs}{Minimum number of documents in a cluster in which
+a word must occur to be included. Defaults to \code{1}. Increasing
+this value when \code{sort_by = "share"} helps exclude rare words
+that appear distinctive only because they occur once.}
 
-\item{centrality}{For \code{type = "centrality"}, the \code{\link[=hg_centrality]{hg_centrality()}}
-measure: \code{"pagerank"} (default; it reads the incidence weights and does
-not tie on words present in every document, as the clique measure
-does), \code{"clique"}, \code{"Z"} or \code{"H"}. \code{"Z"} and \code{"H"} need every
-document-level word hypergraph to be uniform and otherwise raise
-\code{hypergraphs_nonuniform_hypergraph}.}
+\item{centrality}{Centrality measure passed to \code{\link[=hg_centrality]{hg_centrality()}}
+when \code{type = "centrality"}: \code{"pagerank"} (default), \code{"clique"},
+\code{"Z"} or \code{"H"}. PageRank uses incidence weights and, unlike
+clique centrality, does not assign tied scores to all words
+occurring in every document. The \code{"Z"} and \code{"H"} measures require
+the document-level word hypergraph of each cluster to be uniform;
+otherwise, an error of class \code{hypergraphs_nonuniform_hypergraph}
+is raised.}
 
-\item{scores}{An external score table (columns \code{node}, \code{word} and one
-numeric column of finite values), summed per cluster and added as its
-own block. Several rows for one document and word add their scores but
-count as one document in \code{n_docs}.}
+\item{scores}{A data frame of external word scores with columns
+\code{node}, \code{word} and one numeric column containing finite values.
+Scores are summed within each cluster and returned as a
+separate score type. Multiple rows for the same document and
+word contribute to the summed score but count as a single
+document in \code{n_docs}.}
 
-\item{collapse}{If \code{TRUE}, return one row per type and cluster with the
-words joined into a single comma-separated string -- a display table,
-not tidy data. Default \code{FALSE}.}
+\item{collapse}{Logical. If \code{TRUE}, return one row per score type
+and cluster, with keywords combined into a comma-separated
+string for display. If \code{FALSE} (default), return one row per
+keyword within each score type and cluster.}
 
-\item{x}{For \code{plot()} and \code{print()}: a table returned by \code{hg_keywords()}.}
+\item{x}{For \code{plot()} and \code{print()}, a table returned by
+\code{hg_keywords()}.}
 
-\item{...}{Unused; for S3 consistency.}
+\item{...}{Unused. Included for consistency with the S3 generics.}
 
-\item{value}{For \code{plot()}: which column the bars show, \code{"score"}
-(default) or \code{"share"}; match it to \code{sort_by}.}
+\item{value}{For \code{plot()}, the variable represented by bar lengths:
+\code{"score"} (default) or \code{"share"}. Use the same variable as
+specified in \code{sort_by}.}
 
-\item{label}{For \code{plot()}: print each bar's value at its end
-(default \code{TRUE}).}
+\item{label}{For \code{plot()}, logical indicating whether to display
+the value at the end of each bar. Defaults to \code{TRUE}.}
 
-\item{ncol}{For \code{plot()}: panels per row; default one column per score
-type, so clusters run down and types across. With a single type and
-many clusters, pass e.g. \code{ncol = 4}.}
+\item{ncol}{For \code{plot()}, the number of panels per row. By default,
+there is one column per score type and one row per cluster.
+When plotting a single score type for many clusters, several
+panels can be arranged in each row using, for example, \code{ncol = 4}.}
 }
 \value{
-A base \code{data.frame} of class \code{hypergraphs_keywords}, one row per
-type-cluster-keyword triple, columns \code{type}, \code{cluster}, \code{size} (the
-cluster's documents), \code{rank}, \code{word}, \code{score} (the selected score),
-\code{share} (\code{score} divided by the word's summed score over all
-clusters) and \code{n_docs} (the cluster's documents containing the word),
-ranked by \code{sort_by} within type and cluster; only words with a
-positive score and at least \code{min_docs} documents appear, so a cluster
-with no such word has no rows (and no row in the collapsed view), and
-a table in which no cluster has one has zero rows and the same
-columns. With
-\code{collapse = TRUE}: one row per type and cluster, columns \code{type},
-\code{cluster}, \code{size} and \code{words}. The print method shows the collapsed
-view, truncated to the console width; the returned table itself is
-the long form. Raises \code{hypergraphs_bad_input} for unknown node names, a \code{type} that
-needs the token layer on a hypergraph without one, a malformed
-\code{scores} table, a bag-of-words \code{text_hypergraph(nodes = "word")},
-whose hyperedges are documents rather than words, or a
-\code{text_hypergraph(construction = "knn")}, whose hyperedges are document
-neighbourhoods.
+A base \code{data.frame} of class \code{hypergraphs_keywords}, with
+one row per score type, cluster and keyword, and the following
+columns:
+\itemize{
+\item \code{type}: score type.
+\item \code{cluster}: cluster label.
+\item \code{size}: number of documents in the cluster.
+\item \code{rank}: rank of the word within the score type and cluster,
+according to \code{sort_by}.
+\item \code{word}: keyword.
+\item \code{score}: score of the word within the cluster.
+\item \code{share}: score of the word within the cluster divided by its
+total score across all clusters.
+\item \code{n_docs}: number of documents in the cluster containing the
+word.
+}
 
-\code{plot()} returns a ggplot: one panel per cluster (rows) and score type
-(columns), each with its own word axis, horizontal bars of \code{value} per
-word, Okabe-Ito fill by type. It needs the long form and raises
-\code{hypergraphs_bad_input} on a collapsed table.
+Only words with a positive score that occur in at least
+\code{min_docs} documents within the cluster are returned. Clusters
+without eligible words have no rows in either the long or
+collapsed result. If no cluster contains eligible words, an
+empty data frame with the same columns is returned.
+
+With \code{collapse = TRUE}, the result contains one row per score
+type and cluster, with columns \code{type}, \code{cluster}, \code{size} and
+\code{words}. The print method displays this collapsed representation,
+truncated to the console width, without changing the underlying
+long-format data.
+
+An error of class \code{hypergraphs_bad_input} is raised for unknown
+node names, scoring methods requiring unavailable token-level
+information, malformed external score tables, bag-of-words
+hypergraphs with \code{nodes = "word"} (whose hyperedges represent
+documents rather than words), and hypergraphs with
+\code{construction = "knn"} (whose hyperedges represent document
+neighbourhoods).
+
+\code{plot()} returns a ggplot object with horizontal bars representing
+\code{value} for each keyword. By default, panels are arranged by
+cluster in rows and score type in columns, with a separate word
+axis for each panel. Bars are coloured by score type using the
+Okabe-Ito palette. The method requires a long-format table and
+raises an error of class \code{hypergraphs_bad_input} if given a
+collapsed table.
 }
 \description{
-For a clustered hypergraph, ranks each cluster's hyperedges -- on a
-\code{nodes = "doc"} \code{\link[=text_hypergraph]{text_hypergraph()}}, its words -- by one of four scores
-computed from the hypergraph, or by a score table supplied from another
-fit. This is the topic-description step that turns a partition from
-\code{\link[=hg_cluster]{hg_cluster()}} into named topics.
+Identify the characteristic words of each cluster by ranking its
+hyperedges (words in a \code{\link[=text_hypergraph]{text_hypergraph()}} with \code{nodes = "doc"}).
+Words can be ranked using four scoring methods or scores supplied
+from an external model. This allows clusters obtained with
+\code{\link[=hg_cluster]{hg_cluster()}} to be described in terms of their vocabulary.
 }
 \details{
+The following scoring methods are available:
 \itemize{
-\item \code{"mass"} (default): the summed incidence weight a cluster's documents
-place on the word (tf-idf mass under \code{weight = "tfidf"}, counts under
-\code{weight = "n"}). Works on any hypergraph.
-\item \code{"frequency"}: the raw token count of the word in the cluster's
-documents, whatever the incidence weighting.
-\item \code{"ctfidf"}: class-based tf-idf (Grootendorst 2022), the topic
-representation BERTopic uses: the cluster's L1-normalised term
-frequency times \code{log(A / f_w + 1)}, where \code{f_w} is the word's corpus
-count and \code{A} the average token count per cluster (truncated to an
-integer, as in the reference implementation).
-\item \code{"centrality"}: the word's centrality within the cluster's own word
-hypergraph (words as nodes, the cluster's documents as hyperedges,
-incidence = the stored weights), from \code{\link[=hg_centrality]{hg_centrality()}} with
-the measure named in \code{centrality}.
+\item \code{"mass"} (default): the sum of the incidence weights of a word
+across the documents in the cluster. These weights are tf-idf
+weights when \code{weight = "tfidf"} and token counts when
+\code{weight = "n"}. Applicable to any hypergraph.
+\item \code{"frequency"}: the total number of occurrences of a word in the
+documents in the cluster, regardless of the incidence weighting.
+\item \code{"ctfidf"}: class-based tf-idf, as used in BERTopic. The
+L1-normalised term frequency within the cluster is multiplied by
+\code{log(A / f_w + 1)}, where \code{f_w} is the frequency of the word in
+the corpus and \code{A} is the average number of tokens per cluster,
+truncated to an integer.
+\item \code{"centrality"}: the centrality of a word in the word hypergraph
+of the cluster, with words as nodes, documents as hyperedges,
+and the original incidence weights. Centrality is computed by
+\code{\link[=hg_centrality]{hg_centrality()}} using the measure specified in \code{centrality}.
 }
 
-\code{"frequency"}, \code{"ctfidf"} and \code{"centrality"} need the token-level layer
-of a bag-of-words document hypergraph (\code{construction = "bag"},
-\code{nodes = "doc"}); other hypergraphs raise \code{hypergraphs_bad_input}.
+The \code{"frequency"}, \code{"ctfidf"} and \code{"centrality"} methods require
+token-level information, as stored in a bag-of-words document
+hypergraph (\code{construction = "bag"}, \code{nodes = "doc"}). Sentence
+hypergraphs are handled as described below. An error of class
+\code{hypergraphs_bad_input} is raised if the required information is
+unavailable.
 
-\strong{Sentence scope.} When \code{hg} is a \code{text_hypergraph(construction = "sentence")} of the documents, \code{clusters} still names documents, and the
-scores are computed over the cluster's \emph{sentences}: two words are then
-related by sharing a sentence rather than a document. \code{"mass"} and
-\code{"frequency"} sum the in-sentence counts; \code{"centrality"} is the word's
-centrality among the cluster's sentence hyperedges.
+\strong{Sentence scope.} When \code{hg} is a sentence hypergraph
+(\code{construction = "sentence"}), cluster membership is still
+specified at the document level, but scores are computed using
+the sentences of the documents in each cluster. Word associations
+are thus based on co-occurrence within sentences rather than
+documents. The \code{"mass"} and \code{"frequency"} methods sum counts
+within sentences, whereas \code{"centrality"} measures word centrality
+in a hypergraph whose hyperedges are the sentences in the cluster.
 
-\strong{External scores.} \code{scores} takes a data.frame with columns \code{node},
-\code{word} and one numeric column (for instance word weights from a model
-fitted elsewhere). Its values are summed per cluster
-and reported as their own block, labelled by the numeric column's name.
+\strong{External scores.} Scores obtained from another model can be
+supplied as a data frame containing the columns \code{node}, \code{word}
+and one numeric score column. Scores are summed for each word
+within each cluster and returned as a separate score type named
+after the numeric column.
 }
 \examples{
 hg <- text_hypergraph(c(
@@ -160,8 +202,4 @@ words <- hg_keywords(hg, topics, n = 4,
 plot(words)
 # distinctive rather than heavy vocabulary: rank by share, with support
 hg_keywords(hg, topics, n = 3, sort_by = "share", min_docs = 1)
-}
-\references{
-Grootendorst, M. (2022). BERTopic: Neural topic modeling with a
-class-based TF-IDF procedure. arXiv:2203.05794.
 }

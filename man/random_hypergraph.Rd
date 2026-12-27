@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_random.R
 \name{random_hypergraph}
 \alias{random_hypergraph}
-\title{Random hypergraphs}
+\title{Generate random hypergraphs}
 \usage{
 random_hypergraph(
   type = c("uniform", "regular", "gnp", "sbm"),
@@ -11,89 +11,96 @@ random_hypergraph(
 )
 }
 \arguments{
-\item{type}{The model: \code{"uniform"} (default), \code{"regular"}, \code{"gnp"} or
-\code{"sbm"}.}
+\item{type}{Random hypergraph model. One of \code{"uniform"} (default),
+\code{"regular"}, \code{"gnp"} or \code{"sbm"}.}
 
-\item{...}{Supply arguments by name for the chosen model.
+\item{...}{Named arguments for the selected model, as described below.
 
-\strong{Fixed hyperedge size or fixed node degree}
+\strong{Fixed hyperedge size or fixed node degree (\code{"uniform"} and \code{"regular"})}
 \describe{
 \item{\code{n}}{Number of nodes, at least 1.}
-\item{\code{m}}{Number of hyperedges. The minimum is 0 for \code{"uniform"} and
-1 for \code{"regular"}.}
-\item{\code{k}}{For \code{"uniform"}, nodes per edge (0 to \code{n}). For
-\code{"regular"}, edges per node (0 to \code{m}).}
+\item{\code{m}}{Number of hyperedges, at least 0 for \code{"uniform"} and at
+least 1 for \code{"regular"}.}
+\item{\code{k}}{Number of nodes per hyperedge for \code{"uniform"} (0 to \code{n}),
+or number of hyperedges per node for \code{"regular"} (0 to \code{m}).}
 \item{\code{prob}}{Nonnegative sampling weights, one per node for
-\code{"uniform"} or per edge for \code{"regular"}. At least \code{k} weights must
-be positive. Weights must have a positive sum.
-\code{NULL} gives equal weights.}
+\code{"uniform"} or one per hyperedge for \code{"regular"}. At least \code{k}
+weights must be positive, and their sum must be positive.
+Use \code{NULL} for equal sampling weights.}
 }
 
-\strong{Independent incidences with \code{type = "gnp"}}
+\strong{Independent incidences (\code{"gnp"})}
 \describe{
 \item{\code{n}}{Number of nodes, at least 1.}
-\item{\code{p}}{Probability of each incidence, from 0 to 1.}
-\item{\code{m}}{Fixed number of hyperedges, at least 0. With \code{NULL}
-(default), draw this count from a Poisson distribution.}
-\item{\code{lambda}}{Nonnegative Poisson mean when \code{m} is omitted. \code{NULL}
-uses \code{n * p}.}
+\item{\code{p}}{Probability of each node-hyperedge incidence, between
+0 and 1.}
+\item{\code{m}}{Fixed number of hyperedges, at least 0. If \code{NULL} (default),
+the number is drawn from a Poisson distribution.}
+\item{\code{lambda}}{Nonnegative mean of the Poisson distribution used
+when \code{m} is omitted. If \code{NULL}, the mean is \code{n * p}.}
 }
 
-\strong{Block model with \code{type = "sbm"}}
+\strong{Stochastic block model (\code{"sbm"})}
 \describe{
-\item{\code{block_sizes}}{Positive integers giving the number of nodes per
-block.}
-\item{\code{n}}{Total nodes, at least 2. Must equal \code{sum(block_sizes)},
-which is the default.}
-\item{\code{P}}{Symmetric matrix of pair probabilities between 0 and 1,
-with one row and column per block.}
+\item{\code{block_sizes}}{Positive integers specifying the number of nodes
+in each block.}
+\item{\code{n}}{Total number of nodes, at least 2. Must equal
+\code{sum(block_sizes)}, which is also the default.}
+\item{\code{P}}{Symmetric matrix of pair-sampling probabilities between
+0 and 1, with one row and column per block.}
 \item{\code{d}}{Hyperedge sizes of at least 2, recycled across sampled
-pairs. For variable sizes, supply nonnegative Poisson means
-instead.}
-\item{\code{variable_size}}{Keep fixed sizes (\code{FALSE}, default) or draw
-sizes as 2 plus a Poisson count with mean \code{d} (\code{TRUE}).}
-\item{\code{impurity}}{Number of added members to replace (default \code{0}).}
-\item{\code{absolute_purity}}{Restrict replacements to nodes outside the
-pair's blocks (\code{TRUE}, default).}
+pairs. If \code{variable_size = TRUE}, specifies nonnegative Poisson
+means instead.}
+\item{\code{variable_size}}{Logical. If \code{FALSE} (default), use the fixed
+hyperedge sizes specified by \code{d}. If \code{TRUE}, draw each hyperedge
+size as 2 plus a Poisson random variable with mean \code{d}.}
+\item{\code{impurity}}{Number of additional hyperedge members to replace.
+Defaults to \code{0}.}
+\item{\code{absolute_purity}}{Logical. If \code{TRUE} (default), replacement
+nodes must belong to blocks other than those of the original pair.}
 }}
 
-\item{seed}{Optional seed; the random number state of the caller is
-restored on exit.}
+\item{seed}{Optional random seed. The caller's random number generator
+state is restored on exit.}
 }
 \value{
-A \code{net_hg} with binary incidence. For \code{"sbm"},
-\code{hg_get(x, what = "nodes")} has a \code{block} column with the planted block
-of each node.
+A hypergraph of class \code{net_hg} with binary incidence. For the
+\code{"sbm"} model, the node data returned by \code{hg_get(x, what = "nodes")}
+include a \code{block} column identifying the planted block of each node.
 }
 \description{
-Samples a hypergraph from one of four random models, chosen with \code{type}.
+Generates a random hypergraph using one of four models, selected by \code{type}.
 }
 \details{
-\code{"gnp"} is the Erdos--Renyi-style model: \code{n} nodes and \code{m} hyperedges, with
-every incidence drawn independently as Bernoulli(\code{p}). If \code{m} is omitted
-it is Poisson with mean \code{lambda}, or \code{n * p} when \code{lambda} is also omitted.
-Empty and singleton hyperedges are retained, since they are outcomes of the
-model.
+The \code{"uniform"} model generates hyperedges containing exactly \code{k} distinct
+nodes. The \code{"regular"} model assigns each node to exactly \code{k} distinct
+hyperedges. Both models support unequal sampling weights through \code{prob}.
 
-\code{"uniform"} makes every hyperedge contain exactly \code{k} distinct nodes, and
-\code{"regular"} makes every node belong to exactly \code{k} distinct hyperedges.
-Sampling weights \code{prob} can be unequal.
+The \code{"gnp"} model is an Erdos--Renyi-style model with \code{n} nodes and \code{m}
+hyperedges. Each possible node-hyperedge incidence is sampled independently
+with probability \code{p}. If \code{m} is omitted, the number of hyperedges is drawn
+from a Poisson distribution with mean \code{lambda}, which defaults to \code{n * p}.
+Empty and singleton hyperedges are retained as valid outcomes of the model.
 
-\code{"sbm"} samples a graph stochastic block model and extends every sampled
-pair of nodes to a hyperedge with further members from the blocks of the
-pair; \code{impurity} of the added members can then be replaced by nodes outside
-those blocks.
+The \code{"sbm"} model first generates a graph using a stochastic block model.
+Each sampled pair of nodes is then extended to a hyperedge by adding nodes
+from the blocks to which the pair belongs. The \code{impurity} argument controls
+how many of these additional nodes are replaced, allowing the inclusion of
+nodes from outside those blocks.
 
-Each type takes its own arguments, given by name; an argument that the
-chosen type does not take is an error.
+Each model accepts its own set of named arguments. Arguments that are not
+supported by the selected model cause an error.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} for an argument the chosen type does not take, a
-required argument of the type left out, an argument given without a
-name, or a count (\code{n}, \code{m}, \code{k}, \code{impurity},
-\code{seed}) that is not one whole number in range -- fractions, \code{NA}, \code{Inf}
-and values beyond the integer range are refused, never truncated.
+An error of class \code{hypergraphs_bad_input} is raised if an argument is
+unsupported by the selected model, a required argument is missing, or
+an argument is supplied without a name.
+
+The integer-valued arguments \code{n}, \code{m}, \code{k}, \code{impurity} and \code{seed} must each
+be a single whole number within the permitted range. Fractional values,
+\code{NA}, \code{Inf} and values outside the integer range are rejected rather than
+truncated.
 }
 
 \examples{
@@ -107,8 +114,4 @@ blocks <- matrix(c(0.5, 0.05, 0.05, 0.5), 2, 2)
 planted <- random_hypergraph("sbm", P = blocks, block_sizes = c(10, 10),
                              d = 3, seed = 1)
 hg_get(planted, what = "nodes")
-}
-\references{
-Marchette, D. J. (2021). HyperG: Hypergraphs in R. R package version
-1.0.0.
 }

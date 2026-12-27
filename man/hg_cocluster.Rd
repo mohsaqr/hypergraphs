@@ -2,7 +2,7 @@
 % Please edit documentation in R/text_topics.R
 \name{hg_cocluster}
 \alias{hg_cocluster}
-\title{Co-clustering of nodes and hyperedges (documents and words)}
+\title{Joint clustering of nodes and hyperedges}
 \usage{
 hg_cocluster(
   hg,
@@ -14,60 +14,102 @@ hg_cocluster(
 )
 }
 \arguments{
-\item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}} (or any hypergraphs \code{net_hg}) with no empty
-node or hyperedge.}
+\item{hg}{A hypergraph of class \code{net_hg}, such as one created by
+\code{\link[=text_hypergraph]{text_hypergraph()}}. All nodes and hyperedges must be non-empty.}
 
-\item{k}{Number of co-clusters, at least 2.}
+\item{k}{Number of co-clusters. An integer greater than or equal to 2.}
 
-\item{seed}{Seed for the k-means starts, one whole number; the caller's
-random number stream is restored on exit. \code{NULL} (default) uses the
-current stream.}
+\item{seed}{A single integer specifying the random seed for k-means.
+If supplied, the caller's random number generator state is restored
+on exit. The default, \code{NULL}, uses the current random number stream.}
 
-\item{nstart}{Number of k-means starts (default \code{25L}).}
+\item{nstart}{Number of random starts for k-means. Defaults to \code{25L}.}
 
-\item{what}{\code{"clusters"} (default) for the assignment, or \code{"embedding"} for
-the assignment plus the embedding coordinates \code{dim1..dimL}.}
+\item{what}{Character string specifying the output: \code{"clusters"}
+(default) for cluster assignments only, or \code{"embedding"} for cluster
+assignments and embedding coordinates.}
 
-\item{role}{Which rows to return: \code{"all"} (default), \code{"node"} (on a
-document hypergraph, the documents) or \code{"hyperedge"} (the words).}
+\item{role}{Character string specifying which rows to return:
+\code{"all"} (default) for both nodes and hyperedges, \code{"node"} for nodes
+(documents in a document-word hypergraph), or \code{"hyperedge"} for
+hyperedges (words in a document-word hypergraph).}
 }
 \value{
-A base \code{data.frame}, one row per node and then per hyperedge
-(filtered by \code{role}), with columns \code{node} (the node or hyperedge name),
-\code{role} (\code{"node"} or \code{"hyperedge"}) and \code{cluster} (\code{"Cluster 1"}, ...,
-numbered by first appearance in that row order); with
-\code{what = "embedding"} also \code{dim1..dimL}. Raises \code{hypergraphs_bad_input} for
-a \code{k} that is not a whole number from 2 to the number of rows, a \code{k}
-whose \eqn{\ell + 1} singular pairs the incidence does not have
-(\eqn{\ell + 1 > \min(m, n)} for an \eqn{m \times n} incidence, so
-\eqn{k \le 2^{\min(m, n) - 1}}), an embedding with fewer distinct rows
-than \code{k}, or an empty node or hyperedge (zero degree, where the scaling
-is undefined).
+A base \code{data.frame} with one row per node followed by one row
+per hyperedge, subject to filtering by \code{role}. The columns are:
+\describe{
+\item{\code{node}}{Node or hyperedge name.}
+\item{\code{role}}{Either \code{"node"} or \code{"hyperedge"}.}
+\item{\code{cluster}}{Cluster label (\code{"Cluster 1"}, \code{"Cluster 2"}, etc.),
+numbered in order of first appearance.}
+}
+If \code{what = "embedding"}, the data frame also contains the embedding
+coordinates in columns \code{dim1}, ..., \code{dimL}.
+
+An error of class \code{hypergraphs_bad_input} is raised if:
+\itemize{
+\item \code{k} is not a whole number between 2 and the total number
+of nodes and hyperedges.
+\item The incidence matrix has fewer than \eqn{\ell + 1} singular
+pairs. For an \eqn{m \times n} incidence matrix, this requires
+\eqn{\ell + 1 \le \min(m, n)}, or equivalently
+\eqn{k \le 2^{\min(m, n) - 1}}.
+\item The embedding contains fewer than \code{k} distinct rows.
+\item The hypergraph contains an empty node or hyperedge, for
+which the normalisation is undefined because its degree is zero.
+}
 }
 \description{
-Clusters the nodes and the hyperedges of a hypergraph together, so that
-each cluster is a pair: a set of documents and the set of words that
-characterises them, from one spectral cut of the document-word bipartite
-graph (Dhillon 2001). With \eqn{A} the incidence matrix (nodes by
-hyperedges, the stored weights: counts or tf-idf on a
-\code{\link[=text_hypergraph]{text_hypergraph()}}), \eqn{D_1} and \eqn{D_2} its row and column sums,
-the scaled matrix \eqn{A_n = D_1^{-1/2} A D_2^{-1/2}} is decomposed by
-SVD; its leading singular pair is trivial, the next
-\eqn{\ell = \lceil \log_2 k \rceil} left and right singular vectors
-\eqn{U, V} give the embedding
-\eqn{Z = [D_1^{-1/2} U;\ D_2^{-1/2} V]}, one row per node and per
-hyperedge, and k-means on the rows of \eqn{Z} gives the \code{k} co-clusters
-(Dhillon 2001, Algorithm Multipartition).
+Partitions the nodes and hyperedges of a hypergraph simultaneously
+using spectral co-clustering. For a document-word hypergraph, each
+co-cluster consists of a set of documents and a set of words that
+characterise them.
 }
 \details{
-For a binary incidence with unit hyperedge weights, the node half of the
-embedding spans the same space as the Zhou et al. (2007) hypergraph
-Laplacian eigenvectors that \code{\link[=hg_cluster]{hg_cluster()}} cuts (the squared singular
-values are one minus the Laplacian eigenvalues), so co-clustering reads
-the same cut on both sides of the bipartite graph; with other weights the
-two differ, because the Zhou Laplacian reads only the binary pattern.
-A cluster may hold nodes and no hyperedges, or the reverse.
+Let \eqn{A} be the incidence matrix, with nodes as rows, hyperedges as
+columns and entries given by the stored incidence weights (counts or
+tf-idf weights for a \code{\link[=text_hypergraph]{text_hypergraph()}}). Let \eqn{D_1} and \eqn{D_2}
+be the diagonal matrices of row and column sums, respectively.
+The normalised incidence matrix
+\eqn{A_n = D_1^{-1/2} A D_2^{-1/2}} is decomposed using singular
+value decomposition (SVD).
+
+After discarding the leading singular pair, the next
+\eqn{\ell = \lceil \log_2 k \rceil} left and right singular vectors,
+collected in matrices \eqn{U} and \eqn{V}, define the joint embedding
+\eqn{Z = [D_1^{-1/2} U;\ D_2^{-1/2} V]}.
+The embedding contains one row per node and one row per hyperedge.
+K-means clustering of these rows produces \code{k} co-clusters.
+
+For a binary incidence matrix with unit hyperedge weights, the node
+embedding spans the same space as the hypergraph Laplacian eigenvectors
+used by \code{\link[=hg_cluster]{hg_cluster()}}: the squared singular values equal one minus
+the corresponding Laplacian eigenvalues. Co-clustering therefore
+extends the same spectral partition to both sides of the bipartite
+graph. With other weights, the two methods differ because the
+Laplacian uses only the binary incidence pattern.
+
+A co-cluster may contain only nodes or only hyperedges.
 }
+\section{Identified partitions}{
+
+The leading singular pair is discarded and the next
+\eqn{\ell = \lceil \log_2 k \rceil} pairs are used for clustering.
+The resulting spectral subspace is uniquely determined only if the
+retained singular values are separated from the discarded ones.
+
+A disconnected hypergraph has a leading singular value of 1 for
+each connected component. Likewise, a tie between the last retained
+singular value and the first subsequent discarded value allows
+rotations between the corresponding singular vectors. In either
+case, the resulting partition depends on the SVD routine.
+A warning of class \code{hypergraphs_tied_spectrum} identifies the tied
+singular values.
+
+For disconnected hypergraphs, cluster each connected component
+separately.
+}
+
 \examples{
 hg <- text_hypergraph(c(
   cooking_1 = "simmer the soup with onions and carrots",
@@ -77,15 +119,4 @@ hg <- text_hypergraph(c(
 ), stop_words = c("the", "with", "and", "a", "this", "at", "on", "all"))
 hg_cocluster(hg, k = 2, seed = 1)
 hg_cocluster(hg, k = 2, seed = 1, role = "hyperedge")
-}
-\references{
-Dhillon, I. S. (2001). Co-clustering documents and words using bipartite
-spectral graph partitioning. \emph{Proceedings of the Seventh ACM SIGKDD
-International Conference on Knowledge Discovery and Data Mining},
-269--274. \doi{10.1145/502512.502550}
-
-Zhou, D., Huang, J., & Schölkopf, B. (2007). Learning with hypergraphs:
-Clustering, classification, and embedding. \emph{Advances in Neural Information
-Processing Systems 19}, 1601--1608.
-\doi{10.7551/mitpress/7503.003.0205}
 }

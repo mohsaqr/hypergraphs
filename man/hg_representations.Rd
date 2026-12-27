@@ -2,48 +2,71 @@
 % Please edit documentation in R/hypergraph_representations.R
 \name{hg_representations}
 \alias{hg_representations}
-\title{Graph and hypergraph representations of the same data}
+\title{Compare graph and hypergraph representations}
 \usage{
 hg_representations(hg, graph = c("clique", "citation"), edge_source = NULL)
 }
 \arguments{
-\item{hg}{A static \code{net_hg}, typically a snapshot of a
-\code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
+\item{hg}{A static hypergraph of class \code{net_hg}, typically a snapshot
+of a temporal hypergraph created by \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
-\item{graph}{\code{"clique"} (default) or \code{"citation"}, the graph projection
-compared; see \code{\link[=pairwise_network]{pairwise_network()}}. \code{"citation"} needs hyperedge sources.}
+\item{graph}{Graph projection to use for the comparison. Either
+\code{"clique"} (default) or \code{"citation"}. The latter requires hyperedge
+sources. See \code{\link[=pairwise_network]{pairwise_network()}}.}
 
-\item{edge_source}{For \code{graph = "citation"}, give a hyperedge attribute
-name, a vector of source nodes in hyperedge order or named by edge,
-or a data frame with \code{edge} and \code{source} columns. The default \code{NULL}
-reads the \code{source} attribute. See \code{\link[=pairwise_network]{pairwise_network()}}.}
+\item{edge_source}{For \code{graph = "citation"}, the source nodes of the
+hyperedges. Specify a hyperedge attribute name, a vector of source
+nodes in hyperedge order or named by hyperedge, or a data frame with
+\code{edge} and \code{source} columns. The default, \code{NULL}, uses the \code{source}
+hyperedge attribute. See \code{\link[=pairwise_network]{pairwise_network()}}.}
 }
 \value{
-A base data.frame with one row per representation, in the order
-\code{bg}, \code{mg}, \code{bh}, \code{mh}, and columns \code{representation}, \code{type} (\code{"graph"}
-or \code{"hypergraph"}), \code{n_nodes}, \code{n_edges}, \code{mean_degree}, \code{median_degree}.
-A directed citation graph adds \code{median_out_degree} and
-\code{median_in_degree}, and its \code{mean_degree} is the mean out-degree, which
-equals the mean in-degree. Hypergraph degree is the number of hyperedges
-containing a node; every node of the hypergraph counts, including nodes
-in no hyperedge.
+A base data frame with one row per representation, in the order
+\code{bg}, \code{mg}, \code{bh}, \code{mh}, and the following columns:
+\itemize{
+\item \code{representation}: representation identifier.
+\item \code{type}: either \code{"graph"} or \code{"hypergraph"}.
+\item \code{n_nodes}: number of nodes.
+\item \code{n_edges}: number of edges or hyperedges.
+\item \code{mean_degree}: mean node degree.
+\item \code{median_degree}: median node degree.
+}
+
+For a directed citation graph, the data frame also includes
+\code{median_out_degree} and \code{median_in_degree}. The \code{mean_degree} column
+gives the mean out-degree, which equals the mean in-degree.
+
+In a hypergraph, the degree of a node is the number of hyperedges
+containing it. Degree statistics include all nodes of the hypergraph,
+including those that do not belong to any hyperedge.
 }
 \description{
-Reports, side by side, the four ways Coupette et al. (2024, Table 2) model
-one dataset: the hypergraph as it is (\code{mh}, repeated member sets counted
-separately), the binary hypergraph of distinct member sets (\code{bh}), and the
-graph the hypergraph reduces to, with (\code{mg}) or without (\code{bg}) edge
-multiplicities. The graph is the clique expansion for collaboration data
-(every pair of members of a tribunal is an edge) or the citation graph
-for data with hyperedge sources (the citing decision is joined to every
-decision in the block). The degree statistics show how much the choice
-of representation changes what a node looks like.
+Compares four representations of the same data:
 }
 \details{
-In a citation graph, \code{mg} counts each cited decision once per block.
-Repeated citations within the same block share a single membership.
-For \link{gfcc_citations} this gives 77,279 edges from 77,284 citation rows.
-Count the original rows when every citation occurrence matters.
+\itemize{
+\item \code{bg}: a binary graph with distinct edges.
+\item \code{mg}: a multigraph retaining edge multiplicities.
+\item \code{bh}: a binary hypergraph with distinct hyperedge member sets.
+\item \code{mh}: a multihypergraph retaining repeated hyperedge member sets as
+separate hyperedges.
+}
+
+The graph representations are obtained by projecting the hypergraph onto
+a graph. For collaboration data, the clique expansion connects every
+pair of nodes belonging to the same hyperedge, such as members of a
+tribunal. For citation data with hyperedge sources, the citation graph
+connects each citing decision to every cited decision in its citation
+block.
+
+The resulting degree statistics allow comparisons of node connectivity
+across the four representations.
+
+In the citation multigraph (\code{mg}), each cited decision is counted once
+per citation block because repeated citations within a block correspond
+to a single hyperedge membership. For \link{gfcc_citations}, this results in
+77,279 edges from 77,284 citation rows. Use the original citation rows
+when individual citation occurrences need to be counted.
 }
 \examples{
 tribunals <- data.frame(
@@ -52,9 +75,4 @@ tribunals <- data.frame(
 )
 hg <- hypergraph_membership(tribunals, node = "member", hyperedge = "case")
 hg_representations(hg)
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 }

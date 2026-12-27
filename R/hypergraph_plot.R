@@ -488,338 +488,408 @@
 
 #' Plot a hypergraph with hyperedges as pebbles
 #'
-#' Draws every hyperedge as a smooth pebble around its members -- the convex
-#' hull of the members, widened by `padding` and with its corners smoothed
-#' away -- in a translucent fill parted from its neighbours by a white seam.
-#' Every member is guaranteed to lie inside its pebble. The default layout places the bipartite star expansion
-#' (nodes and hyperedges together), which gives each hyperedge a position of
-#' its own among its members; hulls fan out instead of piling onto shared
-#' nodes, and hyperedge labels sit at those positions. Hulls can be coloured
-#' by hyperedge size, by a column of the edge metadata, or by any value
-#' supplied per hyperedge, and outlined with a line type by the same kinds of
-#' selector. A hyperedge with a single member is drawn as its node alone.
+#' Plots each hyperedge as a smooth, translucent shape enclosing its members.
+#' The shape is constructed by expanding the convex hull of the members by
+#' `padding` and smoothing its boundary. White outlines separate overlapping
+#' hyperedges. Every member is guaranteed to lie inside its hyperedge's
+#' boundary. Hyperedges with a single member are represented by their node
+#' alone.
 #'
-#' The frequency the package computed for each hyperedge is drawn with no further
-#' argument: the count of each frequent set, the window counts of a window
-#' hypergraph and the count of a text hyperedge colour the pebbles and name the unit
-#' of the legends. A text hypergraph and frequent sets of several groups also get a
-#' title box beside each hyperedge. A numeric column of the data, whatever it is
-#' called, is shown only when named: `plot(hg, color_by = "trials", titles =
-#' "trials", unit = "trials")`. `color_by`, `titles` and `unit` override the default.
+#' The default layout positions the nodes and hyperedges together using the
+#' bipartite star expansion. Giving each hyperedge its own position helps
+#' separate overlapping hulls and provides a location for its label.
+#' Hyperedges can be coloured or assigned line types according to their size,
+#' edge metadata or user-supplied values.
 #'
-#' Node labels are bold with a white halo, the legends sit below the plot
-#' (a colour bar 2.5 cm per key, discrete legends at most four keys to a
-#' row) and the plot has wide margins (40, 130, 30 and 130 pt) so title
-#' boxes outside the pebbles are not cut. The look of
-#' earlier versions is partly available through arguments: `alpha = 0.45`
-#' and `label_size = 3`; the legend position and margins
-#' through `ggplot2::theme()` added to the result.
+#' By default, hyperedge colours and legend titles reflect frequencies
+#' recorded when the hypergraph was constructed: the counts of frequent sets,
+#' windows in a window hypergraph or occurrences of text hyperedges. Text
+#' hypergraphs and frequent sets identified within several groups also display
+#' a title box beside each hyperedge. Other numeric metadata columns are used
+#' only when explicitly selected, for example
+#' `plot(hg, color_by = "trials", titles = "trials", unit = "trials")`.
+#' The `color_by`, `titles` and `unit` arguments override these defaults.
 #'
-#' A hypergraph whose hyperedges repeat the same members, such as the trials
-#' of an event log, is drawn as its distinct sets: each set once, coloured by
-#' its number of copies, with each node sized by the hyperedges that contain
-#' it. A call that styles or labels the hyperedges one by one (`titles`,
-#' `color_by`, `linetype_by`, `edge_labels`, `notes`, `dismantled`), or
-#' groups the nodes (`node_groups`), plots every hyperedge.
+#' Node labels are bold with a white halo. Legends appear below the plot,
+#' with colour bars measuring 2.5 cm per key and discrete legends containing
+#' at most four keys per row. The plot margins (40, 130, 30 and 130 pt)
+#' accommodate title boxes outside the hulls. To approximate the appearance
+#' of earlier versions, use `alpha = 0.45` and `label_size = 3`.
+#' Legend positions and margins can be changed by adding
+#' [ggplot2::theme()] to the returned plot.
 #'
-#' A hypergraph that falls into several disconnected pieces is laid out one
-#' piece at a time and the pieces are then packed into a roughly square frame.
-#' A force-directed layout has no force at all between two disconnected
-#' components -- they repel and nothing pulls back -- so laying the whole
-#' hypergraph out at once lets a stray hyperedge drift to the edge of the
-#' picture and set the scale for everything else, leaving the connected
-#' structure a speck in the middle. Packing keeps every component at its own
-#' size and the frame spent on structure.
+#' When several hyperedges have identical member sets, as in a hypergraph
+#' constructed from an event log, each distinct set is drawn once and
+#' coloured by its frequency. Nodes are sized according to the number of
+#' hyperedges containing them. All hyperedges are drawn separately when
+#' `titles`, `color_by`, `linetype_by`, `edge_labels`, `notes`, `dismantled`
+#' or `node_groups` is used to specify individual hyperedge or node
+#' properties.
 #'
-#' `type = "storyline"` plots a hypergraph whose hyperedges have an order,
-#' such as the windows of one sequence from
-#' `hypergraph_window(collapse = FALSE)`, as a storyline (Tanahashi and Ma
-#' 2012): each hyperedge is a column, in stored order or by `sort_by`, and
-#' each of the busiest nodes a line that its hyperedges gather, laid out as
-#' for [plot.net_temporal_hypergraph()]. It takes `sort_by`, `edge_labels`
-#' (`FALSE` drops the column names) and the storyline arguments in `...`.
+#' Disconnected components are laid out separately and packed into a roughly
+#' square frame. This prevents the repulsion between disconnected components
+#' in a force-directed layout from placing them excessively far apart and
+#' reducing the space available for displaying their internal structure.
+#' Each component retains its relative size within the packed layout.
 #'
-#' `type = "incidence"` plots the incidence matrix instead, after UpSet (Lex
-#' et al. 2014). Each node is a row and each hyperedge a column; a vertical
-#' bar joins the members of a hyperedge. Rows are ordered by decreasing
-#' hyperdegree, which a bar at the right of each row also shows, and columns
-#' by `sort_by`, then by their highest member row, so hyperedges that share
-#' the busiest nodes stand together. For counted sets (`group`, `top` or
-#' `min_share`), the bar above each column is the number of the set's
-#' hyperedges (steps, sessions, ...), and the columns are ordered by it
-#' unless `sort_by` is given; when the sets are counted within several
-#' groups, the bar is the set's share of its group, so groups of different
-#' sizes are compared on one scale. For any other hypergraph the bar above
-#' each column shows the hyperedge's size when sizes differ. Empty cells are grey points up to
-#' 20,000 cells. Every hyperedge is a column, repeated sets included. The
-#' figure grows linearly with the number of hyperedges, so it stays legible
-#' where hulls overlap into one shape. It takes `color_by` (discrete values
-#' also get a point shape each), `legend_title`, `labels`, `edge_labels`
-#' (the column names), `label_size` and `edge_label_size` (row and column
-#' text in mm; defaults 8 and 7 pt).
+#' With `type = "storyline"`, ordered hyperedges, such as the windows of a
+#' sequence created with `hypergraph_window(collapse = FALSE)`, are displayed
+#' as a storyline. Each hyperedge occupies a column, and the most frequent
+#' nodes are represented by lines that converge at their shared hyperedges.
+#' Columns follow the stored hyperedge order unless `sort_by` is supplied.
+#' The layout follows that of [plot.net_temporal_hypergraph()].
+#' This view accepts `sort_by`, `edge_labels` and the storyline options
+#' supplied through `...`. Use `edge_labels = FALSE` to hide column names.
 #'
-#' @param x A `net_hg` with at least one hyperedge of two or more
-#'   members. Draw a part of a large hypergraph by passing [hg_subset()]
-#'   first.
-#' @param layout `"bipartite"` (default; a Fruchterman-Reingold layout of the
-#'   star expansion, nodes and hyperedges placed together), `"spring"` (the
-#'   same on the clique projection), `"circle"`, `"fan"`, or a data.frame with `node`,
-#'   `x` and `y` columns to reuse node coordinates across panels (hyperedges
-#'   then sit at the centroid of their members). The two force-directed
-#'   layouts place each connected component separately and pack the results;
-#'   a `layout` table is used exactly as given. `"fan"` is a layered
-#'   drawing (Sugiyama et al. 1981) for nested sets: the nodes held by the
-#'   most sets form a base row, each layer above holds nodes of fewer sets,
-#'   and a node's direction from the base is its first principal coordinate
-#'   (Gower 1966) on the sets that hold it, so each set opens upwards as a
-#'   petal. `center` nodes join the base row.
-#' @param center Node names to place in the middle of the picture, such as
-#'   the outcome states every hyperedge ends in. Under `"bipartite"` and
-#'   `"spring"` they are held on a small ring at the centre while the rest of
-#'   the layout arranges around them; under `"circle"` they sit inside the
-#'   ring of the other nodes. Names that are not nodes of this hypergraph are
-#'   skipped, so one vector can serve several subsets; an error is raised
-#'   only when none of them is. `NULL` (default) places every node freely.
-#'   Not used with a `layout` table.
-#' @param seed Seed for the force-directed layouts (default `1`); the
-#'   caller's random number stream is left untouched.
-#' @param color_by Colour of the hulls: `NULL` (the frequency the package computed,
-#'   described above: the count of a frequent set or text hyperedge, the window counts of a
-#'   [hypergraph_window()], else one colour), `"size"`
-#'   (hyperedge cardinality, one Okabe-Ito colour per size), `"weight"`
-#'   (the hyperedge weights of a [hypergraph_window()], the number of
-#'   windows behind each hyperedge), the name of a column in the
-#'   edge metadata (`x$edge_data`), a vector named by hyperedge, or a vector
-#'   with one value per hyperedge. Character or factor values get the
-#'   Okabe-Ito palette; numeric values a sequential scale built from it. A
-#'   hyperedge whose value is missing is drawn grey.
-#' @param linetype_by Outline line type of the hulls, resolved like
-#'   `color_by`. A discrete variable gets one line type per value. A numeric
-#'   one, such as the `count` of a set, ranks the hyperedges: the largest value
-#'   is solid and the next ones dashed, dotted, dot-dashed, long-dashed and
-#'   two-dashed (more than six values are split by rank into six classes).
-#'   A numeric line type has no legend, the colour scale showing the values.
-#' @param dismantled Draw one panel per hyperedge instead of one figure with
-#'   every hull overlaid (default `FALSE`), with
-#'   [cograph::plot_simplicial()]: the nodes in a circle and each panel's
-#'   hyperedge a blob around its members, titled by them. Counted sets are
-#'   ordered by their count. `edge_labels` does not apply.
-#' @param ncol Columns in the panel grid when `dismantled = TRUE`
-#'   (default: roughly square).
-#' @param edge_labels A storyline labels its columns by default. Pass
-#'   `FALSE` to hide them. For the other views, `FALSE` (default)
-#'   writes nothing, `TRUE` writes the hyperedge names, or pass a vector named
-#'   by hyperedge to write something else. Under the bipartite layout each
-#'   label sits at the hyperedge's own position; under the projection layouts,
-#'   just outside the member furthest from the centre, clear of the crowded
-#'   overlap.
-#' @param edge_label_size Text size for `edge_labels` (default `3`). For
-#'   dismantled panels, reduce `ncol` to allow more room for long titles.
-#' @param labels `TRUE` (default) writes the node names, `FALSE` writes
-#'   none, and a character vector named by node replaces the names shown.
-#' @param label_size Text size of the node labels, in mm. `NULL` (default)
-#'   scales it to the number of labelled nodes `n`: `3.2` up to 12 labels,
-#'   then `3.2 * sqrt(12 / n)`, the side of the area each label can claim,
-#'   down to a floor of `2.2` (reached at 25 labels). A number is used as
-#'   given. With `type = "incidence"` it sizes the row names instead.
-#' @param node_size Point size of the nodes (default `2.5`).
-#' @param detail How much of the hull's shape the smoothing keeps: the width,
-#'   in harmonics, of the Gaussian low-pass applied to the outline. The
-#'   default `5` gives rounded, tapering petals; `3` is rounder still, `8`
-#'   stays close to the members, and `Inf` plots the unsmoothed rounded hull.
-#' @param outline Outline colour: `"white"` (default) gives seams that part
-#'   overlapping hyperedges, and a translucent dark grey is the default with
-#'   `linetype_by` so the line types show; `"fill"` outlines each hyperedge in its own
-#'   colour (pair it with a lower `alpha`, e.g. `0.15`); any other colour is
-#'   used as given.
-#' @param alpha Fill transparency (default `0.5`); the outline is always
-#'   plotted at full strength.
-#' @param linewidth Width of the outlines (default `1.1`, or `0.3` with
-#'   `linetype_by`).
-#' @param padding Room around the member positions as a fraction of the layout
-#'   extent (default `0.045`). It also sets how far apart the layout packs
-#'   disconnected components, so that two components' pebbles never touch and
-#'   imply a member they do not share.
-#' @param legend_title Legend title for `color_by`; defaults to the
-#'   selector's name.
-#' @param node_sizes Size every node by a value, such as how often the node
-#'   occurs: a data.frame with a node column and a value column, or a numeric
-#'   vector named by node. The columns are `node` and `value` when those names
-#'   are present; otherwise the one character (or factor) column holds the
-#'   node names and the one numeric column the values, so a table such as
-#'   `data.frame(state, trials)` is read as it is. Every node of the
-#'   hypergraph needs a non-negative value; names that are not nodes are
-#'   skipped, so one table serves every [hg_subset()]. Without `direction`
-#'   the nodes are points whose area follows the value
-#'   ([ggplot2::scale_size_area()], largest 7 mm), with a size legend, and
-#'   each label sits just above its dot. With `direction` they are circles in
-#'   data units (the figure has a fixed 1:1 aspect): the largest has a radius
-#'   of 4% of the layout extent and none is smaller than 30% of that radius,
-#'   so the rarest nodes stay visible, and a caption says what area and
-#'   triangle show. `NULL` (default) plots plain points.
-#' @param direction Mark on each circle where the walk goes next: a
-#'   data.frame with columns `from`, `to` and a weight -- `weight`, or else
-#'   the one other numeric column, such as `trials` (how often `to` follows
-#'   `from`; repeated pairs are summed). Each node gets a triangle pointing at
-#'   the other node that follows it with the largest weight, ties broken by
-#'   node name; a node that nothing else follows (a sink, or only itself)
-#'   gets no triangle. Rows naming a node that is not in the hypergraph are
-#'   skipped. Requires `node_sizes`.
-#' @param arrow_style `"inside"` (default; a triangle inscribed in the
-#'   circle, its apex on the rim facing the next node) or `"outside"` (the
-#'   circle drawn out into a tip beyond its rim). An outside tip that points
-#'   upward moves that node's label below the circle.
-#' @param node_groups Colour and shape every node by its group, such as its
-#'   community: an [hg_communities()], [hg_mmsbm()] or [hg_topics()] fit, a
-#'   [hg_cluster()] or [hg_classify()] result, or a data.frame with a `node`
-#'   column and a `community`, `cluster`, `predicted`, `topic`, `block` or
-#'   `label` column (read as [hg_agreement()] reads a labeling). Groups take
-#'   the Okabe-Ito colours in their natural order and a shape each; a node
-#'   without a group is plotted as a small grey point. Without `color_by` the
-#'   hulls are then grey, so the node colours carry the grouping. `NULL`
-#'   (default) plots every node alike. Raises `hypergraphs_bad_input` with
-#'   `node_sizes`, `direction`, `transitions`, `dismantled = TRUE` or
-#'   `outline = "fill"`.
-#' @param node_fill Colour of the circles plotted by `node_sizes` with
-#'   `direction` (default black).
-#' @param arrow_fill Colour of the `direction` triangles. `NULL` (default) is
-#'   a dark slate (`"#1F3A44"`) for `"inside"` and `node_fill` for
-#'   `"outside"`.
-#' @param transitions Draw the moves between nodes as curved arrows: a
-#'   data.frame with `from`, `to` and a weight, read like `direction`. Line
-#'   width follows the weight; a node followed by itself gets a small loop
-#'   below it. Rows naming a node that is not in the hypergraph are skipped.
-#'   The width legend is titled with the capitalised `unit` followed by
-#'   "making the transition" when `unit` is given, and "Transition weight"
-#'   otherwise.
-#' @param size_title What the node area shows (e.g. `"trials with the
-#'   event"`): the caption reads "Circle area: " followed by it and the point
-#'   size legend is titled with it. `NULL` (default) uses the unit followed
-#'   by "with the event" when there is a unit, and otherwise says the area is
-#'   proportional to the event value.
-#' @param titles Write a title box beside every hyperedge, just outside its
-#'   pebble on the side facing away from the centre of the figure. `NULL`
-#'   (default) writes the count of each hyperedge where described above (not
-#'   when `dismantled = TRUE`), else none; `FALSE` writes
-#'   none; `TRUE` writes the hyperedge names; a selector
-#'   resolved like `color_by` (an edge-metadata column, a vector named by
-#'   hyperedge, or one value per hyperedge) must be numeric and adds a second
-#'   line with that number and `unit` (e.g. "3,667 trials"). A hyperedge with
-#'   a single member gets its box beside that node. Boxes are placed in
-#'   order of decreasing value (name breaks ties) and a box that would sit on
-#'   an earlier one moves below it.
-#' @param title_prefix Text written before each hyperedge name in its title
-#'   box (default `""`), such as `"Mostly "`.
-#' @param notes A further line for some title boxes: a character vector named
-#'   by hyperedge, or a data.frame with a `note` column and the hyperedge
-#'   names in a `hyperedge`, `edge` or `group` column. Hyperedges without a
-#'   note get none; names that are not hyperedges are skipped. Requires
-#'   `titles`.
-#' @param unit The word for what the values count (e.g. `"trials"`,
-#'   `"steps"`). It titles the `color_by` legend (capitalised, unless
-#'   `legend_title` is given), follows the number in each title box, and
-#'   names the node area ("trials with the event") and the transition
-#'   widths. `NULL` (default) is the unit the hypergraph records
-#'   (`"sequences"` for [hypergraph_membership()] of a clustering), else those
-#'   texts stay generic.
-#' @param pieces How the bipartite layout places a hypergraph that falls into
-#'   disconnected pieces: `"packed"` (default; pieces are laid out one by
-#'   one and packed into a square frame, so each takes room in proportion to
-#'   its size) or `"row"` (every piece is laid out in a
-#'   frame of its own, as if drawn alone, and the frames are set side by
-#'   side 1.4 frame widths apart, in order of the piece's most prominent
-#'   hyperedge -- see `titles` -- with a piece of one node at the middle of
-#'   its frame). Only the bipartite layout has pieces; `"row"` given
-#'   with another layout is an error.
-#' @param title_gap Distance of each title box beyond its pebble, in layout
-#'   units (the layout spans 0 to 1; default `0.06`).
-#' @param group Draw one group only: the name of a value of the hyperedges'
-#'   `group` attribute (a hypergraph of counted sets with a single group is
-#'   drawn as that group without it), such as `"Cluster 1"` of a [hypergraph_membership()] built
-#'   from a clustering of sequences. Only that group's hyperedges and their
-#'   members are plotted; for clustered sequences each node is sized by the
-#'   sequences of the group containing it (unless `node_sizes` is given),
-#'   each set is named by the states it adds to those every drawn set
-#'   shares (listed in the subtitle), the figure is titled with the group
-#'   and its number of sequences, `titles` defaults to `FALSE` and the
-#'   legends are stacked. A
-#'   name that is not a group, or a hypergraph without a `group` attribute,
-#'   raises `hypergraphs_bad_input`. `NULL` (default) plots every hyperedge.
-#' @param type `"hulls"` (default) plots each hyperedge as a pebble around
-#'   its members; `"incidence"` plots the incidence matrix; `"storyline"`
-#'   plots the hyperedges in order as columns and the nodes as lines (see
-#'   Details).
-#' @param sort_by Column order of `type = "incidence"`: `NULL` (default;
-#'   by highest member row, then name), `"size"`, the name of a column in the
-#'   edge metadata such as a date, a vector named by hyperedge, or a vector
-#'   with one value per hyperedge. Numbers sort largest first, as in
-#'   [hg_get()]; dates, text and a clock of the object (the `start` and `end`
-#'   of a temporal hypergraph or snapshot, or a column declared as `time` or
-#'   `end`) sort ascending. Ties fall back to the default order. For
-#'   `type = "storyline"` it is the order of the columns, always ascending;
-#'   `NULL` keeps the stored order of the hyperedges.
-#' @param ... These named options apply only to `type = "storyline"`. Leave
-#'   `...` empty for hulls and incidence plots.
+#' With `type = "incidence"`, the incidence matrix is displayed as an
+#' UpSet-style plot. Rows represent nodes, columns represent hyperedges,
+#' and vertical bars connect the members of each hyperedge. Rows are ordered
+#' by decreasing hyperdegree, which is also shown by a bar to the right of
+#' each row. Columns are ordered by `sort_by`, when supplied, and then by
+#' their highest member row, bringing hyperedges that share the most
+#' frequent nodes together.
+#'
+#' For counted sets (`group`, `top` or `min_share`), the bar above each
+#' column shows the number of hyperedges represented by the set (such as
+#' steps or sessions). Columns are ordered by this count unless `sort_by`
+#' is supplied. When sets are counted within several groups, the bars show
+#' each set's share of its group, allowing comparison between groups of
+#' different sizes. For other hypergraphs, the bars show hyperedge sizes
+#' when these vary.
+#'
+#' Empty incidence matrix cells are represented by grey points when the
+#' matrix contains at most 20,000 cells. Every hyperedge occupies a separate
+#' column, including repeated member sets. The figure grows linearly with
+#' the number of hyperedges, providing an alternative when overlapping
+#' hulls become difficult to distinguish. This view accepts `color_by`,
+#' `legend_title`, `labels`, `edge_labels` (the column names), `label_size` and
+#' `edge_label_size`. Discrete values of `color_by` are distinguished by
+#' both colour and point shape. Row and column label sizes are specified
+#' in mm and default to 8 and 7 pt, respectively.
+#'
+#' @param x A `net_hg` object containing at least one hyperedge with two or
+#'   more members. Use [hg_subset()] to select a portion of a large
+#'   hypergraph before plotting.
+#' @param layout Layout algorithm: one of `"bipartite"`, `"spring"`,
+#'   `"circle"` or `"fan"`, or a data frame containing `node`, `x` and `y`
+#'   columns.
+#'
+#'   `"bipartite"` (default) applies the Fruchterman-Reingold algorithm to
+#'   the star expansion, positioning nodes and hyperedges together.
+#'   `"spring"` applies the same algorithm to the clique projection.
+#'   Both force-directed layouts position disconnected components separately
+#'   before packing them into a common frame.
+#'
+#'   `"fan"` provides a layered layout for nested sets. Nodes belonging to
+#'   the largest number of sets form the bottom row, with successive rows
+#'   containing nodes belonging to fewer sets. Each node's direction from
+#'   the base is determined by its first principal coordinate computed from
+#'   the sets containing it, so each set extends upward like a petal.
+#'   Nodes specified by `center` are included in the bottom row.
+#'
+#'   A data frame supplies fixed node coordinates, allowing the same layout
+#'   to be reused across plots. Hyperedges are positioned at the centroids
+#'   of their members, and the supplied coordinates are used unchanged.
+#' @param center Character vector of node names to place at the centre of
+#'   the layout, such as outcome states shared by all hyperedges. In the
+#'   `"bipartite"` and `"spring"` layouts, these nodes are fixed on a small
+#'   central ring while the remaining nodes are arranged around them.
+#'   In the `"circle"` layout, they are placed inside the ring of the
+#'   remaining nodes. Names absent from the hypergraph are ignored, allowing
+#'   the same vector to be used with several subsets. An error is raised
+#'   if none of the names matches a node. `NULL` (default) leaves all node
+#'   positions unconstrained. Ignored when `layout` is a data frame.
+#' @param seed Random seed for force-directed layouts (default `1`).
+#'   The caller's random number stream is not modified.
+#' @param color_by Variable determining hyperedge colours. One of:
+#'
+#'   - `NULL` (default): use the recorded frequencies of frequent sets,
+#'     text hyperedges or windows created by [hypergraph_window()], as
+#'     described above. Otherwise, use a single colour.
+#'   - `"size"`: hyperedge cardinality, with a separate Okabe-Ito colour
+#'     for each size.
+#'   - `"weight"`: hyperedge weights from [hypergraph_window()], representing
+#'     the number of windows associated with each hyperedge.
+#'   - The name of a column in `x$edge_data`.
+#'   - A vector named by hyperedge, or a vector containing one value per
+#'     hyperedge.
+#'
+#'   Character and factor values use the Okabe-Ito palette. Numeric values
+#'   use a sequential colour scale derived from that palette. Hyperedges
+#'   with missing values are coloured grey.
+#' @param linetype_by Variable determining the line types of hyperedge
+#'   outlines, specified in the same way as `color_by`. Discrete variables
+#'   receive a separate line type for each value. Numeric values are ranked
+#'   in decreasing order and assigned solid, dashed, dotted, dot-dashed,
+#'   long-dashed and two-dashed lines, respectively. If there are more than
+#'   six distinct values, ranks are divided into six classes. No separate
+#'   line type legend is displayed for numeric values, as the values are
+#'   shown by the colour scale.
+#' @param dismantled Logical. If `TRUE`, draw each hyperedge in a separate
+#'   panel using [cograph::plot_simplicial()], rather than overlaying all
+#'   hulls in one plot. Nodes are arranged in a circle, with a shape
+#'   enclosing the members of the selected hyperedge. Panel titles identify
+#'   the members, and panels for counted sets are ordered by their counts.
+#'   The default is `FALSE`. The `edge_labels` argument does not apply.
+#' @param ncol Number of columns in the panel grid when
+#'   `dismantled = TRUE`. Defaults to a roughly square arrangement.
+#' @param edge_labels Hyperedge labels. For storyline plots, column names
+#'   are displayed by default; use `FALSE` to hide them. For other views,
+#'   use `FALSE` (default) to omit labels, `TRUE` to display hyperedge names,
+#'   or a vector named by hyperedge to supply custom labels.
+#'
+#'   In the bipartite layout, labels appear at the positions of their
+#'   hyperedges. In projection layouts, labels are placed just beyond the
+#'   member farthest from the centre, away from overlapping hulls.
+#' @param edge_label_size Text size of hyperedge labels (default `3`).
+#'   For dismantled plots with long panel titles, reduce `ncol` to provide
+#'   more space for the titles.
+#' @param labels Node labels: `TRUE` (default) displays node names, `FALSE`
+#'   omits them, and a character vector named by node supplies custom
+#'   labels.
+#' @param label_size Node label size in mm. With `NULL` (default), the size
+#'   depends on the number of labelled nodes, `n`: `3.2` for up to 12
+#'   labels, and `3.2 * sqrt(12 / n)` thereafter, subject to a minimum of
+#'   `2.2`, reached at 25 labels. This scales the text size according to
+#'   the area available per label. A supplied numeric value is used
+#'   unchanged. For `type = "incidence"`, this argument controls row label
+#'   size.
+#' @param node_size Size of node points (default `2.5`).
+#' @param detail Amount of boundary detail retained during hull smoothing,
+#'   expressed as the width, in harmonics, of the Gaussian low-pass filter
+#'   applied to the outline. The default (`5`) produces rounded, tapering
+#'   shapes. Smaller values, such as `3`, produce rounder shapes; larger
+#'   values, such as `8`, more closely follow the member positions.
+#'   Use `Inf` to draw the rounded hull without smoothing.
+#' @param outline Hyperedge outline colour. The default, `"white"`, separates
+#'   overlapping hyperedges with white borders. When `linetype_by` is
+#'   supplied, the default is translucent dark grey to make the different
+#'   line types visible. Use `"fill"` to match each outline to its hyperedge's
+#'   fill colour, preferably with a lower `alpha` such as `0.15`.
+#'   Other colour specifications are used unchanged.
+#' @param alpha Fill opacity (default `0.5`). Outlines are not affected by
+#'   this argument.
+#' @param linewidth Width of hyperedge outlines (default `1.1`, or `0.3`
+#'   when `linetype_by` is supplied).
+#' @param padding Margin around hyperedge members, expressed as a fraction
+#'   of the layout extent (default `0.045`). Also determines the separation
+#'   between packed components, preventing their hulls from touching and
+#'   suggesting shared membership where none exists.
+#' @param legend_title Title of the colour legend. Defaults to the name
+#'   of the variable specified by `color_by`.
+#' @param node_sizes Numeric values determining node sizes, such as node
+#'   occurrence counts. Supply either a numeric vector named by node or
+#'   a data frame containing node names and their associated values.
+#'
+#'   If the data frame contains columns named `node` and `value`, these
+#'   are used. Otherwise, it must contain one character or factor column
+#'   identifying nodes and one numeric column containing values. For example,
+#'   `data.frame(state, trials)` can be used without renaming its columns.
+#'   Every node in the hypergraph must have a non-negative value. Names
+#'   absent from the hypergraph are ignored, allowing the same input to be
+#'   used with several subsets created by [hg_subset()].
+#'
+#'   Without `direction`, nodes are drawn as points whose areas are scaled
+#'   using [ggplot2::scale_size_area()], with a maximum size of 7 mm.
+#'   A size legend is displayed, and node labels appear above the points.
+#'
+#'   With `direction`, nodes are drawn as circles in data coordinates using
+#'   a fixed 1:1 aspect ratio. The largest circle has a radius of 4% of
+#'   the layout extent. The minimum radius is 30% of the largest radius
+#'   to keep nodes with small values visible. A caption explains the
+#'   meaning of the circle areas and directional markers.
+#'
+#'   `NULL` (default) draws nodes as ordinary points.
+#' @param direction Weighted transitions used to indicate the most frequent
+#'   successor of each node. Supply a data frame containing `from`, `to`
+#'   and a numeric weight column. The weight column must be named `weight`
+#'   or be the only other numeric column, such as `trials`. Weights
+#'   represent how often `to` follows `from`; weights for repeated pairs
+#'   are summed.
+#'
+#'   Each node receives a triangular marker pointing towards its successor
+#'   with the largest weight, excluding self-transitions. Ties are resolved
+#'   by node name. Nodes without a successor other than themselves receive
+#'   no marker. Rows referring to nodes absent from the hypergraph are
+#'   ignored. Requires `node_sizes`.
+#' @param arrow_style Appearance of directional markers. `"inside"`
+#'   (default) draws a triangle inscribed within the node circle, with
+#'   its apex on the circumference facing the successor. `"outside"`
+#'   extends the circle into a pointed tip beyond its circumference.
+#'   If an outside marker points upward, the node label is placed below
+#'   the circle.
+#' @param node_groups Group assignments used to distinguish nodes by colour
+#'   and shape. Supply a fitted object from [hg_communities()], [hg_mmsbm()]
+#'   or [hg_topics()], a result from [hg_cluster()] or [hg_classify()], or
+#'   a data frame containing a `node` column and a `community`, `cluster`,
+#'   `predicted`, `topic`, `block` or `label` column. Group assignments are
+#'   interpreted in the same way as by [hg_agreement()].
+#'
+#'   Groups, taken in the natural order of their labels, receive the
+#'   Okabe-Ito colours and a separate point shape. Unassigned nodes are drawn as small
+#'   grey points. Unless `color_by` is supplied, all hulls are coloured
+#'   grey to emphasise the node groups. `NULL` (default) draws all nodes
+#'   in the same style.
+#'
+#'   Cannot be combined with `node_sizes`, `direction`, `transitions`,
+#'   `dismantled = TRUE` or `outline = "fill"`. Such combinations raise
+#'   `hypergraphs_bad_input`.
+#' @param node_fill Fill colour of node circles when both `node_sizes`
+#'   and `direction` are supplied (default black).
+#' @param arrow_fill Fill colour of the directional markers.
+#'   `NULL` (default) uses dark slate (`"#1F3A44"`) for
+#'   `arrow_style = "inside"` and `node_fill` for
+#'   `arrow_style = "outside"`.
+#' @param transitions Weighted transitions to display as curved arrows
+#'   between nodes. Supply a data frame containing `from`, `to` and a
+#'   weight column, interpreted in the same way as `direction`. Arrow
+#'   widths vary according to transition weights. Self-transitions are
+#'   represented by small loops below the corresponding nodes. Rows
+#'   referring to nodes absent from the hypergraph are ignored.
+#'
+#'   If `unit` is supplied, the line width legend is titled with the
+#'   capitalised unit followed by "making the transition". Otherwise, the
+#'   title is "Transition weight".
+#' @param size_title Description of the quantity represented by node area,
+#'   for example `"trials with the event"`. Used as the point size legend
+#'   title and in the caption following "Circle area: ".
+#'   With `NULL` (default), the description is the unit followed by
+#'   "with the event", if a unit is available. Otherwise, the caption
+#'   indicates that circle area is proportional to the event value.
+#' @param titles Title boxes displayed beside hyperedges, just outside
+#'   their hulls on the side facing away from the centre of the plot.
+#'
+#'   - `NULL` (default): display the recorded counts for the hypergraphs
+#'     described above, except when `dismantled = TRUE`. Otherwise, omit
+#'     title boxes.
+#'   - `FALSE`: omit title boxes.
+#'   - `TRUE`: display hyperedge names.
+#'   - A numeric variable specified in the same way as `color_by`: display
+#'     hyperedge names and a second line containing the corresponding value
+#'     and `unit`, for example "3,667 trials". Supply an edge metadata
+#'     column name, a vector named by hyperedge or a vector containing one
+#'     value per hyperedge.
+#'
+#'   For singleton hyperedges, title boxes are placed beside their nodes.
+#'   Boxes are positioned in decreasing order of value, with ties resolved
+#'   by hyperedge name. A box that would overlap a previously placed box
+#'   is moved below it.
+#' @param title_prefix Character string prepended to each hyperedge name
+#'   in its title box, for example `"Mostly "`. Defaults to `""`.
+#' @param notes Additional text displayed on a separate line in selected
+#'   title boxes. Supply a character vector named by hyperedge or a data
+#'   frame with a `note` column and hyperedge names in a `hyperedge`,
+#'   `edge` or `group` column. Hyperedges without an associated note receive
+#'   no additional text. Names absent from the hypergraph are ignored.
+#'   Requires `titles`.
+#' @param unit Character string identifying the quantity counted, such
+#'   as `"trials"` or `"steps"`. Used in the colour legend title
+#'   (capitalised, unless `legend_title` is supplied), after numeric values
+#'   in title boxes, and in descriptions of node areas and transition
+#'   weights.
+#'
+#'   `NULL` (default) uses the unit recorded in the hypergraph, such as
+#'   `"sequences"` for a [hypergraph_membership()] object constructed from
+#'   a clustering. If no unit is recorded, generic descriptions are used.
+#' @param pieces Arrangement of disconnected components in the bipartite
+#'   layout. `"packed"` (default) lays out each component separately and
+#'   packs the components into a square frame, allocating space in
+#'   proportion to their sizes. `"row"` lays out each component in its
+#'   own frame as if it were plotted separately, then arranges the frames
+#'   horizontally at intervals of 1.4 frame widths. Components are ordered
+#'   according to their most prominent hyperedges (see `titles`). A
+#'   component containing a single node is centred within its frame.
+#'   This argument applies only to the bipartite layout. Using `"row"`
+#'   with another layout raises an error.
+#' @param title_gap Distance between each title box and its hyperedge's
+#'   hull, in layout coordinates. The layout spans 0 to 1.
+#'   Defaults to `0.06`.
+#' @param group Character string selecting a single group from the hyperedges'
+#'   `group` attribute, for example `"Cluster 1"` in a
+#'   [hypergraph_membership()] object constructed from clustered sequences.
+#'   Only hyperedges in the selected group and their members are plotted.
+#'   A hypergraph of counted sets containing only one group is displayed
+#'   as that group without explicitly supplying this argument.
+#'
+#'   For clustered sequences, nodes are sized by the number of sequences
+#'   in the selected group containing them, unless `node_sizes` is
+#'   supplied. Each set is labelled by the states it contains in addition
+#'   to those common to all displayed sets. The common states are listed
+#'   in the subtitle. The plot title identifies the group and its number
+#'   of sequences, `titles` defaults to `FALSE`, and legends are stacked.
+#'
+#'   An unknown group name, or a hypergraph without a `group` attribute,
+#'   raises `hypergraphs_bad_input`. `NULL` (default) plots all hyperedges.
+#' @param type Plot type. One of `"hulls"` (default), which draws enclosing
+#'   shapes around hyperedge members; `"incidence"`, which displays the
+#'   incidence matrix; or `"storyline"`, which displays ordered hyperedges
+#'   as columns and nodes as lines. See Details.
+#' @param sort_by Variable determining column order in incidence and
+#'   storyline plots. For incidence plots, supply one of the following:
+#'
+#'   - `NULL` (default): order by the highest member row and then by
+#'     hyperedge name, or by frequency for counted sets as described above.
+#'   - `"size"`: order by hyperedge size.
+#'   - The name of an edge metadata column, such as a date.
+#'   - A vector named by hyperedge, or a vector containing one value per
+#'     hyperedge.
+#'
+#'   Numeric values are sorted in decreasing order, as in [hg_get()].
+#'   Dates, character values and time variables are sorted in increasing
+#'   order. Time variables include the `start` and `end` times of temporal
+#'   hypergraphs and snapshots, and columns declared as `time` or `end`.
+#'   Ties are resolved using the default ordering.
+#'
+#'   For storyline plots, supplied values are always sorted in increasing
+#'   order. `NULL` retains the stored hyperedge order.
+#' @param ... Additional named arguments for `type = "storyline"`.
+#'   No additional arguments are accepted for hull or incidence plots.
 #'
 #'   **Storylines**
 #'   \describe{
-#'     \item{`top`}{Draw lines for the nodes in the most hyperedges (default
-#'       `8`). Use `NULL` to include all nodes.}
+#'     \item{`top`}{Number of nodes to display, selected by decreasing
+#'       hyperdegree (default `8`). Use `NULL` to display all nodes.}
 #'     \item{`point_size`}{Size of the membership points (default `2.5`).}
-#'     \item{`spacing`}{Keep neighbouring lines one row apart (`"even"`,
-#'       default) or bring them closer when the nodes share more hyperedges
-#'       (`"strength"`). The strongest overlap reduces the gap to 0.35 rows.
-#'       The order stays fixed.}
-#'     \item{`width_by`}{Use equal line widths (`NULL`, default) or make
-#'       lines wider for nodes in more hyperedges and add a legend
-#'       (`"degree"`).}
+#'     \item{`spacing`}{Spacing between neighbouring node lines.
+#'       `"even"` (default) separates lines by one row.
+#'       `"strength"` reduces the separation between nodes that share
+#'       more hyperedges, with a minimum separation of 0.35 rows for
+#'       the strongest overlap. Node order remains unchanged.}
+#'     \item{`width_by`}{Variable determining node line widths.
+#'       `NULL` (default) uses equal widths. `"degree"` scales line widths
+#'       according to the number of hyperedges containing each node
+#'       and displays a legend.}
 #'   }
-#' @return A ggplot object. With `dismantled = TRUE`, the plot is drawn and
-#'   the panels are returned invisibly as a gtable with gridExtra, or as a
-#'   list of ggplots without it. Each displayed hyperedge of size at least
-#'   two gets a panel. With `node_sizes` and `direction` the nodes are polygon
-#'   layers in data units and the caption names what circle area and
-#'   triangle show; with `node_sizes` alone they are points with a size
-#'   legend. Title boxes are the last layer.
+#' @return A `ggplot` object. When `dismantled = TRUE`, the plot is drawn
+#'   and the panels are returned invisibly as a gtable if gridExtra is
+#'   available, or as a list of `ggplot` objects otherwise. Each displayed
+#'   hyperedge containing at least two members receives a separate panel.
+#'
+#'   When both `node_sizes` and `direction` are supplied, nodes are
+#'   represented by polygon layers in data coordinates, with a caption
+#'   identifying the quantities represented by circle areas and directional
+#'   markers. When only `node_sizes` is supplied, nodes are represented by
+#'   points with a size legend. Title boxes, when present, form the final
+#'   plot layer.
 #' @section Conditions:
-#' `hypergraphs_bad_input` for an invalid selector or layout, an `alpha`,
-#' `padding`, `linewidth`, `node_size`, `detail`, `outline`, `dismantled`,
-#' `ncol` or `seed` that is not a valid value, an argument the plot does not
-#' take, a `node_sizes`
-#' that misses a node or holds a negative value, a `direction` or
-#' `transitions` table without `from`, `to` and one non-negative numeric
-#' weight, a `direction` without `node_sizes`, `titles` that are not
-#' numeric, `notes` without titles, an invalid `unit`, `title_prefix` or
-#' `title_gap`, `pieces = "row"` with a layout other than
-#' `"bipartite"`, or node overlays or titles combined with
-#' `dismantled = TRUE`; with `type = "incidence"`, any argument of the hull
-#' plot other than those listed in Details, and `sort_by` with
-#' `type = "hulls"`.
-#' @references Gower, J. C. (1966). Some distance properties of latent root
-#'   and vector methods used in multivariate analysis. *Biometrika*, 53(3-4),
-#'   325-338. \doi{10.1093/biomet/53.3-4.325}
+#' Raises `hypergraphs_bad_input` in the following cases:
 #'
-#'   Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
-#'   understanding of hierarchical system structures. *IEEE Transactions on
-#'   Systems, Man, and Cybernetics*, 11(2), 109-125.
-#'   \doi{10.1109/TSMC.1981.4308636}
-#'
-#'   Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
-#'
-#'   Fruchterman, T. M. J., & Reingold, E. M. (1991). Graph drawing by
-#'   force-directed placement. *Software: Practice and Experience*, 21(11),
-#'   1129-1164. \doi{10.1002/spe.4380211102}
-#'
-#'   Tanahashi, Y., & Ma, K.-L. (2012). Design considerations for optimizing
-#'   storyline visualizations. *IEEE Transactions on Visualization and
-#'   Computer Graphics*, 18(12), 2679-2688. \doi{10.1109/TVCG.2012.212}
-#'
-#'   Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
-#'   (2014). UpSet: Visualization of intersecting sets. *IEEE Transactions on
-#'   Visualization and Computer Graphics*, 20(12), 1983-1992.
-#'   \doi{10.1109/TVCG.2014.2346248}
+#' - An invalid selector or layout.
+#' - An invalid value of `alpha`, `padding`, `linewidth`, `node_size`,
+#'   `detail`, `outline`, `dismantled`, `ncol` or `seed`.
+#' - An unsupported argument.
+#' - A `node_sizes` specification with missing nodes or negative values.
+#' - A `direction` or `transitions` data frame without `from`, `to` and
+#'   a non-negative numeric weight column.
+#' - `direction` supplied without `node_sizes`.
+#' - Non-numeric values supplied through a selector in `titles`.
+#' - `notes` supplied without titles.
+#' - An invalid value of `unit`, `title_prefix` or `title_gap`.
+#' - `pieces = "row"` combined with a layout other than `"bipartite"`.
+#' - Node overlays or titles combined with `dismantled = TRUE`.
+#' - Hull-specific arguments other than those listed in Details supplied
+#'   with `type = "incidence"`.
+#' - `sort_by` supplied with `type = "hulls"`.
 #' @examples
 #' dat <- data.frame(
 #'   member = c("a", "b", "c", "b", "c", "d", "d", "e", "f"),

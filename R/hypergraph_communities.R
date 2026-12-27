@@ -50,99 +50,127 @@
   values
 }
 
-#' Stable Infomap communities of a hypergraph projection
+#' Stable community detection in hypergraphs
 #'
-#' The hypergraph method of [hg_communities()]. Builds the normalized association graph of Coupette et al. (2024), runs
-#' Infomap repeatedly, compares every pair of partitions with AMI, ARI and
-#' NMI, and returns the run with the largest summed AMI as the medoid. The
-#' paper uses 50 seeds and 100 Infomap trials per seed, which are the defaults.
+#' The hypergraph method of [hg_communities()]. Detects communities using
+#' repeated runs of Infomap on a pairwise projection of the hypergraph or
+#' iteratively reweighted modularity maximisation (IRMM). Computes adjusted
+#' mutual information (AMI), adjusted Rand index (ARI) and normalized mutual
+#' information (NMI) for every pair of partitions. The partition with the
+#' largest sum of pairwise AMI scores is selected as the medoid.
 #'
-#' @param x A static `net_hg`.
-#' @param n_runs Number of independent seeded Infomap or IRMM runs (default 50).
-#' @param trials Infomap trials within each run (default 100).
-#' @param seeds Integer seeds. `NULL` uses `seq_len(n_runs)`.
-#' @param method Which graph Infomap runs on: the `"association"` projection
-#'   (default; the paper's hypergraph-derived representations `bh`, `bhs`,
-#'   `mh`, `mhs`) or the `"citation"` projection (its classic graph
-#'   representations `bg`, `mg`, and with `directed = FALSE` their undirected
-#'   variants `bgu`, `mgu`). See [pairwise_network()].
-#' @param duplicate_edges Count repeated member sets each time (`"count"`,
-#'   the default) or once (`"collapse"`).
-#' @param self_association For `"association"`, set `TRUE` to include a
-#'   source-to-member term. The default is `FALSE`.
-#' @param edge_source Source node for each hyperedge, required for citation
-#'   or self-association. `NULL` uses the `source` attribute. Supply a column
-#'   name, a vector in edge order or named by edge, or a data frame with
+#' By default, Infomap is run on the normalized association graph using
+#' 50 independent seeds and 100 trials per seed.
+#'
+#' @param x A static `net_hg` object.
+#' @param n_runs Number of independent seeded runs of Infomap or IRMM.
+#'   Defaults to 50.
+#' @param trials Number of Infomap trials per run. Defaults to 100.
+#' @param seeds Integer vector of seeds for the independent runs.
+#'   If `NULL`, uses `seq_len(n_runs)`.
+#' @param method Pairwise projection used by Infomap. One of:
+#'   - `"association"` (default): the normalized association graph,
+#'     corresponding to the hypergraph-derived representations `bh`, `bhs`,
+#'     `mh` and `mhs`.
+#'   - `"citation"`: the source-to-member graph, corresponding to the
+#'     classic graph representations `bg` and `mg`, or their undirected
+#'     variants `bgu` and `mgu` when `directed = FALSE`.
+#'
+#'   See [pairwise_network()].
+#' @param duplicate_edges How to handle hyperedges with identical member
+#'   sets. Use `"count"` (default) to count every occurrence or
+#'   `"collapse"` to count each distinct member set once.
+#' @param self_association Logical. For `method = "association"`, whether
+#'   to include a source-to-member term. Defaults to `FALSE`.
+#' @param edge_source Source node of each hyperedge. Required for the
+#'   citation projection or when `self_association = TRUE`. If `NULL`,
+#'   uses the `source` attribute. Supply a column name, a vector in
+#'   hyperedge order, a vector named by hyperedge, or a data frame with
 #'   `edge` and `source` columns.
-#' @param directed For `method = "citation"`: run Infomap with directed flow
-#'   on the source-to-member graph? Default `FALSE`.
-#' @param type The community algorithm: `"infomap"` (default; Infomap on the
-#'   projection chosen by `method`, as in Coupette et al. 2024) or `"irmm"`
-#'   (iteratively reweighted modularity maximisation, Kumar et al. 2020:
-#'   Louvain on the random-walk clique reduction
-#'   \eqn{A = H W (D_e - I)^{-1} H^T}, then every hyperedge is reweighted
-#'   to \eqn{w'(e) = \frac{1}{m}\sum_{i=1}^{c} \frac{\delta(e) + c}{k_i(e) + 1}}
-#'   and averaged with its previous weight, until the largest weight change
-#'   is at most `delta`). IRMM reads the hypergraph directly, so `trials`,
+#' @param directed Logical. For `method = "citation"`, whether Infomap
+#'   uses directed flow on the source-to-member graph. Defaults to `FALSE`.
+#' @param type Community detection algorithm. One of:
+#'   - `"infomap"` (default): Infomap on the pairwise projection specified
+#'     by `method`.
+#'   - `"irmm"`: iteratively reweighted modularity maximisation. Applies
+#'     Louvain community detection to the random-walk clique reduction
+#'     \eqn{A = H W (D_e - I)^{-1} H^T}. Each hyperedge is then assigned
+#'     a new weight
+#'     \eqn{w'(e) = \frac{1}{m}\sum_{i=1}^{c} \frac{\delta(e) + c}{k_i(e) + 1}},
+#'     which is averaged with its previous weight. This process continues
+#'     until the largest weight change is at most `delta` or `max_iter`
+#'     is reached.
+#'
+#'   IRMM operates directly on the hypergraph. The arguments `trials`,
 #'   `method`, `duplicate_edges`, `self_association`, `edge_source` and
-#'   `directed` do not apply to it and raise `hypergraphs_bad_input` when
-#'   supplied. Each of the `n_runs` runs is one full IRMM fit whose Louvain
-#'   steps draw from R's RNG under that run's seed (the caller's RNG state is
-#'   restored); igraph is required.
-#' @param delta For `type = "irmm"`: stop when no hyperedge weight changes by
-#'   more than `delta` in a pass (default 0.01, the paper's threshold).
-#' @param max_iter For `type = "irmm"`: maximum reweighting passes (default
-#'   50). A run that hits it is flagged `converged = FALSE` in the `"runs"`
-#'   table and raises one `hypergraphs_no_converge` warning.
-#' @param edge_weights For `type = "irmm"`: initial positive hyperedge
-#'   weights (one per hyperedge, or one value recycled). `NULL` uses the
-#'   window counts of a [hypergraph_window()], else unit weights.
-#' @param parallel Logical. Run the `n_runs` independent runs with
-#'   `parallel::mclapply` (not on Windows, where they run serially).
-#'   Default `FALSE`. Every run is seeded by its own entry of `seeds`, so
-#'   the result is identical to the serial one.
-#' @param n_cores Integer. Cores when `parallel = TRUE` (default 2).
-#' @return An `hg_communities` object with `print` and `plot` methods.
-#'   [hg_get()] returns the medoid partition, one row per node with its
-#'   `community`, and through `what` every run's partition, the runs, the
-#'   community sizes and the AMI, ARI and NMI between runs (see
-#'   [hg_get.hg_communities()]). For Infomap the `"runs"` table has `run`,
-#'   `seed`, `n_communities` and `codelength`: the two-level map equation
-#'   (Rosvall & Bergstrom 2008), in bits, of that run's partition, with the
-#'   flow model of current Infomap (the authors' code, `infomap` 2.x).
-#'   Undirected graphs need no teleportation: node flow is strength over total
-#'   strength. With `directed = TRUE` the flow is PageRank with teleportation
-#'   0.15 to nodes in proportion to their out-weight, unrecorded (Lambiotte &
-#'   Rosvall 2012): only link steps are encoded. The partition comes from
-#'   igraph's Infomap; igraph's own codelength (which records teleportation
-#'   also on undirected graphs) is not reported. For `type = "irmm"` it has `run`, `seed`, `n_communities`,
-#'   `iterations`, `converged`, `max_weight_change` and `modularity` (the
-#'   linear hypergraph modularity of [hg_modularity()]), `projection` is the
-#'   reweighted clique reduction of the medoid run, and
-#'   `hg_get(fit, what = "weights")` gives one row per hyperedge with
-#'   `edge`, `size`, `initial_weight` and the medoid run's final `weight`.
-#' @references Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks
-#' on complex networks reveal community structure. *Proceedings of the
-#' National Academy of Sciences*, 105(4), 1118-1123.
-#' \doi{10.1073/pnas.0706851105}
+#'   `directed` do not apply and, if supplied, raise a
+#'   `hypergraphs_bad_input` error. Each of the `n_runs` runs is a complete
+#'   IRMM fit. The Louvain steps use R's random number generator with the
+#'   seed assigned to that run. The caller's RNG state is restored after
+#'   fitting. The igraph package is required for IRMM.
+#' @param delta Convergence threshold for `type = "irmm"`. Reweighting
+#'   stops when no hyperedge weight changes by more than `delta` in a
+#'   single pass. Defaults to 0.01.
+#' @param max_iter Maximum number of reweighting passes for
+#'   `type = "irmm"`. Defaults to 50. A run that reaches this limit is
+#'   marked as `converged = FALSE` in the `"runs"` table and raises one
+#'   `hypergraphs_no_converge` warning.
+#' @param edge_weights Initial positive hyperedge weights for
+#'   `type = "irmm"`. Supply one weight per hyperedge or a single weight
+#'   to be recycled. If `NULL`, uses the window counts of a
+#'   [hypergraph_window()] object, or unit weights otherwise.
+#' @param parallel Logical. Whether to execute the `n_runs` independent
+#'   runs in parallel using `parallel::mclapply()`. Defaults to `FALSE`.
+#'   On Windows, runs are executed serially. Each run uses its
+#'   corresponding seed in `seeds`, so parallel and serial execution
+#'   produce identical results.
+#' @param n_cores Integer. Number of cores to use when `parallel = TRUE`.
+#'   Defaults to 2.
+#' @return An `hg_communities` object with `print()` and `plot()` methods.
+#'   By default, [hg_get()] returns the medoid partition, with one row per
+#'   node and its assigned `community`. The `what` argument also provides
+#'   access to individual partitions, run summaries, community sizes and
+#'   pairwise AMI, ARI and NMI scores. See [hg_get.hg_communities()].
 #'
-#' Lambiotte, R., & Rosvall, M. (2012). Ranking and clustering of nodes in
-#' networks with smart teleportation. *Physical Review E*, 85(5), 056107.
-#' \doi{10.1103/PhysRevE.85.056107}
+#'   For Infomap, the `"runs"` table contains the following columns:
+#'   - `run`: run identifier.
+#'   - `seed`: random seed used for the run.
+#'   - `n_communities`: number of detected communities.
+#'   - `codelength`: two-level map equation codelength, in bits, of the
+#'     resulting partition.
 #'
-#' Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#' hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#' 382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
+#'   Codelength is computed using the flow model implemented in Infomap
+#'   2.x. For undirected graphs, node flow is proportional to node
+#'   strength, with no teleportation. For directed graphs, node flow is
+#'   based on PageRank with a teleportation probability of 0.15 and
+#'   teleportation targets weighted by outgoing node strength. Teleportation
+#'   is unrecorded, so only steps along links contribute to the encoding.
 #'
-#' Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy, S., &
-#' Ravindran, B. (2020). Hypergraph clustering by iteratively reweighted
-#' modularity maximization. *Applied Network Science*, 5, 52.
-#' \doi{10.1007/s41109-020-00300-3}
+#'   For undirected graphs, partitions are obtained from igraph's Infomap
+#'   implementation. Its reported codelength, which includes teleportation
+#'   even for undirected graphs, is not used. For directed graphs, the
+#'   initial partition from igraph is refined by moving nodes between
+#'   communities using the flow model described above. For directed graphs
+#'   with at most 500 nodes, each run also searches for a partition starting
+#'   with one community per node and retains the partition with the
+#'   shorter codelength.
 #'
-#' Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008).
-#' Fast unfolding of communities in large networks. *Journal of Statistical
-#' Mechanics*, 2008(10), P10008. \doi{10.1088/1742-5468/2008/10/P10008}
-#' @seealso [hg_modularity()] to score any partition.
+#'   For IRMM, the `"runs"` table contains the following columns:
+#'   - `run`: run identifier.
+#'   - `seed`: random seed used for the run.
+#'   - `n_communities`: number of detected communities.
+#'   - `iterations`: number of reweighting passes.
+#'   - `converged`: whether the convergence threshold was reached.
+#'   - `max_weight_change`: largest hyperedge weight change in the final
+#'     pass.
+#'   - `modularity`: linear hypergraph modularity, as computed by
+#'     [hg_modularity()].
+#'
+#'   For IRMM, `projection` contains the final reweighted clique reduction
+#'   of the medoid run. Calling `hg_get(fit, what = "weights")` returns
+#'   one row per hyperedge, with columns `edge`, `size`, `initial_weight`
+#'   and `weight`, where `weight` is the final weight from the medoid run.
+#' @seealso [hg_modularity()] for computing the modularity of a partition.
 #' @examples
 #' dat <- data.frame(
 #'   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
@@ -156,8 +184,8 @@
 #'   hg_get(irmm)
 #'   hg_get(irmm, what = "runs")
 #' }
-#' @param ... Must be empty: an argument that only the memory-network
-#'   method takes raises `hypergraphs_bad_input`.
+#' @param ... Must be empty. Supplying an argument supported only by the
+#'   memory-network method raises a `hypergraphs_bad_input` error.
 #' @export
 hg_communities.net_hg <- function(x, n_runs = 50L, trials = 100L,
                                   seeds = NULL,
@@ -239,9 +267,14 @@ hg_communities.net_hg <- function(x, n_runs = 50L, trials = 100L,
   edgeless <- !any(projection != 0)
   # Each run seeds itself (cograph restores the caller's RNG), so the runs
   # are independent and `parallel = TRUE` reproduces the serial result.
+  # igraph's directed Infomap searches a flow with recorded teleportation,
+  # so its partition need not minimise the codelength reported here. Its
+  # partition therefore starts a node-moving search on the reported flow.
+  flow <- if (directed && !edgeless) .hcm_flow(unname(projection), tau = 0.15)
   fits <- .ho_apply(seq_len(n_runs), function(i) {
     if (edgeless) {
-      tab <- data.frame(node = nodes, community = seq_along(nodes),
+      tab <- data.frame(node = nodes,
+                        community = as.character(seq_along(nodes)),
                         stringsAsFactors = FALSE)
       codelength <- NA_real_
     } else {
@@ -252,8 +285,15 @@ hg_communities.net_hg <- function(x, n_runs = 50L, trials = 100L,
                         community = as.character(fit$community),
                         stringsAsFactors = FALSE)
       tab <- tab[match(nodes, tab$node), , drop = FALSE]
-      codelength <- .hg_map_codelength(projection, tab$community,
-                                       directed = directed)
+      rownames(tab) <- NULL
+      if (directed) {
+        refined <- .hg_refine_directed(flow, tab$community, seeds[i])
+        tab$community <- as.character(refined$module)
+        codelength <- refined$codelength
+      } else {
+        codelength <- .hg_map_codelength(projection, tab$community,
+                                         directed = FALSE)
+      }
     }
     tab$run <- i
     tab$seed <- seeds[i]
@@ -289,48 +329,63 @@ hg_communities.net_hg <- function(x, n_runs = 50L, trials = 100L,
   ), class = "hg_communities")
 }
 
-#' Compare community structure across representations
+#' Compare community structure across network representations
 #'
-#' Sets several [hg_communities()] fits of the same data side by side, as the
-#' paper does for its eight GFCC representations (Coupette et al. 2024,
-#' Figure 8): the cluster-size distribution of each AMI medoid, the pairwise
-#' AMI, ARI and NMI between medoids, and per-fit summaries (number of
-#' communities, singletons, the balance between the two largest clusters).
+#' Compares community detection results obtained from different
+#' representations of the same data, such as the eight GFCC representations.
+#' The comparison uses the AMI medoid of each [hg_communities()] fit and
+#' includes community size distributions, pairwise adjusted mutual
+#' information (AMI), adjusted Rand index (ARI) and normalized mutual
+#' information (NMI), as well as summaries of the number of communities,
+#' singleton communities and the relative sizes of the two largest
+#' communities.
 #'
-#' @param ... At least two [hg_communities()] fits on the same nodes, each
-#'   with a unique name, or a single named list of fits. Choose the names
-#'   as labels for the output tables. For example, `mh = multi, bh = binary`
-#'   labels two fits `mh` and `bh`. Leave `...` empty for [hg_get()].
-#'   `print()` and `plot()` ignore extra arguments.
-#' @param hg Optional: the static `net_hg` the fits were computed on.
-#'   When given, every medoid is scored with the measures of
-#'   [hg_community_quality()] on the projection its own fit saved (for
-#'   `type = "irmm"`, the final reweighted clique reduction), and the scores
-#'   are available as `what = "quality"`. A fit run on a directed citation
-#'   graph cannot be scored (the measures are defined on undirected graphs):
-#'   its quality row is `NA` and a `hypergraphs_undefined_statistic` warning
-#'   is raised.
-#' @return A `hypergraphs_community_comparison` object. `hg_get()` returns
-#'   its `"summary"` (default; one row per fit with `model`, `medoid_seed`,
-#'   `n_runs`, `n_communities`, `n_singletons`, `n_nontrivial`, `largest_size`,
-#'   `second_size` and `balance` = second / largest), `"similarity"` (one
-#'   row per pair of
-#'   fits with `model_a`, `model_b`, `n_nodes`, `ami`, `ari`, `nmi`, on
-#'   the `n_nodes` nodes the two medoids share; with fewer than two shared
-#'   nodes the three scores are `NA` and a `hypergraphs_undefined_statistic`
-#'   warning is raised), `"sizes"` (one row per community of every medoid
-#'   with `model`, `rank`, `n_nodes`) or, when `hg` was given, `"quality"`
-#'   (one row per fit with the columns of [hg_community_quality()]).
-#'   `plot()` plots the cluster-size distributions (`what = "sizes"`, the
-#'   number of communities at least as large as each size, on logarithmic
-#'   axes, one point per distinct size so a fit whose communities all have
-#'   the same size is still drawn) or the similarity matrix (`what = "similarity"`, AMI below and
-#'   ARI above the diagonal, values printed in the cells, on a diverging
-#'   scale from -1 through 0 (white) to 1, since chance-corrected agreement
-#'   can be negative; undefined cells are grey).
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
+#' @param ... At least two uniquely named [hg_communities()] fits on the
+#'   same nodes, or a single named list of such fits. The names are used
+#'   as model labels in the output tables. For example,
+#'   `mh = multi, bh = binary` labels the two fits `mh` and `bh`.
+#'   Must be empty for [hg_get()]. The `print()` and `plot()` methods
+#'   ignore additional arguments.
+#' @param hg Optional static `net_hg` object on which the fits were
+#'   computed. If supplied, [hg_community_quality()] is used to evaluate
+#'   each medoid partition on the projection stored in its corresponding
+#'   fit. For `type = "irmm"`, this is the final reweighted clique
+#'   reduction. The resulting scores are available through
+#'   `hg_get(what = "quality")`. Community quality measures are defined
+#'   only for undirected graphs. A fit obtained from a directed citation
+#'   graph therefore has `NA` quality scores and raises a
+#'   `hypergraphs_undefined_statistic` warning.
+#' @return A `hypergraphs_community_comparison` object. Use [hg_get()]
+#'   with the `what` argument to retrieve one of the following tables:
+#'
+#'   - `"summary"` (default): one row per fit, with columns `model`,
+#'     `medoid_seed`, `n_runs`, `n_communities`, `n_singletons`,
+#'     `n_nontrivial`, `largest_size`, `second_size` and `balance`.
+#'     Balance is the size of the second-largest community divided by
+#'     the size of the largest community.
+#'   - `"similarity"`: one row per pair of fits, with columns `model_a`,
+#'     `model_b`, `n_nodes`, `ami`, `ari` and `nmi`. Similarity scores
+#'     are computed on the nodes shared by both medoid partitions.
+#'     The number of shared nodes is reported in `n_nodes`. If fewer
+#'     than two nodes are shared, all three similarity scores are `NA`
+#'     and a `hypergraphs_undefined_statistic` warning is raised.
+#'   - `"sizes"`: one row per community in each medoid partition, with
+#'     columns `model`, `rank` and `n_nodes`.
+#'   - `"quality"`: one row per fit, with the columns returned by
+#'     [hg_community_quality()]. Available only when `hg` is supplied.
+#'
+#'   The `plot()` method supports the following visualizations:
+#'
+#'   - `what = "sizes"`: complementary cumulative community size
+#'     distributions, showing the number of communities at least as
+#'     large as a given size. Both axes are logarithmic. Each distinct
+#'     community size is represented by a point, so fits whose
+#'     communities are all of equal size remain visible.
+#'   - `what = "similarity"`: a pairwise similarity matrix with AMI
+#'     below the diagonal and ARI above it. Values are displayed in
+#'     the cells. The diverging colour scale ranges from -1 to 1,
+#'     with white at zero, because chance-corrected agreement scores
+#'     can be negative. Undefined values are shown in grey.
 #' @examples
 #' dat <- data.frame(
 #'   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
@@ -562,54 +617,75 @@ print.hg_communities <- function(x, n = 10L, ...) {
   invisible(x)
 }
 
-#' Tables of a hypergraph community ensemble
+#' Inspect and plot hypergraph community detection results
 #'
-#' Reads, prints and plots the result of [hg_communities()] on a hypergraph.
+#' Extracts tables, prints results and plots communities from an ensemble
+#' of community detection runs obtained with [hg_communities()].
 #'
 #' @param x An `hg_communities` object.
-#' @param what Table to return: `"medoid"` (default: one row per node with
-#'   its community in the AMI-medoid run), `"partitions"`, `"runs"`,
-#'   `"sizes"`, `"ami"`, `"ari"`, `"nmi"`, or (IRMM fits only) `"weights"`.
-#'   `"partitions"` has one row per node and run (`node`, `community`,
-#'   `run`, `seed`), `"runs"` one row per run (for Infomap `run`, `seed`,
-#'   `n_communities` and `codelength`), and `"sizes"` one row per community
-#'   of the medoid (`community`, `n_nodes`). The three similarity tables have one row per distinct pair of runs
-#'   (`run_a`, `run_b`, and the similarity), without the diagonal.
-#' @param converged For `what = "runs"` of an IRMM fit: `TRUE` keeps the
-#'   runs whose weights settled, `FALSE` the runs that reached `max_iter`.
-#'   `NULL` (default) keeps every run.
-#' @param sort_by For `what = "runs"`: a numeric column of the runs table
-#'   (`"modularity"`, `"n_communities"` or `"iterations"`) to order the runs
-#'   by, largest first, ties broken by run number. `NULL` (default) keeps run
-#'   order.
-#' @param top `NULL` (default, every row) or the number of first rows of
-#'   any table to return, applied after `converged` and `sort_by`.
-#' @param ... For `plot()`, override the network style as below. See
-#'   [plot.net_hg_pairwise()] for other style settings. Leave `...` empty
-#'   for [hg_get()]. Extra arguments to `print()` are ignored.
-#'
-#'   **Community plot**
+#' @param what Character string specifying the table to return. One of:
 #'   \describe{
-#'     \item{`label_cex`}{Size multiplier for the haloed node labels (default
-#'       `0.8`).}
-#'     \item{`labels`}{With `FALSE` (default), the package draws node names
-#'       with a halo. Set `TRUE` to use the labels drawn by
+#'     \item{`"medoid"`}{One row per node, giving its community assignment
+#'       in the AMI-medoid run (default).}
+#'     \item{`"partitions"`}{One row per node and run, with columns `node`,
+#'       `community`, `run` and `seed`.}
+#'     \item{`"runs"`}{One row per run. For Infomap fits, the columns are
+#'       `run`, `seed`, `n_communities` and `codelength`.}
+#'     \item{`"sizes"`}{One row per community in the medoid partition,
+#'       with columns `community` and `n_nodes`.}
+#'     \item{`"ami"`, `"ari"`, `"nmi"`}{Pairwise similarities between
+#'       runs. Each table contains one row per distinct pair of runs,
+#'       excluding the diagonal, with columns `run_a`, `run_b` and
+#'       the corresponding similarity measure.}
+#'     \item{`"weights"`}{Weights from an IRMM fit. Available only for
+#'       IRMM fits.}
+#'   }
+#' @param converged Logical value used to filter the runs table of an
+#'   IRMM fit (`what = "runs"`). If `TRUE`, retain runs whose weights
+#'   converged. If `FALSE`, retain runs that reached `max_iter`.
+#'   The default, `NULL`, retains all runs.
+#' @param sort_by Character string specifying a numeric column by which
+#'   to sort the runs table (`what = "runs"`): `"modularity"`,
+#'   `"n_communities"` or `"iterations"`. Runs are sorted in decreasing
+#'   order, with ties broken by run number. The default, `NULL`,
+#'   preserves the original run order.
+#' @param top Number of rows to return from the beginning of the selected
+#'   table, after filtering and sorting. The default, `NULL`, returns
+#'   all rows.
+#' @param ... Additional graphical arguments passed to `plot()` to
+#'   override the default network style. See [plot.net_hg_pairwise()]
+#'   for additional style settings. Must be empty for [hg_get()].
+#'   Ignored by `print()`.
+#'
+#'   **Community plot settings**
+#'   \describe{
+#'     \item{`label_cex`}{Size multiplier for node labels drawn with
+#'       a halo (default `0.8`).}
+#'     \item{`labels`}{If `FALSE` (default), node names are drawn with
+#'       a halo by the package. If `TRUE`, labels are drawn by
 #'       [cograph::splot()].}
 #'     \item{`layout`}{Node layout (default `"oval"`).}
 #'     \item{`node_fill`}{Node fill colour (default `"#B3DDF5"`).}
 #'     \item{`node_size`}{Node size (default `7.5`).}
-#'     \item{`edge_color`}{Link colour (default `"#5A5A5A"`).}
-#'     \item{`edge_alpha`}{Link opacity (default `0.55`).}
-#'     \item{`edge_width_range`}{Minimum and maximum widths (default `c(0.4,
-#'       6)`). The default `edge_scale_mode = "sqrt"` scales widths by the
-#'       square root of the weight.}
+#'     \item{`edge_color`}{Edge colour (default `"#5A5A5A"`).}
+#'     \item{`edge_alpha`}{Edge opacity (default `0.55`).}
+#'     \item{`edge_width_range`}{Minimum and maximum edge widths
+#'       (default `c(0.4, 6)`). With the default
+#'       `edge_scale_mode = "sqrt"`, edge widths are scaled by the
+#'       square root of the edge weights.}
 #'   }
-#' @return `hg_get()`: a base data.frame. Raises `hypergraphs_bad_input`
-#'   for `converged` or `sort_by` with a table other than `"runs"`, or
-#'   `converged` with an Infomap fit. `print()`: `x`, invisibly.
-#'   `plot()`: `x`, invisibly, after plotting the projection in the style
-#'   of [plot.net_hg_pairwise()] with each medoid community drawn as a
-#'   shaded region around its nodes and a key below.
+#' @return
+#'   `hg_get()` returns a base data frame containing the requested table.
+#'   An error of class `hypergraphs_bad_input` is raised if `converged`
+#'   or `sort_by` is used with a table other than `"runs"`, or if
+#'   `converged` is used with an Infomap fit.
+#'
+#'   `print()` returns `x` invisibly.
+#'
+#'   `plot()` returns `x` invisibly after plotting the projection in
+#'   the style of [plot.net_hg_pairwise()]. Each community in the medoid
+#'   partition is shown as a shaded region surrounding its nodes,
+#'   with a legend below the plot.
 #' @examples
 #' dat <- data.frame(
 #'   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "x", "y", "z"),
@@ -690,33 +766,33 @@ plot.hg_communities <- function(x, ...) {
   invisible(x)
 }
 
-#' Quality of a projected-hypergraph partition
+#' Evaluate partition quality on a hypergraph projection
 #'
-#' Reports graph-partition diagnostics on the association projection:
-#' unweighted coverage, weighted coverage, performance, weighted modularity,
-#' and conductance. Conductance is the maximum (worst) community conductance
-#' \eqn{cut(S, \bar S) / min(vol(S), vol(\bar S))}; lower is better.
+#' Computes graph partition quality measures on a hypergraph projection,
+#' using the association projection by default. The measures include
+#' unweighted coverage, weighted coverage, performance, weighted
+#' modularity and conductance.
 #'
-#' @param hg A static `net_hg`.
-#' @param partition An [hg_communities()] result, a tidy node/label table, or a
-#'   named label vector. Every projected node needs one non-missing label; a
-#'   node repeated with different labels raises `hypergraphs_bad_input`.
-#' @param method The projection the partition is scored on: the
-#'   `"association"` graph (default) or the undirected `"citation"` graph.
+#' Conductance is reported as the maximum (worst) conductance across
+#' all communities. For a community \eqn{S}, conductance is defined as
+#' \eqn{cut(S, \bar S) / min(vol(S), vol(\bar S))}, where \eqn{\bar S}
+#' is the complement of the community. Lower conductance indicates
+#' a better partition.
+#'
+#' @param hg A static `net_hg` object.
+#' @param partition Community assignments supplied as an
+#'   [hg_communities()] result, a tidy table of nodes and community
+#'   labels, or a named vector of community labels. Each node in the
+#'   projection must have a single non-missing community label.
+#'   If a node is assigned conflicting labels, an error of class
+#'   `hypergraphs_bad_input` is raised.
+#' @param method Character string specifying the projection on which
+#'   to evaluate the partition: `"association"` (default) for the
+#'   association graph or `"citation"` for the undirected citation graph.
 #' @inheritParams hg_communities.net_hg
-#' @return A one-row data frame with `coverage`, `weighted_coverage`,
-#'   `performance`, `modularity`, `conductance` and `n_communities`.
-#' @references
-#' Fortunato, S. (2010). Community detection in graphs. *Physics Reports*,
-#' 486(3-5), 75-174. \doi{10.1016/j.physrep.2009.11.002}
-#'
-#' Newman, M. E. J., & Girvan, M. (2004). Finding and evaluating community
-#' structure in networks. *Physical Review E*, 69, 026113.
-#' \doi{10.1103/PhysRevE.69.026113}
-#'
-#' Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-#' *Philosophical Transactions of the Royal Society A*, 382, 20230141.
-#' \doi{10.1098/rsta.2023.0141}
+#' @return A one-row data frame with columns `coverage`,
+#'   `weighted_coverage`, `performance`, `modularity`, `conductance`
+#'   and `n_communities`.
 #' @examples
 #' meetings <- data.frame(
 #'   member = c("a", "b", "c", "a", "b", "c", "x", "y", "z", "c", "x"),
@@ -790,6 +866,47 @@ hg_community_quality <- function(hg, partition,
     conductance = conductance,
     n_communities = length(unique(labels)), row.names = NULL
   )
+}
+
+#' Refine a partition on the directed flow whose codelength is reported
+#'
+#' Node moves and aggregation (the core loop of Rosvall & Bergstrom 2008, as
+#' `.hcm_aggregate()` runs it) start from `community`; on a small graph a
+#' search from singletons is a second candidate. A candidate replaces the
+#' start only when its codelength is lower.
+#'
+#' @param flow Output of `.hcm_flow()`.
+#' @param community Starting community of each node.
+#' @param seed Seed of the node order.
+#' @return list(module, codelength).
+#' @noRd
+.HG_DIRECTED_FULL_SEARCH <- 500L
+
+.hg_refine_directed <- function(flow, community, seed) {
+  n <- length(flow$node_flow)
+  phys <- seq_len(n)
+  start <- match(as.character(community), unique(as.character(community)))
+  start_length <- .hcm_codelength(flow, phys, start)$codelength
+  .ho_local_seed(seed)
+  moved <- .hcm_aggregate(flow, phys, n, start)
+  moved_length <- .hcm_codelength(flow, phys, moved)$codelength
+  if (moved_length < start_length - 1e-10) {
+    start <- moved
+    start_length <- moved_length
+  }
+  # Node moves cannot split a module, so a start that is too coarse stays
+  # too coarse. A search from singletons finds the finer partition; it costs
+  # seconds per run beyond a few hundred nodes and is run below that size.
+  if (n <= .HG_DIRECTED_FULL_SEARCH) {
+    fresh <- .hcm_trial(flow, phys, n)
+    fresh_length <- .hcm_codelength(flow, phys, fresh)$codelength
+    if (fresh_length < start_length - 1e-10) {
+      start <- fresh
+      start_length <- fresh_length
+    }
+  }
+  list(module = .hcm_relabel(start, flow$node_flow),
+       codelength = start_length)
 }
 
 #' Two-level map-equation codelength of a partition of a projection

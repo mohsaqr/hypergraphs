@@ -36,66 +36,82 @@
     paste(sprintf("`%s`", class(x)), collapse = "/")))
 }
 
-#' Centralities of a hypergraph or a memory network
+#' Centrality measures for hypergraphs and memory networks
 #'
-#' Rank nodes in a hypergraph or states in a memory network. For example,
-#' `type = "pagerank"` scores nodes by a random walk on hyperedges or
-#' projects higher-order PageRank onto the states of a sequence.
+#' Compute centrality measures for the nodes of a hypergraph or the states
+#' of a memory network. For example, PageRank measures the importance of
+#' nodes through a random walk on hyperedges or projects higher-order
+#' PageRank scores onto the states of a sequence.
 #'
-#' @param x A `net_hg` or a `net_hon`.
-#' @param ... Choose options for the class of `x`. Use `sort_by` before
-#'   limiting rows with `n` or `top`.
+#' @param x A `net_hg` or `net_hon` object.
+#' @param ... Additional arguments specific to the class of `x`, as
+#'   described below. Use `sort_by` to rank the results before limiting
+#'   the number of rows with `n` or `top`.
 #'
-#'   **Hypergraph** ([hg_centrality.net_hg()])
+#'   **Hypergraphs** ([hg_centrality.net_hg()])
 #'   \describe{
-#'     \item{`type`}{One or more of `"clique"` (default), `"Z"`, `"H"`,
-#'       `"pagerank"`, `"subhypergraph"` and `"katz"`. Z and H require
+#'     \item{`type`}{Character vector specifying one or more centrality
+#'       measures: `"clique"` (default), `"Z"`, `"H"`, `"pagerank"`,
+#'       `"subhypergraph"` or `"katz"`. Z and H centrality require
 #'       hyperedges of equal size.}
-#'     \item{`sort_by`}{Rank nodes by a requested measure, largest first,
-#'       breaking ties by node name. `NULL` keeps node order.}
-#'     \item{`n`}{Number of rows to keep after sorting. `Inf` returns all
-#'       nodes.}
-#'     \item{`normalize`}{Use unit Euclidean norm by default (`TRUE`). With
-#'       `FALSE`, clique scores have maximum 1. PageRank always sums to 1 and
-#'       subhypergraph scores stay on the log scale.}
-#'     \item{`max_iter`}{Maximum number of Z or H iterations (default
-#'       `1000`).}
-#'     \item{`tol`}{Stop Z or H iteration when the L1 change falls below this
-#'       tolerance (default `1e-8`).}
-#'     \item{`damping`}{Probability of following a link in PageRank, between
-#'       0 and 1 (default `0.85`).}
-#'     \item{`edge_weights`}{For PageRank, one positive weight or one per
-#'       hyperedge. `NULL` uses window counts when available, otherwise
-#'       weights based on dispersion (unit weights for binary incidence).}
-#'     \item{`alpha`}{Required for Katz centrality. Choose a positive value
-#'       below the reciprocal of the largest adjacency eigenvalue.}
+#'     \item{`sort_by`}{Centrality measure by which to sort nodes in
+#'       decreasing order. Ties are broken by node name. If `NULL`, the
+#'       original node order is retained.}
+#'     \item{`n`}{Number of rows to retain after sorting. Use `Inf` to
+#'       return all nodes.}
+#'     \item{`normalize`}{Logical. If `TRUE` (default), normalize scores
+#'       to unit Euclidean norm. If `FALSE`, clique centrality scores
+#'       have a maximum of 1. PageRank scores always sum to 1, and
+#'       subhypergraph centrality scores remain on the log scale.}
+#'     \item{`max_iter`}{Maximum number of iterations for Z and H
+#'       centrality. Defaults to `1000`.}
+#'     \item{`tol`}{Convergence tolerance for Z and H centrality.
+#'       Iteration stops when the L1 change falls below this value.
+#'       Defaults to `1e-8`.}
+#'     \item{`damping`}{Probability of following a link in PageRank,
+#'       between 0 and 1. Defaults to `0.85`.}
+#'     \item{`edge_weights`}{Positive numeric scalar or vector of weights
+#'       for PageRank, with one weight per hyperedge if a vector is
+#'       supplied. If `NULL`, use window counts when available and
+#'       dispersion-based weights otherwise. Binary incidence gives
+#'       unit weights.}
+#'     \item{`alpha`}{Attenuation parameter required for Katz centrality.
+#'       Must be positive and less than the reciprocal of the largest
+#'       eigenvalue of the adjacency matrix.}
 #'   }
 #'
-#'   **Memory network** ([hg_centrality.net_hon()])
+#'   **Memory networks** ([hg_centrality.net_hon()])
 #'   \describe{
-#'     \item{`type`}{One or more of `"pagerank"`, `"betweenness"` and
-#'       `"closeness"`. The default computes all three.}
-#'     \item{`project`}{Return a row per state (`TRUE`, default) or per
-#'       higher-order node (`FALSE`).}
-#'     \item{`projection`}{When projecting PageRank, divide each score among
-#'       path states (`"scaled"`, default), give it to the `"last"` or
-#'       `"first"` state, or give each state the full score (`"all"`). The
-#'       last option can increase the total above 1.}
-#'     \item{`weighted`}{Use binary links for PageRank (`FALSE`, default) or
-#'       the fitted edge weights (`TRUE`).}
-#'     \item{`damping`}{PageRank link-following probability in (0, 1),
-#'       default `0.85`.}
-#'     \item{`max_iter`}{Maximum PageRank iterations (default `1000`).}
-#'     \item{`tol`}{PageRank convergence tolerance (default `1e-12`).}
-#'     \item{`max_paths`}{Betweenness stops with an error if it must
-#'       enumerate more than this many shortest paths (default `1e6`).}
-#'     \item{`sort_by`}{Requested measure to rank from largest to smallest.
-#'       `NULL` orders by state or node name.}
-#'     \item{`top`}{Number of rows after sorting. `NULL` returns all rows.}
+#'     \item{`type`}{Character vector specifying one or more centrality
+#'       measures: `"pagerank"`, `"betweenness"` or `"closeness"`.
+#'       By default, all three measures are computed.}
+#'     \item{`project`}{Logical. If `TRUE` (default), return one row per
+#'       state. If `FALSE`, return one row per higher-order node.}
+#'     \item{`projection`}{Method for projecting PageRank scores onto
+#'       states. Use `"scaled"` (default) to divide each score among
+#'       the states in its path, `"last"` or `"first"` to assign the
+#'       score to the last or first state, respectively, or `"all"` to
+#'       assign the full score to every state in the path. With `"all"`,
+#'       the sum of the projected scores may exceed 1.}
+#'     \item{`weighted`}{Logical. If `FALSE` (default), compute PageRank
+#'       using binary links. If `TRUE`, use the fitted edge weights.}
+#'     \item{`damping`}{Probability of following a link in PageRank.
+#'       Must be strictly between 0 and 1. Defaults to `0.85`.}
+#'     \item{`max_iter`}{Maximum number of PageRank iterations.
+#'       Defaults to `1000`.}
+#'     \item{`tol`}{Convergence tolerance for PageRank.
+#'       Defaults to `1e-12`.}
+#'     \item{`max_paths`}{Maximum number of shortest paths to enumerate
+#'       when computing betweenness centrality. An error is raised if
+#'       this limit is exceeded. Defaults to `1e6`.}
+#'     \item{`sort_by`}{Centrality measure by which to sort the results
+#'       in decreasing order. If `NULL`, sort by state or node name.}
+#'     \item{`top`}{Number of rows to retain after sorting. If `NULL`,
+#'       return all rows.}
 #'   }
-#' @return A base `data.frame`, one row per node (or per state), with one
-#'   column per requested centrality. Any other input raises
-#'   `hypergraphs_bad_input`.
+#' @return A base `data.frame` with one row per node or state and one
+#'   column per requested centrality measure. An input of an unsupported
+#'   class raises a `hypergraphs_bad_input` error.
 #' @examples
 #' hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"))
 #' hg_centrality(hg, type = c("clique", "pagerank"), sort_by = "pagerank", n = 2)
@@ -115,74 +131,94 @@ hg_centrality.default <- function(x, ...) {
                 "a hypergraph (net_hg) or a memory network (net_hon)")
 }
 
-#' Communities of a hypergraph or a memory network
+#' Community detection in hypergraphs and memory networks
 #'
-#' For a hypergraph, fit several partitions and select the run with the
-#' highest mean adjusted mutual information with the others. For a memory
-#' network, find modules of state nodes and see which physical states
-#' belong to more than one module.
+#' Detect communities in a hypergraph or a memory network. For
+#' hypergraphs, fit multiple community partitions and select the partition
+#' with the highest mean adjusted mutual information with the other
+#' partitions. For memory networks, identify modules of state nodes and
+#' determine which physical states belong to multiple modules.
 #'
-#' @param x A `net_hg` or a `net_hon`.
-#' @param ... Use the options for the input network and algorithm.
-#'   Both hypergraph algorithms require the suggested package igraph.
+#' @param x A `net_hg` or `net_hon` object.
+#' @param ... Additional arguments specific to the input network and
+#'   community detection algorithm, as described below. Both hypergraph
+#'   algorithms require the suggested package \pkg{igraph}.
 #'
-#'   **Hypergraph runs** ([hg_communities.net_hg()])
+#'   **Hypergraphs** ([hg_communities.net_hg()])
 #'   \describe{
-#'     \item{`type`}{Use `"infomap"` on a pairwise projection (default) or
-#'       `"irmm"` to reweight hyperedges and refit Louvain.}
-#'     \item{`n_runs`}{Number of independent fits (default `50`).}
-#'     \item{`seeds`}{One integer seed per fit. `NULL` uses
-#'       `seq_len(n_runs)`.}
-#'     \item{`parallel`}{Run fits in parallel if `TRUE` (default `FALSE`).
-#'       Windows runs serially.}
-#'     \item{`n_cores`}{Workers for parallel runs (default `2`).}
+#'     \item{`type`}{Community detection algorithm. Use `"infomap"`
+#'       (default) to apply Infomap to a pairwise projection, or `"irmm"`
+#'       to iteratively reweight hyperedges and refit the partition using
+#'       the Louvain algorithm.}
+#'     \item{`n_runs`}{Number of independent fits.
+#'       Defaults to `50`.}
+#'     \item{`seeds`}{Integer vector containing one random seed per fit.
+#'       If `NULL`, use `seq_len(n_runs)`.}
+#'     \item{`parallel`}{Logical. If `TRUE`, run fits in parallel.
+#'       Defaults to `FALSE`. On Windows, fits are always run serially.}
+#'     \item{`n_cores`}{Number of workers for parallel execution.
+#'       Defaults to `2`.}
 #'   }
 #'
-#'   **Infomap on a hypergraph** ([pairwise_network()])
+#'   **Infomap for hypergraphs** ([pairwise_network()])
 #'   \describe{
-#'     \item{`trials`}{Number of Infomap searches within each run (default
-#'       `100`).}
-#'     \item{`method`}{Project links between members (`"association"`,
-#'       default) or from a source to members (`"citation"`).}
-#'     \item{`duplicate_edges`}{Count repeated member sets each time
-#'       (`"count"`, the default) or once (`"collapse"`).}
-#'     \item{`self_association`}{For `"association"`, set `TRUE` to include a
-#'       source-to-member term. The default is `FALSE`.}
-#'     \item{`edge_source`}{Source node for each hyperedge, required for
-#'       citation or self-association. `NULL` uses the `source` attribute.
-#'       Supply a column name, a vector in edge order or named by edge, or a
-#'       data frame with `edge` and `source` columns.}
-#'     \item{`directed`}{For `"citation"`, keep link directions (`TRUE`) or
-#'       use undirected flow (`FALSE`, default).}
+#'     \item{`trials`}{Number of Infomap searches within each run.
+#'       Defaults to `100`.}
+#'     \item{`method`}{Projection method. Use `"association"` (default)
+#'       to create links between hyperedge members, or `"citation"` to
+#'       create links from a source node to hyperedge members.}
+#'     \item{`duplicate_edges`}{How to handle hyperedges with identical
+#'       member sets. Use `"count"` (default) to count each occurrence,
+#'       or `"collapse"` to count each distinct member set once.}
+#'     \item{`self_association`}{Logical. For `"association"` projections,
+#'       include a source-to-member term if `TRUE`.
+#'       Defaults to `FALSE`.}
+#'     \item{`edge_source`}{Source node for each hyperedge. Required for
+#'       citation projections or self-association. Supply a column name,
+#'       a vector in hyperedge order or named by hyperedge, or a data
+#'       frame with `edge` and `source` columns. If `NULL`, use the
+#'       `source` attribute.}
+#'     \item{`directed`}{Logical. For `"citation"` projections, preserve
+#'       link directions if `TRUE`, or use undirected flow if `FALSE`
+#'       (default).}
 #'   }
 #'
-#'   **IRMM on a hypergraph**
+#'   **IRMM for hypergraphs**
 #'
-#'   Omit the Infomap projection settings and `trials` for IRMM.
+#'   When using IRMM, omit the Infomap-specific projection arguments
+#'   and `trials`.
 #'
 #'   \describe{
-#'     \item{`edge_weights`}{Initial positive weight, or one per hyperedge.
-#'       `NULL` uses window counts if available and unit weights otherwise.}
-#'     \item{`delta`}{Stop when the largest absolute weight change is at most
-#'       this value (default `0.01`).}
-#'     \item{`max_iter`}{Maximum number of reweighting passes (default `50`).
-#'       Check `converged` in the `"runs"` table if a run reaches the limit.}
+#'     \item{`edge_weights`}{Initial positive weight, supplied as a
+#'       scalar or a vector with one weight per hyperedge. If `NULL`,
+#'       use window counts when available and unit weights otherwise.}
+#'     \item{`delta`}{Convergence tolerance for hyperedge weights.
+#'       Iteration stops when the largest absolute change in weight is
+#'       less than or equal to this value. Defaults to `0.01`.}
+#'     \item{`max_iter`}{Maximum number of reweighting iterations.
+#'       Defaults to `50`. If a run reaches this limit, check the
+#'       `converged` column of the `"runs"` table to determine whether
+#'       it has converged.}
 #'   }
 #'
-#'   **Memory network** ([hg_communities.net_hon()])
+#'   **Memory networks** ([hg_communities.net_hon()])
 #'   \describe{
-#'     \item{`partition`}{Search for modules (`NULL`, default) or evaluate a
-#'       supplied partition. Give a vector named by state node or a data
-#'       frame with `node` and `community` columns.}
-#'     \item{`trials`}{Independent searches (default `10`). With a supplied
-#'       partition only the first-order comparison uses these trials.}
-#'     \item{`teleportation`}{Probability of teleportation in [0, 1), default
-#'       `0.15`.}
-#'     \item{`seed`}{Integer seed for random node order (default `1`).}
+#'     \item{`partition`}{Community partition to evaluate. If `NULL`
+#'       (default), search for modules. Otherwise, supply a vector
+#'       named by state node or a data frame with `node` and
+#'       `community` columns.}
+#'     \item{`trials`}{Number of independent searches.
+#'       Defaults to `10`. If a partition is supplied, these trials
+#'       are used only for the first-order comparison.}
+#'     \item{`teleportation`}{Teleportation probability. Must be greater
+#'       than or equal to 0 and less than 1. Defaults to `0.15`.}
+#'     \item{`seed`}{Integer seed used to randomize node order.
+#'       Defaults to `1`.}
 #'   }
-#' @return An `hg_communities` object (hypergraph) or a
-#'   `hypergraphs_memory_communities` object (memory network); read either with
-#'   [hg_get()]. Any other input raises `hypergraphs_bad_input`.
+#' @return An object of class `hg_communities` for a hypergraph or
+#'   `hypergraphs_memory_communities` for a memory network. Use
+#'   [hg_get()] to extract results from either object. An input of an
+#'   unsupported class raises a `hypergraphs_bad_input` error.
 #' @examples
 #' if (requireNamespace("igraph", quietly = TRUE)) {
 #'   members <- data.frame(node = letters[1:6], team = rep(1:2, each = 3))
@@ -213,57 +249,66 @@ hg_communities.default <- function(x, ...) {
                 "a hypergraph (net_hg) or a memory network (net_hon)")
 }
 
-#' Permutation comparison of two groups
+#' Permutation tests for differences between two groups
 #'
-#' Compare node centralities between groups of hyperedges or compare
-#' transition probabilities between groups of sequences. Permutations
-#' test the group differences. Hypergraph comparisons also report
+#' Compare node centralities between groups of hyperedges or transition
+#' probabilities between groups of sequences. Group differences are tested
+#' using permutations of group labels. Hypergraph comparisons also provide
 #' bootstrap confidence intervals.
 #'
-#' @param x A group model from [hon()] with `group`, or a `net_hg`.
-#' @param ... For a hypergraph, name the grouping attribute with `group`.
-#'   For a memory network, fit [hon()] with `group` first.
+#' @param x A grouped memory network fitted with [hon()] using the `group`
+#'   argument, or a hypergraph of class `net_hg`.
+#' @param ... Additional arguments passed to the comparison method.
+#'   The available arguments depend on the class of `x`.
 #'
-#'   **Both inputs**
+#'   **Arguments for both methods**
 #'   \describe{
-#'     \item{`groups`}{Two group names in subtraction order (first minus
-#'       second). Omit when there are exactly two groups.}
-#'     \item{`n_perm`}{Number of label permutations, at least 2 (default
-#'       `1000`).}
-#'     \item{`alpha`}{Cutoff for the `significant` flag on Benjamini-Hochberg
-#'       adjusted p-values (default `0.05`).}
-#'     \item{`seed`}{Optional integer seed (default `NULL`) for reproducible
-#'       resampling.}
+#'     \item{`groups`}{Two group names specifying the direction of the
+#'       comparison (first group minus second group). May be omitted if
+#'       there are exactly two groups.}
+#'     \item{`n_perm`}{Number of permutations of group labels. Must be at
+#'       least 2. Defaults to `1000`.}
+#'     \item{`alpha`}{Significance threshold applied to Benjamini-Hochberg
+#'       adjusted p-values to determine the `significant` flag.
+#'       Defaults to `0.05`.}
+#'     \item{`seed`}{An integer seed for reproducible resampling.
+#'       Defaults to `NULL`.}
 #'   }
 #'
-#'   **Hypergraph** ([hg_compare.net_hg()])
+#'   **Hypergraph arguments** ([hg_compare.net_hg()])
 #'   \describe{
-#'     \item{`group`}{Required name of the hyperedge attribute holding group
-#'       labels. Inspect attributes with `hg_get(x, what = "edge_data")`.}
-#'     \item{`cluster`}{Attribute identifying independent clusters, such as
-#'       students. Leave `NULL` for independent units.}
-#'     \item{`unit`}{Attribute identifying units that carry a single group
-#'       label, such as prompts containing several messages. Each unit must
-#'       belong to one cluster. `NULL` treats each hyperedge as a unit.}
-#'     \item{`type`}{One or more of `"degree"`, `"clique"` and `"pagerank"`.
-#'       The default compares all three.}
-#'     \item{`n_boot`}{Number of bootstrap draws, at least 2 (default
-#'       `1000`).}
-#'     \item{`level`}{Confidence level for the bootstrap intervals (default
-#'       `0.95`).}
-#'     \item{`damping`}{PageRank link-following probability (default
-#'       `0.85`).}
+#'     \item{`group`}{Name of the hyperedge attribute containing group
+#'       labels. Required. Available attributes can be inspected with
+#'       `hg_get(x, what = "edge_data")`.}
+#'     \item{`cluster`}{Name of the attribute identifying independent
+#'       clusters, such as students. Use `NULL` when units are independent.}
+#'     \item{`unit`}{Name of the attribute identifying units that share a
+#'       single group label, such as prompts containing multiple messages.
+#'       Each unit must belong to a single cluster. Use `NULL` to treat
+#'       each hyperedge as a separate unit.}
+#'     \item{`type`}{One or more centrality measures: `"degree"`,
+#'       `"clique"` and `"pagerank"`. By default, all three are compared.}
+#'     \item{`n_boot`}{Number of bootstrap draws. Must be at least 2.
+#'       Defaults to `1000`.}
+#'     \item{`level`}{Confidence level for bootstrap confidence intervals.
+#'       Defaults to `0.95`.}
+#'     \item{`damping`}{Probability of following a link in PageRank.
+#'       Defaults to `0.85`.}
 #'   }
 #'
-#'   **Grouped memory networks** ([hg_compare.hypergraphs_memory_group()])
+#'   **Grouped memory network arguments**
+#'   ([hg_compare.hypergraphs_memory_group()])
 #'   \describe{
-#'     \item{`parallel`}{Evaluate permutations in parallel when `TRUE`
-#'       (default `FALSE`). Windows runs serially.}
-#'     \item{`n_cores`}{Workers for parallel evaluation (default `2`).}
+#'     \item{`parallel`}{Logical. If `TRUE`, permutations are evaluated in
+#'       parallel. Defaults to `FALSE`. On Windows, permutations are
+#'       always evaluated serially.}
+#'     \item{`n_cores`}{Number of workers used for parallel evaluation.
+#'       Defaults to `2`.}
 #'   }
-#' @return A result object read with [hg_get()]: a `hypergraphs_comparison`
-#'   for a group model, a `hypergraphs_hg_comparison` for a hypergraph. Any
-#'   other input raises `hypergraphs_bad_input`.
+#' @return An object of class `hypergraphs_comparison` for a grouped memory
+#'   network, or `hypergraphs_hg_comparison` for a hypergraph. Use [hg_get()]
+#'   to extract the comparison results. Unsupported inputs raise a
+#'   `hypergraphs_bad_input` error.
 #' @examples
 #' moves <- data.frame(
 #'   message = rep(paste0("m", 1:16), each = 2),
@@ -294,77 +339,87 @@ hg_compare.default <- function(x, ...) {
     "or a hypergraph (net_hg)"))
 }
 
-#' Hypergeometric anomalies of paths or of co-occurring node pairs
+#' Hypergeometric anomaly detection for paths and node pairs
 #'
-#' Find node pairs that occur together unusually often or rarely in a
-#' hypergraph, or paths with unusual counts in sequences. The reference
-#' distribution preserves node strengths in expectation.
+#' Identify node pairs that co-occur more or less often than expected in a
+#' hypergraph, or paths that occur more or less often than expected in a
+#' set of sequences. The reference distribution preserves node strengths
+#' in expectation.
 #'
-#' @param x A hypergraph (`net_hg`), a long event table, a wide table,
-#'   a list of sequences or a model carrying sequences. See [sequence-input].
-#' @param ... Named scoring options for `hypa()`. The plot method accepts
-#'   only the explicit arguments shown in Usage.
+#' @param x A hypergraph of class `net_hg`, a long event table, a wide
+#'   table, a list of sequences or a model containing sequences.
+#'   See [sequence-input] for supported sequence formats.
+#' @param ... Additional named arguments controlling anomaly scoring in
+#'   `hypa()`. The plot method accepts only the arguments listed explicitly
+#'   in its usage.
 #'
-#'   **Both inputs**
+#'   **Arguments for both methods**
 #'   \describe{
-#'     \item{`min_count`}{Minimum observed count for an over-representation
-#'       flag or expected count for an under-representation flag (positive
-#'       integer, default `5`).}
-#'     \item{`alpha`}{Threshold for adjusted tail scores, strictly between 0
-#'       and 0.5 (default `0.05`).}
-#'     \item{`p_adjust`}{A [stats::p.adjust()] method such as `"BH"` or
-#'       `"none"` (default). Adjustment is separate for each tail and each
-#'       path order. The strict upper tail excludes the observed count, so
-#'       even adjusted over-representation flags are exploratory.}
+#'     \item{`min_count`}{Minimum observed count required to flag
+#'       over-representation, or minimum expected count required to flag
+#'       under-representation. Must be a positive integer.
+#'       Defaults to `5`.}
+#'     \item{`alpha`}{Threshold for adjusted tail scores. Must be strictly
+#'       between 0 and 0.5. Defaults to `0.05`.}
+#'     \item{`p_adjust`}{Multiple-testing adjustment method supported by
+#'       [stats::p.adjust()], such as `"BH"` or `"none"`.
+#'       Defaults to `"none"`. Adjustment is performed separately for each
+#'       tail and path order. Because the strict upper tail excludes the
+#'       observed count, over-representation flags should be interpreted
+#'       as exploratory, even after adjustment.}
 #'   }
 #'
-#'   **Hypergraph pairs** ([hypa.net_hg()])
+#'   **Hypergraph arguments** ([hypa.net_hg()])
 #'   \describe{
-#'     \item{`top`}{Number of scored pairs to keep, strongest evidence of
-#'       over-representation first. `NULL` keeps every scored pair. The
-#'       separate `top` argument to `plot()` limits the displayed paths.}
+#'     \item{`top`}{Number of scored node pairs to retain, ranked from
+#'       strongest to weakest evidence of over-representation. Use `NULL`
+#'       to retain all scored pairs. The separate `top` argument to
+#'       `plot()` controls the number of paths displayed.}
 #'   }
 #'
-#'   **Sequence paths** ([hypa.default()])
+#'   **Sequence arguments** ([hypa.default()])
 #'   \describe{
-#'     \item{`order`}{One or more distinct positive integers. Order `2`
-#'       (default) scores paths of three states.}
-#'     \item{`type`}{Show `"all"` anomalies (default), `"over"` or `"under"`.
-#'       This sets the default view for [hg_get()].}
-#'     \item{`order_by`}{Rank anomalies by adjusted tail score (`"sig"`,
-#'       default), deviation in observed-to-expected ratio (`"ratio"`),
-#'       observed count (`"freq"`) or path name (`"path"`).}
-#'     \item{`n`}{Maximum rows to print (default `10`). Read every
-#'       scored path with `hg_get(fit, what = "scores")`.}
+#'     \item{`order`}{One or more distinct positive integers specifying
+#'       the path orders to score. The default, `2`, corresponds to paths
+#'       consisting of three states.}
+#'     \item{`type`}{Type of anomaly to display: `"all"` (default),
+#'       `"over"` for over-represented paths or `"under"` for
+#'       under-represented paths. Determines the default view returned
+#'       by [hg_get()].}
+#'     \item{`order_by`}{Criterion used to rank anomalies: adjusted tail
+#'       score (`"sig"`, the default), deviation in the observed-to-expected
+#'       ratio (`"ratio"`), observed count (`"freq"`) or path name
+#'       (`"path"`).}
+#'     \item{`n`}{Maximum number of rows to print. Defaults to `10`.
+#'       Use `hg_get(fit, what = "scores")` to retrieve all scored paths.}
 #'   }
 #'
-#'   **Long event tables** ([sequence-input])
+#'   **Long event table arguments** ([sequence-input])
 #'   \describe{
-#'     \item{`action`}{For a long event table, name the column of observed
-#'       states. Leave the column arguments `NULL` for wide tables, lists or
-#'       models.}
-#'     \item{`actor`}{Column name or names identifying an actor. With `NULL`,
-#'       events are pooled across actors.}
-#'     \item{`time`}{Column of timestamps, Unix times or positions. The
-#'       default `NULL` keeps row order.}
-#'     \item{`session`}{Column name or names that separate sessions within
-#'       each actor. The default `NULL` uses no session identifier.}
-#'     \item{`time_threshold`}{Start a sequence when a time gap exceeds this
-#'       many seconds. The default is `900` (15 minutes). Use `FALSE` to
-#'       disable gap splitting.}
-#'     \item{`timezone`}{Time zone for timestamps that lack one. The default
-#'       is `"UTC"`.}
+#'     \item{`action`}{Name of the column containing the observed states.
+#'       Leave the column arguments set to `NULL` for wide tables, lists
+#'       of sequences or models.}
+#'     \item{`actor`}{Name of one or more columns identifying actors.
+#'       If `NULL`, events are pooled across actors.}
+#'     \item{`time`}{Name of the column containing timestamps, Unix times
+#'       or event positions. The default, `NULL`, preserves the original
+#'       row order.}
+#'     \item{`session`}{Name of one or more columns identifying separate
+#'       sessions within each actor. Defaults to `NULL`, which uses no
+#'       session identifier.}
+#'     \item{`time_threshold`}{Maximum time gap, in seconds, between
+#'       consecutive events in a sequence. A new sequence begins when
+#'       the gap exceeds this threshold. Defaults to `900` (15 minutes).
+#'       Use `FALSE` to disable splitting by time gaps.}
+#'     \item{`timezone`}{Time zone to use for timestamps without an
+#'       explicit time zone. Defaults to `"UTC"`.}
 #'   }
-#' @return For a `net_hg`, a base `data.frame` with one row per scored node
-#'   pair, its observed and expected co-occurrence and the over- and
-#'   under-representation p-values (see `hypa.net_hg()`). For sequences, a
-#'   `net_hypa` object whose tables, the anomalous paths and every scored
-#'   path, are read with [hg_get()] (see `hypa.default()`).
-#' @references
-#' LaRock, T., Nanumyan, V., Scholtes, I., Casiraghi, G., Eliassi-Rad, T.,
-#' and Schweitzer, F. (2020). HYPA: Efficient detection of path anomalies in
-#' time series data on networks. *Proceedings of the 2020 SIAM International
-#' Conference on Data Mining*, 460-468. \doi{10.1137/1.9781611976236.52}
+#' @return For a hypergraph of class `net_hg`, a base `data.frame` with
+#'   one row per scored node pair, containing the observed and expected
+#'   co-occurrence counts and the p-values for over- and
+#'   under-representation. For sequence inputs, an object of class
+#'   `net_hypa`. Use [hg_get()] to extract tables of anomalous paths or
+#'   all scored paths.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
 #'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
@@ -384,68 +439,77 @@ hypa <- function(x, ...) {
   UseMethod("hypa")
 }
 
-#' Path anomalies (HYPA) in sequences
+#' Detect path anomalies (HYPA) in sequences
 #'
-#' The sequence method of [hypa()]. Builds the De Bruijn graph of order
-#' `order` from the sequences and scores every possible path of
-#' `order + 1` states (every observed path, plus every unobserved path that
-#' the observed transitions permit) against a hypergeometric null whose
-#' propensities are fitted so that the expected counts preserve the in- and
-#' out-strength of every De Bruijn node (LaRock et al. 2020). Paths observed
-#' far more often than the null predicts are over-represented, far less
-#' often under-represented. A path is under-represented when the lower
-#' tail \eqn{P(X \le f)} of its observed count \eqn{f}, adjusted by
-#' `p_adjust`, is below `alpha`, and otherwise over-represented when the
-#' strict upper tail \eqn{P(X > f)}, adjusted the same way, is below
-#' `alpha`.
+#' The sequence method of [hypa()] constructs a De Bruijn graph of order
+#' `order` from the input sequences and evaluates every possible path of
+#' `order + 1` states. This includes both observed paths and unobserved
+#' paths permitted by the observed transitions. Path counts are evaluated
+#' against a hypergeometric null model whose propensities are fitted so
+#' that the expected counts preserve the in-strength and out-strength of
+#' each De Bruijn graph node.
 #'
-#' @param x Sequences in any form described in [sequence-input]: a long
-#'   event table (with `action`), a wide data.frame, a list of vectors, or a
-#'   model object carrying its sequences.
-#' @param order Integer (or integer vector) of De Bruijn orders. Default
-#'   `2`.
-#' @param alpha Screening threshold for the anomaly labels, in (0, 0.5).
-#'   Default `0.05`.
-#' @param min_count Single whole number >= 1. A path is over-represented
-#'   only if it is observed at least `min_count` times and under-represented
-#'   only if it is expected at least `min_count` times, so a path that never
-#'   occurs can still be under-represented. Default `5`.
-#' @param p_adjust Multiplicity correction: any [stats::p.adjust] method or
-#'   `"none"`. Default `"none"`: LaRock et al. (2020) classify against
-#'   `alpha` without correction. Adjustments apply separately to each tail
-#'   within each order over every possible path. The strict upper tail
-#'   excludes the observed count. For discrete counts this can yield
-#'   too many flags under the null, so `"BH"` does not guarantee false
+#' Paths that occur more or less frequently than expected under the null
+#' model are classified as over-represented or under-represented,
+#' respectively. A path is classified as under-represented if the lower
+#' tail probability \eqn{P(X \le f)} for its observed count \eqn{f},
+#' adjusted according to `p_adjust`, is below `alpha`. Otherwise, it is
+#' classified as over-represented if the adjusted strict upper tail
+#' probability \eqn{P(X > f)} is below `alpha`. Both classifications are
+#' subject to the minimum count requirements specified by `min_count`.
+#'
+#' @param x Sequences in any format described in [sequence-input]: a long
+#'   event table whose state column is named with `action`, a wide data frame, a list of
+#'   vectors, or a model object containing its sequences.
+#' @param order An integer or integer vector specifying the orders of the
+#'   De Bruijn graphs. Default `2`.
+#' @param alpha Threshold for classifying anomalous paths, strictly between
+#'   0 and 0.5. Default `0.05`.
+#' @param min_count A single whole number greater than or equal to 1.
+#'   An over-represented path must have an observed count of at least
+#'   `min_count`, whereas an under-represented path must have an expected
+#'   count of at least `min_count`. Thus, a path that is never observed
+#'   can still be classified as under-represented. Default `5`.
+#' @param p_adjust Method for multiple testing adjustment. Any method
+#'   supported by [stats::p.adjust], or `"none"` (default), which compares
+#'   the unadjusted tail probabilities directly with `alpha`. Adjustments
+#'   are applied separately to each tail and each order across all
+#'   possible paths. The strict upper tail excludes the observed count.
+#'   For discrete counts, this can result in too many paths being flagged
+#'   under the null model. Consequently, `"BH"` does not guarantee false
 #'   discovery rate control for over-represented paths.
-#' @param type Which anomalous paths the printed result lists: `"all"`
-#'   (default), `"over"` (paths observed more often than expected) or
-#'   `"under"` (less often).
-#' @param order_by How the printed paths are ordered: `"sig"` (default,
-#'   smallest adjusted tail score for the flagged direction first), `"ratio"` (largest
-#'   deviation first: highest observed/expected ratio for over-represented
-#'   paths, lowest for under-represented ones), `"freq"` (most observed
-#'   first) or `"path"` (alphabetical).
-#' @param n Maximum number of rows printed for the selected view (default
-#'   `10`). With `type = "all"`, the limit applies across both directions.
-#'   `print(fit, n = NULL)` uses the limit set in `hypa()`. Set `top` in
-#'   [hg_get()] to limit the returned rows.
+#' @param type Which anomalous paths to display: `"all"` (default) for
+#'   both directions, `"over"` for over-represented paths, or `"under"`
+#'   for under-represented paths.
+#' @param order_by How to order the displayed paths: `"sig"` (default)
+#'   sorts by the adjusted tail score for the flagged direction,
+#'   smallest first; `"ratio"` sorts by the observed-to-expected count
+#'   ratio, highest first for over-represented paths and lowest first
+#'   for under-represented paths; `"freq"` sorts by observed count,
+#'   highest first; and `"path"` sorts paths alphabetically.
+#' @param n Maximum number of rows to print for the selected view.
+#'   Default `10`. When `type = "all"`, the limit applies to both
+#'   directions combined. Use `print(fit, n = NULL)` to retain the limit
+#'   specified in `hypa()`. To limit the number of rows returned by
+#'   [hg_get()], use its `top` argument.
 #' @inheritParams hon
-#' @param ... Leave empty for `hypa()` on sequences. The pair filter `top`
-#'   raises `hypergraphs_bad_input` here. `print()` ignores extra arguments.
-#' @return A `net_hypa` object (also a `cograph_network`) that prints the
-#'   selected anomalous paths. `type`, `order_by` and `n` change only what is
-#'   printed. `type` and `order_by` also set the default view for [hg_get()].
-#'   Every path is scored. Read the
-#'   tables with [hg_get()]: the anomalous paths (`what = "anomalies"`, the
-#'   default), every scored path (`"scores"`), the over- or under-represented
-#'   ones (`"over"`, `"under"`), or the anomalous paths as pathways
+#' @param ... Additional arguments. Must be empty when calling `hypa()`
+#'   on sequences. The pair filter `top` is not supported and raises a
+#'   `hypergraphs_bad_input` error. Extra arguments to `print()` are ignored.
+#' @return An object of class `net_hypa`, which also inherits from
+#'   `cograph_network`. Its print method displays the selected anomalous
+#'   paths. The arguments `type`, `order_by` and `n` control the printed
+#'   output without affecting which paths are scored. The arguments
+#'   `type` and `order_by` also determine the default view returned by
+#'   [hg_get()].
+#'
+#'   All possible paths are scored. Use [hg_get()] to retrieve anomalous
+#'   paths (`what = "anomalies"`, the default), all scored paths
+#'   (`"scores"`), over-represented paths (`"over"`), under-represented
+#'   paths (`"under"`), or anomalous paths represented as pathways
 #'   (`"pathways"`).
-#' @references
-#' LaRock, T., Nanumyan, V., Scholtes, I., Casiraghi, G., Eliassi-Rad, T.,
-#' and Schweitzer, F. (2020). HYPA: Efficient detection of path anomalies in
-#' time series data on networks. *Proceedings of the 2020 SIAM International
-#' Conference on Data Mining*, 460-468. \doi{10.1137/1.9781611976236.52}
-#' @seealso [hypa.net_hg()] for the same null on hypergraph co-occurrence.
+#' @seealso [hypa.net_hg()] for applying the same null model to hypergraph
+#'   co-occurrences.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
 #'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))
@@ -525,13 +589,14 @@ hg_get.hypergraphs_hypa <- function(x, ...) NextMethod()
 
 #' @rdname hypa
 #' @param y Unused.
-#' @param top For `plot()`: the number of anomalous paths to plot, with the
-#'   smallest adjusted tail scores first. Default `20`.
-#' @return `plot()` of a HYPA on sequences returns a ggplot with one row per
-#'   flagged path among the first `top`. A segment connects the count
-#'   the null model expects (open circle) to the observed count (filled
-#'   point), on a square-root axis, with over- and under-represented paths
-#'   told apart by shape and colour.
+#' @param top Maximum number of anomalous paths to display in `plot()`,
+#'   ordered by adjusted tail score, smallest first. Default `20`.
+#' @return The `plot()` method for HYPA results obtained from sequences
+#'   returns a `ggplot` object with one row per displayed anomalous path,
+#'   up to `top` paths. For each path, a line segment connects the expected
+#'   count (open circle) to the observed count (filled point). Counts are
+#'   displayed on a square-root scale. Over-represented and
+#'   under-represented paths are distinguished by shape and colour.
 #' @export
 plot.hypergraphs_hypa <- function(x, y, top = 20L, ...) {
   .ho_no_dots(..., .for = "plot() of a HYPA result")

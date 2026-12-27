@@ -176,6 +176,33 @@ Compare both the ranking and the underlying document support.
 plot(words, value = "share")
 ```
 
+The clusters and their keywords form a hypergraph. Each cluster is a
+hyperedge over its five highest-ranked words by class-based tf-idf, and a
+word ranked highly in several clusters belongs to several hyperedges.
+
+```{r name-sets}
+top_words <- hg_keywords(hg, topics, type = "ctfidf", n = 5)
+keyword_sets <- hypergraph_membership(top_words, node = "word",
+                                      hyperedge = "cluster")
+keyword_sets
+```
+
+```{r name-sets-values, include = FALSE}
+keyword_degree <- hg_measures(keyword_sets, what = "nodes")
+shared_keywords <- subset(keyword_degree, hyperdegree > 1)
+most_shared <- shared_keywords$node[which.max(shared_keywords$hyperdegree)]
+```
+
+```{r name-sets-plot, fig.width = 9, fig.height = 8, fig.alt = "Sixteen clusters plotted as hyperedges over their highest-ranked words"}
+plot(keyword_sets)
+```
+
+Each region encloses the words of one cluster. Of the
+`r keyword_sets$n_nodes` words, `r nrow(shared_keywords)` belong to more
+than one cluster, and `r most_shared` belongs to
+`r max(shared_keywords$hyperdegree)`. Regions that overlap share general
+vocabulary. A region that stands apart has a vocabulary of its own.
+
 ## Topic sizes
 
 `hg_topic_sizes()` returns the number and proportion of documents

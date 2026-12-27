@@ -201,61 +201,69 @@
 
 #' Bootstrap inference for higher-order network rules
 #'
-#' Nonparametric bootstrap over sequences for the rules of a higher-order
-#' network (see [hon()]): sequences are resampled with replacement,
-#' and for every rule edge of the observed network the replicate
-#' distribution yields a percentile confidence interval for its
-#' conditional probability and a *support* - the fraction of replicates in
-#' which the rule's context is extracted as a rule at all. Support close
-#' to 1 for a higher-order context means the order elevation is stable
-#' under resampling, not an artifact of the particular sample. A
-#' first-order context is a rule in every replicate that observes it, so its
-#' support falls below 1 only when some replicates draw no sequence that
-#' reaches it (the same replicates are missing from its `n_boot_used`).
+#' Perform a nonparametric bootstrap of the rules in a higher-order
+#' network (see [hon()]) by resampling sequences with replacement.
+#' For each rule edge in the observed network, the bootstrap provides a
+#' percentile confidence interval for its conditional probability and
+#' a measure of rule support.
 #'
-#' Each sequence is a sampling unit. With `session` specified, the bootstrap
-#' resamples sessions separately, even when they share an actor. Intervals
-#' then assume independence across sessions.
+#' Support is the proportion of bootstrap replicates in which the
+#' corresponding context is extracted as a rule. For a higher-order
+#' context, support close to one indicates that its elevation to a
+#' higher order is stable under resampling rather than specific to the
+#' observed sample. A first-order context is extracted as a rule in
+#' every replicate in which it is observed. Its support is therefore
+#' less than one only if some replicates contain no sequence reaching
+#' that context. These replicates are also excluded from `n_boot_used`.
 #'
-#' Per-sequence observation counts are computed once; every replicate is a
-#' weighted aggregation of those counts followed by counts-based rule
-#' extraction (never a re-scan of the data). All randomness is drawn
-#' before any parallel work, so `parallel = TRUE` reproduces the serial
-#' result under the same `seed`.
+#' Sequences are the sampling units. When `session` is specified,
+#' individual sessions are resampled separately, even if they belong
+#' to the same actor. The confidence intervals then assume independence
+#' between sessions.
 #'
-#' @param data Sequences in any form described in [sequence-input]: a long
-#'   event table (with `action`), a wide data.frame (one sequence per row),
-#'   a list of vectors, or a model object carrying its sequences. A group
-#'   model from [hon()] with `group` is resampled group by group with its
-#'   own settings, and the result is a `hypergraphs_bootstrap_group` (one bootstrap
-#'   per group; `summary()` and [hg_get()] stack them with a `group`
-#'   column). The estimation and long-format arguments are then the
-#'   model's, and passing any of them raises `hypergraphs_bad_input`.
-#' @param n_boot Integer >= 2. Bootstrap replicates. Default `500`.
-#' @param level Confidence level in (0, 1). Default `0.95` (percentile
-#'   interval).
+#' Observation counts are computed once for each sequence. Each bootstrap
+#' replicate is obtained by aggregating these counts according to the
+#' resampling weights and extracting rules directly from the resulting
+#' counts, without scanning the original data again. All random draws
+#' are generated before parallel processing begins, so serial and
+#' parallel execution give identical results for the same random seed.
+#'
+#' @param data Sequence data in any of the forms described in
+#'   [sequence-input]: a long-format event table (with `action`), a
+#'   wide-format data frame with one sequence per row, a list of vectors,
+#'   or a model object containing its sequences. If `data` is a grouped
+#'   model fitted by [hon()] using `group`, each group is resampled
+#'   separately using its own model settings. The result is a
+#'   `hypergraphs_bootstrap_group` object containing one bootstrap result
+#'   per group. Its `summary()` and [hg_get()] methods combine the
+#'   results into a single table with a `group` column. The estimation
+#'   and long-format input settings are inherited from the grouped model;
+#'   supplying any of these arguments raises a `hypergraphs_bad_input`
+#'   error.
+#' @param n_boot Integer greater than or equal to two. Number of
+#'   bootstrap replicates. Defaults to `500`.
+#' @param level Numeric value strictly between zero and one. Confidence
+#'   level for the percentile confidence intervals. Defaults to `0.95`.
 #' @inheritParams hon
 #' @seealso [sequence-input] for event tables and session boundaries.
-#' @param parallel Logical. Use `parallel::mclapply` for the replicates
-#'   (not on Windows). Results are identical to the serial run.
-#' @param n_cores Integer. Cores when `parallel = TRUE`.
-#' @param seed Optional integer seed. The caller's random-number stream is
-#'   restored on exit.
+#' @param parallel Logical. If `TRUE`, process bootstrap replicates
+#'   using `parallel::mclapply()` (not available on Windows).
+#'   Results are identical to those obtained by serial execution
+#'   with the same random seed.
+#' @param n_cores Integer. Number of cores to use when `parallel = TRUE`.
+#' @param seed Optional integer random seed. The caller's random-number
+#'   stream is restored on exit.
 #'
-#' @return An object of class `hypergraphs_bootstrap` with `print`,
-#'   `summary` and `plot` methods. [hg_get()] returns its inference table,
-#'   one row per rule edge of the observed network, with `from`, `to`,
-#'   `order`, `count`, `probability`, `ci_lower`, `ci_upper`, `support` and
-#'   `n_boot_used`; `min_support =` filters it and `order_min =` restricts
-#'   it to higher orders.
-#'
-#' @references
-#' Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-#' higher-order dependencies in networks. \emph{Science Advances} 2(5),
-#' e1600028. \doi{10.1126/sciadv.1600028}
-#'
-#' Efron, B., & Tibshirani, R. J. (1993). \emph{An Introduction to the
-#' Bootstrap}. Chapman & Hall.
+#' @return An object of class `hypergraphs_bootstrap`, with `print()`,
+#'   `summary()` and `plot()` methods. Its [hg_get()] method returns
+#'   an inference table with one row per rule edge in the observed
+#'   network and columns `from`, `to`, `order`, `count`, `probability`,
+#'   `ci_lower`, `ci_upper`, `support` and `n_boot_used`. Use
+#'   `min_support` to filter rule edges by bootstrap support and
+#'   `order_min` to restrict the results to higher-order rules.
+#'   For grouped models, an object of class
+#'   `hypergraphs_bootstrap_group` is returned, as described under
+#'   `data`.
 #'
 #' @examples
 #' hg_seqs <- list(
@@ -554,25 +562,32 @@ hg_bootstrap <- function(data, n_boot = 500L, level = 0.95,
 # S3 methods: hypergraphs_bootstrap
 # ---------------------------------------------------------------------------
 
-#' Inference table of a memory-network bootstrap
+#' Extract a higher-order network bootstrap inference table
 #'
-#' @param x A `hypergraphs_bootstrap` object from [hg_bootstrap()].
-#' @param what `"edges"`, the only table: one row per rule edge.
-#' @param ... Must be empty: an argument this method does not take raises
-#'   `hypergraphs_bad_input`.
-#' @param min_support Numeric in `[0, 1]` or NULL. Keep only rule edges
-#'   with at least this bootstrap support.
-#' @param order_min Integer or NULL. Keep only rule edges of at least this
-#'   order (e.g. `2` for the genuinely higher-order rules).
-#' @param sort_by `NULL` (order/from/to, default), `"count"`,
-#'   `"probability"`, or `"support"` - sort the table by that column,
-#'   largest first (ties broken by from/to so the order is deterministic).
-#' @return A data.frame, one row per rule edge: `from`, `to`, `order`,
-#'   `count`, `probability`, `ci_lower`, `ci_upper`, `support`,
-#'   `n_boot_used`.
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row.
+#' @param x A `hypergraphs_bootstrap` object returned by [hg_bootstrap()].
+#' @param what Character string specifying the table to return.
+#'   The only supported value is `"edges"`, which returns one row per
+#'   rule edge.
+#' @param ... Must be empty. Supplying an unsupported argument raises
+#'   a `hypergraphs_bad_input` error.
+#' @param min_support Numeric value between zero and one (inclusive)
+#'   or `NULL`. Retain only rule edges whose bootstrap support is
+#'   greater than or equal to this value. Use `NULL` to disable
+#'   filtering by support.
+#' @param order_min Integer or `NULL`. Retain only rule edges whose
+#'   order is greater than or equal to this value. For example, use
+#'   `2` to exclude first-order rules. Use `NULL` to disable
+#'   filtering by order.
+#' @param sort_by Character string or `NULL`. One of `"count"`,
+#'   `"probability"` or `"support"` to sort in decreasing order of
+#'   the specified column. Ties are resolved by `from` and `to` to
+#'   ensure a deterministic row order. The default, `NULL`, sorts
+#'   by `order`, `from` and `to`.
+#' @return A data frame with one row per selected rule edge and columns
+#'   `from`, `to`, `order`, `count`, `probability`, `ci_lower`,
+#'   `ci_upper`, `support` and `n_boot_used`.
+#' @param top Integer or `NULL`. Maximum number of rows to return after
+#'   filtering and sorting. The default, `NULL`, returns all rows.
 #' @examples
 #' seqs <- list(
 #'   c("a", "b", "c", "a", "b", "c"),
@@ -606,12 +621,13 @@ hg_get.hypergraphs_bootstrap <- function(x, what = "edges", ...,
   .ho_top(out, top)
 }
 
-#' Print method for hypergraphs_bootstrap
+#' Print a higher-order network bootstrap result
 #'
 #' @param x A `hypergraphs_bootstrap` object.
-#' @param n Number of rows of the default table to print. Default `10`.
-#' @param ... Additional arguments (ignored).
-#' @return The input `x`, invisibly.
+#' @param n Number of rows of the default table to print.
+#'   Defaults to `10`.
+#' @param ... Additional arguments. Ignored.
+#' @return The input object `x`, invisibly.
 #' @examples
 #' seqs <- list(
 #'   c("a", "b", "c", "a", "b", "c"),
@@ -651,17 +667,18 @@ summary.hypergraphs_bootstrap <- function(object, ...) {
   .ho_summary(object, list(by_order = by_order))
 }
 
-#' Plot a memory-network bootstrap
+#' Plot bootstrap results for a memory network
 #'
-#' Forest plot of the rule-edge probabilities with their bootstrap
-#' percentile intervals, the most frequent edges first. Order is encoded
-#' by both colour (Okabe-Ito) and point shape.
+#' Draws a forest plot of rule-edge probabilities and their bootstrap
+#' percentile intervals, with the most frequent edges shown first.
+#' Rule order is indicated by both colour (using the Okabe-Ito palette)
+#' and point shape.
 #'
 #' @param x A `hypergraphs_bootstrap` object.
-#' @param top Integer. Number of edges to show (by descending count).
-#'   Default `20`.
-#' @param ... Additional arguments (ignored).
-#' @return A ggplot object, invisibly.
+#' @param top Integer. Number of edges to plot, selected in decreasing
+#'   order of count. Defaults to `20`.
+#' @param ... Additional arguments, ignored.
+#' @return A `ggplot` object, returned invisibly.
 #' @examples
 #' seqs <- list(
 #'   c("a", "b", "c", "a", "b", "c"),
@@ -691,9 +708,12 @@ plot.hypergraphs_bootstrap <- function(x, top = 20L, ...) {
     ggplot2::geom_point(
       ggplot2::aes(colour = .data$order_f, shape = .data$order_f),
       size = 2.2) +
-    ggplot2::scale_colour_manual(values = pal, name = "order") +
-    ggplot2::scale_shape_manual(values = c(16, 17, 15, 18, 8),
-                                name = "order") +
+    ggplot2::scale_colour_manual(
+      values = rep_len(pal, nlevels(e$order_f)), name = "order") +
+    ggplot2::scale_shape_manual(
+      values = rep_len(c(16, 17, 15, 18, 8, 3, 4, 0, 1, 2),
+                       nlevels(e$order_f)),
+      name = "order") +
     ggplot2::labs(x = sprintf("conditional probability (%.0f%% CI)",
                               100 * x$level),
                   y = NULL) +
@@ -706,28 +726,31 @@ plot.hypergraphs_bootstrap <- function(x, top = 20L, ...) {
 # S3 methods: hypergraphs_comparison
 # ---------------------------------------------------------------------------
 
-#' Tables of a memory-network comparison
+#' Extract tables from a memory-network comparison
 #'
-#' @param x A `hypergraphs_comparison` object from [hg_compare()].
-#' @param what `"edges"` (default), one row per pooled rule edge, or
-#'   `"global"`, one row with the global permutation test: `statistic` (the
-#'   weighted mean absolute difference), `p_value`, `n_comparable` (rules
-#'   estimated in both groups), `n_rules` and `n_perm_used`, the
-#'   permutations with a defined statistic.
-#' @param ... Must be empty: an argument this method does not take raises
-#'   `hypergraphs_bad_input`.
-#' @param significant Logical. `TRUE` restricts to edges whose adjusted
-#'   p-value falls below the object's `alpha`. Default `FALSE` (all
-#'   edges).
-#' @param sort_by `NULL` (order/from/to, default), `"abs_diff"`,
-#'   `"count"`, or `"p_adj"` - sort by absolute difference or count
-#'   (largest first) or adjusted p-value (smallest first), ties broken by
-#'   from/to.
-#' @return A data.frame: for `"edges"` one row per pooled rule edge (see
-#'   [hg_compare()] for the columns), for `"global"` one row.
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row.
+#' @param x A `hypergraphs_comparison` object returned by [hg_compare()].
+#' @param what Character string specifying the table to return.
+#'   `"edges"` (the default) returns one row per pooled rule edge.
+#'   `"global"` returns a single row containing the global permutation
+#'   test results: `statistic` (the weighted mean absolute difference),
+#'   `p_value`, `n_comparable` (the number of rules estimated in both
+#'   groups), `n_rules` and `n_perm_used` (the number of permutations
+#'   for which the statistic is defined).
+#' @param ... Must be empty. Unrecognised arguments raise a
+#'   `hypergraphs_bad_input` error.
+#' @param significant Logical. If `TRUE`, retain only edges with an
+#'   adjusted p-value below the object's `alpha`. Defaults to `FALSE`,
+#'   which retains all edges.
+#' @param sort_by Specifies how rows are sorted. `NULL` (the default)
+#'   sorts by order, `from` and `to`. `"abs_diff"` and `"count"` sort
+#'   by decreasing absolute difference and count, respectively.
+#'   `"p_adj"` sorts by increasing adjusted p-value. Ties are broken
+#'   by `from` and `to`.
+#' @return A data frame with one row per pooled rule edge for
+#'   `what = "edges"` (see [hg_compare()] for the columns), or a
+#'   single row for `what = "global"`.
+#' @param top Integer or `NULL`. Number of rows to retain after
+#'   filtering and sorting. Defaults to `NULL`, which retains all rows.
 #' @examples
 #' set.seed(1)
 #' first_order <- replicate(6, sample(c("a", "b", "c"), 12, replace = TRUE),
@@ -772,12 +795,13 @@ hg_get.hypergraphs_comparison <- function(x, what = c("edges", "global"), ...,
   .ho_top(out, top)
 }
 
-#' Print method for hypergraphs_comparison
+#' Print a memory-network comparison
 #'
 #' @param x A `hypergraphs_comparison` object.
-#' @param n Number of rows of the default table to print. Default `10`.
-#' @param ... Additional arguments (ignored).
-#' @return The input `x`, invisibly.
+#' @param n Number of rows of the default table to print.
+#'   Defaults to `10`.
+#' @param ... Additional arguments, ignored.
+#' @return The input object `x`, returned invisibly.
 #' @examples
 #' set.seed(1)
 #' first_order <- replicate(6, sample(c("a", "b", "c"), 12, replace = TRUE),
@@ -825,17 +849,18 @@ summary.hypergraphs_comparison <- function(object, ...) {
 
 #' Plot a memory-network comparison
 #'
-#' Difference plot of the per-edge probability differences, the largest
-#' absolute differences first. Significance (BH-adjusted) is encoded by
-#' both colour and point shape.
+#' Plots the difference in probability between groups for each rule edge,
+#' with the largest absolute differences shown first. Statistical
+#' significance, based on BH-adjusted p-values, is indicated by both
+#' colour and point shape.
 #'
 #' @param x A `hypergraphs_comparison` object.
-#' @param top Integer. Number of edges to show (by descending absolute
-#'   difference). Default `20`.
-#' @param ... Additional arguments (ignored).
-#' @return A ggplot object, invisibly. When no rule is estimated in both
-#'   groups there is no difference to draw, and `hypergraphs_empty_result`
-#'   is raised.
+#' @param top Integer. Number of edges to plot, selected in decreasing
+#'   order of absolute probability difference. Defaults to `20`.
+#' @param ... Additional arguments, ignored.
+#' @return A `ggplot` object, returned invisibly. If no rule is estimated
+#'   in both groups, there are no differences to plot and a
+#'   `hypergraphs_empty_result` error is raised.
 #' @examples
 #' set.seed(1)
 #' first_order <- replicate(6, sample(c("a", "b", "c"), 12, replace = TRUE),

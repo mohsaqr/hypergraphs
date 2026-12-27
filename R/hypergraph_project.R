@@ -43,81 +43,82 @@
   out
 }
 
-#' The pairwise network of a hypergraph
+#' Pairwise network projection of a hypergraph
 #'
-#' Projects a hypergraph onto a network of pairs of its nodes. Two nodes are
-#' joined when they belong to a common hyperedge, and the weight of the
-#' edge depends on `type`. `"clique"` is the clique expansion: a hyperedge
-#' of size \eqn{|e|} contributes the same amount to each of its
-#' \eqn{|e|(|e|-1)/2} pairs, so the weight of a pair is the number of
-#' hyperedges that contain both nodes (Zhou et al. 2007). `"association"`
-#' divides the contribution of each hyperedge by \eqn{|e|-1}, following
-#' Coupette et al. (2024):
+#' Projects a hypergraph onto a network of its nodes. Two nodes are joined
+#' when they belong to a common hyperedge, and the weight of the edge is
+#' determined by `type`.
+#'
+#' With `type = "clique"`, each hyperedge of size \eqn{|e|} contributes to
+#' all \eqn{|e|(|e|-1)/2} unordered pairs of its members equally. When only
+#' membership is used, the weight of an edge is the number of hyperedges
+#' containing both nodes.
+#'
+#' With `type = "association"`, the contribution of each hyperedge is
+#' divided by its size minus one. The weight of an edge between nodes
+#' \eqn{u} and \eqn{v} is
 #'
 #' \deqn{w(\{u,v\}) = \sum_{e \supseteq \{u,v\}} \frac{1}{|e| - 1}}
 #'
-#' so the weight a hyperedge adds around each of its members is 1, and the
-#' weighted degree of a node equals the number of hyperedges of size at
-#' least two that contain it. A hyperedge of size one has no pairs and
-#' contributes nothing.
+#' Each hyperedge of size at least two contributes a total weight of one
+#' to the edges incident on each of its members. Consequently, the weighted
+#' degree of a node equals the number of such hyperedges containing it.
+#' Hyperedges of size one contain no pairs and make no contribution.
 #'
-#' `"citation"` is the graph of a hypergraph whose hyperedges have sources:
-#' one edge from the source of every hyperedge to each of its members, so a
-#' hypergraph of citation blocks becomes the ordinary citation graph.
-#' `duplicate_edges = "count"` weights an edge by the number of blocks that
-#' repeat it (the multi-graph); `"collapse"` keeps the binary graph.
-#' `directed = TRUE` keeps the source-to-member orientation; the default
-#' symmetrises.
+#' With `type = "citation"`, each hyperedge defines an edge from its source
+#' node to each of its members. This converts a hypergraph of citation
+#' blocks into an ordinary citation network. Repeated edges are either
+#' counted to obtain edge weights (`duplicate_edges = "count"`) or
+#' collapsed to obtain a binary network (`duplicate_edges = "collapse"`).
+#' The network is undirected by default; set `directed = TRUE` to retain
+#' the direction from source to member.
 #'
-#' The result is a network object that cograph plots and that
-#' [hypergraph()] reads as a network, so the cliques of the projection can be
-#' promoted back to hyperedges. Its edges are read with `hg_get()`.
+#' The resulting network can be plotted with cograph. It can also be passed
+#' to [hypergraph()] to construct hyperedges from its cliques. Use
+#' `hg_get()` to extract its edges.
 #'
-#' @param hg A hypergraph (`net_hg`), such as one built by [hypergraph()] or
-#'   [text_hypergraph()].
-#' @param type The projection: `"clique"` (default), `"association"` or
-#'   `"citation"`.
-#' @param weighted `type = "clique"` only. `TRUE` (default) uses the
-#'   incidence weights, `FALSE` their membership pattern. Setting it with
-#'   another `type` is an error, because those projections are defined on
-#'   membership.
-#' @param duplicate_edges For `type = "association"` or `"citation"`:
-#'   `"count"` (default) lets repeated hyperedges contribute repeatedly (the
-#'   multi-hypergraph); `"collapse"` lets each distinct member set
-#'   contribute once (the binary hypergraph).
-#' @param self_association For `type = "association"`: add the
-#'   source-to-member association term of Coupette et al. (2024). Requires one
-#'   source node per hyperedge through `edge_source` or a `source` column of
-#'   the hyperedge attributes (`hg_get(hg, what = "edge_data")`). For source `u`, every membership of target `v`
-#'   contributes `1 / sum_e |e|` over the hyperedges sourced by `u`.
-#' @param edge_source The node each hyperedge comes from: the name of a
-#'   column of the hyperedge attributes, a vector of length `n_hyperedges`, a
-#'   named vector keyed by hyperedge, or a data frame with columns `edge` and
-#'   `source` (a hyperedge named twice with different sources raises
-#'   `hypergraphs_bad_input`). `NULL` uses an attribute column named
-#'   `source`. Used with
-#'   `self_association = TRUE` and `type = "citation"`.
-#' @param directed For `type = "citation"`: keep the source-to-member
-#'   direction. Default `FALSE`.
-#' @return A `net_hg_pairwise`, which is also a `netobject` and a
-#'   `cograph_network`: the weighted adjacency matrix of the projection
-#'   (`weights`, zero diagonal, symmetric unless `directed = TRUE`), its
-#'   nodes and edges. `hg_get(x)` returns the edges as a data frame with one
-#'   row per pair of non-zero weight and columns `from`, `to` and `weight`,
-#'   sorted by `from` then `to`.
+#' @param hg A hypergraph of class `net_hg`, such as one created by
+#'   [hypergraph()] or [text_hypergraph()].
+#' @param type Projection method: `"clique"` (default), `"association"`,
+#'   or `"citation"`.
+#' @param weighted Logical. For `type = "clique"` only, use the incidence
+#'   weights (`TRUE`, the default) or the binary membership pattern
+#'   (`FALSE`). Specifying this argument for another projection method
+#'   is an error, as the other methods are based on membership.
+#' @param duplicate_edges For `type = "association"` or `"citation"`,
+#'   how to handle repeated hyperedges. With `"count"` (default), each
+#'   occurrence contributes separately (a multi-hypergraph). With
+#'   `"collapse"`, each distinct member set contributes once
+#'   (a binary hypergraph).
+#' @param self_association Logical. For `type = "association"`, include an
+#'   additional source-to-member association term. This requires a source
+#'   node for each hyperedge, supplied through `edge_source` or the `source`
+#'   column of the hyperedge attributes
+#'   (`hg_get(hg, what = "edge_data")`). For a source node `u`, each
+#'   occurrence of a target node `v` in a hyperedge sourced by `u`
+#'   contributes `1 / sum_e |e|`, where the sum of hyperedge sizes is
+#'   taken over all hyperedges sourced by `u`.
+#' @param edge_source Source node of each hyperedge. Specify the name of
+#'   a hyperedge attribute column, a vector of length `n_hyperedges`,
+#'   a named vector indexed by hyperedge, or a data frame with columns
+#'   `edge` and `source`. Assigning different sources to the same hyperedge
+#'   in a data frame raises a `hypergraphs_bad_input` error. If `NULL`, the
+#'   hyperedge attribute column named `source` is used. Applies when
+#'   `self_association = TRUE` or `type = "citation"`.
+#' @param directed Logical. For `type = "citation"`, retain the direction
+#'   from source to member. Defaults to `FALSE`.
+#' @return An object of class `net_hg_pairwise`, which also inherits from
+#'   `netobject` and `cograph_network`. It contains the weighted adjacency
+#'   matrix (`weights`), nodes, and edges of the projection. The matrix has
+#'   a zero diagonal and is symmetric unless `directed = TRUE`.
+#'   `hg_get(x)` returns a data frame with one row per pair with non-zero
+#'   weight and columns `from`, `to`, and `weight`, sorted by `from` and
+#'   then by `to`.
 #' @section Conditions:
-#' `hypergraphs_bad_input` for an argument that does not apply to `type`, and
-#' for `self_association` or `type = "citation"` without a source per
-#' hyperedge.
-#' @references
-#' Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-#' *Philosophical Transactions of the Royal Society A*, 382(2270), 20230141.
-#' \doi{10.1098/rsta.2023.0141}
-#'
-#' Zhou, D., Huang, J., & Schoelkopf, B. (2007). Learning with hypergraphs:
-#' clustering, classification, and embedding. *NeurIPS 19*, 1601-1608.
-#' \doi{10.7551/mitpress/7503.003.0205}
-#' @seealso [hg_line_graph()] for the projection onto hyperedges.
+#' A `hypergraphs_bad_input` error is raised if an argument does not apply
+#' to the selected projection method or if a source node is missing for
+#' any hyperedge when `self_association = TRUE` or `type = "citation"`.
+#' @seealso [hg_line_graph()] for a projection onto hyperedges.
 #' @examples
 #' meetings <- data.frame(
 #'   person = c("Alice", "Bob", "Carol", "Alice", "Bob", "Dave", "Eve"),
@@ -136,6 +137,12 @@ pairwise_network <- function(hg, type = c("clique", "association", "citation"),
   .thg_check_hg(hg)
   type <- match.arg(type)
   duplicate_edges <- match.arg(duplicate_edges)
+  if (length(hg$nodes) == 0L) {
+    stop(errorCondition(
+      "the hypergraph has no nodes, so it has no pairwise network",
+      class = c("hypergraphs_empty_result", "hypergraphs_bad_input"),
+      call = NULL))
+  }
   weights <- .hg_projection(hg, type = type, weighted = weighted,
                             what = "matrix", duplicate_edges = duplicate_edges,
                             self_association = self_association,
@@ -218,13 +225,15 @@ hg_get.net_hg_pairwise <- function(x, what = c("edges", "nodes"), ...,
   .ho_top(out, top)
 }
 
-#' Print the pairwise network of a hypergraph
+#' Print a pairwise hypergraph network
 #'
-#' Prints the number of nodes and edges, the range of the weights and the
-#' strongest edges of a network returned by [pairwise_network()].
+#' Prints a summary of a network created by [pairwise_network()], including
+#' the number of nodes and edges, the range of edge weights, and the edges
+#' with the highest weights.
 #'
-#' @param x A `net_hg_pairwise` from [pairwise_network()].
-#' @param n The number of strongest edges shown. Default `10`.
+#' @param x An object of class `net_hg_pairwise`, created by
+#'   [pairwise_network()].
+#' @param n Number of highest-weight edges to display. Defaults to `10`.
 #' @param ... Unused.
 #' @return `x`, invisibly.
 #' @examples
@@ -251,53 +260,57 @@ print.net_hg_pairwise <- function(x, n = 10L, ...) {
   invisible(x)
 }
 
-#' Plot the pairwise network of a hypergraph
+#' Plot a pairwise hypergraph network
 #'
-#' Plots the network returned by [pairwise_network()] with
-#' [cograph::splot()] in the hypergraphs theme for pairwise networks: the
-#' nodes on an oval, opaque pale blue (Okabe-Ito sky blue mixed with
-#' white) with a faint border and their names inside
-#' with a white halo, and grey edges whose width grows with the square root
-#' of their weight. The nodes are ordered around the oval by their angle in
-#' a two-dimensional classical scaling (Gower 1966) of the distances
-#' \eqn{1 / \sqrt{w / \max w}}, so nodes that share many hyperedges sit
-#' close together and few thick edges cross the oval.
+#' Plots a network created by [pairwise_network()] using [cograph::splot()]
+#' and the hypergraphs theme for pairwise networks.
 #'
-#' With `overlay = TRUE` the most frequent sets of nodes of the hypergraph
-#' are drawn over the network as shaded regions
-#' ([cograph::overlay_communities()]), with a key giving the number of
-#' hyperedges that hold exactly each set.
+#' By default, nodes are arranged on an oval and drawn in opaque pale blue
+#' (Okabe-Ito sky blue mixed with white), with subtle borders and node
+#' names surrounded by white halos. Edges are grey, with widths scaled
+#' by the square root of their weights.
 #'
-#' @param x A `net_hg_pairwise` from [pairwise_network()].
-#' @param overlay Logical. Draw the most frequent sets of the hypergraph
-#'   over the network. Default `FALSE`.
-#' @param top With `overlay = TRUE`, the number of sets drawn, most frequent
-#'   first. Default `4`.
-#' @param ... Named options override the defaults below. See [cograph::splot()]
-#'   for further drawing options. With `overlay = TRUE`, the plot supplies
-#'   the regions, colours and outlines.
+#' The order of nodes around the oval is determined by their angles in a
+#' two-dimensional classical multidimensional scaling of the distances
+#' \eqn{1 / \sqrt{w / \max w}}, where \eqn{w} denotes the edge weight.
+#' This places nodes that share many hyperedges close together and reduces
+#' crossings of high-weight edges.
 #'
-#'   **Node and link styles**
+#' With `overlay = TRUE`, the most frequent hyperedge member sets are
+#' displayed as shaded regions using [cograph::overlay_communities()].
+#' A legend shows the number of hyperedges whose members are exactly
+#' those in each displayed set.
+#'
+#' @param x An object of class `net_hg_pairwise`, created by
+#'   [pairwise_network()].
+#' @param overlay Logical. Overlay the most frequent hyperedge member
+#'   sets on the network. Defaults to `FALSE`.
+#' @param top Number of member sets to display when `overlay = TRUE`, in
+#'   decreasing order of frequency. Defaults to `4`.
+#' @param ... Named arguments overriding the plotting defaults described
+#'   below. See [cograph::splot()] for additional plotting options. When
+#'   `overlay = TRUE`, the plotting method supplies the overlay regions,
+#'   colours, and outlines.
+#'
+#'   **Node and edge styles**
 #'   \describe{
-#'     \item{`label_cex`}{Size multiplier for the haloed node labels (default
-#'       `0.8`).}
-#'     \item{`labels`}{With `FALSE` (default), the package draws node names
-#'       with a halo. Set `TRUE` to use the labels drawn by
-#'       [cograph::splot()].}
+#'     \item{`label_cex`}{Size multiplier for node labels with white halos
+#'       (default `0.8`).}
+#'     \item{`labels`}{With `FALSE` (default), node labels are drawn by
+#'       hypergraphs with white halos. Set to `TRUE` to use the default
+#'       labels provided by [cograph::splot()].}
 #'     \item{`layout`}{Node layout (default `"oval"`).}
 #'     \item{`node_fill`}{Node fill colour (default `"#B3DDF5"`).}
 #'     \item{`node_size`}{Node size (default `7.5`).}
-#'     \item{`edge_color`}{Link colour (default `"#5A5A5A"`).}
-#'     \item{`edge_alpha`}{Link opacity (default `0.55`).}
-#'     \item{`edge_width_range`}{Minimum and maximum widths (default `c(0.4,
-#'       6)`). The default `edge_scale_mode = "sqrt"` scales widths by the
-#'       square root of the weight.}
+#'     \item{`edge_color`}{Edge colour (default `"#5A5A5A"`).}
+#'     \item{`edge_alpha`}{Edge opacity (default `0.55`).}
+#'     \item{`edge_width_range`}{Minimum and maximum edge widths
+#'       (default `c(0.4, 6)`). With the default
+#'       `edge_scale_mode = "sqrt"`, edge widths are scaled by the
+#'       square root of their weights.}
 #'   }
-#' @return `x`, invisibly. cograph plots with base graphics.
-#' @references
-#' Gower, J. C. (1966). Some distance properties of latent root and vector
-#' methods used in multivariate analysis. \emph{Biometrika}, 53(3-4),
-#' 325-338. \doi{10.1093/biomet/53.3-4.325}
+#' @return `x`, invisibly. The plot is drawn using base graphics via
+#'   cograph.
 #' @examples
 #' meetings <- data.frame(
 #'   person = c("Alice", "Bob", "Carol", "Alice", "Bob", "Dave", "Eve"),
@@ -630,36 +643,37 @@ plot.net_hg_pairwise <- function(x, overlay = FALSE, top = 4L, ...) {
 
 #' The s-line graph of a hypergraph
 #'
-#' Turns the hyperedges into vertices: two hyperedges are adjacent when they
-#' share at least `s` vertices, and the edge weight is how many they share.
-#' `s = 1` is the ordinary line graph (any overlap connects); raising `s`
-#' keeps only substantial overlaps, which is how walk-based measures on
-#' hyperedges are parametrised (Aksoy et al. 2020).
+#' Constructs a graph whose vertices are the hyperedges of a hypergraph.
+#' Two vertices are adjacent if the corresponding hyperedges share at least
+#' `s` vertices. The weight of each graph edge is the number of shared
+#' vertices.
 #'
-#' This is the projection of the dual: `hg_line_graph(hg, s = 1)` returns the
-#' same pairs as `pairwise_network(dual_hypergraph(hg), weighted = FALSE)`, which
-#' the tests assert.
+#' With `s = 1`, the result is the ordinary line graph. Larger values of `s`
+#' require greater overlap between hyperedges and can be used to parametrise
+#' walk-based measures on hyperedges.
 #'
-#' @param hg A [text_hypergraph()], [knn_hypergraph()], or any hypergraphs
-#'   `net_hg`.
-#' @param s Minimum number of shared vertices for two hyperedges to be
-#'   adjacent. A single integer of at least 1; `1` (default) is the ordinary
-#'   line graph.
-#' @param what `"edges"` (default) for the tidy edge list, or `"matrix"` for
-#'   the symmetric overlap matrix to hand to a graph engine.
-#' @return With `what = "edges"`, a base data.frame with one row per
-#'   unordered hyperedge pair sharing at least `s` vertices, sorted by `from`
-#'   then `to`, with columns `from`, `to` (hyperedge names) and `weight` (the
-#'   number of shared vertices). A zero-row data.frame with those columns when
-#'   no pair reaches `s`. With `what = "matrix"`, the symmetric
-#'   `n_hyperedges` x `n_hyperedges` overlap matrix, zero on the diagonal and
-#'   wherever the overlap is below `s`, sparse if `hg`'s incidence is sparse.
-#' @references
-#' Aksoy, S. G., Joslyn, C., Ortiz Marrero, C., Praggastis, B., & Purvine, E.
-#' (2020). Hypernetwork science via high-order hypergraph walks.
-#' *EPJ Data Science*, 9(1), 16. \doi{10.1140/epjds/s13688-020-00231-0}
-#' @seealso [pairwise_network()] for the projection onto vertices,
-#'   [dual_hypergraph()] for the role swap itself.
+#' The ordinary line graph is the pairwise projection of the dual hypergraph.
+#' Thus, `hg_line_graph(hg, s = 1)` returns the same pairs as
+#' `pairwise_network(dual_hypergraph(hg), weighted = FALSE)`.
+#'
+#' @param hg A hypergraph of class `net_hg`, such as one created by
+#'   [text_hypergraph()] or [knn_hypergraph()].
+#' @param s A single integer of at least 1 specifying the minimum number of
+#'   vertices that two hyperedges must share to be adjacent. The default, `1`,
+#'   produces the ordinary line graph.
+#' @param what Output format. Either `"edges"` (default) for an edge list
+#'   or `"matrix"` for a symmetric overlap matrix suitable for graph analysis.
+#' @return If `what = "edges"`, a base data frame with one row per unordered
+#'   pair of hyperedges sharing at least `s` vertices. The columns are `from`
+#'   and `to` (hyperedge names) and `weight` (the number of shared vertices).
+#'   Rows are sorted by `from` and then by `to`. If no pair meets the overlap
+#'   threshold, a zero-row data frame with the same columns is returned.
+#'
+#'   If `what = "matrix"`, a symmetric matrix with one row and column per
+#'   hyperedge. Diagonal entries and overlaps below `s` are set to zero.
+#'   The matrix is sparse if the incidence matrix of `hg` is sparse.
+#' @seealso [pairwise_network()] for the projection onto vertices and
+#'   [dual_hypergraph()] for interchanging vertices and hyperedges.
 #' @examples
 #' hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars",
 #'                         c = "stars and salt"))

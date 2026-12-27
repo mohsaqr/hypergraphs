@@ -7,39 +7,49 @@
 # "states" table is the estimator's, which rounds its columns (4 / 2
 # decimals).
 
-#' Tables of a Markov stability analysis
+#' Extract tables from a Markov stability analysis
 #'
-#' @param x A `net_markov_stability` object from
-#'   [hg_markov_stability()], or the `net_markov_stability_group` it returns
-#'   for a `netobject_group`.
-#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
-#' @param what Which table: `"states"` (default, one row per state),
-#'   `"passage_time"` (one row per ordered pair of states) or
-#'   `"stationary"` (one row per state, distribution only).
-#' @param sort_by `NULL` (construction order, the default) or a column name
-#'   of the selected table.
-#' @param decreasing Logical. Sort `sort_by` from largest to smallest
-#'   (`TRUE`, the default) or smallest to largest (`FALSE`). Ties are broken
-#'   by the row key, ascending in both directions: `state`, or `from` then
-#'   `to` for the passage table.
-#' @param from,to `NULL` (default, every state) or a character vector of
-#'   states. Restrict the `what = "passage_time"` table to passages leaving
-#'   the `from` states and arriving at the `to` states. Only that table has
-#'   `from`/`to` columns; using either with another `what`, or naming a state
-#'   the chain does not have, raises `hypergraphs_bad_input`.
-#' @param top Integer or `NULL`. Keep only the first `top` rows, applied
-#'   last: after `what`, `from`/`to` and `sort_by`.
-#' @return A base `data.frame`. For `what = "states"`, one row per state with
-#'   `state`, `persistence`, `stationary`, `return_time`,
-#'   `sojourn_time`, `avg_time_to_others` and `avg_time_from_others`, as
-#'   the estimator stores them (probabilities rounded to 4 decimals, times to 2). For
-#'   `what = "passage_time"`, one row per ordered pair with `from`, `to` and
-#'   `steps`. For `what = "stationary"`, one row per state with `state`,
-#'   `stationary` and `return_time`; the passage and stationary tables
-#'   are unrounded. For a `net_markov_stability_group`, the same table for
-#'   every group (`from`, `to` and `sort_by` applied within each group),
-#'   stacked with a `group` column first; `top` applies to the stacked
-#'   table.
+#' @param x A `net_markov_stability` object returned by
+#'   [hg_markov_stability()], or a `net_markov_stability_group` object
+#'   returned when the input is a `netobject_group`.
+#' @param ... Must be empty. Unknown arguments raise `hypergraphs_bad_input`.
+#' @param what Character string specifying the table to return:
+#'   `"states"` (the default) for state-level statistics,
+#'   `"passage_time"` for passage times between ordered pairs of states, or
+#'   `"stationary"` for the stationary distribution and return times.
+#' @param sort_by A column name of the selected table by which to sort the
+#'   rows, or `NULL` (the default) to retain their construction order.
+#' @param decreasing Logical. If `TRUE` (the default), sort in decreasing
+#'   order; otherwise, sort in increasing order. Ties are resolved by
+#'   sorting in ascending order of `state`, or of `from` followed by `to`
+#'   for the passage time table, whichever direction `decreasing` sets.
+#' @param from,to Character vectors specifying the origin and destination
+#'   states, respectively, when `what = "passage_time"`.
+#'   The default, `NULL`, includes all states. Supplying either argument
+#'   for another table, or specifying a state not present in the chain,
+#'   raises `hypergraphs_bad_input`.
+#' @param top Integer specifying the maximum number of rows to return,
+#'   or `NULL` to return all rows. Applied after table selection,
+#'   filtering and sorting.
+#' @return A base `data.frame` with columns depending on `what`:
+#'   \describe{
+#'     \item{`"states"`}{One row per state, with columns `state`,
+#'       `persistence`, `stationary`, `return_time`, `sojourn_time`,
+#'       `avg_time_to_others` and `avg_time_from_others`. Values are
+#'       returned as stored by the estimator, with probabilities rounded
+#'       to four decimal places and times to two.}
+#'     \item{`"passage_time"`}{One row per ordered pair of states,
+#'       with columns `from`, `to` and `steps`.}
+#'     \item{`"stationary"`}{One row per state, with columns `state`,
+#'       `stationary` and `return_time`.}
+#'   }
+#'   Values in the passage time and stationary distribution tables are
+#'   unrounded.
+#'
+#'   For a `net_markov_stability_group` object, the tables for individual
+#'   groups are combined row-wise, with `group` as the first column.
+#'   Filtering by `from` and `to` and sorting by `sort_by` are performed
+#'   within each group. The `top` argument applies to the combined table.
 #' @examples
 #' P <- matrix(c(0.5, 0.3, 0.2,
 #'               0.2, 0.5, 0.3,

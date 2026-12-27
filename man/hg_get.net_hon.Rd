@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_hon.R
 \name{hg_get.net_hon}
 \alias{hg_get.net_hon}
-\title{Tables of a higher-order network}
+\title{Extract tables from a higher-order network}
 \usage{
 \method{hg_get}{net_hon}(
   x,
@@ -14,47 +14,57 @@
 )
 }
 \arguments{
-\item{x}{A \code{net_hon} object from \code{\link[=hon]{hon()}}.}
+\item{x}{A \code{net_hon} object created by \code{\link[=hon]{hon()}}.}
 
-\item{what}{\code{"rules"} (default) for the extracted higher-order rules,
-\code{"nodes"} for the node table of the higher-order topology, or
-\code{"pathways"} for the genuinely higher-order rules written as pathways
-(\code{"a b -> c"}: the context states, then the next state), most frequent
-first -- the form \code{\link[=simplicial]{simplicial()}} turns into simplices.}
+\item{what}{Character string specifying the table to return:
+\code{"rules"} (default) for the extracted rules, \code{"nodes"} for the nodes
+of the higher-order network topology, or \code{"pathways"} for rules with
+contexts of order two or higher. Pathways are returned in decreasing
+order of frequency and are expressed as the context states followed
+by the next state (e.g. \code{"a b -> c"}), in the format that
+\code{\link[=simplicial]{simplicial()}} converts to simplices.}
 
-\item{...}{Additional filters for \code{what = "pathways"} only.
+\item{...}{Additional filtering arguments, available only when
+\code{what = "pathways"}.
 
 \strong{Pathway filters}
 \describe{
-\item{\code{min_count}}{Minimum rule count (default \code{1}).}
-\item{\code{min_prob}}{Minimum rule probability (default \code{0}).}
-\item{\code{order}}{Select a single context order. \code{NULL} includes all
-orders.}
+\item{\code{min_count}}{Minimum rule count. Defaults to \code{1}.}
+\item{\code{min_prob}}{Minimum rule probability. Defaults to \code{0}.}
+\item{\code{order}}{A single context order to retain. Use \code{NULL} to
+include all orders.}
 }}
 
-\item{order_min}{Integer or \code{NULL}. Keep only rules whose source context
-is at least this order (e.g. \code{2} for the genuinely higher-order rules).
-Only for \code{what = "rules"}; with another \code{what} it raises
-\code{hypergraphs_bad_input}.}
+\item{order_min}{Integer or \code{NULL}. Minimum source context order of the
+rules to retain. Use \code{2} to retain only genuinely higher-order rules.
+Specifying this argument for a value of \code{what} other than \code{"rules"}
+causes a \code{hypergraphs_bad_input} error.}
 
-\item{sort_by}{\code{NULL} (construction order, default), \code{"count"} or
-\code{"probability"} - sort largest first, ties broken by \code{from}/\code{to} so the
-order is deterministic. Only for \code{what = "rules"}; with another
-\code{what} it raises \code{hypergraphs_bad_input}.}
+\item{sort_by}{Sorting criterion: \code{NULL} (default) preserves construction
+order, while \code{"count"} and \code{"probability"} sort rules in decreasing
+order of the corresponding value. Ties are resolved using \code{from}
+and \code{to} to ensure deterministic ordering. Specifying this argument
+for a value of \code{what} other than \code{"rules"} causes a
+\code{hypergraphs_bad_input} error.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter and after \code{sort_by}, so \code{sort_by} and
-\code{top} compose. Default \code{NULL} returns every row.}
+\item{top}{Integer or \code{NULL}. Maximum number of rows to return.
+Applied after filtering and sorting, so it can be combined with
+\code{sort_by} to select the highest-ranked rows. Defaults to \code{NULL},
+which returns all rows.}
 }
 \value{
-A data.frame. For \code{what = "rules"}, one row per rule edge with
-columns \code{path}, \code{from}, \code{to}, \code{count}, \code{probability}, \code{from_order},
-\code{to_order}. For \code{what = "nodes"}, one row per higher-order node with
-columns \code{id} and \code{node}. For \code{what = "pathways"}, one row per
-higher-order rule with the column \code{pathway}.
+A data frame whose structure depends on \code{what}:
+\itemize{
+\item \code{"rules"}: one row per rule edge, with columns \code{path}, \code{from},
+\code{to}, \code{count}, \code{probability}, \code{from_order} and \code{to_order}.
+\item \code{"nodes"}: one row per higher-order node, with columns \code{id}
+and \code{node}.
+\item \code{"pathways"}: one row per higher-order rule, with a single
+column \code{pathway}.
+}
 }
 \description{
-Tables of a higher-order network
+Extract tables from a higher-order network
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),

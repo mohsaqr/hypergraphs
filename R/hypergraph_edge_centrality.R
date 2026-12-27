@@ -1,32 +1,35 @@
 # Walk-based hyperedge centralities from the paper. hypergraphs constructs the
 # s-line graph; cograph supplies the ordinary graph centrality kernel.
 
-#' s-betweenness and s-closeness centrality of hyperedges
+#' s-Betweenness and s-closeness centrality of hyperedges
 #'
-#' Hyperedges become vertices in the unweighted s-line graph: two are
-#' adjacent when they share at least `s` nodes. Betweenness and closeness are
-#' then ordinary shortest-path vertex centralities on that graph. At `s = 1`
-#' these are the paper's hyperedge 1-betweenness and 1-closeness.
+#' Compute hyperedge centrality using the unweighted s-line graph, in which
+#' each vertex represents a hyperedge and two vertices are adjacent if their
+#' hyperedges share at least `s` vertices. Betweenness and closeness are
+#' computed from shortest paths in this graph. Setting `s = 1` gives
+#' hyperedge 1-betweenness and 1-closeness.
 #'
-#' @param hg A static `net_hg` or a [hypergraph_temporal()].
-#' @param s One or more positive integer intersection thresholds.
-#' @param measure Any of `"betweenness"` and `"closeness"`.
-#' @param normalized Use NetworkX/HypergraphX normalization: undirected
-#'   betweenness is scaled by `2 / ((n - 1) * (n - 2))`, and closeness uses
-#'   the Wasserman--Faust correction for disconnected line graphs.
-#' @param top Optional number of highest-scoring hyperedges to retain per
-#'   `(time, s, measure)` group.
+#' @param hg A static `net_hg` object or a [hypergraph_temporal()] object.
+#' @param s One or more positive integers specifying the minimum number of
+#'   shared vertices.
+#' @param measure One or both of `"betweenness"` and `"closeness"`.
+#' @param normalized Whether to normalize centrality scores. Following the
+#'   NetworkX and HypergraphX conventions, undirected betweenness is scaled
+#'   by `2 / ((n - 1) * (n - 2))`, where `n` is the number of vertices in
+#'   the line graph. Closeness uses the Wasserman--Faust correction for
+#'   disconnected line graphs.
+#' @param top Optional number of hyperedges with the highest centrality
+#'   scores to retain for each combination of time, `s` and measure.
 #' @inheritParams hg_snapshots
-#' @param snapshot_mode For temporal input, count memberships active in
-#'   each window (`"active"`, default) or include earlier memberships
-#'   (`"cumulative"`). Use `start`, `end`, `step`, `window` and `at` as in
-#'   [hg_snapshots()]. Omit the time settings for a static hypergraph.
-#' @return A tidy data frame with `edge`, `s`, `measure`, and `value`; temporal
-#'   input adds a leading `time` column, the snapshot time: a date for a
-#'   calendar hypergraph, the number on its clock otherwise.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#' hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#' 382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
+#' @param snapshot_mode For temporal hypergraphs, include only memberships
+#'   active within each snapshot window (`"active"`, the default) or also
+#'   include earlier memberships (`"cumulative"`). The arguments `start`,
+#'   `end`, `step`, `window` and `at` are interpreted as in [hg_snapshots()].
+#'   Omit the time arguments for static hypergraphs.
+#' @return A tidy data frame with columns `edge`, `s`, `measure` and
+#'   `value`. For temporal hypergraphs, an additional leading column,
+#'   `time`, gives the snapshot time as a date for calendar-based
+#'   hypergraphs or a numeric value otherwise.
 #' @examples
 #' h <- hypergraph_membership(
 #'   data.frame(member = c("a", "b", "c", "b", "c", "d"),

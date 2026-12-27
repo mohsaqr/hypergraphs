@@ -3,7 +3,7 @@
 \name{hg_get.net_markov_stability}
 \alias{hg_get.net_markov_stability}
 \alias{hg_get.net_markov_stability_group}
-\title{Tables of a Markov stability analysis}
+\title{Extract tables from a Markov stability analysis}
 \usage{
 \method{hg_get}{net_markov_stability}(
   x,
@@ -28,48 +28,58 @@
 )
 }
 \arguments{
-\item{x}{A \code{net_markov_stability} object from
-\code{\link[=hg_markov_stability]{hg_markov_stability()}}, or the \code{net_markov_stability_group} it returns
-for a \code{netobject_group}.}
+\item{x}{A \code{net_markov_stability} object returned by
+\code{\link[=hg_markov_stability]{hg_markov_stability()}}, or a \code{net_markov_stability_group} object
+returned when the input is a \code{netobject_group}.}
 
-\item{what}{Which table: \code{"states"} (default, one row per state),
-\code{"passage_time"} (one row per ordered pair of states) or
-\code{"stationary"} (one row per state, distribution only).}
+\item{what}{Character string specifying the table to return:
+\code{"states"} (the default) for state-level statistics,
+\code{"passage_time"} for passage times between ordered pairs of states, or
+\code{"stationary"} for the stationary distribution and return times.}
 
-\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
-\item{sort_by}{\code{NULL} (construction order, the default) or a column name
-of the selected table.}
+\item{sort_by}{A column name of the selected table by which to sort the
+rows, or \code{NULL} (the default) to retain their construction order.}
 
-\item{decreasing}{Logical. Sort \code{sort_by} from largest to smallest
-(\code{TRUE}, the default) or smallest to largest (\code{FALSE}). Ties are broken
-by the row key, ascending in both directions: \code{state}, or \code{from} then
-\code{to} for the passage table.}
+\item{decreasing}{Logical. If \code{TRUE} (the default), sort in decreasing
+order; otherwise, sort in increasing order. Ties are resolved by
+sorting in ascending order of \code{state}, or of \code{from} followed by \code{to}
+for the passage time table, whichever direction \code{decreasing} sets.}
 
-\item{from, to}{\code{NULL} (default, every state) or a character vector of
-states. Restrict the \code{what = "passage_time"} table to passages leaving
-the \code{from} states and arriving at the \code{to} states. Only that table has
-\code{from}/\code{to} columns; using either with another \code{what}, or naming a state
-the chain does not have, raises \code{hypergraphs_bad_input}.}
+\item{from, to}{Character vectors specifying the origin and destination
+states, respectively, when \code{what = "passage_time"}.
+The default, \code{NULL}, includes all states. Supplying either argument
+for another table, or specifying a state not present in the chain,
+raises \code{hypergraphs_bad_input}.}
 
-\item{top}{Integer or \code{NULL}. Keep only the first \code{top} rows, applied
-last: after \code{what}, \code{from}/\code{to} and \code{sort_by}.}
+\item{top}{Integer specifying the maximum number of rows to return,
+or \code{NULL} to return all rows. Applied after table selection,
+filtering and sorting.}
 }
 \value{
-A base \code{data.frame}. For \code{what = "states"}, one row per state with
-\code{state}, \code{persistence}, \code{stationary}, \code{return_time},
-\code{sojourn_time}, \code{avg_time_to_others} and \code{avg_time_from_others}, as
-the estimator stores them (probabilities rounded to 4 decimals, times to 2). For
-\code{what = "passage_time"}, one row per ordered pair with \code{from}, \code{to} and
-\code{steps}. For \code{what = "stationary"}, one row per state with \code{state},
-\code{stationary} and \code{return_time}; the passage and stationary tables
-are unrounded. For a \code{net_markov_stability_group}, the same table for
-every group (\code{from}, \code{to} and \code{sort_by} applied within each group),
-stacked with a \code{group} column first; \code{top} applies to the stacked
-table.
+A base \code{data.frame} with columns depending on \code{what}:
+\describe{
+\item{\code{"states"}}{One row per state, with columns \code{state},
+\code{persistence}, \code{stationary}, \code{return_time}, \code{sojourn_time},
+\code{avg_time_to_others} and \code{avg_time_from_others}. Values are
+returned as stored by the estimator, with probabilities rounded
+to four decimal places and times to two.}
+\item{\code{"passage_time"}}{One row per ordered pair of states,
+with columns \code{from}, \code{to} and \code{steps}.}
+\item{\code{"stationary"}}{One row per state, with columns \code{state},
+\code{stationary} and \code{return_time}.}
+}
+Values in the passage time and stationary distribution tables are
+unrounded.
+
+For a \code{net_markov_stability_group} object, the tables for individual
+groups are combined row-wise, with \code{group} as the first column.
+Filtering by \code{from} and \code{to} and sorting by \code{sort_by} are performed
+within each group. The \code{top} argument applies to the combined table.
 }
 \description{
-Tables of a Markov stability analysis
+Extract tables from a Markov stability analysis
 }
 \examples{
 P <- matrix(c(0.5, 0.3, 0.2,

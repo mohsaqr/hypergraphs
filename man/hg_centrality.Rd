@@ -3,75 +3,91 @@
 \name{hg_centrality}
 \alias{hg_centrality}
 \alias{hg_centrality.default}
-\title{Centralities of a hypergraph or a memory network}
+\title{Centrality measures for hypergraphs and memory networks}
 \usage{
 hg_centrality(x, ...)
 
 \method{hg_centrality}{default}(x, ...)
 }
 \arguments{
-\item{x}{A \code{net_hg} or a \code{net_hon}.}
+\item{x}{A \code{net_hg} or \code{net_hon} object.}
 
-\item{...}{Choose options for the class of \code{x}. Use \code{sort_by} before
-limiting rows with \code{n} or \code{top}.
+\item{...}{Additional arguments specific to the class of \code{x}, as
+described below. Use \code{sort_by} to rank the results before limiting
+the number of rows with \code{n} or \code{top}.
 
-\strong{Hypergraph} (\code{\link[=hg_centrality.net_hg]{hg_centrality.net_hg()}})
+\strong{Hypergraphs} (\code{\link[=hg_centrality.net_hg]{hg_centrality.net_hg()}})
 \describe{
-\item{\code{type}}{One or more of \code{"clique"} (default), \code{"Z"}, \code{"H"},
-\code{"pagerank"}, \code{"subhypergraph"} and \code{"katz"}. Z and H require
+\item{\code{type}}{Character vector specifying one or more centrality
+measures: \code{"clique"} (default), \code{"Z"}, \code{"H"}, \code{"pagerank"},
+\code{"subhypergraph"} or \code{"katz"}. Z and H centrality require
 hyperedges of equal size.}
-\item{\code{sort_by}}{Rank nodes by a requested measure, largest first,
-breaking ties by node name. \code{NULL} keeps node order.}
-\item{\code{n}}{Number of rows to keep after sorting. \code{Inf} returns all
-nodes.}
-\item{\code{normalize}}{Use unit Euclidean norm by default (\code{TRUE}). With
-\code{FALSE}, clique scores have maximum 1. PageRank always sums to 1 and
-subhypergraph scores stay on the log scale.}
-\item{\code{max_iter}}{Maximum number of Z or H iterations (default
-\code{1000}).}
-\item{\code{tol}}{Stop Z or H iteration when the L1 change falls below this
-tolerance (default \code{1e-8}).}
-\item{\code{damping}}{Probability of following a link in PageRank, between
-0 and 1 (default \code{0.85}).}
-\item{\code{edge_weights}}{For PageRank, one positive weight or one per
-hyperedge. \code{NULL} uses window counts when available, otherwise
-weights based on dispersion (unit weights for binary incidence).}
-\item{\code{alpha}}{Required for Katz centrality. Choose a positive value
-below the reciprocal of the largest adjacency eigenvalue.}
+\item{\code{sort_by}}{Centrality measure by which to sort nodes in
+decreasing order. Ties are broken by node name. If \code{NULL}, the
+original node order is retained.}
+\item{\code{n}}{Number of rows to retain after sorting. Use \code{Inf} to
+return all nodes.}
+\item{\code{normalize}}{Logical. If \code{TRUE} (default), normalize scores
+to unit Euclidean norm. If \code{FALSE}, clique centrality scores
+have a maximum of 1. PageRank scores always sum to 1, and
+subhypergraph centrality scores remain on the log scale.}
+\item{\code{max_iter}}{Maximum number of iterations for Z and H
+centrality. Defaults to \code{1000}.}
+\item{\code{tol}}{Convergence tolerance for Z and H centrality.
+Iteration stops when the L1 change falls below this value.
+Defaults to \code{1e-8}.}
+\item{\code{damping}}{Probability of following a link in PageRank,
+between 0 and 1. Defaults to \code{0.85}.}
+\item{\code{edge_weights}}{Positive numeric scalar or vector of weights
+for PageRank, with one weight per hyperedge if a vector is
+supplied. If \code{NULL}, use window counts when available and
+dispersion-based weights otherwise. Binary incidence gives
+unit weights.}
+\item{\code{alpha}}{Attenuation parameter required for Katz centrality.
+Must be positive and less than the reciprocal of the largest
+eigenvalue of the adjacency matrix.}
 }
 
-\strong{Memory network} (\code{\link[=hg_centrality.net_hon]{hg_centrality.net_hon()}})
+\strong{Memory networks} (\code{\link[=hg_centrality.net_hon]{hg_centrality.net_hon()}})
 \describe{
-\item{\code{type}}{One or more of \code{"pagerank"}, \code{"betweenness"} and
-\code{"closeness"}. The default computes all three.}
-\item{\code{project}}{Return a row per state (\code{TRUE}, default) or per
-higher-order node (\code{FALSE}).}
-\item{\code{projection}}{When projecting PageRank, divide each score among
-path states (\code{"scaled"}, default), give it to the \code{"last"} or
-\code{"first"} state, or give each state the full score (\code{"all"}). The
-last option can increase the total above 1.}
-\item{\code{weighted}}{Use binary links for PageRank (\code{FALSE}, default) or
-the fitted edge weights (\code{TRUE}).}
-\item{\code{damping}}{PageRank link-following probability in (0, 1),
-default \code{0.85}.}
-\item{\code{max_iter}}{Maximum PageRank iterations (default \code{1000}).}
-\item{\code{tol}}{PageRank convergence tolerance (default \code{1e-12}).}
-\item{\code{max_paths}}{Betweenness stops with an error if it must
-enumerate more than this many shortest paths (default \code{1e6}).}
-\item{\code{sort_by}}{Requested measure to rank from largest to smallest.
-\code{NULL} orders by state or node name.}
-\item{\code{top}}{Number of rows after sorting. \code{NULL} returns all rows.}
+\item{\code{type}}{Character vector specifying one or more centrality
+measures: \code{"pagerank"}, \code{"betweenness"} or \code{"closeness"}.
+By default, all three measures are computed.}
+\item{\code{project}}{Logical. If \code{TRUE} (default), return one row per
+state. If \code{FALSE}, return one row per higher-order node.}
+\item{\code{projection}}{Method for projecting PageRank scores onto
+states. Use \code{"scaled"} (default) to divide each score among
+the states in its path, \code{"last"} or \code{"first"} to assign the
+score to the last or first state, respectively, or \code{"all"} to
+assign the full score to every state in the path. With \code{"all"},
+the sum of the projected scores may exceed 1.}
+\item{\code{weighted}}{Logical. If \code{FALSE} (default), compute PageRank
+using binary links. If \code{TRUE}, use the fitted edge weights.}
+\item{\code{damping}}{Probability of following a link in PageRank.
+Must be strictly between 0 and 1. Defaults to \code{0.85}.}
+\item{\code{max_iter}}{Maximum number of PageRank iterations.
+Defaults to \code{1000}.}
+\item{\code{tol}}{Convergence tolerance for PageRank.
+Defaults to \code{1e-12}.}
+\item{\code{max_paths}}{Maximum number of shortest paths to enumerate
+when computing betweenness centrality. An error is raised if
+this limit is exceeded. Defaults to \code{1e6}.}
+\item{\code{sort_by}}{Centrality measure by which to sort the results
+in decreasing order. If \code{NULL}, sort by state or node name.}
+\item{\code{top}}{Number of rows to retain after sorting. If \code{NULL},
+return all rows.}
 }}
 }
 \value{
-A base \code{data.frame}, one row per node (or per state), with one
-column per requested centrality. Any other input raises
-\code{hypergraphs_bad_input}.
+A base \code{data.frame} with one row per node or state and one
+column per requested centrality measure. An input of an unsupported
+class raises a \code{hypergraphs_bad_input} error.
 }
 \description{
-Rank nodes in a hypergraph or states in a memory network. For example,
-\code{type = "pagerank"} scores nodes by a random walk on hyperedges or
-projects higher-order PageRank onto the states of a sequence.
+Compute centrality measures for the nodes of a hypergraph or the states
+of a memory network. For example, PageRank measures the importance of
+nodes through a random walk on hyperedges or projects higher-order
+PageRank scores onto the states of a sequence.
 }
 \examples{
 hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"))

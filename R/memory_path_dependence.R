@@ -3,30 +3,45 @@
 # memory() wraps the Nestimate estimator and returns its object
 # unchanged; its per-context table is read here.
 
-#' Per-context table of a path-dependence analysis
+#' Extract context-level statistics from a path-dependence analysis
 #'
-#' @param x A `net_path_dependence` object from [memory()].
-#' @param what `"contexts"`, the only table.
-#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
-#' @param min_count Integer or `NULL`. Keep only contexts observed at least
-#'   this many times.
-#' @param flips `NULL` (default, every context), `TRUE` for only the contexts
-#'   whose most probable next state differs from the first-order prediction
-#'   (`flips` is `TRUE`), or `FALSE` for only those where it agrees.
-#' @param sort_by `"kl"` (default) sorts by the order-k vs order-1
-#'   divergence, largest first; `NULL` keeps the construction order.
-#' @return A data.frame, one row per context: `context`, `count` (times
-#'   observed), `entropy_first_order` and `entropy_order_k` (entropy of the
-#'   next state given the last state and given the whole context),
-#'   `entropy_drop` (their difference), `kl` (Kullback-Leibler divergence of
-#'   the order-k from the first-order distribution), `top_first_order` and
-#'   `top_order_k` (the most probable next state under each), and `flips`
-#'   (`TRUE` when the two differ).
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row. An invalid
-#'   `min_count`, `flips`, `sort_by` or `top` raises
+#' @param x A `net_path_dependence` object returned by [memory()].
+#' @param what Character string specifying the table to return.
+#'   Currently, only `"contexts"` is supported.
+#' @param ... Must be empty. Unknown arguments raise `hypergraphs_bad_input`.
+#' @param min_count Integer specifying the minimum number of observations
+#'   required to include a context, or `NULL` to impose no minimum.
+#' @param flips Logical or `NULL`. If `TRUE`, retain only contexts for
+#'   which the most probable next state differs from the first-order
+#'   prediction. If `FALSE`, retain only contexts for which the
+#'   predictions agree. The default, `NULL`, retains all contexts.
+#' @param sort_by If `"kl"` (the default), sort contexts by decreasing
+#'   Kullback-Leibler divergence between the order-k and first-order
+#'   distributions. If `NULL`, retain the construction order.
+#' @param top Integer specifying the maximum number of rows to return
+#'   after filtering and sorting. The default, `NULL`, returns all rows.
+#'   Invalid values of `min_count`, `flips`, `sort_by` or `top` raise
 #'   `hypergraphs_bad_input`.
+#' @return A `data.frame` with one row per context and the following
+#'   columns:
+#'   \describe{
+#'     \item{`context`}{The sequence of states defining the context.}
+#'     \item{`count`}{The number of times the context was observed.}
+#'     \item{`entropy_first_order`}{The entropy of the next-state
+#'       distribution conditional on the last state of the context.}
+#'     \item{`entropy_order_k`}{The entropy of the next-state
+#'       distribution conditional on the entire context.}
+#'     \item{`entropy_drop`}{The difference between `entropy_first_order`
+#'       and `entropy_order_k`.}
+#'     \item{`kl`}{The Kullback-Leibler divergence of the order-k
+#'       next-state distribution from the first-order distribution.}
+#'     \item{`top_first_order`}{The most probable next state under
+#'       the first-order distribution.}
+#'     \item{`top_order_k`}{The most probable next state under
+#'       the order-k distribution.}
+#'     \item{`flips`}{Logical indicating whether `top_first_order`
+#'       and `top_order_k` differ.}
+#'   }
 #' @examples
 #' # one sequence per row
 #' wide <- data.frame(t1 = c("a", "x", "a", "x"), t2 = c("b", "b", "b", "b"),

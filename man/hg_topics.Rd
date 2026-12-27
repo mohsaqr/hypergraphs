@@ -5,7 +5,7 @@
 \alias{hg_get.net_hg_topics}
 \alias{print.net_hg_topics}
 \alias{plot.net_hg_topics}
-\title{Mixed-membership topic model of a hypergraph}
+\title{Fit a mixed-membership topic model to a hypergraph}
 \usage{
 hg_topics(
   hg,
@@ -34,124 +34,158 @@ hg_topics(
 \method{plot}{net_hg_topics}(x, y, n = 8L, type = c("words", "prevalence"), group = NULL, ...)
 }
 \arguments{
-\item{hg}{A \code{net_hg} or \code{text_hypergraph}.}
+\item{hg}{A \code{net_hg} or \code{text_hypergraph} object.}
 
-\item{k}{Number of topics, a whole number of at least 2 and smaller than
-the numbers of documents and words.}
+\item{k}{Number of topics. A whole number of at least 2 and strictly
+less than both the number of documents and the number of words.}
 
 \item{nstart}{Number of random starts (default \code{10}).}
 
-\item{max_iter}{Maximum multiplicative updates per start (default
-\code{1000}).}
+\item{max_iter}{Maximum number of multiplicative updates per start
+(default \code{1000}).}
 
-\item{tol}{Relative change of the divergence between two checks, ten
-updates apart, below which a start has converged (default \code{1e-5}); \code{0}
-runs every start for \code{max_iter} updates.}
+\item{tol}{Relative convergence tolerance for the divergence
+(default \code{1e-5}). Convergence is reached when the relative change
+in divergence between successive checks, performed every ten
+updates, falls below this value. Set to \code{0} to run every start for
+\code{max_iter} updates.}
 
-\item{depth}{Number of top words compared between starts (default \code{10}).}
+\item{depth}{Number of top-ranked words per topic to compare across
+random starts (default \code{10}).}
 
-\item{seed}{Seed of the first start; start \code{r} uses \code{seed + r - 1}. The
-caller's random-number stream is restored on exit. Default \code{1}.}
+\item{seed}{Random seed for the first start (default \code{1}). Start \code{r}
+uses \code{seed + r - 1}. The caller's random-number stream is restored
+on exit.}
 
-\item{parallel}{Run the starts with \code{parallel::mclapply()} (not on
-Windows). Every start seeds itself, so the result equals the serial
-one. Default \code{FALSE}.}
+\item{parallel}{Logical. If \code{TRUE}, run the starts in parallel using
+\code{parallel::mclapply()} (not available on Windows). Each start uses
+its own seed, so parallel and serial execution give identical
+results. Default \code{FALSE}.}
 
-\item{n_cores}{Cores when \code{parallel = TRUE} (default \code{2}).}
+\item{n_cores}{Number of cores to use when \code{parallel = TRUE}
+(default \code{2}).}
 
 \item{x}{A \code{net_hg_topics} object.}
 
-\item{what}{Which table: \code{"topics"} (default), \code{"shares"}, \code{"words"},
-\code{"documents"}, \code{"restarts"} or \code{"prevalence"} (the topics' mean share
-within each group of documents given by \code{group}).}
+\item{what}{Table to return: \code{"topics"} (default), \code{"shares"},
+\code{"words"}, \code{"documents"}, \code{"restarts"} or \code{"prevalence"}. The
+prevalence table gives the mean topic shares within the document
+groups specified by \code{group}.}
 
-\item{...}{For \code{\link[=hg_get]{hg_get()}}, leave empty. Unknown arguments raise
-\code{hypergraphs_bad_input}. Other methods on this page ignore extras.}
+\item{...}{Additional arguments. Must be empty for \code{\link[=hg_get]{hg_get()}};
+unknown arguments raise \code{hypergraphs_bad_input}. Other methods
+documented on this page ignore additional arguments.}
 
-\item{n}{For \code{hg_get(what = "words")}, words per topic (default \code{10}).
-For \code{print()}, rows to show (default \code{10}). For \code{plot(type = "words")},
-words to plot per topic (default \code{8}).}
+\item{n}{Number of words per topic for \code{hg_get(what = "words")}
+(default \code{10}), number of rows to display for \code{print()}
+(default \code{10}), or number of words to display per topic for
+\code{plot(type = "words")} (default \code{8}).}
 
-\item{topic}{For \code{what = "shares"}, \code{"words"} and \code{"prevalence"}: keep
-only these topics (labels such as \code{"Topic 3"}); any other \code{what}
-raises \code{hypergraphs_bad_input}.}
+\item{topic}{Topic labels to retain, such as \code{"Topic 3"}. Applicable
+only when \code{what} is \code{"shares"}, \code{"words"} or \code{"prevalence"}.
+Using \code{topic} with any other value of \code{what} raises
+\code{hypergraphs_bad_input}.}
 
-\item{group}{For \code{what = "prevalence"}: the group of each document, as
-the name of a column of the modelled text hypergraph's document table
-(\code{group = "period"}), a named character vector (names are document ids)
-or a data.frame with a \code{node} column and a \code{label}, \code{cluster},
-\code{community} or \code{predicted} column. Documents without a group are left
-out.}
+\item{group}{Document grouping for \code{what = "prevalence"}. Specify
+groups as the name of a column in the document table of the
+modelled text hypergraph (e.g. \code{group = "period"}), a named
+character vector whose names are document IDs, or a data frame
+containing a \code{node} column and a \code{label}, \code{cluster}, \code{community}
+or \code{predicted} column. Documents without an assigned group are
+excluded.}
 
-\item{top}{Keep only the first \code{top} rows of the returned table.}
+\item{top}{Maximum number of rows to return, retaining the first
+\code{top} rows of the table.}
 
 \item{y}{Unused.}
 
-\item{type}{For \code{plot()}: \code{"words"} (default), the \code{n} most probable
-words of every topic, or \code{"prevalence"}, the mean share of every topic
-in each group of documents given by \code{group}.}
+\item{type}{Plot type: \code{"words"} (default) displays the \code{n} most
+probable words of each topic, and \code{"prevalence"} displays the
+mean share of each topic within the document groups specified
+by \code{group}.}
 }
 \value{
-A \code{net_hg_topics} object. Read it with \code{\link[=hg_get]{hg_get()}}: one row per
-topic (\code{what = "topics"}, the default: \code{topic}, \code{prevalence} (its mean
-share over the documents), \code{documents} (the summed shares, the
-expected number of documents), \code{agreement} (its mean matched average
-Jaccard over the other starts) and \code{top_words}); one row per document
-and topic (\code{"shares"}: \code{node}, \code{topic}, \code{share}, summing to one over a
-document's topics); one row per topic and word (\code{"words"}: \code{topic},
-\code{rank}, \code{word}, \code{probability}, \code{n} words per topic); one row per
-document with its largest share (\code{"documents"}: \code{node}, \code{topic},
-\code{share}); or one row per start (\code{"restarts"}: \code{run}, \code{divergence},
-\code{iterations}, \code{converged}, \code{best}, \code{agreement}); or, with \code{group},
-one row per topic and group (\code{"prevalence"}: \code{topic}, \code{group},
-\code{prevalence} (the mean share over the group's documents), \code{documents}
-(the summed shares), \code{n} (the group's documents) and \code{top_words}), the
-topic prevalence by covariate of Roberts et al. (2014). \code{print()} shows the
-topics, \code{summary()} every table, and \code{plot()} the top words of every
-topic. A start that reaches \code{max_iter} without converging raises the
-warning \code{hypergraphs_no_converge}.
+A \code{net_hg_topics} object. Use \code{\link[=hg_get]{hg_get()}} to extract the
+following tables by specifying \code{what}:
+\describe{
+\item{\code{"topics"} (default)}{One row per topic, with columns
+\code{topic}, \code{prevalence} (mean topic share across documents),
+\code{documents} (sum of topic shares, representing the expected
+number of documents), \code{agreement} (mean matched average
+Jaccard coefficient across the other starts) and \code{top_words}.}
+\item{\code{"shares"}}{One row per document and topic, with columns
+\code{node}, \code{topic} and \code{share}. Shares sum to one within each
+document.}
+\item{\code{"words"}}{One row per topic and word, with columns \code{topic},
+\code{rank}, \code{word} and \code{probability}. Returns the \code{n} highest-ranked
+words per topic.}
+\item{\code{"documents"}}{One row per document, identifying the topic
+with the largest share. Columns are \code{node}, \code{topic} and \code{share}.}
+\item{\code{"restarts"}}{One row per random start, with columns \code{run},
+\code{divergence}, \code{iterations}, \code{converged}, \code{best} and \code{agreement}.}
+\item{\code{"prevalence"}}{Requires \code{group}. Returns one row per topic
+and document group, with columns \code{topic}, \code{group}, \code{prevalence}
+(mean topic share within the group), \code{documents} (sum of topic
+shares within the group), \code{n} (number of documents in the group)
+and \code{top_words}. This table describes topic prevalence by
+a grouping covariate.}
+}
 
-\code{plot()} returns a ggplot of the \code{n} most probable words of every
-topic, one panel per topic, or with \code{type = "prevalence"} of the
-prevalence of every topic in each group, one bar per topic and group,
-the topics labelled by their top words.
+The \code{print()} method displays the topics, \code{summary()} displays all
+tables, and \code{plot()} displays the top words of each topic by
+default.
+
+A start that reaches \code{max_iter} without converging issues a
+\code{hypergraphs_no_converge} warning.
+
+The \code{plot()} method returns a ggplot object. With
+\code{type = "words"}, the plot shows the \code{n} most probable words
+of each topic in a separate panel. With \code{type = "prevalence"},
+the plot shows one bar per topic and document group, with topics
+labelled by their top words.
 }
 \description{
-Factorizes the document-word counts of a hypergraph into topics, so that
-every document is a mixture of topics and every topic a distribution over
-words. The counts \eqn{X} are approximated by \eqn{W H}, with
-non-negative \eqn{W} (documents by topics) and \eqn{H} (topics by
-words), by the multiplicative updates that minimise the generalised
-Kullback-Leibler divergence (Lee & Seung 1999, 2001). With this
-divergence the fit is the maximum-likelihood solution of probabilistic
-latent semantic analysis (Hofmann 1999; Gaussier & Goutte 2005): the
-rows of \eqn{W}, multiplied by each topic's total word mass
-\eqn{\sum_w H_{zw}} and then normalised, are the documents' topic shares
-\eqn{P(z \mid d)}. The normalised rows of \eqn{H} are the topics' word
-probabilities \eqn{P(w \mid z)}. LDA adds Dirichlet
-priors on these distributions.
+Fits a topic model in which each document is represented as a mixture
+of topics and each topic as a probability distribution over words.
 }
 \details{
-The fit depends on its random start, so it is run from \code{nstart} starts
-and the start with the lowest divergence is kept. Every other start is
-compared with it by the agreement of the topics' top words (Greene,
-O'Callaghan & Cunningham 2014): the topics of the two fits are matched
-one to one by the Hungarian method (Kuhn 1955) on the average Jaccard
-coefficient of their ranked top \code{depth} words, and the matched
-coefficients are averaged. A topic that the other starts find again has a
-high \code{agreement}.
+The document-word count matrix \eqn{X} is approximated by the product
+\eqn{W H}, where \eqn{W} is a non-negative document-by-topic matrix
+and \eqn{H} is a non-negative topic-by-word matrix. Multiplicative
+updates minimise the generalised Kullback-Leibler divergence between
+\eqn{X} and \eqn{W H}. This formulation corresponds to maximum-likelihood
+estimation in probabilistic latent semantic analysis.
 
-A text hypergraph from \code{\link[=text_hypergraph]{text_hypergraph()}} is factorized on its
-document-word counts, whatever its node orientation and incidence
-weighting; a sentence hypergraph's sentence counts are summed to its
-documents. Window and kNN text hypergraphs keep no document-word counts
-and raise \code{hypergraphs_bad_input}. Any other hypergraph is factorized on
-its incidence, with its nodes as documents and its hyperedges as words.
+To obtain the document-specific topic shares \eqn{P(z \mid d)}, each
+column of \eqn{W} is multiplied by the corresponding topic's total
+word mass \eqn{\sum_w H_{zw}}, and the resulting rows are normalised
+to sum to one. Normalising the rows of \eqn{H} gives the topic-specific
+word probabilities \eqn{P(w \mid z)}. Unlike this model, latent
+Dirichlet allocation (LDA) places Dirichlet priors on these
+distributions.
+
+Because the fit depends on its random initialisation, the model is
+fitted from \code{nstart} random starts. The fit with the lowest divergence
+is retained. The topics from each remaining fit are matched one-to-one
+to those of the retained fit using the Hungarian method, with the
+average Jaccard coefficient over the ranked lists of the top \code{depth}
+words as the similarity measure. The coefficients of the matched
+topics are averaged to measure agreement between fits. A high topic
+\code{agreement} indicates that similar topics were recovered across
+random starts.
+
+For text hypergraphs created by \code{\link[=text_hypergraph]{text_hypergraph()}}, the model uses
+document-word counts regardless of node orientation or incidence
+weighting. For sentence hypergraphs, sentence-level counts are
+aggregated by document. Window and kNN text hypergraphs do not retain
+document-word counts and raise \code{hypergraphs_bad_input}. For other
+hypergraphs, the model uses the incidence matrix, treating nodes as
+documents and hyperedges as words.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} for an input that is not a hypergraph, a \code{k}
-outside its range, or invalid control arguments.
+\code{hypergraphs_bad_input} is raised if \code{hg} is not a hypergraph, \code{k}
+is outside the permitted range, or any control argument is invalid.
 }
 
 \examples{
@@ -164,37 +198,8 @@ fit
 hg_get(fit, what = "shares")
 hg_get(fit, what = "words", n = 4)
 }
-\references{
-Lee, D. D., & Seung, H. S. (1999). Learning the parts of objects by
-non-negative matrix factorization. \emph{Nature}, 401, 788-791.
-\doi{10.1038/44565}
-
-Lee, D. D., & Seung, H. S. (2001). Algorithms for non-negative matrix
-factorization. \emph{Advances in Neural Information Processing Systems},
-13, 556-562.
-
-Hofmann, T. (1999). Probabilistic latent semantic indexing.
-\emph{Proceedings of SIGIR 1999}, 50-57. \doi{10.1145/312624.312649}
-
-Gaussier, E., & Goutte, C. (2005). Relation between PLSA and NMF and
-implications. \emph{Proceedings of SIGIR 2005}, 601-602.
-\doi{10.1145/1076034.1076148}
-
-Greene, D., O'Callaghan, D., & Cunningham, P. (2014). How many topics?
-Stability analysis for topic models. \emph{Machine Learning and Knowledge
-Discovery in Databases (ECML PKDD 2014)}, 498-513.
-\doi{10.1007/978-3-662-44848-9_32}
-
-Kuhn, H. W. (1955). The Hungarian method for the assignment problem.
-\emph{Naval Research Logistics Quarterly}, 2, 83-97.
-\doi{10.1002/nav.3800020109}
-
-Roberts, M. E., Stewart, B. M., Tingley, D., Lucas, C., Leder-Luis, J.,
-Gadarian, S. K., Albertson, B., & Rand, D. G. (2014). Structural topic
-models for open-ended survey responses. \emph{American Journal of
-Political Science}, 58(4), 1064-1082. \doi{10.1111/ajps.12103}
-}
 \seealso{
-\code{\link[=hg_topic_quality]{hg_topic_quality()}} scores the topics' words,
-\code{\link[=hg_cluster]{hg_cluster()}} for a partition of the documents.
+\code{\link[=hg_topic_quality]{hg_topic_quality()}} for evaluating topic quality based on
+topic words, and \code{\link[=hg_cluster]{hg_cluster()}} for partitioning documents into
+clusters.
 }

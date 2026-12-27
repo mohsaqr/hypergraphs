@@ -50,7 +50,11 @@
       x = as.numeric(w$count), dims = c(length(docs), length(words)),
       dimnames = list(docs, words)))
   }
-  inc <- methods::as(hg$incidence, "CsparseMatrix")
+  # Matrix() first: as() on a base matrix needs the Matrix namespace loaded.
+  # A square incidence must stay a general matrix, not a symmetric one.
+  inc <- methods::as(methods::as(
+    Matrix::Matrix(hg$incidence + 0, sparse = TRUE, doDiag = FALSE),
+    "generalMatrix"), "CsparseMatrix")
   dimnames(inc) <- list(hg$nodes, colnames(hg$incidence) %||%
                           sprintf("h%d", seq_len(ncol(inc))))
   inc
@@ -237,106 +241,104 @@
   list(mean = mean(per_topic), per_topic = per_topic)
 }
 
-#' Mixed-membership topic model of a hypergraph
+#' Fit a mixed-membership topic model to a hypergraph
 #'
-#' Factorizes the document-word counts of a hypergraph into topics, so that
-#' every document is a mixture of topics and every topic a distribution over
-#' words. The counts \eqn{X} are approximated by \eqn{W H}, with
-#' non-negative \eqn{W} (documents by topics) and \eqn{H} (topics by
-#' words), by the multiplicative updates that minimise the generalised
-#' Kullback-Leibler divergence (Lee & Seung 1999, 2001). With this
-#' divergence the fit is the maximum-likelihood solution of probabilistic
-#' latent semantic analysis (Hofmann 1999; Gaussier & Goutte 2005): the
-#' rows of \eqn{W}, multiplied by each topic's total word mass
-#' \eqn{\sum_w H_{zw}} and then normalised, are the documents' topic shares
-#' \eqn{P(z \mid d)}. The normalised rows of \eqn{H} are the topics' word
-#' probabilities \eqn{P(w \mid z)}. LDA adds Dirichlet
-#' priors on these distributions.
+#' Fits a topic model in which each document is represented as a mixture
+#' of topics and each topic as a probability distribution over words.
 #'
-#' The fit depends on its random start, so it is run from `nstart` starts
-#' and the start with the lowest divergence is kept. Every other start is
-#' compared with it by the agreement of the topics' top words (Greene,
-#' O'Callaghan & Cunningham 2014): the topics of the two fits are matched
-#' one to one by the Hungarian method (Kuhn 1955) on the average Jaccard
-#' coefficient of their ranked top `depth` words, and the matched
-#' coefficients are averaged. A topic that the other starts find again has a
-#' high `agreement`.
+#' The document-word count matrix \eqn{X} is approximated by the product
+#' \eqn{W H}, where \eqn{W} is a non-negative document-by-topic matrix
+#' and \eqn{H} is a non-negative topic-by-word matrix. Multiplicative
+#' updates minimise the generalised Kullback-Leibler divergence between
+#' \eqn{X} and \eqn{W H}. This formulation corresponds to maximum-likelihood
+#' estimation in probabilistic latent semantic analysis.
 #'
-#' A text hypergraph from [text_hypergraph()] is factorized on its
-#' document-word counts, whatever its node orientation and incidence
-#' weighting; a sentence hypergraph's sentence counts are summed to its
-#' documents. Window and kNN text hypergraphs keep no document-word counts
-#' and raise `hypergraphs_bad_input`. Any other hypergraph is factorized on
-#' its incidence, with its nodes as documents and its hyperedges as words.
+#' To obtain the document-specific topic shares \eqn{P(z \mid d)}, each
+#' column of \eqn{W} is multiplied by the corresponding topic's total
+#' word mass \eqn{\sum_w H_{zw}}, and the resulting rows are normalised
+#' to sum to one. Normalising the rows of \eqn{H} gives the topic-specific
+#' word probabilities \eqn{P(w \mid z)}. Unlike this model, latent
+#' Dirichlet allocation (LDA) places Dirichlet priors on these
+#' distributions.
 #'
-#' @param hg A `net_hg` or `text_hypergraph`.
-#' @param k Number of topics, a whole number of at least 2 and smaller than
-#'   the numbers of documents and words.
+#' Because the fit depends on its random initialisation, the model is
+#' fitted from `nstart` random starts. The fit with the lowest divergence
+#' is retained. The topics from each remaining fit are matched one-to-one
+#' to those of the retained fit using the Hungarian method, with the
+#' average Jaccard coefficient over the ranked lists of the top `depth`
+#' words as the similarity measure. The coefficients of the matched
+#' topics are averaged to measure agreement between fits. A high topic
+#' `agreement` indicates that similar topics were recovered across
+#' random starts.
+#'
+#' For text hypergraphs created by [text_hypergraph()], the model uses
+#' document-word counts regardless of node orientation or incidence
+#' weighting. For sentence hypergraphs, sentence-level counts are
+#' aggregated by document. Window and kNN text hypergraphs do not retain
+#' document-word counts and raise `hypergraphs_bad_input`. For other
+#' hypergraphs, the model uses the incidence matrix, treating nodes as
+#' documents and hyperedges as words.
+#'
+#' @param hg A `net_hg` or `text_hypergraph` object.
+#' @param k Number of topics. A whole number of at least 2 and strictly
+#'   less than both the number of documents and the number of words.
 #' @param nstart Number of random starts (default `10`).
-#' @param max_iter Maximum multiplicative updates per start (default
-#'   `1000`).
-#' @param tol Relative change of the divergence between two checks, ten
-#'   updates apart, below which a start has converged (default `1e-5`); `0`
-#'   runs every start for `max_iter` updates.
-#' @param depth Number of top words compared between starts (default `10`).
-#' @param seed Seed of the first start; start `r` uses `seed + r - 1`. The
-#'   caller's random-number stream is restored on exit. Default `1`.
-#' @param parallel Run the starts with `parallel::mclapply()` (not on
-#'   Windows). Every start seeds itself, so the result equals the serial
-#'   one. Default `FALSE`.
-#' @param n_cores Cores when `parallel = TRUE` (default `2`).
-#' @return A `net_hg_topics` object. Read it with [hg_get()]: one row per
-#'   topic (`what = "topics"`, the default: `topic`, `prevalence` (its mean
-#'   share over the documents), `documents` (the summed shares, the
-#'   expected number of documents), `agreement` (its mean matched average
-#'   Jaccard over the other starts) and `top_words`); one row per document
-#'   and topic (`"shares"`: `node`, `topic`, `share`, summing to one over a
-#'   document's topics); one row per topic and word (`"words"`: `topic`,
-#'   `rank`, `word`, `probability`, `n` words per topic); one row per
-#'   document with its largest share (`"documents"`: `node`, `topic`,
-#'   `share`); or one row per start (`"restarts"`: `run`, `divergence`,
-#'   `iterations`, `converged`, `best`, `agreement`); or, with `group`,
-#'   one row per topic and group (`"prevalence"`: `topic`, `group`,
-#'   `prevalence` (the mean share over the group's documents), `documents`
-#'   (the summed shares), `n` (the group's documents) and `top_words`), the
-#'   topic prevalence by covariate of Roberts et al. (2014). `print()` shows the
-#'   topics, `summary()` every table, and `plot()` the top words of every
-#'   topic. A start that reaches `max_iter` without converging raises the
-#'   warning `hypergraphs_no_converge`.
+#' @param max_iter Maximum number of multiplicative updates per start
+#'   (default `1000`).
+#' @param tol Relative convergence tolerance for the divergence
+#'   (default `1e-5`). Convergence is reached when the relative change
+#'   in divergence between successive checks, performed every ten
+#'   updates, falls below this value. Set to `0` to run every start for
+#'   `max_iter` updates.
+#' @param depth Number of top-ranked words per topic to compare across
+#'   random starts (default `10`).
+#' @param seed Random seed for the first start (default `1`). Start `r`
+#'   uses `seed + r - 1`. The caller's random-number stream is restored
+#'   on exit.
+#' @param parallel Logical. If `TRUE`, run the starts in parallel using
+#'   `parallel::mclapply()` (not available on Windows). Each start uses
+#'   its own seed, so parallel and serial execution give identical
+#'   results. Default `FALSE`.
+#' @param n_cores Number of cores to use when `parallel = TRUE`
+#'   (default `2`).
+#' @return A `net_hg_topics` object. Use [hg_get()] to extract the
+#'   following tables by specifying `what`:
+#'   \describe{
+#'     \item{`"topics"` (default)}{One row per topic, with columns
+#'       `topic`, `prevalence` (mean topic share across documents),
+#'       `documents` (sum of topic shares, representing the expected
+#'       number of documents), `agreement` (mean matched average
+#'       Jaccard coefficient across the other starts) and `top_words`.}
+#'     \item{`"shares"`}{One row per document and topic, with columns
+#'       `node`, `topic` and `share`. Shares sum to one within each
+#'       document.}
+#'     \item{`"words"`}{One row per topic and word, with columns `topic`,
+#'       `rank`, `word` and `probability`. Returns the `n` highest-ranked
+#'       words per topic.}
+#'     \item{`"documents"`}{One row per document, identifying the topic
+#'       with the largest share. Columns are `node`, `topic` and `share`.}
+#'     \item{`"restarts"`}{One row per random start, with columns `run`,
+#'       `divergence`, `iterations`, `converged`, `best` and `agreement`.}
+#'     \item{`"prevalence"`}{Requires `group`. Returns one row per topic
+#'       and document group, with columns `topic`, `group`, `prevalence`
+#'       (mean topic share within the group), `documents` (sum of topic
+#'       shares within the group), `n` (number of documents in the group)
+#'       and `top_words`. This table describes topic prevalence by
+#'       a grouping covariate.}
+#'   }
+#'
+#'   The `print()` method displays the topics, `summary()` displays all
+#'   tables, and `plot()` displays the top words of each topic by
+#'   default.
+#'
+#'   A start that reaches `max_iter` without converging issues a
+#'   `hypergraphs_no_converge` warning.
 #' @section Conditions:
-#' `hypergraphs_bad_input` for an input that is not a hypergraph, a `k`
-#' outside its range, or invalid control arguments.
-#' @references
-#' Lee, D. D., & Seung, H. S. (1999). Learning the parts of objects by
-#' non-negative matrix factorization. \emph{Nature}, 401, 788-791.
-#' \doi{10.1038/44565}
-#'
-#' Lee, D. D., & Seung, H. S. (2001). Algorithms for non-negative matrix
-#' factorization. \emph{Advances in Neural Information Processing Systems},
-#' 13, 556-562.
-#'
-#' Hofmann, T. (1999). Probabilistic latent semantic indexing.
-#' \emph{Proceedings of SIGIR 1999}, 50-57. \doi{10.1145/312624.312649}
-#'
-#' Gaussier, E., & Goutte, C. (2005). Relation between PLSA and NMF and
-#' implications. \emph{Proceedings of SIGIR 2005}, 601-602.
-#' \doi{10.1145/1076034.1076148}
-#'
-#' Greene, D., O'Callaghan, D., & Cunningham, P. (2014). How many topics?
-#' Stability analysis for topic models. \emph{Machine Learning and Knowledge
-#' Discovery in Databases (ECML PKDD 2014)}, 498-513.
-#' \doi{10.1007/978-3-662-44848-9_32}
-#'
-#' Kuhn, H. W. (1955). The Hungarian method for the assignment problem.
-#' \emph{Naval Research Logistics Quarterly}, 2, 83-97.
-#' \doi{10.1002/nav.3800020109}
-#'
-#' Roberts, M. E., Stewart, B. M., Tingley, D., Lucas, C., Leder-Luis, J.,
-#' Gadarian, S. K., Albertson, B., & Rand, D. G. (2014). Structural topic
-#' models for open-ended survey responses. \emph{American Journal of
-#' Political Science}, 58(4), 1064-1082. \doi{10.1111/ajps.12103}
-#' @seealso [hg_topic_quality()] scores the topics' words,
-#'   [hg_cluster()] for a partition of the documents.
+#' `hypergraphs_bad_input` is raised if `hg` is not a hypergraph, `k`
+#' is outside the permitted range, or any control argument is invalid.
+#' @seealso [hg_topic_quality()] for evaluating topic quality based on
+#'   topic words, and [hg_cluster()] for partitioning documents into
+#'   clusters.
 #' @examples
 #' corpus <- c(
 #'   a = "soup salt onion soup broth", b = "salt soup broth onion",
@@ -525,24 +527,30 @@ hg_topics <- function(hg, k, nstart = 10L, max_iter = 1000L, tol = 1e-5,
 
 #' @rdname hg_topics
 #' @param x A `net_hg_topics` object.
-#' @param what Which table: `"topics"` (default), `"shares"`, `"words"`,
-#'   `"documents"`, `"restarts"` or `"prevalence"` (the topics' mean share
-#'   within each group of documents given by `group`).
-#' @param n For `hg_get(what = "words")`, words per topic (default `10`).
-#'   For `print()`, rows to show (default `10`). For `plot(type = "words")`,
-#'   words to plot per topic (default `8`).
-#' @param topic For `what = "shares"`, `"words"` and `"prevalence"`: keep
-#'   only these topics (labels such as `"Topic 3"`); any other `what`
-#'   raises `hypergraphs_bad_input`.
-#' @param group For `what = "prevalence"`: the group of each document, as
-#'   the name of a column of the modelled text hypergraph's document table
-#'   (`group = "period"`), a named character vector (names are document ids)
-#'   or a data.frame with a `node` column and a `label`, `cluster`,
-#'   `community` or `predicted` column. Documents without a group are left
-#'   out.
-#' @param top Keep only the first `top` rows of the returned table.
-#' @param ... For [hg_get()], leave empty. Unknown arguments raise
-#'   `hypergraphs_bad_input`. Other methods on this page ignore extras.
+#' @param what Table to return: `"topics"` (default), `"shares"`,
+#'   `"words"`, `"documents"`, `"restarts"` or `"prevalence"`. The
+#'   prevalence table gives the mean topic shares within the document
+#'   groups specified by `group`.
+#' @param n Number of words per topic for `hg_get(what = "words")`
+#'   (default `10`), number of rows to display for `print()`
+#'   (default `10`), or number of words to display per topic for
+#'   `plot(type = "words")` (default `8`).
+#' @param topic Topic labels to retain, such as `"Topic 3"`. Applicable
+#'   only when `what` is `"shares"`, `"words"` or `"prevalence"`.
+#'   Using `topic` with any other value of `what` raises
+#'   `hypergraphs_bad_input`.
+#' @param group Document grouping for `what = "prevalence"`. Specify
+#'   groups as the name of a column in the document table of the
+#'   modelled text hypergraph (e.g. `group = "period"`), a named
+#'   character vector whose names are document IDs, or a data frame
+#'   containing a `node` column and a `label`, `cluster`, `community`
+#'   or `predicted` column. Documents without an assigned group are
+#'   excluded.
+#' @param top Maximum number of rows to return, retaining the first
+#'   `top` rows of the table.
+#' @param ... Additional arguments. Must be empty for [hg_get()];
+#'   unknown arguments raise `hypergraphs_bad_input`. Other methods
+#'   documented on this page ignore additional arguments.
 #' @export
 hg_get.net_hg_topics <- function(x, what = c("topics", "shares", "words",
                                              "documents", "restarts",
@@ -649,13 +657,15 @@ summary.net_hg_topics <- function(object, ...) .ho_summary(object)
 
 #' @rdname hg_topics
 #' @param y Unused.
-#' @param type For `plot()`: `"words"` (default), the `n` most probable
-#'   words of every topic, or `"prevalence"`, the mean share of every topic
-#'   in each group of documents given by `group`.
-#' @return `plot()` returns a ggplot of the `n` most probable words of every
-#'   topic, one panel per topic, or with `type = "prevalence"` of the
-#'   prevalence of every topic in each group, one bar per topic and group,
-#'   the topics labelled by their top words.
+#' @param type Plot type: `"words"` (default) displays the `n` most
+#'   probable words of each topic, and `"prevalence"` displays the
+#'   mean share of each topic within the document groups specified
+#'   by `group`.
+#' @return The `plot()` method returns a ggplot object. With
+#'   `type = "words"`, the plot shows the `n` most probable words
+#'   of each topic in a separate panel. With `type = "prevalence"`,
+#'   the plot shows one bar per topic and document group, with topics
+#'   labelled by their top words.
 #' @export
 plot.net_hg_topics <- function(x, y, n = 8L, type = c("words", "prevalence"),
                                group = NULL, ...) {
@@ -716,55 +726,59 @@ plot.net_hg_topics <- function(x, y, n = 8L, type = c("words", "prevalence"),
     ggplot2::theme_minimal(base_size = 12)
 }
 
-#' Choose the number of topics by coherence and exclusivity
+#' Compare topic models by coherence and exclusivity
 #'
-#' Fits [hg_topics()] for every number of topics in `k` and scores each
-#' model by the mean semantic coherence (UMass; Mimno et al. 2011) and the
-#' mean exclusivity (FREX; Bischof & Airoldi 2012) of its topics, computed
-#' by [hg_topic_quality()] on the `n` most probable words. This is the
-#' diagnostic of `stm::searchK()` (Roberts, Stewart & Tingley 2019). Adding
-#' topics usually makes them more exclusive and less coherent, so no single
-#' number is best; Roberts et al. (2014) choose among the models on the
-#' frontier of the two, those that no other model beats on both. A model
-#' is on the `frontier` when no other number of topics has both a higher
-#' mean coherence and a higher mean exclusivity.
+#' Fits a topic model with [hg_topics()] for each number of topics in `k`.
+#' Models are evaluated by their mean semantic coherence (UMass) and mean
+#' exclusivity (FREX), computed by [hg_topic_quality()] using the `n` most
+#' probable words in each topic. This is the same diagnostic used by
+#' `stm::searchK()`.
+#'
+#' Increasing the number of topics generally improves exclusivity at the
+#' expense of coherence, so there is no single optimal number of topics.
+#' To help choose among candidate models, the function identifies those
+#' on the frontier of the two measures. A model is on the frontier if no
+#' other model has both a higher mean coherence and a higher mean
+#' exclusivity.
 #'
 #' @inheritParams hg_topics
-#' @param k Numbers of topics to compare, at least two whole numbers.
-#' @param nstart Number of random starts for each number of topics
-#'   (default `1`).
-#' @param n Top words per topic scored (default `10`).
-#' @param frexw Weight on exclusivity in FREX, in (0, 1) (default `0.7`).
-#' @param parallel Fit the numbers of topics with `parallel::mclapply()`
-#'   (not on Windows); every fit seeds itself, so the result equals the
-#'   serial one. Default `FALSE`.
-#' @param n_cores Cores when `parallel = TRUE` (default `2`).
-#' @return A base `data.frame` of class `hypergraphs_topic_search`, one row
-#'   per number of topics: `k`, `coherence` and `exclusivity` (means over
-#'   the topics), `divergence` (of the kept start), `agreement` (mean
-#'   agreement of the topics across the starts; `NA` with `nstart = 1`),
-#'   `converged` and `frontier`. `plot()` plots exclusivity against
-#'   coherence, one labelled point per number of topics, the frontier
-#'   joined by a line and plotted as filled points. Conditions are those of
-#'   [hg_topics()]; when the kept start of some `k` does not converge, one
-#'   `hypergraphs_no_converge` warning names those `k`, with or without
-#'   `parallel`.
-#' @references
-#' Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-#' for structural topic models. \emph{Journal of Statistical Software},
-#' 91(2), 1-40. \doi{10.18637/jss.v091.i02}
+#' @param k Numeric vector of at least two whole numbers specifying the
+#'   numbers of topics to compare.
+#' @param nstart Number of random starts for each number of topics.
+#'   Defaults to `1`.
+#' @param n Number of most probable words per topic used to compute
+#'   coherence and exclusivity. Defaults to `10`.
+#' @param frexw Weight assigned to exclusivity in the FREX measure.
+#'   Must be strictly between 0 and 1. Defaults to `0.7`.
+#' @param parallel Logical indicating whether to fit models for different
+#'   numbers of topics in parallel using `parallel::mclapply()`.
+#'   Parallel execution is not supported on Windows. Each fit sets its
+#'   own random seed, ensuring identical results in serial and parallel
+#'   execution. Defaults to `FALSE`.
+#' @param n_cores Number of cores to use when `parallel = TRUE`.
+#'   Defaults to `2`.
+#' @return A base `data.frame` of class `hypergraphs_topic_search` with
+#'   one row per number of topics and the following columns:
+#'   \describe{
+#'     \item{`k`}{Number of topics.}
+#'     \item{`coherence`}{Mean semantic coherence across topics.}
+#'     \item{`exclusivity`}{Mean exclusivity across topics.}
+#'     \item{`divergence`}{Divergence of the retained fit.}
+#'     \item{`agreement`}{Mean topic agreement across random starts.
+#'       `NA` if `nstart = 1`.}
+#'     \item{`converged`}{Whether the retained fit converged.}
+#'     \item{`frontier`}{Whether the model lies on the coherence-exclusivity
+#'       frontier.}
+#'   }
 #'
-#' Roberts, M. E., Stewart, B. M., Tingley, D., Lucas, C., Leder-Luis, J.,
-#' Gadarian, S. K., Albertson, B., & Rand, D. G. (2014). Structural topic
-#' models for open-ended survey responses. \emph{American Journal of
-#' Political Science}, 58(4), 1064-1082. \doi{10.1111/ajps.12103}
+#'   The `plot()` method plots exclusivity against coherence, with one
+#'   labelled point per number of topics. Points on the frontier are filled
+#'   and connected by a line.
 #'
-#' Mimno, D., Wallach, H. M., Talley, E., Leenders, M., & McCallum, A.
-#' (2011). Optimizing semantic coherence in topic models. \emph{Proceedings
-#' of EMNLP 2011}, 262-272.
-#'
-#' Bischof, J. M., & Airoldi, E. M. (2012). Summarizing topical content with
-#' word frequency and exclusivity. \emph{Proceedings of ICML 2012}, 201-208.
+#'   The function signals the same conditions as [hg_topics()]. If any
+#'   retained fits fail to converge, a single `hypergraphs_no_converge`
+#'   warning identifies the affected values of `k`, regardless of whether
+#'   parallel execution is used.
 #' @seealso [hg_topics()], [hg_topic_quality()].
 #' @examples
 #' corpus <- c(

@@ -3,42 +3,60 @@
 \name{hg_topic_sizes}
 \alias{hg_topic_sizes}
 \alias{plot.hypergraphs_topic_sizes}
-\title{Topic sizes}
+\title{Summarise topic sizes}
 \usage{
 hg_topic_sizes(hg, clusters, weights = NULL)
 
 \method{plot}{hypergraphs_topic_sizes}(x, ...)
 }
 \arguments{
-\item{hg}{The document hypergraph the clustering was computed on.}
+\item{hg}{The document hypergraph on which the clustering was computed.}
 
-\item{clusters}{The tidy table returned by \code{\link[=hg_cluster]{hg_cluster()}} (columns
-\code{node}, \code{cluster}), a named vector of cluster labels, or the name of a
-column of the hypergraph's document table.}
+\item{clusters}{Cluster assignments specified as the tidy table returned
+by \code{\link[=hg_cluster]{hg_cluster()}}, with columns \code{node} and \code{cluster}, a named vector
+of cluster labels, or the name of a column in the hypergraph's
+document table.}
 
-\item{weights}{\code{NULL} (default), or a numeric vector named by document
-giving each document's weight: finite, non-negative, one per document.}
+\item{weights}{A numeric vector of finite, non-negative document weights,
+named by document, with exactly one weight per clustered document.
+Defaults to \code{NULL}, in which case only unweighted sizes and
+proportions are computed.}
 
 \item{x}{A table returned by the verb.}
 
 \item{...}{Unused; for S3 consistency.}
 }
 \value{
-A base \code{data.frame} of class \code{hypergraphs_topic_sizes}, one row per
-topic in natural order: \code{topic}, \code{n}, \code{share}, and with \code{weights}
-also \code{weighted_n} and \code{weighted_share}. When every clustered document
-has weight zero the weighted shares are undefined and reported as
-\code{NA}. \code{plot()} plots the shares as
-horizontal bars, weighted beside unweighted when both exist. Raises
-\code{hypergraphs_bad_input} for unknown node names, a node given two
-different clusters, or weights that do not name every clustered
-document once with a finite non-negative value.
+A base \code{data.frame} of class \code{hypergraphs_topic_sizes} with one
+row per topic, in natural order, and the following columns:
+\describe{
+\item{\code{topic}}{Topic label.}
+\item{\code{n}}{Number of documents assigned to the topic.}
+\item{\code{share}}{Proportion of all clustered documents assigned to
+the topic.}
+\item{\code{weighted_n}}{Sum of document weights within the topic.}
+\item{\code{weighted_share}}{Proportion of the total weight of clustered
+documents assigned to the topic.}
+}
+
+The columns \code{weighted_n} and \code{weighted_share} are included only when
+\code{weights} is supplied. If all clustered documents have zero weight,
+weighted proportions are undefined and returned as \code{NA}.
+
+The \code{plot()} method displays topic proportions as horizontal bars,
+with weighted and unweighted proportions shown side by side when
+both are available.
+
+The function raises a \code{hypergraphs_bad_input} error if any node names
+are unknown, a node is assigned to two different clusters, or the
+supplied weights do not provide exactly one finite, non-negative
+value for each clustered document.
 }
 \description{
-Counts the documents of each cluster of a clustered hypergraph, as a
-number and as a share of the clustered documents, and, when a weight per
-document is given (a repeat count, a citation count), the weighted size
-and share as well.
+Computes the number and proportion of clustered documents assigned to
+each cluster of a document hypergraph. If document weights are supplied,
+such as repetition counts or citation counts, also computes the total
+weight and weighted proportion of each cluster.
 }
 \examples{
 hg <- text_hypergraph(c(
@@ -51,9 +69,4 @@ topics <- hg_cluster(hg, k = 2, seed = 1)
 hg_topic_sizes(hg, topics)
 hg_topic_sizes(hg, topics, weights = c(cooking_1 = 3, cooking_2 = 1,
                                        space_1 = 1, space_2 = 1))
-}
-\references{
-Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-for structural topic models. \emph{Journal of Statistical Software},
-91(2), 1-40. \doi{10.18637/jss.v091.i02}
 }

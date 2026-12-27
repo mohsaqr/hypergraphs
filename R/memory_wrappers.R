@@ -72,59 +72,61 @@
 #' @keywords internal
 NULL
 
-#' Higher-order network (HON) from sequences
+#' Construct a higher-order network (HON) from sequences
 #'
-#' Builds a higher-order network: a state is split into memory nodes
-#' (`"a -> b"`: state `b` reached from `a`) wherever the next-state
-#' distribution depends on where the sequence came from, as decided by the
-#' BuildHON / BuildHON+ rule extraction.
+#' Constructs a higher-order network in which states are represented by
+#' memory nodes when the distribution of the next state depends on the
+#' preceding states. For example, `"a -> b"` represents state `b` reached
+#' from state `a`. Higher-order dependencies are identified using the
+#' BuildHON or BuildHON+ rule extraction algorithm.
 #'
-#' @param data Sequences in any form described in [sequence-input]: a long
-#'   event table (with `action`), a wide data.frame, a list of vectors, or a
-#'   model object carrying its sequences.
-#' @param max_order Integer. Highest order considered. Default `5`.
-#' @param min_freq Integer. Transitions observed fewer times are treated as
-#'   zero. Default `1`.
-#' @param collapse_repeats Logical. Collapse adjacent repeated states before
-#'   extraction. Default `FALSE`.
-#' @param method `"hon+"` (default, parameter-free BuildHON+) or `"hon"`
-#'   (the original eager BuildHON).
-#' @param action For a long event table, name the column of observed states.
-#'   Leave the column arguments `NULL` for wide tables, lists or models.
-#' @param actor Column name or names identifying an actor. With `NULL`,
-#'   events are pooled across actors.
-#' @param time Column of timestamps, Unix times or positions. The default
-#'   `NULL` keeps row order.
-#' @param session Column name or names that separate sessions within each
-#'   actor. The default `NULL` uses no session identifier.
-#' @param time_threshold Start a sequence when a time gap exceeds this many
-#'   seconds. The default is `900` (15 minutes). Use `FALSE` to disable gap
-#'   splitting.
-#' @param timezone Time zone for timestamps that lack one. The default is
-#'   `"UTC"`.
-#' @return A `net_hon` object (also a `cograph_network`, so it plots
-#'   directly). Read its tables with [hg_get()]: the rules
-#'   (`what = "rules"`, the default), the memory nodes (`"nodes"`) and the
-#'   higher-order pathways (`"pathways"`).
-#' @references
-#' Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-#' higher-order dependencies in networks. \emph{Science Advances}, 2(5),
-#' e1600028. \doi{10.1126/sciadv.1600028}
-#'
-#' Saebi, M., Xu, J., Kaplan, L. M., Ribeiro, B., & Chawla, N. V. (2020).
-#' Efficient modeling of higher-order dependencies in networks: from
-#' algorithm to application for anomaly detection. \emph{EPJ Data Science},
-#' 9, 15. \doi{10.1140/epjds/s13688-020-00233-y}
-#' @param group `NULL` (default) for one network, or the grouping of the
-#'   sequences for a group model: the name of a column of `data` (long or
-#'   wide format), or a vector with one label per row of a data frame (per
-#'   sequence of a wide frame, per event of a long table) or per element of
-#'   a list. When `actor`, `session` or `time` defines sequences, all events
-#'   in a sequence must have the same group. Give each separate session its
-#'   own identifier to prevent transitions across session boundaries.
-#'   A `netobject_group` is already grouped. A group model holds one
-#'   network per group and the data of each group; it is the input of
-#'   [hg_compare()] and can be passed to [hg_bootstrap()] and [hg_get()].
+#' @param data Sequences in any format described in [sequence-input]:
+#'   a long event table (with `action` specified), a wide data frame,
+#'   a list of vectors, or a model object containing its sequences.
+#' @param max_order Integer. Maximum order considered. Defaults to `5`.
+#' @param min_freq Integer. Minimum transition frequency. Transitions
+#'   observed fewer than this many times are treated as having zero
+#'   frequency. Defaults to `1`.
+#' @param collapse_repeats Logical. Whether to collapse consecutive
+#'   occurrences of the same state before extracting rules.
+#'   Defaults to `FALSE`.
+#' @param method Rule extraction algorithm: `"hon"` (default) for BuildHON
+#'   or `"hon+"` for the lazy rule extraction used by BuildHON+.
+#'   The two methods generally retain the same rules. When their results
+#'   differ, `"hon+"` may omit rules retained by `"hon"`, and its results
+#'   may depend on the order of the input sequences. [hg_bootstrap()]
+#'   and [hg_compare()] use the `"hon"` rules.
+#' @param action Name of the column containing the observed states in a
+#'   long event table. Leave the column arguments at `NULL` when supplying
+#'   a wide data frame, a list, or a model object.
+#' @param actor Column name or names identifying actors. If `NULL`, the
+#'   default, events are pooled across actors.
+#' @param time Name of the column containing timestamps, Unix times, or
+#'   positions. If `NULL`, the default, the original row order is used.
+#' @param session Column name or names identifying sessions within each
+#'   actor. If `NULL`, the default, no session identifier is used.
+#' @param time_threshold Maximum time gap, in seconds, between consecutive
+#'   events in a sequence. A longer gap starts a new sequence.
+#'   Defaults to `900` (15 minutes). Set to `FALSE` to disable splitting
+#'   by time gaps.
+#' @param timezone Time zone to use for timestamps without time zone
+#'   information. Defaults to `"UTC"`.
+#' @return A `net_hon` object, which also inherits from `cograph_network`
+#'   and can be plotted directly. Use [hg_get()] to extract the rules
+#'   (`what = "rules"`, the default), memory nodes (`what = "nodes"`),
+#'   or higher-order pathways (`what = "pathways"`).
+#' @param group Group membership of the sequences. Use `NULL` (default)
+#'   to construct a single network. To construct a group model, specify
+#'   a column name in `data` or a vector of group labels with one label
+#'   per row of a data frame (sequence in wide format or event in long
+#'   format), or per element of a list. When sequences are defined by
+#'   `actor`, `session`, or `time`, all events within a sequence must
+#'   belong to the same group. Assign a distinct identifier to each
+#'   separate session to prevent transitions across session boundaries.
+#'   A `netobject_group` object is already grouped. A group model
+#'   contains a separate network and its associated data for each group.
+#'   It is the input of [hg_compare()] and can be passed to
+#'   [hg_bootstrap()] and [hg_get()].
 #' @seealso [honem()], [hg_centrality()], [hg_communities()],
 #'   [hg_bootstrap()], [hg_compare()]
 #' @examples
@@ -143,7 +145,7 @@ NULL
 #'            max_order = 2), what = "nodes")
 #' @export
 hon <- function(data, max_order = 5L, min_freq = 1L,
-                collapse_repeats = FALSE, method = "hon+",
+                collapse_repeats = FALSE, method = "hon",
                 action = NULL, actor = NULL, time = NULL, session = NULL,
                 time_threshold = 900, timezone = "UTC", group = NULL) {
   .ho_check_count(max_order, "max_order")
@@ -169,29 +171,30 @@ hon <- function(data, max_order = 5L, min_freq = 1L,
                                   method = method))
 }
 
-#' Embedding of a higher-order network (HONEM)
+#' Compute a higher-order network embedding (HONEM)
 #'
-#' Low-dimensional node embedding of a higher-order network, after the HONEM
-#' approach of Saebi et al. (2020): exponentially decaying matrix powers of
-#' the transition matrix over all of the network's nodes (memory nodes such
-#' as `"a -> b"` included), followed by a truncated singular value
-#' decomposition, one row per node. The paper instead combines order-indexed
-#' neighbourhood matrices over the first-order states, which it does not
-#' define precisely enough to reproduce.
+#' Computes a low-dimensional embedding of the nodes in a higher-order
+#' network. A neighbourhood matrix is constructed by combining powers
+#' of the transition matrix with exponentially decreasing weights.
+#' Truncated singular value decomposition is then used to obtain an
+#' embedding with one row per node.
 #'
-#' @param hon A `net_hon` from [hon()], or a square weighted adjacency
-#'   matrix.
-#' @param dim Integer. Embedding dimension, capped at the number of nodes
-#'   minus one. Default `32`.
-#' @param max_power Integer. Longest walk length in the neighbourhood
-#'   matrix. Default `10`.
-#' @return A `net_honem` object. Read it with [hg_get()]: the node
-#'   coordinates (`what = "embeddings"`, the default) or the variance per
-#'   dimension (`"variance"`).
-#' @references
-#' Saebi, M., Ciampaglia, G. L., Kaplan, L. M., & Chawla, N. V. (2020).
-#' HONEM: Learning embedding for higher order networks. \emph{Big Data},
-#' 8(4), 255--269. \doi{10.1089/big.2019.0169}
+#' The implementation operates on all network nodes, including memory
+#' nodes such as `"a -> b"`. It differs from the original HONEM
+#' formulation, in which order-specific neighbourhood matrices are
+#' combined over first-order states. Those matrices are not specified
+#' in sufficient detail to reproduce the original formulation.
+#'
+#' @param hon A `net_hon` object returned by [hon()], or a square weighted
+#'   adjacency matrix.
+#' @param dim Integer. Number of embedding dimensions, limited to the
+#'   number of nodes minus one. Defaults to `32`.
+#' @param max_power Integer. Controls the maximum walk length included
+#'   in the neighbourhood matrix. Walks of lengths 1 through
+#'   `max_power + 1` are included. Defaults to `10`.
+#' @return A `net_honem` object. Use [hg_get()] to extract the node
+#'   coordinates (`what = "embeddings"`, the default) or the variance
+#'   associated with each dimension (`what = "variance"`).
 #' @seealso [hon()]
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
@@ -208,38 +211,45 @@ honem <- function(hon, dim = 32L, max_power = 10L) {
   }
   .ho_check_count(dim, "dim")
   .ho_check_count(max_power, "max_power")
+  if (is.matrix(hon)) {
+    if (anyNA(hon) || any(!is.finite(hon)) || any(hon < 0)) {
+      .ho_bad_input("a weight matrix must hold finite, non-negative weights")
+    }
+    if (is.null(rownames(hon))) {
+      dimnames(hon) <- list(as.character(seq_len(nrow(hon))),
+                            as.character(seq_len(nrow(hon))))
+    }
+  }
   .ho_result(Nestimate::build_honem(.ho_unresult(hon), dim = dim,
                                     max_power = max_power))
 }
 
-#' Multi-order generative model (MOGen) of sequences
+#' Fit a multi-order generative model (MOGen) to sequences
 #'
-#' Fits Markov chains of every order from 0 to `max_order` as layers of one
-#' multi-order model (higher-order De Bruijn graphs) and selects the order
-#' that best balances fit and parsimony. This is the multi-order model of
-#' Scholtes (2017), pathpy's `MultiOrderModel`; the generative model of
-#' Gote et al. (2023) also adds start and end states, which this does not.
+#' Fits Markov chains of orders 0 through `max_order` as layers of
+#' a single multi-order model. The layers are represented by higher-order
+#' de Bruijn graphs. The optimal order is selected by balancing model
+#' fit against model complexity.
+#'
+#' The implementation follows the multi-order modelling approach used
+#' by pathpy's `MultiOrderModel`. Unlike the MOGen formulation with
+#' explicit start and end states, this implementation does not add
+#' such states to the model.
 #'
 #' @inheritParams hon
-#' @param max_order Integer. Highest Markov order tested. Default `5`;
-#'   capped at the longest sequence minus one, with a message.
-#' @param criterion `"aic"` (default), `"bic"` or `"lrt"` (likelihood-ratio
-#'   test).
-#' @param lrt_alpha Significance level of the likelihood-ratio test,
-#'   strictly between 0 and 1. Default `0.01`.
-#' @return A `net_mogen` object (also a `cograph_network`). Read it with
-#'   [hg_get()]: the order-selection table (`what = "orders"`, the default),
-#'   the fitted transitions of a layer (`"transitions"`), the path counts
-#'   (`"paths"`, with `k =`) and the pathways (`"pathways"`).
-#' @references
-#' Scholtes, I. (2017). When is a network a network? Multi-order graphical
-#' model selection in pathways and temporal networks. \emph{Proceedings of
-#' KDD 2017}, 1037--1046. \doi{10.1145/3097983.3098145}
-#'
-#' Gote, C., Casiraghi, G., Schweitzer, F., & Scholtes, I. (2023). Predicting
-#' variable-length paths in networked systems using multi-order generative
-#' models. \emph{Applied Network Science}, 8, 68.
-#' \doi{10.1007/s41109-023-00596-x}
+#' @param max_order Integer. Maximum Markov order tested. Defaults to
+#'   `5`. If this exceeds the length of the longest sequence minus one,
+#'   it is reduced to that limit and a message is issued.
+#' @param criterion Model selection criterion: `"aic"` (default) for
+#'   the Akaike information criterion, `"bic"` for the Bayesian
+#'   information criterion, or `"lrt"` for the likelihood-ratio test.
+#' @param lrt_alpha Significance level for the likelihood-ratio test.
+#'   Must be strictly between 0 and 1. Defaults to `0.01`.
+#' @return A `net_mogen` object, which also inherits from
+#'   `cograph_network`. Use [hg_get()] to extract the order selection
+#'   table (`what = "orders"`, the default), fitted transitions for a
+#'   model layer (`what = "transitions"`), path counts (`what = "paths"`,
+#'   with `k` specified), or pathways (`what = "pathways"`).
 #' @seealso [markov_order()], [memory()]
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
@@ -269,34 +279,37 @@ mogen <- function(data, max_order = 5L, criterion = c("aic", "bic", "lrt"),
 
 #' Test the Markov order of sequences
 #'
-#' At each order k the likelihood-ratio statistic G2 tests whether the k-th
-#' state back adds information about the next state given the k - 1 most
-#' recent ones. The test shuffles next states within each shorter context.
-#' Overlapping windows in a sequence can be dependent, so the permutation
-#' p-values are approximate. The order is raised while the test rejects.
+#' Tests the Markov order of sequences using sequential likelihood-ratio
+#' tests. At each order `k`, the likelihood-ratio statistic G2 tests
+#' whether the state `k` steps back provides additional information
+#' about the next state, given the `k - 1` most recent states.
+#'
+#' The null distribution is obtained by permuting the next states
+#' within each shorter context. Because overlapping windows within a
+#' sequence may be dependent, the permutation p-values are approximate.
+#' The selected order is increased as long as the successive tests
+#' reject the null hypothesis.
 #'
 #' @inheritParams hon
-#' @param data Sequences in any form described in [sequence-input]; a
-#'   `netobject_group` gives one test per group.
-#' @param max_order Integer. Highest order tested. Default `3`.
-#' @param n_perm Integer. Permutations per order. Default `500`.
-#' @param alpha Significance level of the sequential selection. Default
-#'   `0.05`.
-#' @param parallel Logical. Run the permutations with
-#'   `parallel::mclapply()` (not on Windows). Default `FALSE`.
-#' @param n_cores Integer. Cores when `parallel = TRUE`. Default `2`.
-#' @param seed Integer or `NULL`. Seed for the permutations.
-#' @return A `net_markov_order` object (a `net_markov_order_group` for a
-#'   `netobject_group`). Read it with [hg_get()]: the per-order test table
-#'   (`what = "orders"`, the default) or the permutation null draws
-#'   (`"null"`).
-#' @references
-#' Anderson, T. W., & Goodman, L. A. (1957). Statistical inference about
-#' Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1),
-#' 89--110. \doi{10.1214/aoms/1177707039}
-#'
-#' Good, P. (2005). \emph{Permutation, Parametric and Bootstrap Tests of
-#' Hypotheses} (3rd ed.). Springer.
+#' @param data Sequences in any format described in [sequence-input].
+#'   If a `netobject_group` object is supplied, a separate test is
+#'   performed for each group.
+#' @param max_order Integer. Maximum Markov order tested.
+#'   Defaults to `3`.
+#' @param n_perm Integer. Number of permutations per order.
+#'   Defaults to `500`.
+#' @param alpha Significance level used in sequential order selection.
+#'   Defaults to `0.05`.
+#' @param parallel Logical. Whether to perform permutations in parallel
+#'   using `parallel::mclapply()`. Parallel execution is not available
+#'   on Windows. Defaults to `FALSE`.
+#' @param n_cores Integer. Number of cores to use when `parallel = TRUE`.
+#'   Defaults to `2`.
+#' @param seed Integer or `NULL`. Random seed for the permutations.
+#' @return A `net_markov_order` object, or a `net_markov_order_group`
+#'   object if `data` is a `netobject_group`. Use [hg_get()] to extract
+#'   the test results for each order (`what = "orders"`, the default)
+#'   or the permutation null distributions (`what = "null"`).
 #' @seealso [mogen()], [memory()]
 #' @examples
 #' seqs <- list(c("a", "b", "a", "c", "a", "b"), c("b", "a", "c", "a", "b", "a"))
@@ -330,32 +343,28 @@ markov_order <- function(data, max_order = 3L, n_perm = 500L,
                                           n_cores = n_cores, seed = seed))
 }
 
-#' Per-context path dependence
+#' Path dependence by context
 #'
-#' For every context of `order` states (the `order` most recent states),
-#' compares the observed next-state distribution with the first-order
-#' prediction from the most recent state alone: the Kullback-Leibler
-#' divergence and entropy drop say how much the longer history adds, and
-#' `flips` marks the contexts where it changes the most likely next state.
+#' Compares the observed next-state distribution for each context of
+#' `order` consecutive states with the first-order prediction based on
+#' the most recent state alone. The Kullback-Leibler divergence measures
+#' the difference between the two distributions, the reduction in entropy
+#' measures the additional information provided by the longer history,
+#' and `flips` indicates whether the most likely next state changes.
 #'
 #' @inheritParams hon
-#' @param order Integer >= 2. The number of states in the conditioning
-#'   context: `2` conditions on the last two states (contexts such as
-#'   `"a -> b"`) and compares that two-step memory with one-step, `3` on
-#'   the last three. Default `2`.
-#' @param min_count Integer. Contexts observed fewer times are dropped.
-#'   Default `5`.
-#' @param base Logarithm base of the entropies and divergences. Default `2`
-#'   (bits).
-#' @return A `net_path_dependence` object. Read it with [hg_get()]: one row
-#'   per context (`what = "contexts"`), sorted by divergence, largest first.
-#' @references
-#' Kullback, S., & Leibler, R. A. (1951). On information and sufficiency.
-#' \emph{The Annals of Mathematical Statistics}, 22(1), 79--86.
-#' \doi{10.1214/aoms/1177729694}
-#'
-#' Cover, T. M., & Thomas, J. A. (2006). \emph{Elements of Information
-#' Theory} (2nd ed.). Wiley.
+#' @param order Integer of at least 2. Number of consecutive states on
+#'   which to condition. For example, `2` uses two-state contexts such as
+#'   `"a -> b"`, and `3` uses three-state contexts. In both cases, the
+#'   observed distribution is compared with the first-order prediction.
+#'   Defaults to `2`.
+#' @param min_count Integer. Minimum number of observations required to
+#'   retain a context. Defaults to `5`.
+#' @param base Logarithm base used to calculate entropies and divergences.
+#'   Defaults to `2`, expressing the results in bits.
+#' @return A `net_path_dependence` object. Use [hg_get()] with
+#'   `what = "contexts"` to obtain a table with one row per context,
+#'   sorted by decreasing divergence.
 #' @seealso [markov_order()], [mogen()]
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
@@ -389,36 +398,37 @@ memory <- function(data, order = 2L, min_count = 5L, base = 2,
                                         min_count = min_count, base = base))
 }
 
-#' Markov stability of the states of a transition network
+#' Markov stability of transition network states
 #'
-#' Per-state persistence (self-transition probability), stationary
-#' probability, return time, sojourn time and mean first-passage times to
-#' and from the other states of a first-order Markov chain.
+#' Calculates the persistence (self-transition probability), stationary
+#' probability, return time, sojourn time, and mean first-passage times
+#' to and from other states for each state of a first-order Markov chain.
 #'
 #' @inheritParams hon
 #' @param data A row-stochastic transition matrix, a network object
-#'   (`netobject`, `tna`, `cograph_network`, `netobject_group`) whose
-#'   weights are the transition matrix, or sequences in any form described
-#'   in [sequence-input], from which the first-order transition
+#'   (`netobject`, `tna`, `cograph_network`, or `netobject_group`) whose
+#'   weights represent the transition matrix, or sequences in any form
+#'   described in [sequence-input], from which first-order transition
 #'   probabilities are estimated.
-#' @param normalize Logical. Normalise the rows to sum to one. Default
-#'   `TRUE`.
-#' @return A `net_markov_stability` object (a `net_markov_stability_group`
-#'   for a `netobject_group`, one analysis per group). Read it with
-#'   [hg_get()]: one row per state (`what = "states"`, the default), the
-#'   mean first-passage times (`"passage_time"`) or the stationary
-#'   distribution (`"stationary"`); for a group, the same tables stacked
-#'   with a `group` column first.
+#' @param normalize Logical. Whether to normalize the rows of the
+#'   transition matrix to sum to one. Defaults to `TRUE`.
+#' @return A `net_markov_stability` object. For a `netobject_group`,
+#'   returns a `net_markov_stability_group` object containing a separate
+#'   analysis for each group. Use [hg_get()] to extract the results:
+#'   `what = "states"` (the default) returns one row per state,
+#'   `"passage_time"` returns the mean first-passage times, and
+#'   `"stationary"` returns the stationary distribution. For grouped
+#'   results, the corresponding tables are combined with `group` as
+#'   the first column.
 #' @section Conditions:
-#' The quantities are defined only for an irreducible chain, one in which
-#' every state can reach every other. A chain that is not irreducible (a
-#' transient or absorbing state, or several closed classes, as a pruned
-#' higher-order network can have) raises `hypergraphs_not_ergodic`, a
-#' `hypergraphs_bad_input`, naming those states (and, for a
-#' `netobject_group`, the group).
-#' @references
-#' Kemeny, J. G., & Snell, J. L. (1976). \emph{Finite Markov Chains}.
-#' Springer.
+#' The calculations require an irreducible Markov chain, meaning that
+#' every state must be reachable from every other state. A reducible
+#' chain may contain transient states, absorbing states that cannot
+#' reach other states, or multiple closed communicating classes, as
+#' can occur in pruned higher-order networks. In these cases, an error
+#' of class `hypergraphs_not_ergodic`, a subclass of
+#' `hypergraphs_bad_input`, is raised. The error identifies the
+#' affected states and, for a `netobject_group`, the affected group.
 #' @seealso [markov_order()]
 #' @examples
 #' P <- matrix(c(0.5, 0.3, 0.2,

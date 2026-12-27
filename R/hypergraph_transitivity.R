@@ -119,105 +119,104 @@
 
 #' Local clustering coefficients of a hypergraph
 #'
-#' Computes one or more published local clustering coefficients for every
-#' node of a [net_hg][hypergraph_cliques]. Each variant is named after its
-#' definition:
+#' Computes one or more local clustering coefficients for each node of
+#' a [net_hg][hypergraph_cliques] object.
 #'
-#' * `"projection"` -- the Watts & Strogatz (1998) local clustering of the
-#'   unweighted clique expansion: the share of pairs of a node's neighbours
-#'   that are themselves neighbours. A path through hyperedges is closed by
-#'   *any* hyperedge, so a single hyperedge of size three already closes a
-#'   triangle (the path-based generalization reviewed by Battiston et al.
-#'   2020, Sec. III.C).
-#' * `"extra_overlap"` -- Zhou & Nakhleh (2011), in the statement of Klimm,
-#'   Deane & Reinert (2021): for every unordered pair of hyperedges \eqn{e,
-#'   f} containing the node, the *extra overlap*
+#' The available coefficients differ in how they measure clustering:
+#'
+#' * `"projection"`: The ordinary local clustering coefficient of the
+#'   unweighted clique expansion. It is the proportion of unordered
+#'   pairs of a node's neighbours that are themselves neighbours.
+#'   Any hyperedge can connect a pair of neighbours, so a single
+#'   hyperedge with three members is sufficient to form a triangle.
+#'
+#' * `"extra_overlap"`: Measures clustering between pairs of hyperedges
+#'   containing a node. For an unordered pair of hyperedges \eqn{e, f},
+#'   their extra overlap is defined as
 #'   \deqn{EO(e, f) = \frac{|N(D_{e,f}) \cap D_{f,e}| + |N(D_{f,e}) \cap
 #'   D_{e,f}|}{|D_{e,f}| + |D_{f,e}|},\qquad D_{e,f} = e \setminus f,}
-#'   is the share of the non-shared members that are linked to the other
-#'   side by a *third* hyperedge (\eqn{N(S)} is the union of the
-#'   hypergraph neighbourhoods of \eqn{S}); \eqn{EO = 0} when \eqn{e = f}.
-#'   The node's coefficient is the mean EO over its \eqn{k(k-1)/2} pairs of
-#'   hyperedges. It reduces to the ordinary clustering coefficient on a graph
-#'   and does not count the triangles *inside* a hyperedge.
-#' * `"two_node_union"`, `"two_node_min"`, `"two_node_max"` -- the two-mode
-#'   clustering of Latapy, Magnien & Del Vecchio (2008), applied to
-#'   hypernetworks by Gallagher & Goldberg (2013): for nodes \eqn{u, v} with
-#'   hyperedge sets \eqn{M(u), M(v)},
-#'   \eqn{cc(u, v) = |M(u) \cap M(v)| / |M(u) \cup M(v)|} (`union`), or with
-#'   \eqn{\min} / \eqn{\max(|M(u)|, |M(v)|)} in the denominator; the node's
-#'   coefficient averages \eqn{cc(u, v)} over its hypergraph neighbours
-#'   \eqn{v} (Latapy et al.'s \eqn{N(N(u))}).
+#'   where \eqn{N(S)} is the union of the hypergraph neighbourhoods
+#'   of the nodes in \eqn{S}. Extra overlap is the proportion of members
+#'   belonging to exactly one of the two hyperedges that are connected
+#'   to non-shared members of the other hyperedge through a third
+#'   hyperedge. If \eqn{e = f}, extra overlap is defined as zero.
+#'   For a node belonging to \eqn{k} hyperedges, the local coefficient
+#'   is the mean extra overlap over all \eqn{k(k-1)/2} unordered
+#'   hyperedge pairs. This coefficient reduces to the ordinary local
+#'   clustering coefficient for graphs and does not count triangles
+#'   contained within a single hyperedge.
+#'
+#' * `"two_node_union"`, `"two_node_min"` and `"two_node_max"`:
+#'   Two-mode clustering coefficients based on shared hyperedge
+#'   memberships. Let \eqn{M(u)} and \eqn{M(v)} be the sets of
+#'   hyperedges containing nodes \eqn{u} and \eqn{v}, respectively.
+#'   The pairwise coefficient is defined as
+#'   \deqn{cc(u, v) = \frac{|M(u) \cap M(v)|}{|M(u) \cup M(v)|}}
+#'   for `"two_node_union"`. For `"two_node_min"` and
+#'   `"two_node_max"`, the denominator is replaced by
+#'   \eqn{\min(|M(u)|, |M(v)|)} and \eqn{\max(|M(u)|, |M(v)|)},
+#'   respectively. The local coefficient of node \eqn{u} is the
+#'   mean of the pairwise coefficients over all its hypergraph
+#'   neighbours \eqn{v}.
 #'
 #' @details
-#' **Undefined values are `NA`.** A node with fewer than two projection
-#' neighbours has no `"projection"` coefficient, a node in no hyperedge has no
-#' `"extra_overlap"` coefficient (hyperdegree 1 gives 0, as Klimm et al.
-#' define it), and a node without neighbours has no `"two_node_*"`
-#' coefficient. XGI 0.10.2 reports 0 in all of these cases; the values agree
-#' everywhere else (the oracle test maps `NA` to 0 before comparing).
+#' Undefined coefficients are returned as `NA`:
 #'
-#' The global clustering coefficient \eqn{C_2(H)} of Estrada &
-#' Rodriguez-Velazquez (2006) is not provided (no independent oracle).
+#' * `"projection"` is undefined for nodes with fewer than two
+#'   neighbours in the clique expansion.
+#' * `"extra_overlap"` is undefined for nodes belonging to no hyperedges.
+#'   For nodes belonging to exactly one hyperedge, the coefficient
+#'   is zero.
+#' * `"two_node_union"`, `"two_node_min"` and `"two_node_max"` are
+#'   undefined for nodes without neighbours.
 #'
-#' Duplicate hyperedges are distinct hyperedges (as in XGI): they raise the
-#' hyperdegree and, for `"extra_overlap"`, contribute pairs with EO = 0.
-#' `"extra_overlap"` forms a dense edge-by-edge matrix and visits every pair
-#' of intersecting hyperedges, so it is meant for hypergraphs with at most a
-#' few thousand hyperedges; the other variants use sparse products when the
-#' incidence is sparse.
+#' XGI 0.10.2 returns zero instead of `NA` for undefined coefficients.
+#' The results agree otherwise. Validation tests replace `NA` with zero
+#' before comparing results with XGI.
 #'
-#' @param hg A hypergraphs `net_hg` ([hypergraph_cliques()],
-#'   [hypergraph_membership()], [text_hypergraph()], ...), dense or sparse.
-#' @param type One or more of `"projection"` (default), `"extra_overlap"`,
-#'   `"two_node_union"`, `"two_node_min"`, `"two_node_max"`.
-#' @param what `"nodes"` (default; one row per node) or `"summary"` (one row
-#'   per `type` with the mean local coefficient over the nodes where it is
-#'   defined, the average local clustering used by Chodrow 2020, and the
-#'   number of nodes where it is undefined).
-#' @param sort_by For `what = "nodes"`, optional `type` to sort by,
-#'   descending (ties broken by node name, `NA` last).
-#' @param n Return only the first `n` node rows after sorting: a whole
-#'   number >= 1, or `Inf` (default) for all.
+#' The global clustering coefficient \eqn{C_2(H)} is not implemented
+#' because no independent reference implementation is available for
+#' validation.
 #'
-#' @return A base `data.frame`. For `what = "nodes"`: one row per node with
-#'   column `node` and one numeric column per requested `type` (in `[0, 1]`,
-#'   `NA` where undefined). For `what = "summary"`: one row per `type` with
-#'   columns `type`, `mean_local` and `n_undefined`.
+#' Duplicate hyperedges are treated as distinct hyperedges, as in XGI.
+#' They increase the hyperdegree of their members and contribute pairs
+#' with zero extra overlap to `"extra_overlap"`.
 #'
-#' @section Conditions: Raises `hypergraphs_bad_input` when `hg` is not a
-#'   `net_hg` or `n` is not a count.
+#' Computing `"extra_overlap"` requires a dense hyperedge-by-hyperedge
+#' matrix and examines every pair of intersecting hyperedges. It is
+#' therefore intended for hypergraphs with at most a few thousand
+#' hyperedges. The other coefficients use sparse matrix products when
+#' the incidence matrix is sparse.
 #'
-#' @references
-#' Watts, D. J., & Strogatz, S. H. (1998). Collective dynamics of
-#' 'small-world' networks. \emph{Nature}, 393(6684), 440-442.
-#' \doi{10.1038/30918}
+#' @param hg A `net_hg` object, such as one created by
+#'   [hypergraph_cliques()], [hypergraph_membership()] or
+#'   [text_hypergraph()]. Both dense and sparse representations
+#'   are supported.
+#' @param type A character vector specifying one or more coefficients:
+#'   `"projection"` (default), `"extra_overlap"`, `"two_node_union"`,
+#'   `"two_node_min"` or `"two_node_max"`.
+#' @param what Output format. `"nodes"` (default) returns one row per
+#'   node. `"summary"` returns one row per requested coefficient,
+#'   containing the mean local clustering coefficient over nodes
+#'   for which it is defined and the number of nodes for which it
+#'   is undefined.
+#' @param sort_by For `what = "nodes"`, an optional coefficient type
+#'   by which to sort the rows in decreasing order. Ties are broken
+#'   by node name, and `NA` values are placed last.
+#' @param n Maximum number of node rows to return after sorting.
+#'   A positive whole number or `Inf` (default) to return all rows.
 #'
-#' Zhou, W., & Nakhleh, L. (2011). Properties of metabolic graphs:
-#' biological organization or representation artifacts? \emph{BMC
-#' Bioinformatics}, 12, 132. \doi{10.1186/1471-2105-12-132}
+#' @return A base `data.frame` with the following columns:
 #'
-#' Klimm, F., Deane, C. M., & Reinert, G. (2021). Hypergraphs for predicting
-#' essential genes using multiprotein complex data. \emph{Journal of Complex
-#' Networks}, 9(2), cnaa028. \doi{10.1093/comnet/cnaa028}
+#' * For `what = "nodes"`, one row per node, with a `node` column
+#'   and one numeric column per requested coefficient type.
+#'   Coefficients range from 0 to 1, with `NA` for undefined values.
+#' * For `what = "summary"`, one row per requested coefficient type,
+#'   with columns `type`, `mean_local` and `n_undefined`.
 #'
-#' Latapy, M., Magnien, C., & Del Vecchio, N. (2008). Basic notions for the
-#' analysis of large two-mode networks. \emph{Social Networks}, 30(1),
-#' 31-48. \doi{10.1016/j.socnet.2007.04.006}
-#'
-#' Gallagher, S. R., & Goldberg, D. S. (2013). Clustering coefficients in
-#' protein interaction hypernetworks. \emph{Proceedings of the ACM
-#' Conference on Bioinformatics, Computational Biology and Biomedical
-#' Informatics (BCB '13)}, 552-560. \doi{10.1145/2506583.2506635}
-#'
-#' Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-#' Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-#' interactions: Structure and dynamics. \emph{Physics Reports}, 874, 1-92.
-#' \doi{10.1016/j.physrep.2020.05.004}
-#'
-#' Chodrow, P. S. (2020). Configuration models of random hypergraphs.
-#' \emph{Journal of Complex Networks}, 8(3), cnaa018.
-#' \doi{10.1093/comnet/cnaa018}
+#' @section Conditions:
+#' Raises `hypergraphs_bad_input` if `hg` is not a `net_hg` object
+#' or `n` is not a valid count.
 #'
 #' @seealso [hg_assortativity()], [hg_measures()], [pairwise_network()].
 #'

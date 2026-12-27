@@ -3,66 +3,72 @@
 # pairwise edges. Foundation for higher-order analyses (centrality, walks,
 # contagion, public-goods games).
 
-#' Build a hypergraph from the cliques of a network
+#' Construct a hypergraph from network cliques
 #'
 #' @description
-#' `hypergraph(type = "cliques")`, or for short `hypergraph_cliques()`,
-#' builds a hypergraph from a pairwise network by promoting its k-cliques
-#' (k >= 3) to k-hyperedges. Each k-clique is independently included as a k-hyperedge
-#' with probability `p`. Optionally retains the underlying pairwise edges as
-#' 2-hyperedges. Foundation for higher-order analyses.
+#' `hypergraph(type = "cliques")` and its shorthand,
+#' `hypergraph_cliques()`, construct a hypergraph from a pairwise network
+#' by converting cliques of size k, with k >= 3, into hyperedges of size k.
+#' Each clique is included independently with probability `p`. The
+#' original pairwise edges can also be retained as hyperedges of size 2.
+#' The resulting hypergraph can be used for higher-order network analysis.
 #'
-#' @param net A `netobject`, `cograph_network`, `tna` model,
-#'   `simplicial_complex`, or numeric adjacency / weight matrix (dense, or a
-#'   sparse `Matrix`). Directed inputs are symmetrised by the underlying
-#'   clique enumerator.
-#' @param p Probability in `[0, 1]` that each k-clique with k >= 3 becomes a
-#'   k-hyperedge. Default `1` (deterministic - every found clique is
-#'   included).
-#' @param type Hyperedge enumeration. `"clique"` (default) promotes
-#'   k-cliques in the binarised adjacency to k-hyperedges. A metric
-#'   Vietoris-Rips construction is \strong{not implemented}; `"vr"` /
-#'   `"rips"` are accepted by `match.arg` but raise an error rather than
-#'   silently aliasing `"clique"`.
-#' @param include_pairwise Logical. Include 2-edges from the input network as
-#'   2-hyperedges. Default `TRUE`. Set `FALSE` for a "fully higher-order"
-#'   hypergraph containing only k-hyperedges with k >= 3.
-#' @param max_size One whole number >= 2. Maximum hyperedge size to extract.
-#'   Default `3L` (triangles only). `4L` also includes 4-cliques as
-#'   4-hyperedges, etc. A fraction is refused, not truncated.
-#' @param threshold Numeric. Edge weight cutoff used to binarise the
-#'   adjacency for clique enumeration. Default `0` (any non-zero weight is
-#'   an edge).
-#' @param seed Optional integer for reproducible Bernoulli sampling when
-#'   `0 < p < 1`.
+#' @param net An object of class `netobject`, `cograph_network`, `tna`,
+#'   or `simplicial_complex`, or a numeric adjacency or weight matrix
+#'   (either dense or a sparse `Matrix` object). Directed networks are
+#'   symmetrised during clique enumeration.
+#' @param p Probability that a clique of size k >= 3 is included as a
+#'   hyperedge of size k. Must be between 0 and 1, inclusive. Default
+#'   `1`, which includes every enumerated clique.
+#' @param type Method for enumerating hyperedges. The default, `"clique"`,
+#'   converts cliques in the binarised adjacency matrix into hyperedges.
+#'   Metric Vietoris-Rips construction is \strong{not implemented}.
+#'   Although `"vr"` and `"rips"` are accepted by `match.arg()`, both
+#'   raise an error rather than falling back to `"clique"`.
+#' @param include_pairwise Logical. Whether to retain the original
+#'   pairwise edges as hyperedges of size 2. Default `TRUE`. Set to
+#'   `FALSE` to construct a hypergraph containing only higher-order
+#'   hyperedges of size 3 or greater.
+#' @param max_size A single whole number greater than or equal to 2
+#'   specifying the maximum hyperedge size. Default `3L`, which includes
+#'   only triangles as higher-order hyperedges. A value of `4L` also
+#'   includes cliques of size 4, and so on. Fractional values are rejected
+#'   rather than truncated.
+#' @param threshold Numeric edge weight cutoff used to binarise the
+#'   adjacency matrix before enumerating cliques. Default `0`, which
+#'   treats any non-zero weight as an edge.
+#' @param seed Optional integer seed for reproducible Bernoulli sampling
+#'   when `0 < p < 1`.
 #'
-#' @return A `net_hg` with `print`, `summary` and `plot` methods.
-#'   An argument out of range, or an input of a class the constructor does
-#'   not read, raises `hypergraphs_bad_input`.
-#'   [hg_get()] returns one row per hyperedge (named `h1`, `h2`, ...), and
-#'   `what = "nodes"` and `what = "memberships"` return the nodes and the
-#'   node-hyperedge pairs; [hg_measures()] gives the distribution of
-#'   hyperedge sizes.
+#' @return An object of class `net_hg` with `print()`, `summary()` and
+#'   `plot()` methods. An out-of-range argument or an unsupported input
+#'   class raises a `hypergraphs_bad_input` error.
+#'
+#'   By default, [hg_get()] returns one row per hyperedge, with hyperedges
+#'   named `h1`, `h2`, and so on. Use `what = "nodes"` to retrieve the
+#'   nodes or `what = "memberships"` to retrieve the node-hyperedge pairs.
+#'   Use [hg_measures()] to obtain the distribution of hyperedge sizes.
 #'
 #' @details
-#' The construction follows Burgio, Matamalas, Gomez & Arenas (2020) on
-#' simplicial / hypergraph contagion. For each k-clique with k >= 3 found in
-#' the underlying graph (via [simplicial()]), an independent
-#' Bernoulli(`p`) trial decides whether that clique becomes a k-hyperedge.
-#' Underlying pairwise edges are always retained when
-#' `include_pairwise = TRUE`, so the resulting hypergraph contains both the
-#' original 2-edge structure and the sampled higher-order interactions.
+#' Cliques of size 3 or greater are enumerated using [simplicial()].
+#' For each clique, an independent Bernoulli trial with probability `p`
+#' determines whether it is included as a hyperedge of the same size.
+#' When `include_pairwise = TRUE`, all original pairwise edges are
+#' retained, regardless of `p`. The resulting hypergraph therefore
+#' combines the original pairwise structure with the sampled higher-order
+#' interactions.
 #'
-#' At the limits:
+#' Two limiting cases are:
 #' \itemize{
-#'   \item `p = 0` with `include_pairwise = TRUE` reproduces the input
-#'     pairwise network as a hypergraph of size-2 edges.
-#'   \item `p = 1` with `include_pairwise = FALSE` returns a fully
-#'     higher-order hypergraph containing only the k-hyperedges (k >= 3)
-#'     found in the network's clique complex.
+#'   \item `p = 0` and `include_pairwise = TRUE` reproduce the original
+#'     pairwise network as a hypergraph containing only hyperedges of
+#'     size 2.
+#'   \item `p = 1` and `include_pairwise = FALSE` produce a hypergraph
+#'     containing all enumerated cliques of size 3 or greater, without
+#'     any hyperedges of size 2.
 #' }
 #'
-#' @seealso [simplicial()] (underlying clique enumeration).
+#' @seealso [simplicial()] for the underlying clique enumeration.
 #'
 #' @examples
 #' set.seed(1)
@@ -74,12 +80,6 @@
 #' hg <- hypergraph_cliques(adj, p = 1, max_size = 3L)
 #' print(hg)
 #' summary(hg)
-#'
-#' @references
-#' Burgio, G., Matamalas, J. T., Gomez, S., & Arenas, A. (2020). Evolution
-#' of cooperation in the presence of higher-order interactions: from
-#' networks to hypergraphs. \emph{Entropy} 22(7), 744.
-#' \doi{10.3390/e22070744}
 #'
 #' @export
 hypergraph_cliques <- function(net,
@@ -335,49 +335,59 @@ print.net_hg <- function(x, n = 10L, ...) {
   invisible(x)
 }
 
-#' Tables of a hypergraph
+#' Extract tables from a hypergraph
 #'
-#' One row per hyperedge: its identifier, size (number of distinct member
-#' states), the member states, and its weight (for hypergraphs built by
-#' [hypergraph_window()], the number of windows collapsed into the
-#' hyperedge; `NA` for the other constructors, whose hyperedges are
-#' unweighted).
+#' Extract hyperedges, nodes, memberships or other information from a
+#' hypergraph as a data frame. By default, returns one row per hyperedge
+#' with its identifier, size, member states and weight.
 #'
 #' @param x A `net_hg` object.
-#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
-#' @param sort_by Rank from largest to smallest by `"size"` or `"weight"`
-#'   on `"edges"`, `"degree"` on `"nodes"`, or `"weight"` on `"memberships"`.
-#'   `NULL` keeps construction order. The `"sets"`, `"state_counts"` and
-#'   `"edge_data"` tables have a fixed order.
-#' @param what `"edges"` (default) for one row per hyperedge, `"nodes"`
-#'   for one row per node, or `"memberships"` for one row per node-in-
-#'   hyperedge cell of the incidence matrix. A hypergraph of clustered
-#'   sequences ([hypergraph_membership()] on a clustering of sequences) also has
-#'   `"sets"` and `"state_counts"`. `"edge_data"` returns the per-hyperedge
-#'   attribute table a constructor attached.
-#' @return A data.frame. For `what = "edges"`, one row per hyperedge with
-#'   columns `hyperedge` (character id), `size` (integer), `members`
-#'   (the member nodes, comma separated), and, for a hypergraph of windows
-#'   ([hypergraph_window()]), `weight` (the number of windows with that
-#'   member set). `sort_by` is `"size"`, or `"weight"` where it exists. For `what = "nodes"`, one row per node with columns `node`
-#'   and `degree` (the number of hyperedges it belongs to), plus `block`
-#'   for a hypergraph with planted blocks ([random_hypergraph()] with `type = "sbm"`); `sort_by =
-#'   "degree"` orders it. For `what = "memberships"`, one row per non-zero
-#'   incidence cell with columns `node`, `hyperedge` and `weight` (the
-#'   incidence value: 1 for a binary hypergraph, the summed weight for a
-#'   weighted one), in hyperedge order; `sort_by = "weight"` orders it.
-#'   For `what = "sets"`, one row per hyperedge with `group`, `hyperedge`,
-#'   `set` (the states joined by `" + "`), `size`, `count` (sequences of the
-#'   group with exactly that set) and `share` (`count` over the group's
-#'   sequences), in group order and decreasing count. For
-#'   `what = "state_counts"`, one row per group and state with `group`,
-#'   `node`, `count` (sequences of the group containing the state) and
-#'   `share`. For `what = "edge_data"`, one row per hyperedge with `edge`
-#'   and its attributes; asking for it of a hypergraph without an attribute
-#'   table raises `hypergraphs_bad_input`.
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row.
+#' @param ... Must be empty. Unknown arguments raise `hypergraphs_bad_input`.
+#' @param sort_by Character string specifying the column by which to sort
+#'   rows in decreasing order. Valid values are `"size"`, or `"weight"` where
+#'   that column exists, for `"edges"`, `"degree"` for `"nodes"`, and `"weight"` for `"memberships"`.
+#'   The default, `NULL`, preserves the construction order. The `"sets"`,
+#'   `"state_counts"` and `"edge_data"` tables have a fixed order.
+#' @param what Character string specifying the table to return:
+#'   `"edges"` (default) for hyperedges, `"nodes"` for nodes, or
+#'   `"memberships"` for nonzero entries of the incidence matrix.
+#'   Hypergraphs constructed by applying [hypergraph_membership()] to
+#'   clustered sequences also provide `"sets"` and `"state_counts"`.
+#'   Use `"edge_data"` to retrieve hyperedge attributes supplied by the
+#'   constructor.
+#' @return A `data.frame` whose rows and columns depend on `what`:
+#'
+#'   * `"edges"`: One row per hyperedge, with columns `hyperedge`
+#'     (character identifier), `size` (integer number of distinct members),
+#'     `members` (comma-separated member nodes). Hypergraphs constructed
+#'     with [hypergraph_window()] also have `weight`, the number of windows
+#'     with exactly that member set. The other constructors give no
+#'     `weight` column.
+#'   * `"nodes"`: One row per node, with columns `node` and `degree`
+#'     (the number of hyperedges containing the node). Also includes
+#'     `block` for hypergraphs with planted blocks constructed with
+#'     [random_hypergraph()] using `type = "sbm"`.
+#'   * `"memberships"`: One row per nonzero entry of the incidence matrix,
+#'     with columns `node`, `hyperedge` and `weight`. The weight is the
+#'     incidence value: 1 for binary hypergraphs and the summed membership
+#'     weight for weighted hypergraphs. Rows are in hyperedge order unless
+#'     sorted by weight.
+#'   * `"sets"`: One row per hyperedge, with columns `group`, `hyperedge`,
+#'     `set` (member states joined by `" + "`), `size`, `count` (the number
+#'     of sequences in the group with exactly that set of states) and
+#'     `share` (the count divided by the total number of sequences in the
+#'     group). Rows are ordered by group and decreasing count within
+#'     each group.
+#'   * `"state_counts"`: One row per combination of group and state, with
+#'     columns `group`, `node`, `count` (the number of sequences in the
+#'     group containing the state) and `share` (the proportion of sequences
+#'     in the group containing the state).
+#'   * `"edge_data"`: One row per hyperedge, with column `edge` and
+#'     additional columns containing hyperedge attributes. Raises
+#'     `hypergraphs_bad_input` if the hypergraph has no attribute table.
+#' @param top Integer specifying the maximum number of rows to return, or
+#'   `NULL` (default) to return all rows. Applied after filtering and
+#'   sorting. Combine with `sort_by` to retrieve the highest-ranked rows.
 #' @examples
 #' hg <- hypergraph_window(list(s1 = c("a", "b", "a", "c")), window = 2L)
 #' hg_get(hg)

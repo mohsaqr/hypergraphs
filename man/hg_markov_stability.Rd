@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_wrappers.R
 \name{hg_markov_stability}
 \alias{hg_markov_stability}
-\title{Markov stability of the states of a transition network}
+\title{Markov stability of transition network states}
 \usage{
 hg_markov_stability(
   data,
@@ -17,54 +17,60 @@ hg_markov_stability(
 }
 \arguments{
 \item{data}{A row-stochastic transition matrix, a network object
-(\code{netobject}, \code{tna}, \code{cograph_network}, \code{netobject_group}) whose
-weights are the transition matrix, or sequences in any form described
-in \link{sequence-input}, from which the first-order transition
+(\code{netobject}, \code{tna}, \code{cograph_network}, or \code{netobject_group}) whose
+weights represent the transition matrix, or sequences in any form
+described in \link{sequence-input}, from which first-order transition
 probabilities are estimated.}
 
-\item{normalize}{Logical. Normalise the rows to sum to one. Default
-\code{TRUE}.}
+\item{normalize}{Logical. Whether to normalize the rows of the
+transition matrix to sum to one. Defaults to \code{TRUE}.}
 
-\item{action}{For a long event table, name the column of observed states.
-Leave the column arguments \code{NULL} for wide tables, lists or models.}
+\item{action}{Name of the column containing the observed states in a
+long event table. Leave the column arguments at \code{NULL} when supplying
+a wide data frame, a list, or a model object.}
 
-\item{actor}{Column name or names identifying an actor. With \code{NULL},
-events are pooled across actors.}
+\item{actor}{Column name or names identifying actors. If \code{NULL}, the
+default, events are pooled across actors.}
 
-\item{time}{Column of timestamps, Unix times or positions. The default
-\code{NULL} keeps row order.}
+\item{time}{Name of the column containing timestamps, Unix times, or
+positions. If \code{NULL}, the default, the original row order is used.}
 
-\item{session}{Column name or names that separate sessions within each
-actor. The default \code{NULL} uses no session identifier.}
+\item{session}{Column name or names identifying sessions within each
+actor. If \code{NULL}, the default, no session identifier is used.}
 
-\item{time_threshold}{Start a sequence when a time gap exceeds this many
-seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
-splitting.}
+\item{time_threshold}{Maximum time gap, in seconds, between consecutive
+events in a sequence. A longer gap starts a new sequence.
+Defaults to \code{900} (15 minutes). Set to \code{FALSE} to disable splitting
+by time gaps.}
 
-\item{timezone}{Time zone for timestamps that lack one. The default is
-\code{"UTC"}.}
+\item{timezone}{Time zone to use for timestamps without time zone
+information. Defaults to \code{"UTC"}.}
 }
 \value{
-A \code{net_markov_stability} object (a \code{net_markov_stability_group}
-for a \code{netobject_group}, one analysis per group). Read it with
-\code{\link[=hg_get]{hg_get()}}: one row per state (\code{what = "states"}, the default), the
-mean first-passage times (\code{"passage_time"}) or the stationary
-distribution (\code{"stationary"}); for a group, the same tables stacked
-with a \code{group} column first.
+A \code{net_markov_stability} object. For a \code{netobject_group},
+returns a \code{net_markov_stability_group} object containing a separate
+analysis for each group. Use \code{\link[=hg_get]{hg_get()}} to extract the results:
+\code{what = "states"} (the default) returns one row per state,
+\code{"passage_time"} returns the mean first-passage times, and
+\code{"stationary"} returns the stationary distribution. For grouped
+results, the corresponding tables are combined with \code{group} as
+the first column.
 }
 \description{
-Per-state persistence (self-transition probability), stationary
-probability, return time, sojourn time and mean first-passage times to
-and from the other states of a first-order Markov chain.
+Calculates the persistence (self-transition probability), stationary
+probability, return time, sojourn time, and mean first-passage times
+to and from other states for each state of a first-order Markov chain.
 }
 \section{Conditions}{
 
-The quantities are defined only for an irreducible chain, one in which
-every state can reach every other. A chain that is not irreducible (a
-transient or absorbing state, or several closed classes, as a pruned
-higher-order network can have) raises \code{hypergraphs_not_ergodic}, a
-\code{hypergraphs_bad_input}, naming those states (and, for a
-\code{netobject_group}, the group).
+The calculations require an irreducible Markov chain, meaning that
+every state must be reachable from every other state. A reducible
+chain may contain transient states, absorbing states that cannot
+reach other states, or multiple closed communicating classes, as
+can occur in pruned higher-order networks. In these cases, an error
+of class \code{hypergraphs_not_ergodic}, a subclass of
+\code{hypergraphs_bad_input}, is raised. The error identifies the
+affected states and, for a \code{netobject_group}, the affected group.
 }
 
 \examples{
@@ -75,10 +81,6 @@ P <- matrix(c(0.5, 0.3, 0.2,
 ms <- hg_markov_stability(P)
 hg_get(ms, sort_by = "stationary")
 hg_get(ms, what = "passage_time", from = "A")
-}
-\references{
-Kemeny, J. G., & Snell, J. L. (1976). \emph{Finite Markov Chains}.
-Springer.
 }
 \seealso{
 \code{\link[=markov_order]{markov_order()}}

@@ -1,86 +1,90 @@
 # Random hypergraph generators. The model definitions follow HyperG's four
 # core samplers, but return hypergraphs' net_hg representation.
 
-#' Random hypergraphs
+#' Generate random hypergraphs
 #'
-#' Samples a hypergraph from one of four random models, chosen with `type`.
+#' Generates a random hypergraph using one of four models, selected by `type`.
 #'
-#' `"gnp"` is the Erdos--Renyi-style model: `n` nodes and `m` hyperedges, with
-#' every incidence drawn independently as Bernoulli(`p`). If `m` is omitted
-#' it is Poisson with mean `lambda`, or `n * p` when `lambda` is also omitted.
-#' Empty and singleton hyperedges are retained, since they are outcomes of the
-#' model.
+#' The `"uniform"` model generates hyperedges containing exactly `k` distinct
+#' nodes. The `"regular"` model assigns each node to exactly `k` distinct
+#' hyperedges. Both models support unequal sampling weights through `prob`.
 #'
-#' `"uniform"` makes every hyperedge contain exactly `k` distinct nodes, and
-#' `"regular"` makes every node belong to exactly `k` distinct hyperedges.
-#' Sampling weights `prob` can be unequal.
+#' The `"gnp"` model is an Erdos--Renyi-style model with `n` nodes and `m`
+#' hyperedges. Each possible node-hyperedge incidence is sampled independently
+#' with probability `p`. If `m` is omitted, the number of hyperedges is drawn
+#' from a Poisson distribution with mean `lambda`, which defaults to `n * p`.
+#' Empty and singleton hyperedges are retained as valid outcomes of the model.
 #'
-#' `"sbm"` samples a graph stochastic block model and extends every sampled
-#' pair of nodes to a hyperedge with further members from the blocks of the
-#' pair; `impurity` of the added members can then be replaced by nodes outside
-#' those blocks.
+#' The `"sbm"` model first generates a graph using a stochastic block model.
+#' Each sampled pair of nodes is then extended to a hyperedge by adding nodes
+#' from the blocks to which the pair belongs. The `impurity` argument controls
+#' how many of these additional nodes are replaced, allowing the inclusion of
+#' nodes from outside those blocks.
 #'
-#' Each type takes its own arguments, given by name; an argument that the
-#' chosen type does not take is an error.
+#' Each model accepts its own set of named arguments. Arguments that are not
+#' supported by the selected model cause an error.
 #'
-#' @param type The model: `"uniform"` (default), `"regular"`, `"gnp"` or
-#'   `"sbm"`.
-#' @param ... Supply arguments by name for the chosen model.
+#' @param type Random hypergraph model. One of `"uniform"` (default),
+#'   `"regular"`, `"gnp"` or `"sbm"`.
+#' @param ... Named arguments for the selected model, as described below.
 #'
-#'   **Fixed hyperedge size or fixed node degree**
+#'   **Fixed hyperedge size or fixed node degree (`"uniform"` and `"regular"`)**
 #'   \describe{
 #'     \item{`n`}{Number of nodes, at least 1.}
-#'     \item{`m`}{Number of hyperedges. The minimum is 0 for `"uniform"` and
-#'       1 for `"regular"`.}
-#'     \item{`k`}{For `"uniform"`, nodes per edge (0 to `n`). For
-#'       `"regular"`, edges per node (0 to `m`).}
+#'     \item{`m`}{Number of hyperedges, at least 0 for `"uniform"` and at
+#'       least 1 for `"regular"`.}
+#'     \item{`k`}{Number of nodes per hyperedge for `"uniform"` (0 to `n`),
+#'       or number of hyperedges per node for `"regular"` (0 to `m`).}
 #'     \item{`prob`}{Nonnegative sampling weights, one per node for
-#'       `"uniform"` or per edge for `"regular"`. At least `k` weights must
-#'       be positive. Weights must have a positive sum.
-#'       `NULL` gives equal weights.}
+#'       `"uniform"` or one per hyperedge for `"regular"`. At least `k`
+#'       weights must be positive, and their sum must be positive.
+#'       Use `NULL` for equal sampling weights.}
 #'   }
 #'
-#'   **Independent incidences with `type = "gnp"`**
+#'   **Independent incidences (`"gnp"`)**
 #'   \describe{
 #'     \item{`n`}{Number of nodes, at least 1.}
-#'     \item{`p`}{Probability of each incidence, from 0 to 1.}
-#'     \item{`m`}{Fixed number of hyperedges, at least 0. With `NULL`
-#'       (default), draw this count from a Poisson distribution.}
-#'     \item{`lambda`}{Nonnegative Poisson mean when `m` is omitted. `NULL`
-#'       uses `n * p`.}
+#'     \item{`p`}{Probability of each node-hyperedge incidence, between
+#'       0 and 1.}
+#'     \item{`m`}{Fixed number of hyperedges, at least 0. If `NULL` (default),
+#'       the number is drawn from a Poisson distribution.}
+#'     \item{`lambda`}{Nonnegative mean of the Poisson distribution used
+#'       when `m` is omitted. If `NULL`, the mean is `n * p`.}
 #'   }
 #'
-#'   **Block model with `type = "sbm"`**
+#'   **Stochastic block model (`"sbm"`)**
 #'   \describe{
-#'     \item{`block_sizes`}{Positive integers giving the number of nodes per
-#'       block.}
-#'     \item{`n`}{Total nodes, at least 2. Must equal `sum(block_sizes)`,
-#'       which is the default.}
-#'     \item{`P`}{Symmetric matrix of pair probabilities between 0 and 1,
-#'       with one row and column per block.}
+#'     \item{`block_sizes`}{Positive integers specifying the number of nodes
+#'       in each block.}
+#'     \item{`n`}{Total number of nodes, at least 2. Must equal
+#'       `sum(block_sizes)`, which is also the default.}
+#'     \item{`P`}{Symmetric matrix of pair-sampling probabilities between
+#'       0 and 1, with one row and column per block.}
 #'     \item{`d`}{Hyperedge sizes of at least 2, recycled across sampled
-#'       pairs. For variable sizes, supply nonnegative Poisson means
-#'       instead.}
-#'     \item{`variable_size`}{Keep fixed sizes (`FALSE`, default) or draw
-#'       sizes as 2 plus a Poisson count with mean `d` (`TRUE`).}
-#'     \item{`impurity`}{Number of added members to replace (default `0`).}
-#'     \item{`absolute_purity`}{Restrict replacements to nodes outside the
-#'       pair's blocks (`TRUE`, default).}
+#'       pairs. If `variable_size = TRUE`, specifies nonnegative Poisson
+#'       means instead.}
+#'     \item{`variable_size`}{Logical. If `FALSE` (default), use the fixed
+#'       hyperedge sizes specified by `d`. If `TRUE`, draw each hyperedge
+#'       size as 2 plus a Poisson random variable with mean `d`.}
+#'     \item{`impurity`}{Number of additional hyperedge members to replace.
+#'       Defaults to `0`.}
+#'     \item{`absolute_purity`}{Logical. If `TRUE` (default), replacement
+#'       nodes must belong to blocks other than those of the original pair.}
 #'   }
-#' @param seed Optional seed; the random number state of the caller is
-#'   restored on exit.
-#' @return A `net_hg` with binary incidence. For `"sbm"`,
-#'   `hg_get(x, what = "nodes")` has a `block` column with the planted block
-#'   of each node.
+#' @param seed Optional random seed. The caller's random number generator
+#'   state is restored on exit.
+#' @return A hypergraph of class `net_hg` with binary incidence. For the
+#'   `"sbm"` model, the node data returned by `hg_get(x, what = "nodes")`
+#'   include a `block` column identifying the planted block of each node.
 #' @section Conditions:
-#' `hypergraphs_bad_input` for an argument the chosen type does not take, a
-#' required argument of the type left out, an argument given without a
-#' name, or a count (`n`, `m`, `k`, `impurity`,
-#' `seed`) that is not one whole number in range -- fractions, `NA`, `Inf`
-#' and values beyond the integer range are refused, never truncated.
-#' @references
-#' Marchette, D. J. (2021). HyperG: Hypergraphs in R. R package version
-#' 1.0.0.
+#' An error of class `hypergraphs_bad_input` is raised if an argument is
+#' unsupported by the selected model, a required argument is missing, or
+#' an argument is supplied without a name.
+#'
+#' The integer-valued arguments `n`, `m`, `k`, `impurity` and `seed` must each
+#' be a single whole number within the permitted range. Fractional values,
+#' `NA`, `Inf` and values outside the integer range are rejected rather than
+#' truncated.
 #' @examples
 #' uniform <- random_hypergraph("uniform", n = 20, m = 8, k = 3, seed = 1)
 #' hg_measures(uniform, what = "distribution", measure = "size")

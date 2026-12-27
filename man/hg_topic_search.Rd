@@ -3,7 +3,7 @@
 \name{hg_topic_search}
 \alias{hg_topic_search}
 \alias{plot.hypergraphs_topic_search}
-\title{Choose the number of topics by coherence and exclusivity}
+\title{Compare topic models by coherence and exclusivity}
 \usage{
 hg_topic_search(
   hg,
@@ -21,60 +21,84 @@ hg_topic_search(
 \method{plot}{hypergraphs_topic_search}(x, ...)
 }
 \arguments{
-\item{hg}{A \code{net_hg} or \code{text_hypergraph}.}
+\item{hg}{A \code{net_hg} or \code{text_hypergraph} object.}
 
-\item{k}{Numbers of topics to compare, at least two whole numbers.}
+\item{k}{Numeric vector of at least two whole numbers specifying the
+numbers of topics to compare.}
 
-\item{nstart}{Number of random starts for each number of topics
-(default \code{1}).}
+\item{nstart}{Number of random starts for each number of topics.
+Defaults to \code{1}.}
 
-\item{n}{Top words per topic scored (default \code{10}).}
+\item{n}{Number of most probable words per topic used to compute
+coherence and exclusivity. Defaults to \code{10}.}
 
-\item{frexw}{Weight on exclusivity in FREX, in (0, 1) (default \code{0.7}).}
+\item{frexw}{Weight assigned to exclusivity in the FREX measure.
+Must be strictly between 0 and 1. Defaults to \code{0.7}.}
 
-\item{max_iter}{Maximum multiplicative updates per start (default
-\code{1000}).}
+\item{max_iter}{Maximum number of multiplicative updates per start
+(default \code{1000}).}
 
-\item{tol}{Relative change of the divergence between two checks, ten
-updates apart, below which a start has converged (default \code{1e-5}); \code{0}
-runs every start for \code{max_iter} updates.}
+\item{tol}{Relative convergence tolerance for the divergence
+(default \code{1e-5}). Convergence is reached when the relative change
+in divergence between successive checks, performed every ten
+updates, falls below this value. Set to \code{0} to run every start for
+\code{max_iter} updates.}
 
-\item{seed}{Seed of the first start; start \code{r} uses \code{seed + r - 1}. The
-caller's random-number stream is restored on exit. Default \code{1}.}
+\item{seed}{Random seed for the first start (default \code{1}). Start \code{r}
+uses \code{seed + r - 1}. The caller's random-number stream is restored
+on exit.}
 
-\item{parallel}{Fit the numbers of topics with \code{parallel::mclapply()}
-(not on Windows); every fit seeds itself, so the result equals the
-serial one. Default \code{FALSE}.}
+\item{parallel}{Logical indicating whether to fit models for different
+numbers of topics in parallel using \code{parallel::mclapply()}.
+Parallel execution is not supported on Windows. Each fit sets its
+own random seed, ensuring identical results in serial and parallel
+execution. Defaults to \code{FALSE}.}
 
-\item{n_cores}{Cores when \code{parallel = TRUE} (default \code{2}).}
+\item{n_cores}{Number of cores to use when \code{parallel = TRUE}.
+Defaults to \code{2}.}
 
 \item{x}{A table returned by the verb.}
 
 \item{...}{Unused.}
 }
 \value{
-A base \code{data.frame} of class \code{hypergraphs_topic_search}, one row
-per number of topics: \code{k}, \code{coherence} and \code{exclusivity} (means over
-the topics), \code{divergence} (of the kept start), \code{agreement} (mean
-agreement of the topics across the starts; \code{NA} with \code{nstart = 1}),
-\code{converged} and \code{frontier}. \code{plot()} plots exclusivity against
-coherence, one labelled point per number of topics, the frontier
-joined by a line and plotted as filled points. Conditions are those of
-\code{\link[=hg_topics]{hg_topics()}}; when the kept start of some \code{k} does not converge, one
-\code{hypergraphs_no_converge} warning names those \code{k}, with or without
-\code{parallel}.
+A base \code{data.frame} of class \code{hypergraphs_topic_search} with
+one row per number of topics and the following columns:
+\describe{
+\item{\code{k}}{Number of topics.}
+\item{\code{coherence}}{Mean semantic coherence across topics.}
+\item{\code{exclusivity}}{Mean exclusivity across topics.}
+\item{\code{divergence}}{Divergence of the retained fit.}
+\item{\code{agreement}}{Mean topic agreement across random starts.
+\code{NA} if \code{nstart = 1}.}
+\item{\code{converged}}{Whether the retained fit converged.}
+\item{\code{frontier}}{Whether the model lies on the coherence-exclusivity
+frontier.}
+}
+
+The \code{plot()} method plots exclusivity against coherence, with one
+labelled point per number of topics. Points on the frontier are filled
+and connected by a line.
+
+The function signals the same conditions as \code{\link[=hg_topics]{hg_topics()}}. If any
+retained fits fail to converge, a single \code{hypergraphs_no_converge}
+warning identifies the affected values of \code{k}, regardless of whether
+parallel execution is used.
 }
 \description{
-Fits \code{\link[=hg_topics]{hg_topics()}} for every number of topics in \code{k} and scores each
-model by the mean semantic coherence (UMass; Mimno et al. 2011) and the
-mean exclusivity (FREX; Bischof & Airoldi 2012) of its topics, computed
-by \code{\link[=hg_topic_quality]{hg_topic_quality()}} on the \code{n} most probable words. This is the
-diagnostic of \code{stm::searchK()} (Roberts, Stewart & Tingley 2019). Adding
-topics usually makes them more exclusive and less coherent, so no single
-number is best; Roberts et al. (2014) choose among the models on the
-frontier of the two, those that no other model beats on both. A model
-is on the \code{frontier} when no other number of topics has both a higher
-mean coherence and a higher mean exclusivity.
+Fits a topic model with \code{\link[=hg_topics]{hg_topics()}} for each number of topics in \code{k}.
+Models are evaluated by their mean semantic coherence (UMass) and mean
+exclusivity (FREX), computed by \code{\link[=hg_topic_quality]{hg_topic_quality()}} using the \code{n} most
+probable words in each topic. This is the same diagnostic used by
+\code{stm::searchK()}.
+}
+\details{
+Increasing the number of topics generally improves exclusivity at the
+expense of coherence, so there is no single optimal number of topics.
+To help choose among candidate models, the function identifies those
+on the frontier of the two measures. A model is on the frontier if no
+other model has both a higher mean coherence and a higher mean
+exclusivity.
 }
 \examples{
 corpus <- c(
@@ -84,23 +108,6 @@ corpus <- c(
 search <- hg_topic_search(text_hypergraph(corpus), k = 2:3, nstart = 2,
                           n = 4)
 search
-}
-\references{
-Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-for structural topic models. \emph{Journal of Statistical Software},
-91(2), 1-40. \doi{10.18637/jss.v091.i02}
-
-Roberts, M. E., Stewart, B. M., Tingley, D., Lucas, C., Leder-Luis, J.,
-Gadarian, S. K., Albertson, B., & Rand, D. G. (2014). Structural topic
-models for open-ended survey responses. \emph{American Journal of
-Political Science}, 58(4), 1064-1082. \doi{10.1111/ajps.12103}
-
-Mimno, D., Wallach, H. M., Talley, E., Leenders, M., & McCallum, A.
-(2011). Optimizing semantic coherence in topic models. \emph{Proceedings
-of EMNLP 2011}, 262-272.
-
-Bischof, J. M., & Airoldi, E. M. (2012). Summarizing topical content with
-word frequency and exclusivity. \emph{Proceedings of ICML 2012}, 201-208.
 }
 \seealso{
 \code{\link[=hg_topics]{hg_topics()}}, \code{\link[=hg_topic_quality]{hg_topic_quality()}}.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_temporal.R
 \name{hg_snapshot}
 \alias{hg_snapshot}
-\title{Extract one snapshot from a temporal hypergraph}
+\title{Extract a snapshot of a temporal hypergraph}
 \usage{
 hg_snapshot(
   x,
@@ -13,32 +13,41 @@ hg_snapshot(
 )
 }
 \arguments{
-\item{x}{A \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
+\item{x}{A temporal hypergraph created by \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
-\item{at}{One time value, as a number on the hypergraph's clock or a date
-for a calendar hypergraph. \code{NULL} (default) is the end of observation.}
+\item{at}{A single time value, given as a number on the hypergraph's time
+scale or as a date for a calendar hypergraph. The default, \code{NULL},
+corresponds to the end of the observation period.}
 
-\item{window}{How much time the snapshot covers, in the hypergraph's time
-unit: \code{0} (default) evaluates the instant \code{at}; a positive width covers
-\verb{[at, at + window)}; \code{"all"} covers the whole observation period.}
+\item{window}{Width of the time window, expressed in the hypergraph's
+time unit. The default, \code{0}, selects the instant \code{at}. A positive
+width defines the half-open interval \verb{[at, at + window)}.
+Use \code{"all"} to cover the entire observation period.}
 
-\item{mode}{\code{"active"} (default) or \code{"cumulative"}, see Description.}
+\item{mode}{Character string specifying which hyperedges to include:
+\code{"active"} (default) or \code{"cumulative"}. See Description.}
 
-\item{multiedges}{Keep distinct edge identities with identical member sets?
-\code{TRUE} matches a multi-hypergraph; \code{FALSE} collapses them to one edge and
-records their counts in \code{edge_multiplicity}.}
+\item{multiedges}{Logical. If \code{TRUE}, retain distinct hyperedges with
+identical member sets, as in a multi-hypergraph. If \code{FALSE}, collapse
+them into a single hyperedge and record their multiplicity in
+\code{edge_multiplicity}.}
 }
 \value{
-A static \code{net_hg} usable by every hypergraphs hypergraph verb;
-its \code{params} record \code{at}, \code{window}, \code{temporal_mode} and the clock.
+A static \code{net_hg} object compatible with all hypergraph
+operations in the hypergraphs package. Its \code{params} component records
+\code{at}, \code{window}, \code{temporal_mode}, and the hypergraph's time scale.
 }
 \description{
-A snapshot is a static \code{net_hg} holding the hyperedges a window
-measures. \code{mode = "active"} follows the format: an interval hyperedge is
-active on its closed interval, a contact hyperedge at its instant.
-\code{mode = "cumulative"} keeps every hyperedge begun by the end of the
-window, the growing view of a contact log; with \code{at} unset it is the
-static aggregate of everything observed.
+A snapshot is a static \code{net_hg} containing the hyperedges selected within
+a given time window. With \code{mode = "active"}, interval hyperedges are active
+throughout their closed intervals, and contact hyperedges are active at
+their event times.
+}
+\details{
+With \code{mode = "cumulative"}, the snapshot includes all hyperedges that have
+started by the end of the window, providing a growing view of a contact
+log. If \code{at} is not specified, the result is a static aggregate of the
+entire observed hypergraph.
 }
 \examples{
 seats <- data.frame(

@@ -76,181 +76,237 @@
 #' Build a hypergraph from membership data
 #'
 #' @description
-#' `hypergraph(type = "membership")`, or for short `hypergraph_membership()`,
-#' builds a hypergraph from membership data, one row per member of a
-#' hyperedge. Every node sharing one value of `hyperedge` belongs to one
-#' hyperedge, so the authors of a paper, the members of a team or the
-#' decisions of a citation block are bound as a unit. An **edge
-#' list** names `from` and `to`, and every row is a hyperedge of size two.
-#' An optional `weight` column produces a weighted incidence matrix.
+#' `hypergraph(type = "membership")`, or equivalently
+#' `hypergraph_membership()`, constructs a hypergraph from observed group
+#' memberships. The input contains one row per node belonging to a
+#' hyperedge. Nodes that share the same hyperedge identifier form a single
+#' hyperedge, representing, for example, the authors of a paper, the members
+#' of a team or the decisions in a citation block.
 #'
-#' @param data Data frame in long format, one row per node in a hyperedge or per
-#'   edge; or a clustering of sequences -- a mixture Markov
-#'   fit (`net_mmm`), a distance clustering (`net_clustering`), or the
-#'   per-cluster networks built from either (`netobject_group`). See
-#'   "Clustered sequences" below.
-#' @param node Character. Name of the column whose values become the
-#'   hypergraph's nodes (people, events, words, items).
-#' @param hyperedge Character. Name of the column whose shared values bind
-#'   nodes into one hyperedge (sessions, trials, teams, citation blocks).
-#'   Column names give no role: name `node` and `hyperedge`, or `from` and
-#'   `to`; otherwise it raises `hypergraphs_bad_input`.
-#' @param weight Character or `NULL`. If supplied, the column is summed per
-#'   `(node, hyperedge)` pair to produce a weighted incidence matrix. Default
-#'   `NULL` produces a 0/1 binary incidence matrix.
-#' @param nodes Optional vector giving the complete node universe. This keeps
-#'   nodes with no observed group memberships as zero-incidence rows, which is
-#'   needed for representations such as citation hypergraphs where every
-#'   decision is a node but some decisions are never cited.
-#' @param separator Split the `node` column on this string, one row per
-#'   member, before building. Bibliographic exports ship a hyperedge's members
-#'   as a single delimited cell -- EUR-Lex `citationcelex` and `eurovoc`,
-#'   Scopus and Web of Science reference and keyword fields -- so
-#'   `separator = ";"` replaces the caller's own split, trim and
-#'   drop-empties. Members empty after trimming are dropped, and a row left
-#'   with no member contributes no hyperedge.
-#' @param sparse Logical. Store incidence as a sparse `Matrix`? Use this for
-#'   large, sparse event data such as the full GFCC citation-block corpus.
-#' @param from,to Column names of a pairwise edge list, as an alternative to
-#'   `node` and `hyperedge`.
-#' @param top A positive whole number keeps that many most frequent sets.
-#'   A fraction in (0, 1), such as `0.95`, keeps the smallest ranked prefix
-#'   whose combined counts cover at least that fraction of eligible
-#'   transactions. Selection is within each value of `group`, or over all
-#'   hyperedges without `group`; `Inf` keeps every eligible set. `top = 1`
-#'   keeps one set. Eligibility is determined by `states`, `min_size` and
-#'   `min_share` before selection; returned shares still use all transactions
-#'   as their denominator. Ties are resolved by set name. For a
-#'   data frame, giving `top`, `group` or `min_share` counts sets (see
-#'   "Frequent sets within groups"), and with none of them every value of
-#'   `hyperedge` becomes one hyperedge. Clustered sequences and topic models
-#'   keep `8` by default.
-#' @param min_share For counted sets: the minimum support, the smallest share
-#'   of a group's sets that a set must reach to be kept, one number in
-#'   (0, 1]. Giving it counts sets like `top`; with no `top`, every set that
-#'   reaches the share is kept (Agrawal & Srikant 1994). `NULL` (default)
-#'   applies no minimum.
-#' @param states For counted sets: the states to keep, such as the
-#'   events of interest. Every other state is removed from each sequence's
-#'   set before counting, and a sequence left with no state is not counted.
-#'   `NULL` (default) keeps every state. For a topic model, the topics to
-#'   keep.
-#' @param threshold The value at which a node counts as a member of a
-#'   hyperedge. For a topic model, the share at which a topic counts as
-#'   present in a document, one number in (0, 1], and required. For a data
-#'   frame, one positive number compared with the `weight` column, which it
-#'   needs: a (node, hyperedge) pair whose summed `weight` is below
-#'   `threshold` is dropped before the hypergraph is built, and with `group`,
-#'   `top` or `min_share` the sets are then counted from the pairs kept (a
-#'   table of topic shares per document with `threshold = 0.2` gives the
-#'   sets the topic model gives). Refused for clustered sequences.
-#' @param group The comparison variable: count frequent sets separately
-#'   within each value of this column, which must be constant within each
-#'   `hyperedge` (an outcome, a cluster, a year). Each value of `hyperedge`
-#'   is then one set, the `node` values it holds, and the `top` most frequent
-#'   sets within each value of `group` become hyperedges (see "Frequent sets
-#'   within groups"). For a topic model, a column of the documents table of
-#'   the fitted hypergraph.
-#' @param min_size For counted sets (`group`, `top`, `min_share` or a topic model): the smallest set
-#'   counted (default `1`); `2` keeps only the sets of two or more. The share
-#'   of a set is still taken over all sets of its group.
+#' Alternatively, the input can be a pairwise edge list specified by `from`
+#' and `to`, with each row representing a hyperedge of size two. An optional
+#' weight column allows the construction of a weighted incidence matrix.
 #'
-#' @return A `net_hg`, as from [hypergraph_cliques()]. [hg_get()] returns
-#'   one row per hyperedge; `what = "edge_data"` returns the hyperedge
-#'   attributes when `data` carries them (see Details), and for counted sets
-#'   `what = "sets"` and `what = "state_counts"` return the counts.
+#' @param data A data frame in long format, with one row per node-hyperedge
+#'   membership or per pairwise edge; a fitted mixed-membership topic model;
+#'   or a sequence clustering object. Supported clustering objects include
+#'   mixture Markov models (`net_mmm`), distance-based clusterings
+#'   (`net_clustering`) and the corresponding groups of networks
+#'   (`netobject_group`). See the sections below.
+#' @param node Character. Name of the column containing the node identifiers,
+#'   such as people, events, words or items.
+#' @param hyperedge Character. Name of the column containing the hyperedge
+#'   identifiers, such as sessions, trials, teams or citation blocks.
+#'   Column roles are not inferred from column names. Specify either `node`
+#'   and `hyperedge` or `from` and `to`; otherwise, a
+#'   `hypergraphs_bad_input` error is raised.
+#' @param weight Character or `NULL`. Name of the column containing membership
+#'   weights. Weights are summed for each node-hyperedge pair to construct a
+#'   weighted incidence matrix. The default, `NULL`, constructs a binary
+#'   incidence matrix with entries of zero or one.
+#' @param nodes Optional vector specifying the complete set of nodes.
+#'   Nodes without observed memberships are retained as rows of zeros in
+#'   the incidence matrix. This is needed, for example, in citation
+#'   hypergraphs, where every decision is a node but some are never cited.
+#' @param separator Character string used to split entries in the `node`
+#'   column into individual members before constructing the hypergraph.
+#'   This is useful for bibliographic data in which multiple members are
+#'   stored in a single delimited field, such as the EUR-Lex `citationcelex`
+#'   and `eurovoc` fields or the reference and keyword fields of Scopus and
+#'   Web of Science exports. For semicolon-delimited data, use
+#'   `separator = ";"`. Whitespace is trimmed from the resulting members,
+#'   empty members are discarded, and rows containing no remaining members
+#'   contribute no hyperedge.
+#' @param sparse Logical. Whether to store the incidence matrix as a sparse
+#'   `Matrix` object. Sparse storage is recommended for large, sparse data
+#'   sets, such as the full GFCC citation-block corpus.
+#' @param from,to Character. Names of the columns containing the endpoints
+#'   of a pairwise edge list, as an alternative to `node` and `hyperedge`.
+#' @param top Controls how many of the most frequent sets are retained.
+#'   A positive whole number specifies the maximum number of sets to retain.
+#'   A fraction in (0, 1) retains the smallest number of sets, ranked by
+#'   decreasing frequency, whose cumulative counts account for at least
+#'   that fraction of eligible transactions. For example, `top = 0.95`
+#'   retains sets covering at least 95 percent of eligible transactions.
+#'   Selection is performed separately within each value of `group`, or
+#'   across all hyperedges if `group` is not specified. Use `Inf` to retain
+#'   all eligible sets or `1` to retain only the most frequent set.
+#'   Eligibility is determined by `states`, `min_size` and `min_share`
+#'   before selection, but returned shares are calculated relative to all
+#'   transactions. Ties are resolved by set name.
+#'   For data frames, specifying `top`, `group` or `min_share` enables
+#'   frequency-based counting of sets (see "Frequent sets within groups").
+#'   If none is specified, each distinct value of `hyperedge` defines a
+#'   separate hyperedge. For sequence clustering objects and topic models,
+#'   the default is `8`.
+#' @param min_share Minimum support for counted sets, expressed as a single
+#'   number in (0, 1]. Only sets whose share within their group is at least
+#'   this value are eligible for selection. Specifying `min_share` enables
+#'   frequency-based counting, as does `top`. If `top` is not specified,
+#'   all sets meeting the minimum support are retained. The default,
+#'   `NULL`, applies no minimum support requirement.
+#' @param states For counted sets, the states to retain. All other states
+#'   are removed from each set before counting, and sequences with no
+#'   remaining states are excluded from the counts. The default, `NULL`,
+#'   retains all states. For topic models, specifies the topics to retain.
+#' @param threshold Membership threshold. For topic models, a required
+#'   single number in (0, 1] specifying the minimum topic share at which
+#'   a topic is considered present in a document. For data frames, a
+#'   positive number specifying the minimum summed weight required for a
+#'   node-hyperedge pair to be retained. In this case, `weight` must also
+#'   be specified. If `group`, `top` or `min_share` is specified, sets are
+#'   counted after applying the threshold. For example, applying
+#'   `threshold = 0.2` to a data frame of topic shares by document produces
+#'   the same sets as applying the threshold to the corresponding topic
+#'   model. Sequence clustering objects are refused.
+#' @param group Character. Name of the column used to group transactions
+#'   when counting frequent sets, such as an outcome, cluster or year.
+#'   The column must be constant within each value of `hyperedge`.
+#'   Each hyperedge identifier defines a set of node values, and the most
+#'   frequent sets are selected separately within each group according
+#'   to `top`. See "Frequent sets within groups". For topic models,
+#'   specifies a column in the fitted hypergraph's documents table.
+#' @param min_size Minimum number of distinct members required for a set
+#'   to be eligible for selection when counting sets, that is, when
+#'   `group`, `top` or `min_share` is specified or when the input is a
+#'   topic model. The default is `1`. Use `min_size = 2` to retain only
+#'   sets containing at least two members. Shares are still calculated
+#'   relative to all sets in the group.
+#'
+#' @return An object of class `net_hg`, as returned by
+#'   [hypergraph_cliques()]. [hg_get()] returns one row per hyperedge.
+#'   Use `what = "edge_data"` to retrieve hyperedge attributes retained
+#'   from `data` (see Details). For counted sets, use `what = "sets"` to
+#'   retrieve set frequencies and `what = "state_counts"` to retrieve
+#'   state frequencies.
 #'
 #' @details
-#' The bipartite representation preserves the full group structure without
-#' projecting to a pairwise network. A group of three members A, B, C
-#' produces a single 3-hyperedge containing all three, not three pairwise
-#' edges AB, AC, BC. This avoids information loss when group interactions are
-#' the primary unit of analysis (Perc et al. 2013).
+#' The bipartite representation preserves group memberships without
+#' projecting them onto a pairwise network. For example, a group containing
+#' nodes A, B and C is represented by a single hyperedge of size three,
+#' rather than by three pairwise edges AB, AC and BC. This preserves
+#' information about the original groups when group interactions are the
+#' primary unit of analysis.
 #'
-#' Unlike [hypergraph_cliques()] (which derives hyperedges from a network's
-#' clique structure), `hypergraph_membership()` takes group memberships
-#' directly. The two functions are complementary:
+#' Whereas [hypergraph_cliques()] constructs hyperedges from the clique
+#' structure of a network, `hypergraph_membership()` constructs hyperedges
+#' directly from observed memberships. The appropriate constructor depends
+#' on the available data:
 #' \itemize{
-#'   \item `hypergraph_membership()` - when group membership is observed
-#'     (sessions, transactions, co-authorships).
-#'   \item `hypergraph_cliques()` - when only pairwise interactions are
-#'     observed and triadic structure must be inferred from triangles.
+#'   \item `hypergraph_membership()`: group memberships are observed directly,
+#'     as in sessions, transactions or co-authorships.
+#'   \item `hypergraph_cliques()`: only pairwise interactions are observed,
+#'     and triadic structure must be inferred from triangles in the network.
 #' }
 #'
-#' Rows with `NA` in the node, hyperedge or weight column (and, for counted
-#' sets, the `group` column) are dropped with a `hypergraphs_dropped_rows`
-#' warning that counts them; when every row has one, `hypergraphs_bad_input`
-#' is raised. An argument that does not apply to the input (`weight`,
-#' `nodes` or `sparse` when sets are counted; any column, weight or storage
-#' argument for a topic model or a clustering) raises
-#' `hypergraphs_bad_input` rather than being ignored.
+#' Rows containing `NA` in the node, hyperedge or weight column, or in the
+#' `group` column when counting sets, are discarded with a
+#' `hypergraphs_dropped_rows` warning reporting the number of discarded
+#' rows. If no rows remain, a `hypergraphs_bad_input` error is raised.
+#'
+#' Arguments that do not apply to the supplied input raise a
+#' `hypergraphs_bad_input` error rather than being silently ignored.
+#' These include `weight`, `nodes` and `sparse` when counting sets, and
+#' column specification, weight and storage arguments when the input is
+#' a topic model or a sequence clustering object.
 #'
 #' @section Frequent sets within groups:
-#' With `group`, `top` or `min_share`, a data frame is read as transactions.
-#' Each value of `hyperedge` (a trial, a session, a basket) is one set, the
-#' distinct `node` values it holds, and the sets are counted within each value
-#' of `group`, which must be constant within a `hyperedge`. The `top` most
-#' frequent sets of each value of `group` become hyperedges, counted exactly as for clustered sequences below,
-#' and `hg_get(hg, what = "sets")` reads them with their `count` and `share`
-#' of the value's sets. Without `group`, the sets are counted over all
-#' hyperedges together, under one value named after `hyperedge`
-#' (`"All sessions"`).
-#' `plot(hg, group = )` plots the sets of one value, every node sized by the
-#' sets that contain it. `states` keeps only
-#' the listed `node` values, and `min_size` the sets of at least that many.
+#' If `group`, `top` or `min_share` is specified, the rows of a data frame
+#' are interpreted as transaction membership records. Each distinct value
+#' of `hyperedge`, such as a trial, session or basket, defines one
+#' transaction consisting of its distinct node values.
+#'
+#' Identical sets are counted separately within each value of `group`,
+#' which must be constant within a transaction. The most frequent sets,
+#' selected according to `top`, become hyperedges. Sets are counted by
+#' exact membership, as described in "Clustered sequences".
+#'
+#' Use `hg_get(hg, what = "sets")` to retrieve the selected sets, including
+#' their frequencies (`count`) and proportions (`share`) within each group.
+#' If `group` is not specified, all transactions are counted together in
+#' a single group named after the `hyperedge` column, for example,
+#' `"All sessions"`.
+#'
+#' To plot the sets belonging to a particular group, specify that group
+#' using the `group` argument of `plot()`. Node sizes represent the number
+#' of sets containing each node. Use `states` to restrict the node values
+#' included in each set and `min_size` to exclude sets below a specified
+#' size.
 #'
 #' @section Topic combinations:
-#' Given a mixed-membership topic model fitted by [hg_topics()], every
-#' document is reduced to the set of topics whose share in it is at least
-#' `threshold`, the thresholded topic presence used to build topic
-#' co-occurrence networks (Abuhay et al. 2017; Cassi et al. 2017). A
-#' document on love, hate and romance gives the set of those three topics.
-#' The `top` most frequent sets become hyperedges, counted exactly as for
-#' clustered sequences below, with each document as one transaction, and the
-#' topics are the nodes. `top = Inf` keeps every set, and `min_size = 2`
-#' keeps only the sets that combine two or more topics. `group` names a column of the documents table of
-#' the fitted hypergraph, such as a publication year or an author, and the
-#' sets are then counted within each of its values; `NULL` (default) counts
-#' them over all documents. A document with no topic at the threshold is not
-#' counted. Read the sets with `hg_get(hg, what = "sets")`; `count` is the
-#' number of documents with exactly that set and `share` its proportion of
-#' the group's documents.
+#' For a mixed-membership topic model fitted by [hg_topics()], each document
+#' is represented by the set of topics whose shares in that document are
+#' at least `threshold`. For example, a document in which the topics love,
+#' hate and romance all meet the threshold is represented by a set
+#' containing those three topics.
+#'
+#' Each document is treated as one transaction, and identical topic sets
+#' are counted as described in "Clustered sequences". The selected sets
+#' become hyperedges, with topics as nodes. Use `top = Inf` to retain all
+#' eligible sets and `min_size = 2` to retain only combinations of two or
+#' more topics.
+#'
+#' The `group` argument can specify a column in the fitted hypergraph's
+#' documents table, such as publication year or author. Sets are then
+#' counted separately within each value of that column. The default,
+#' `group = NULL`, counts sets across all documents. Documents in which
+#' no topic meets the threshold are excluded from the counts.
+#'
+#' Use `hg_get(hg, what = "sets")` to retrieve the selected topic sets.
+#' The `count` column gives the number of documents containing exactly
+#' that set, and `share` gives its proportion of the group's documents.
 #'
 #' @section Clustered sequences:
-#' Given a clustering of sequences, every sequence of every group is reduced to
-#' the set of its distinct states (order and repetition dropped; `NA` and
-#' empty cells ignored), and the `top` most frequent sets of each group
-#' become hyperedges -- frequent-itemset support counting with each sequence
-#' as one transaction (Agrawal & Srikant 1994), restricted to the sets that
-#' occur exactly. Sets of equal count are ranked by their name (states
-#' sorted and joined by `" + "`). Groups are named `"Cluster 1"`,
-#' `"Cluster 2"`, ... for a `net_mmm` or `net_clustering`, and by the list
-#' names of a `netobject_group`, so renamed groups carry through.
-#' Numeric model states are literal values. Integer-coded data are decoded
-#' only when their `labels` or `alphabet` attribute declares the encoding.
-#' The objects are read by their structure; the package that fitted them
-#' is not needed.
+#' For sequence clustering objects, each sequence is reduced to its set
+#' of distinct states, disregarding their order and repetition and
+#' ignoring `NA` values and empty cells. Each sequence is treated as one
+#' transaction. Within each group, sets are ranked by the number of
+#' sequences containing exactly the same set of states, and the `top`
+#' most frequent eligible sets become hyperedges. Counts therefore
+#' represent exact matches rather than occurrences as subsets of larger
+#' sets.
 #'
-#' The hyperedges are named `"<group>: <set>"` and carry `group`, `set` and
-#' `count` (sequences with exactly that set) as hyperedge attributes, so
-#' `plot()` colours and titles them by `count` in `"sequences"`, and
-#' `plot(hg, group = "Cluster 1")` plots one group's sets with each node
-#' sized by the sequences of that group containing the state. Read the
-#' tables with `hg_get(hg, what = "sets")` (one row per hyperedge:
-#' its group, set, size, count and share of the group's sequences) and
-#' `hg_get(hg, what = "state_counts")` (one row per group and
-#' state). A malformed clustering (no `$data`, assignments that do not match
-#' it, unnamed networks) raises `hypergraphs_bad_input`.
+#' Ties in frequency are resolved by set name, formed by sorting the
+#' states and joining them with `" + "`. For `net_mmm` and
+#' `net_clustering` objects, groups are named `"Cluster 1"`,
+#' `"Cluster 2"`, and so on. For `netobject_group` objects, the group
+#' names are taken from the list names, preserving any user-defined
+#' names.
 #'
-#' Every other column of `data` that is constant within a hyperedge (a
-#' session's date, a team's department) is kept as a hyperedge attribute in
-#' the result's `edge_data` table, one row per hyperedge, where
-#' [hg_subset()]'s `where` argument and [pairwise_network()]'s `edge_source` can
-#' use it. Columns that vary within a hyperedge describe memberships, not
-#' hyperedges, and are left out.
+#' Numeric model states are treated as literal values. Integer-coded
+#' states are decoded only if their encoding is specified by a `labels`
+#' or `alphabet` attribute. Clustering objects are interpreted directly
+#' from their structure, without requiring the package used to fit them.
 #'
-#' @seealso [hypergraph_cliques()] for the clique-based constructor,
-#'   [hypergraph_temporal()] for the same inputs with a clock.
+#' Hyperedges are named `"<group>: <set>"` and have the attributes
+#' `group`, `set` and `count`, where `count` is the number of sequences
+#' containing exactly that set. `plot()` uses these counts for hyperedge
+#' colours and titles, with `"sequences"` as their unit.
+#' Use `plot(hg, group = "Cluster 1")` to display the sets of a particular
+#' group, with node sizes representing the number of sequences in that
+#' group containing each state.
+#'
+#' Use `hg_get(hg, what = "sets")` to retrieve a table with one row per
+#' hyperedge, containing its group, set, size, count and share of the
+#' group's sequences. Use `hg_get(hg, what = "state_counts")` to retrieve
+#' a table with one row per group and state.
+#'
+#' Malformed clustering objects, including objects without a `$data`
+#' component, objects with assignments that do not match the data and
+#' groups of unnamed networks, raise a `hypergraphs_bad_input` error.
+#'
+#' All remaining columns of a membership data frame that are constant
+#' within each hyperedge are retained as hyperedge attributes. Examples
+#' include the date of a session or the department of a team. These
+#' attributes are stored in the `edge_data` table, with one row per
+#' hyperedge, and can be used by the `where` argument of [hg_subset()]
+#' and the `edge_source` argument of [pairwise_network()]. Columns that
+#' vary within a hyperedge describe individual memberships rather than
+#' hyperedges and are not retained.
+#'
+#' @seealso [hypergraph_cliques()] for constructing hypergraphs from
+#'   network cliques; [hypergraph_temporal()] for constructing hypergraphs
+#'   from the same types of input with temporal information.
 #'
 #' @examples
 #' df <- data.frame(
@@ -277,37 +333,17 @@
 #' hg_get(sets, what = "sets")
 #' plot(sets, group = "Cluster 1")
 #'
-#' @references
-#' Agrawal, R., & Srikant, R. (1994). Fast algorithms for mining association
-#' rules in large databases. In \emph{Proceedings of the 20th International
-#' Conference on Very Large Data Bases (VLDB)} (pp. 487-499). Morgan
-#' Kaufmann.
+#' @note The dense and sparse implementations are tested for exact equality.
+#'   The sparse implementation is also tested using the full GFCC
+#'   reproduction from the Legal Hypergraphs Zenodo archive, containing
+#'   3,618 nodes, 46,165 hyperedges and 77,187 nonzero incidences.
 #'
-#' Abuhay, T. M., Kovalchuk, S. V., Bochenina, K., Kampis, G.,
-#' Krzhizhanovskaya, V. V., & Lees, M. H. (2017). Analysis of computational
-#' science papers from ICCS 2001-2016 using topic modeling and graph theory.
-#' \emph{Procedia Computer Science}, 108, 7-17.
-#' \doi{10.1016/j.procs.2017.05.183}
-#'
-#' Cassi, L., Lahatte, A., Rafols, I., Sautier, P., & de Turckheim, E.
-#' (2017). Improving fitness: Mapping research priorities against societal
-#' needs on obesity. \emph{Journal of Informetrics}, 11(4), 1095-1113.
-#' \doi{10.1016/j.joi.2017.09.010}
-#'
-#' Perc, M., Gomez-Gardenes, J., Szolnoki, A., Floria, L. M., & Moreno, Y.
-#' (2013). Evolutionary dynamics of group interactions on structured
-#' populations: a review. \emph{Journal of the Royal Society Interface}
-#' 10(80), 20120997. \doi{10.1098/rsif.2012.0997}
-#'
-#' @note Dense and sparse paths are tested for exact equality. The sparse
-#'   path is additionally exercised by the full GFCC reproduction from the
-#'   Legal Hypergraphs Zenodo archive (3,618 nodes, 46,165 hyperedges and
-#'   77,187 nonzero incidences).
-#'
-#'   A dense incidence with more than `.Machine$integer.max` cells cannot be
-#'   addressed by the flat cell index, and would exhaust memory well before
-#'   that. It raises the classed error `hypergraphs_dense_too_large` rather than
-#'   attempting the allocation; pass `sparse = TRUE` for data at that scale.
+#'   A dense incidence matrix with more than `.Machine$integer.max` entries
+#'   exceeds the range supported by the flat cell index. In practice,
+#'   memory would be exhausted well before reaching this limit. Rather
+#'   than attempting to allocate such a matrix, the constructor raises a
+#'   `hypergraphs_dense_too_large` error. Use `sparse = TRUE` for data sets
+#'   of this size.
 #'
 #' @export
 hypergraph_membership <- function(data, node = NULL, hyperedge = NULL,
@@ -438,13 +474,16 @@ hypergraph_membership <- function(data, node = NULL, hyperedge = NULL,
   if (!.thg_is_column(hyperedge, data)) {
     .thg_bad_input("`hyperedge` must name one column of `data`")
   }
+  # the hyperedges observed before `threshold` drops their pairs: one with
+  # no pair left still counts in the share of every set
+  observed <- if (counted && !is.null(threshold)) data
   if (!is.null(threshold)) {
     data <- .thg_threshold_rows(data, member, hyperedge, weight, threshold)
   }
   if (counted) {
     out <- .thg_frame_set_hypergraph(data, member, hyperedge, group,
                                      top %||% default_top, states, min_size,
-                                     min_share)
+                                     min_share, observed = observed)
     if (!is.null(threshold)) {
       out$params$threshold <- threshold
       out$params$weight <- weight
@@ -789,7 +828,8 @@ group_hypergraph <- hypergraph_membership
 # the set of `node` values it holds; the transactions are counted within the
 # values of `group` (an outcome, a cluster, a year), as for clustered sequences.
 .thg_frame_set_hypergraph <- function(data, node, hyperedge, group, top, states,
-                                      min_size, min_share = NULL) {
+                                      min_size, min_share = NULL,
+                                      observed = NULL) {
   if (!is.null(group) &&
       (!is.character(group) || length(group) != 1L || !group %in% names(data))) {
     .thg_bad_input("`group` must name one column of `data`")
@@ -831,6 +871,21 @@ group_hypergraph <- hypergraph_membership
   }
   transactions <- split(items, factor(transaction, levels = unique(transaction)))
   of_transaction <- label[match(names(transactions), transaction)]
+  if (!is.null(observed)) {
+    # hyperedges that lost every pair to `threshold` are empty transactions
+    seen <- observed[stats::complete.cases(
+      observed[, c(hyperedge, group), drop = FALSE]), , drop = FALSE]
+    seen_id <- as.character(seen[[hyperedge]])
+    seen_label <- if (is.null(group)) {
+      rep(sprintf("All %ss", hyperedge), nrow(seen))
+    } else {
+      as.character(seen[[group]])
+    }
+    emptied <- !duplicated(seen_id) & !seen_id %in% names(transactions)
+    transactions <- c(transactions, stats::setNames(
+      rep(list(character(0)), sum(emptied)), seen_id[emptied]))
+    of_transaction <- c(of_transaction, seen_label[emptied])
+  }
   levels <- .thg_kw_natural(unique(of_transaction))
   grouped <- lapply(stats::setNames(levels, levels),
                     \(g) unname(transactions[of_transaction == g]))

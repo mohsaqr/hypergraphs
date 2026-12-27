@@ -1,3 +1,103 @@
+# hypergraphs 0.8.0
+
+Help pages.
+
+* Every help page is rewritten: what the function does, each argument with
+  its default, and each column of the result. The pages carry no reference
+  list and no citation in their text. The methods are cited in the
+  vignettes, and the dataset pages keep their source.
+
+Results that change. Rerun analyses that used these.
+
+* `hg_null_test(method = "swap")`, the default, and
+  `simplicial(type = "window", validate = TRUE, null = "swap")` used a
+  chain that hardly moved on a sparse hypergraph: an attempt drew two nodes
+  and two hyperedges, which form a checkerboard with probability near
+  `2 p^2 (1 - p)^2` at fill `p`. The draws stayed close to the data and the
+  p-values were too large. An attempt now draws two memberships. On the
+  ICSID tribunals the null mean of repeated pairs was 355 (observed 357,
+  p = 0.70) and is 236 (p = 0.005), as the curveball and quasiswap nulls of
+  vegan give. Seeded results differ from earlier versions.
+* `hon()` extracts rules with `method = "hon"` by default (Xu et al. 2016).
+  The earlier default `"hon+"` could drop a rule that `"hon"` keeps and
+  could change with the order in which the sequences were listed (25 of
+  400 random sequence sets). `hg_bootstrap()` and `hg_compare()` already
+  used the `"hon"` rules, so they now agree with `hon()`. Pass
+  `method = "hon+"` for the earlier result.
+* `hg_communities(method = "citation", directed = TRUE)` returned igraph's
+  partition, which is searched on a flow with recorded teleportation and
+  need not minimise the codelength in the `"runs"` table. Each run now
+  improves that partition by node moves on the reported flow, and on a
+  graph of up to 500 nodes also searches from one community per node.
+  The reported codelength is never longer than before. Communities are
+  numbered by decreasing flow.
+* A network returned by `pairwise_network()`, and a `cograph_network`
+  given as input, now carries a fill colour and a label colour for each
+  node, so a plot of it colours the nodes by state without further
+  arguments. No number changes.
+* `hypergraph_membership(threshold =)` with counted sets divides by every
+  hyperedge observed, also one that `threshold` left without a node. The
+  share of a set was too large before.
+* `hg_growth()`, `hg_snapshots()` and `hg_edges()` on a fractional time
+  grid (`step = 0.1`, `step = 1/24`) find the events recorded on the grid.
+  Floating-point error in the grid times dropped or doubled them.
+* `hypergraph_temporal()` reads a membership of weight 0 as no membership,
+  and a node recorded twice in a hyperedge without a `weight` column as one
+  membership, as `hypergraph_membership()` does.
+* `text_hypergraph(construction = "window")` stores the number of windows
+  of each word set as the hyperedge weight, as `hypergraph_window()` does.
+  `hg_pagerank()`, `hg_cluster()`, `hg_laplacian()` and the other verbs that
+  weigh hyperedges now give the same values on both.
+* `clean_text(html = TRUE)` removes tags only. It used to delete the text
+  between any `<` and a later `>`, such as between `p < 0.05` and `n > 40`.
+  `&amp;lt;` is decoded once.
+* `text_hypergraph()` keeps a word with a decomposed accent or a vowel sign
+  whole, and matches a stop word written with a typographic apostrophe.
+* `hg_cluster(algorithm = "symnmf")` has `max_iter = 5000` (was 500, too
+  few for an ordinary corpus) and warns with `hypergraphs_no_converge` when
+  the kept start stops at `max_iter`.
+* `hg_agreement(method = "ami")` of two labelings that are all singletons
+  is 1. Rounding gave values from 0.78 to 1.25 for some sizes.
+* `hg_mmsbm()` no longer returns memberships or affinities slightly below
+  zero.
+* `hg_bottleneck()` gives the same relative precision at every scale of the
+  weights. Diagrams of weights near 1e-7 came out as 0.
+* `hg_get()` on `hypa()` with `type = "over"` or `"under"` sorts by the
+  adjusted tail it reports.
+* `hg_classify(holdout =)` draws the same split on every machine. The
+  order of the classes followed the locale.
+
+Input that is now refused or reported.
+
+* `simplicial()` and `hg_homology()` read a logical adjacency matrix as a
+  network (it was read as sequences of `TRUE` and `FALSE`) and refuse a
+  missing distance or coordinate.
+* A window, hypergraph or pathway complex cut by `max_dim` is marked, so
+  `hg_betti()` warns and `print()` says so, as for a clique complex.
+* `simplicial(type = "pathway")` refuses a `mogen()` model that selected
+  order 0.
+* `hg_landscape()` and `hg_bottleneck()` refuse a diagram with non-numeric
+  or missing values.
+* `hg_cocluster()` warns with `hypergraphs_tied_spectrum` when the
+  hypergraph is not connected or the kept singular values are tied, where
+  the partition depends on the SVD routine.
+* `hg_topic_quality()` returns `NA` exclusivity with a
+  `hypergraphs_undefined_statistic` warning for a top word that occurs in
+  no clustered document. `exclusivity = "share"` failed there.
+* `pairwise_network()` of a hypergraph without nodes raises
+  `hypergraphs_empty_result`; `hg_measures()` keeps the columns of its
+  tables on a hypergraph without hyperedges.
+* A sequence verb refuses a network built from an edge list, whose data
+  hold transitions and not sequences.
+* `text_hypergraph()` refuses an empty document id; `honem()` refuses
+  negative or missing weights and names the nodes of an unnamed matrix.
+
+Fixed.
+
+* `hg_topics()` and `hg_topic_search()` failed on a dense hypergraph in a
+  session where the Matrix package had not been loaded.
+* `plot()` of an `hg_bootstrap()` result with six or more orders failed.
+
 # hypergraphs 0.7.24
 
 * Help pages now list the arguments accepted through `...` by input type,

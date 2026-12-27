@@ -2,7 +2,7 @@
 % Please edit documentation in R/agreement.R
 \name{hg_agreement}
 \alias{hg_agreement}
-\title{Agreement between two labelings of the same nodes}
+\title{Measure agreement between two labelings of the same nodes}
 \usage{
 hg_agreement(
   x,
@@ -14,64 +14,107 @@ hg_agreement(
 )
 }
 \arguments{
-\item{x, y}{Tidy labelings: data.frames with a \code{node} (or, in the text
-family's document tables, \code{doc}) column and a \code{predicted}, \code{cluster},
-\code{community}, \code{topic}, \code{block} or \code{label} column (first match in that
-order wins), one row per node. Nodes are matched by name; nodes present in
-only one labeling are dropped. A fitted model is read through its
-one-label-per-node table: a fit of \code{\link[=hg_communities]{hg_communities()}} on a hypergraph
-through its medoid partition (\code{hg_get(fit, what = "medoid")}), a
-\code{\link[=hg_mmsbm]{hg_mmsbm()}} fit through each node's strongest community
-(\code{what = "nodes"}), a \code{\link[=hg_topics]{hg_topics()}} model through each document's
-dominant topic (\code{what = "documents"}), and a \code{\link[=text_hypergraph]{text_hypergraph()}}
-through its document table, so a corpus column is scored by naming it
-in \code{label}.}
+\item{x, y}{Labelings supplied as data frames with one row per node,
+a node identifier column (\code{node}, or \code{doc} in document tables) and
+a label column. By default, the first available label column is
+selected from \code{predicted}, \code{cluster}, \code{community}, \code{topic}, \code{block}
+and \code{label}, in that order. Nodes are matched by name, and nodes
+present in only one labeling are omitted.
 
-\item{what}{\code{"summary"} (default) for the one-row comparison,
-\code{"table"} for the tidy contingency table of the joined labels, or
-\code{"mapping"} for one row per label of \code{x} naming the label of \code{y} that
-holds most of its nodes -- how a partition survives a reweighting or a
-change of method, topic by topic.}
+Fitted objects can also be supplied. The following tables are used
+to obtain a single label per node or document:
+\itemize{
+\item \code{\link[=hg_communities]{hg_communities()}} fitted to a hypergraph: the medoid
+partition (\code{what = "medoid"}).
+\item \code{\link[=hg_mmsbm]{hg_mmsbm()}}: the strongest community membership of each
+node (\code{what = "nodes"}).
+\item \code{\link[=hg_topics]{hg_topics()}}: the dominant topic of each document
+(\code{what = "documents"}).
+\item \code{\link[=text_hypergraph]{text_hypergraph()}}: the document table, with a corpus
+column selected using \code{label}.
+}}
 
-\item{method}{One or more label-permutation-invariant measures: \code{"ari"}
-(default), \code{"ami"}, or \code{"nmi"}. Ignored for \code{what = "table"}.}
+\item{what}{Type of result to return:
+\describe{
+\item{\code{"summary"}}{A one-row summary of agreement (default).}
+\item{\code{"table"}}{A contingency table of the matched labels in
+long format.}
+\item{\code{"mapping"}}{For each label in \code{x}, identifies the label
+in \code{y} with which it shares the most nodes. This is useful
+for examining how individual groups or topics change after
+reweighting or changing the estimation method.}
+}}
 
-\item{node, label}{Column names, one name for both labelings or two
-names for \code{x} and \code{y} in turn, that override the defaults above --
-\code{hg_agreement(predictions, corpus, label = c("predicted", "year"))}
-scores a classifier against a column of the corpus. \code{node = NULL}
-(default) uses \code{node}, else \code{doc}; \code{label = NULL} (default) keeps the
-\code{predicted} / \code{cluster} / \code{community} / \code{topic} / \code{block} / \code{label}
-lookup.}
+\item{method}{Character vector specifying one or more measures of
+agreement that are invariant to permutations of the labels:
+\code{"ari"} (default), \code{"ami"} or \code{"nmi"}. Ignored when \code{what = "table"}.}
+
+\item{node, label}{Character vectors specifying the node identifier
+and label columns, respectively. Supply a single column name if
+both labelings use the same name, or two column names corresponding
+to \code{x} and \code{y}, in that order.
+
+If \code{node = NULL} (default), the \code{node} column is used if available,
+otherwise \code{doc}. If \code{label = NULL} (default), the label column is
+selected using the order described above.
+
+For example, \code{hg_agreement(predictions, corpus, label = c("predicted", "year"))} compares predicted labels with
+the \code{year} column of the corpus.}
 }
 \value{
-A base \code{data.frame}. For \code{what = "summary"}: one row with
-columns \code{n} (nodes compared), \code{agreement} (share of equal labels),
-\code{aligned} (nodes that stay with the majority of their \code{x} label in
-\code{y} -- the sum of \code{overlap} over \code{what = "mapping"}, so a
-label-name-free count of how many nodes a re-fit keeps together)
-and the requested measure columns (\code{NA}, with a
-\code{hypergraphs_undefined_statistic} warning, when the labelings share a
-single node, since the measures compare pairs of nodes). For
-\code{what = "table"}: one row per
-label pair with columns \code{label_x}, \code{label_y} and \code{n}. For
-\code{what = "mapping"}: one row per label of \code{x} with columns \code{label_x},
-\code{n} (its nodes), \code{label_y} (the label of \code{y} holding most of them),
-\code{overlap} (how many) and \code{share} (\code{overlap / n}), in the natural order
-of \code{label_x}.
+A base \code{data.frame} whose columns depend on \code{what}.
+
+For \code{what = "summary"}, a single row with the following columns:
+\describe{
+\item{\code{n}}{Number of nodes compared.}
+\item{\code{agreement}}{Proportion of nodes with exactly matching labels.}
+\item{\code{aligned}}{Number of nodes assigned to the most frequent label
+in \code{y} within their respective group in \code{x}. This is the sum of
+the \code{overlap} column returned by \code{what = "mapping"} and measures
+how many nodes remain with the best-matching group, regardless
+of label names.}
+\item{\code{ari}, \code{ami}, \code{nmi}}{The agreement measures selected by
+\code{method}. If the labelings have only one node in common, these
+measures are undefined because they compare pairs of nodes.
+In this case, \code{NA} is returned for the requested measures and
+a \code{hypergraphs_undefined_statistic} warning is issued.}
+}
+
+For \code{what = "table"}, one row per label pair, with columns:
+\describe{
+\item{\code{label_x}}{Label in \code{x}.}
+\item{\code{label_y}}{Label in \code{y}.}
+\item{\code{n}}{Number of nodes with this pair of labels.}
+}
+
+For \code{what = "mapping"}, one row per label in \code{x}, in the natural
+order of \code{label_x}, with columns:
+\describe{
+\item{\code{label_x}}{Label in \code{x}.}
+\item{\code{n}}{Number of matched nodes with this label in \code{x}.}
+\item{\code{label_y}}{Label in \code{y} sharing the most nodes with \code{label_x}.}
+\item{\code{overlap}}{Number of nodes shared by the two labels.}
+\item{\code{share}}{Proportion of nodes with \code{label_x} assigned to
+the best-matching label in \code{y}, calculated as \code{overlap / n}.}
+}
 }
 \description{
-Compares any two tidy labelings -- partitions from \code{\link[=hg_cluster]{hg_cluster()}},
-predictions from \code{\link[=hg_classify]{hg_classify()}} --
-joined on their shared \code{node} column. \code{agreement} is the share of
-nodes with literally equal labels (meaningful when both labelings use
-the same label set, e.g. a classifier scored against the clustering
-that produced its seeds); \code{ari} is the adjusted Rand index (Hubert &
-Arabie 1985), which is label-permutation invariant and the right
-statistic when the two label sets are arbitrary (e.g. two independent
-clusterings). Adjusted mutual information (\code{ami}) and normalized mutual
-information (\code{nmi}) are also available; the legal-hypergraphs workflow uses
-AMI to select the medoid of repeated Infomap partitions.
+Compares two labelings, such as partitions returned by \code{\link[=hg_cluster]{hg_cluster()}}
+or predictions returned by \code{\link[=hg_classify]{hg_classify()}}. Labels are matched by node
+name, and only nodes present in both labelings are compared.
+}
+\details{
+The agreement proportion (\code{agreement}) measures the fraction of nodes
+with exactly matching labels. It is meaningful when both labelings use
+the same set of labels, for example when comparing classifier predictions
+with the clustering used to obtain its seed labels.
+
+The adjusted Rand index (\code{ari}), adjusted mutual information (\code{ami})
+and normalized mutual information (\code{nmi}) measure agreement independently
+of label names. These measures are appropriate when comparing labelings
+with arbitrary labels, such as two independently obtained clusterings.
+The legal-hypergraphs workflow uses AMI to select the medoid of repeated
+Infomap partitions.
 }
 \examples{
 hg <- text_hypergraph(c(
@@ -89,12 +132,4 @@ hg_agreement(fit, topics, what = "mapping")
 # a labeling read from any table: name its label column
 known <- data.frame(doc = c("cooking_1", "space_2"), theme = c("cooking", "space"))
 hg_agreement(topics, known, label = c("cluster", "theme"), what = "table")
-}
-\references{
-Hubert, L., & Arabie, P. (1985). Comparing partitions.
-\emph{Journal of Classification}, 2, 193--218.
-
-Vinh, N. X., Epps, J., & Bailey, J. (2010). Information theoretic
-measures for clusterings comparison. \emph{Journal of Machine Learning
-Research}, 11, 2837--2854.
 }

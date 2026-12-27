@@ -3,83 +3,103 @@
 \name{hg_communities}
 \alias{hg_communities}
 \alias{hg_communities.default}
-\title{Communities of a hypergraph or a memory network}
+\title{Community detection in hypergraphs and memory networks}
 \usage{
 hg_communities(x, ...)
 
 \method{hg_communities}{default}(x, ...)
 }
 \arguments{
-\item{x}{A \code{net_hg} or a \code{net_hon}.}
+\item{x}{A \code{net_hg} or \code{net_hon} object.}
 
-\item{...}{Use the options for the input network and algorithm.
-Both hypergraph algorithms require the suggested package igraph.
+\item{...}{Additional arguments specific to the input network and
+community detection algorithm, as described below. Both hypergraph
+algorithms require the suggested package \pkg{igraph}.
 
-\strong{Hypergraph runs} (\code{\link[=hg_communities.net_hg]{hg_communities.net_hg()}})
+\strong{Hypergraphs} (\code{\link[=hg_communities.net_hg]{hg_communities.net_hg()}})
 \describe{
-\item{\code{type}}{Use \code{"infomap"} on a pairwise projection (default) or
-\code{"irmm"} to reweight hyperedges and refit Louvain.}
-\item{\code{n_runs}}{Number of independent fits (default \code{50}).}
-\item{\code{seeds}}{One integer seed per fit. \code{NULL} uses
-\code{seq_len(n_runs)}.}
-\item{\code{parallel}}{Run fits in parallel if \code{TRUE} (default \code{FALSE}).
-Windows runs serially.}
-\item{\code{n_cores}}{Workers for parallel runs (default \code{2}).}
+\item{\code{type}}{Community detection algorithm. Use \code{"infomap"}
+(default) to apply Infomap to a pairwise projection, or \code{"irmm"}
+to iteratively reweight hyperedges and refit the partition using
+the Louvain algorithm.}
+\item{\code{n_runs}}{Number of independent fits.
+Defaults to \code{50}.}
+\item{\code{seeds}}{Integer vector containing one random seed per fit.
+If \code{NULL}, use \code{seq_len(n_runs)}.}
+\item{\code{parallel}}{Logical. If \code{TRUE}, run fits in parallel.
+Defaults to \code{FALSE}. On Windows, fits are always run serially.}
+\item{\code{n_cores}}{Number of workers for parallel execution.
+Defaults to \code{2}.}
 }
 
-\strong{Infomap on a hypergraph} (\code{\link[=pairwise_network]{pairwise_network()}})
+\strong{Infomap for hypergraphs} (\code{\link[=pairwise_network]{pairwise_network()}})
 \describe{
-\item{\code{trials}}{Number of Infomap searches within each run (default
-\code{100}).}
-\item{\code{method}}{Project links between members (\code{"association"},
-default) or from a source to members (\code{"citation"}).}
-\item{\code{duplicate_edges}}{Count repeated member sets each time
-(\code{"count"}, the default) or once (\code{"collapse"}).}
-\item{\code{self_association}}{For \code{"association"}, set \code{TRUE} to include a
-source-to-member term. The default is \code{FALSE}.}
-\item{\code{edge_source}}{Source node for each hyperedge, required for
-citation or self-association. \code{NULL} uses the \code{source} attribute.
-Supply a column name, a vector in edge order or named by edge, or a
-data frame with \code{edge} and \code{source} columns.}
-\item{\code{directed}}{For \code{"citation"}, keep link directions (\code{TRUE}) or
-use undirected flow (\code{FALSE}, default).}
+\item{\code{trials}}{Number of Infomap searches within each run.
+Defaults to \code{100}.}
+\item{\code{method}}{Projection method. Use \code{"association"} (default)
+to create links between hyperedge members, or \code{"citation"} to
+create links from a source node to hyperedge members.}
+\item{\code{duplicate_edges}}{How to handle hyperedges with identical
+member sets. Use \code{"count"} (default) to count each occurrence,
+or \code{"collapse"} to count each distinct member set once.}
+\item{\code{self_association}}{Logical. For \code{"association"} projections,
+include a source-to-member term if \code{TRUE}.
+Defaults to \code{FALSE}.}
+\item{\code{edge_source}}{Source node for each hyperedge. Required for
+citation projections or self-association. Supply a column name,
+a vector in hyperedge order or named by hyperedge, or a data
+frame with \code{edge} and \code{source} columns. If \code{NULL}, use the
+\code{source} attribute.}
+\item{\code{directed}}{Logical. For \code{"citation"} projections, preserve
+link directions if \code{TRUE}, or use undirected flow if \code{FALSE}
+(default).}
 }
 
-\strong{IRMM on a hypergraph}
+\strong{IRMM for hypergraphs}
 
-Omit the Infomap projection settings and \code{trials} for IRMM.
+When using IRMM, omit the Infomap-specific projection arguments
+and \code{trials}.
 
 \describe{
-\item{\code{edge_weights}}{Initial positive weight, or one per hyperedge.
-\code{NULL} uses window counts if available and unit weights otherwise.}
-\item{\code{delta}}{Stop when the largest absolute weight change is at most
-this value (default \code{0.01}).}
-\item{\code{max_iter}}{Maximum number of reweighting passes (default \code{50}).
-Check \code{converged} in the \code{"runs"} table if a run reaches the limit.}
+\item{\code{edge_weights}}{Initial positive weight, supplied as a
+scalar or a vector with one weight per hyperedge. If \code{NULL},
+use window counts when available and unit weights otherwise.}
+\item{\code{delta}}{Convergence tolerance for hyperedge weights.
+Iteration stops when the largest absolute change in weight is
+less than or equal to this value. Defaults to \code{0.01}.}
+\item{\code{max_iter}}{Maximum number of reweighting iterations.
+Defaults to \code{50}. If a run reaches this limit, check the
+\code{converged} column of the \code{"runs"} table to determine whether
+it has converged.}
 }
 
-\strong{Memory network} (\code{\link[=hg_communities.net_hon]{hg_communities.net_hon()}})
+\strong{Memory networks} (\code{\link[=hg_communities.net_hon]{hg_communities.net_hon()}})
 \describe{
-\item{\code{partition}}{Search for modules (\code{NULL}, default) or evaluate a
-supplied partition. Give a vector named by state node or a data
-frame with \code{node} and \code{community} columns.}
-\item{\code{trials}}{Independent searches (default \code{10}). With a supplied
-partition only the first-order comparison uses these trials.}
-\item{\code{teleportation}}{Probability of teleportation in [0, 1), default
-\code{0.15}.}
-\item{\code{seed}}{Integer seed for random node order (default \code{1}).}
+\item{\code{partition}}{Community partition to evaluate. If \code{NULL}
+(default), search for modules. Otherwise, supply a vector
+named by state node or a data frame with \code{node} and
+\code{community} columns.}
+\item{\code{trials}}{Number of independent searches.
+Defaults to \code{10}. If a partition is supplied, these trials
+are used only for the first-order comparison.}
+\item{\code{teleportation}}{Teleportation probability. Must be greater
+than or equal to 0 and less than 1. Defaults to \code{0.15}.}
+\item{\code{seed}}{Integer seed used to randomize node order.
+Defaults to \code{1}.}
 }}
 }
 \value{
-An \code{hg_communities} object (hypergraph) or a
-\code{hypergraphs_memory_communities} object (memory network); read either with
-\code{\link[=hg_get]{hg_get()}}. Any other input raises \code{hypergraphs_bad_input}.
+An object of class \code{hg_communities} for a hypergraph or
+\code{hypergraphs_memory_communities} for a memory network. Use
+\code{\link[=hg_get]{hg_get()}} to extract results from either object. An input of an
+unsupported class raises a \code{hypergraphs_bad_input} error.
 }
 \description{
-For a hypergraph, fit several partitions and select the run with the
-highest mean adjusted mutual information with the others. For a memory
-network, find modules of state nodes and see which physical states
-belong to more than one module.
+Detect communities in a hypergraph or a memory network. For
+hypergraphs, fit multiple community partitions and select the partition
+with the highest mean adjusted mutual information with the other
+partitions. For memory networks, identify modules of state nodes and
+determine which physical states belong to multiple modules.
 }
 \examples{
 if (requireNamespace("igraph", quietly = TRUE)) {

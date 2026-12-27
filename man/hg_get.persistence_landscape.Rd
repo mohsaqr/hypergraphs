@@ -2,29 +2,32 @@
 % Please edit documentation in R/simplicial_distances.R
 \name{hg_get.persistence_landscape}
 \alias{hg_get.persistence_landscape}
-\title{Table of a persistence landscape}
+\title{Extract a persistence landscape as a table}
 \usage{
 \method{hg_get}{persistence_landscape}(x, what = "landscape", ..., k = NULL, top = NULL)
 }
 \arguments{
-\item{x}{A \code{persistence_landscape} object from \code{\link[=hg_landscape]{hg_landscape()}}.}
+\item{x}{A \code{persistence_landscape} object returned by \code{\link[=hg_landscape]{hg_landscape()}}.}
 
-\item{what}{\code{"landscape"}, the only table.}
+\item{what}{The table to extract. The only supported value is
+\code{"landscape"}.}
 
-\item{...}{Not used; an unknown argument is refused with
-\code{hypergraphs_bad_input}.}
+\item{...}{Unused. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
-\item{k}{Integer or \code{NULL}. Keep only this landscape level.}
+\item{k}{Integer specifying the landscape level to retain, or \code{NULL}
+to retain all levels.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows, applied
-after the \code{k} filter. Default \code{NULL} returns every row.}
+\item{top}{Integer specifying the maximum number of rows to return
+after filtering by \code{k}. The default, \code{NULL}, returns all remaining
+rows.}
 }
 \value{
-A data.frame, one row per (level, grid point): \code{k} (landscape
-level), \code{t} (filtration value), \code{value} (landscape height).
+A data frame with one row per landscape level and grid point,
+containing the columns \code{k} (landscape level), \code{t} (filtration
+value), and \code{value} (landscape height).
 }
 \description{
-Table of a persistence landscape
+Extract a persistence landscape as a table
 }
 \examples{
 set.seed(1)

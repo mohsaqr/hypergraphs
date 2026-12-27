@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_mogen.R
 \name{hg_get.net_mogen}
 \alias{hg_get.net_mogen}
-\title{Tables of a multi-order generative model}
+\title{Extract tables from a multi-order generative model}
 \usage{
 \method{hg_get}{net_mogen}(
   x,
@@ -15,60 +15,82 @@
 )
 }
 \arguments{
-\item{x}{A \code{net_mogen} object from \code{\link[=mogen]{mogen()}}.}
+\item{x}{A \code{net_mogen} object returned by \code{\link[=mogen]{mogen()}}.}
 
-\item{what}{\code{"orders"} (default) for the per-order model-selection table,
-\code{"transitions"} for the fitted transition probabilities of one layer,
-\code{"paths"} for the frequency of every observed path of \code{k} states, or
-\code{"pathways"} for the layer's transitions written as pathways
-(\code{"a b -> c"}), the form \code{\link[=simplicial]{simplicial()}} turns into simplices.}
+\item{what}{Character string specifying the table to return:
+\code{"orders"} (the default) for model selection statistics by order,
+\code{"transitions"} for fitted transition probabilities in a model
+layer, \code{"paths"} for observed path frequencies, or \code{"pathways"}
+for layer transitions represented as pathways (e.g., \code{"a b -> c"}).
+Pathways can be converted to simplices using \code{\link[=simplicial]{simplicial()}}.}
 
-\item{...}{For \code{what = "pathways"}, \code{min_prob} sets the minimum transition
-probability (default \code{0}). Other extra arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{For \code{what = "pathways"}, \code{min_prob} specifies the minimum
+transition probability to include (default \code{0}). Other additional
+arguments raise \code{hypergraphs_bad_input}.}
 
-\item{order}{Integer or \code{NULL}. For \code{what = "transitions"} and
-\code{"pathways"}: which layer to read, a whole number from \code{0} to the
-model's highest order. Default \code{NULL} uses the selected order. The
-order-0 layer has no memory and no transitions, so at order 0 both
-tables have no rows. \code{order}, \code{k} and \code{min_count} given with a table
-they do not apply to raise \code{hypergraphs_bad_input}.}
+\item{order}{Integer specifying the model layer to extract when
+\code{what = "transitions"} or \code{"pathways"}. Must be between \code{0} and the
+highest order of the model, inclusive. The default, \code{NULL}, uses
+the selected order. Both tables are empty for order \code{0}, as this
+layer has no memory or transitions. Supplying \code{order}, \code{k} or
+\code{min_count} for a table to which the argument does not apply
+raises \code{hypergraphs_bad_input}.}
 
-\item{k}{Integer vector, for \code{what = "paths"}: the path length or
-lengths in states, each between \code{2} and the model's highest order plus
-one, e.g. \code{k = 3} or \code{k = 2:4}. Default \code{2} (single transitions).}
+\item{k}{Integer vector specifying the path lengths, measured in
+states, when \code{what = "paths"}. Each length must be between \code{2}
+and one more than the highest order of the model, inclusive.
+For example, use \code{k = 3} for paths of three states or \code{k = 2:4}
+for paths of two to four states. The default, \code{2}, corresponds
+to single transitions.}
 
-\item{min_count}{Integer, for \code{what = "transitions"} and \code{"pathways"}:
-drop transitions observed fewer times. Default \code{1}.}
+\item{min_count}{Integer specifying the minimum number of
+observations required to include a transition when
+\code{what = "transitions"} or \code{"pathways"}. Defaults to \code{1}.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter. Default \code{NULL} returns every row.}
+\item{top}{Integer specifying the maximum number of rows to return
+after filtering. The default, \code{NULL}, returns all rows.}
 }
 \value{
-A data.frame. For \code{what = "orders"}, one row per candidate order:
-\code{order}, \code{log_likelihood}, \code{aic}, \code{bic}, \code{df}, \code{layer_df}, \code{p_value}
-and \code{optimal} (logical, \code{TRUE} for the selected order). \code{layer_df} counts
-the parameters of the order's own layer: one per path of \code{order}
-transitions the observed first-order network allows, less one per row of
-the layer's transition matrix (Scholtes 2017, Eq. 7 and its footnote:
-on a complete network this is the Markov chain count
-\eqn{|V|^k (|V| - 1)}{|V|^k (|V| - 1)}). \code{df} sums \code{layer_df} over
-orders 0 to \code{order} (Eq. 8). \code{p_value} is the
-likelihood-ratio test of the model of highest order \code{order} against the
-one of highest order \code{order - 1}, on \code{layer_df} degrees of freedom
-(Scholtes 2017, Eq. 6); it is \code{NA} at orders 0 and 1, where the models
-are not nested, and where the statistic or \code{layer_df} is not positive.
-With \code{criterion = "lrt"} the selected order is the highest whose
-\code{p_value} is below \code{lrt_alpha}, and 1 if there is none. For
-\code{what = "transitions"}, one row per transition: \code{path}, \code{count},
-\code{probability}, \code{from}, \code{to}. For \code{what = "paths"}, one row per distinct
-path of each length in \code{k} (\code{top} applies within each length), grouped
-by length and most frequent first (ties alphabetical): \code{k}, \code{path},
-\code{count}, \code{proportion} (share of all \code{k}-state paths, rounded to 4
-decimals). For \code{what = "pathways"}, one row per transition with the
-column \code{pathway}.
+A \code{data.frame} with columns depending on \code{what}:
+\describe{
+\item{\code{"orders"}}{One row per candidate model order, with columns
+\code{order}, \code{log_likelihood}, \code{aic}, \code{bic}, \code{df}, \code{layer_df},
+\code{p_value} and \code{optimal}. The logical column \code{optimal} is \code{TRUE}
+for the selected order.}
+\item{\code{"transitions"}}{One row per transition, with columns
+\code{path}, \code{count}, \code{probability}, \code{from} and \code{to}.}
+\item{\code{"paths"}}{One row per distinct observed path of each
+length specified by \code{k}, with columns \code{k}, \code{path}, \code{count}
+and \code{proportion}. The proportion is the fraction of all
+observed paths of length \code{k} accounted for by that path,
+rounded to four decimal places. Rows are grouped by path
+length and sorted by decreasing frequency, with ties
+resolved alphabetically. The \code{top} argument applies separately
+to each path length.}
+\item{\code{"pathways"}}{One row per transition, with a single
+column, \code{pathway}.}
+}
+
+In the model selection table, \code{layer_df} is the number of free
+parameters in the layer of the given order. It is calculated as
+the number of paths of \code{order} transitions allowed by the observed
+first-order network, minus the number of rows in the layer's
+transition matrix. For a complete network, this reduces to the
+number of free parameters in a Markov chain of order \eqn{k},
+\eqn{|V|^k (|V| - 1)}{|V|^k (|V| - 1)}. The column \code{df} gives
+the sum of \code{layer_df} over all layers from order 0 to \code{order}.
+
+The column \code{p_value} contains the p-value of the likelihood-ratio
+test comparing the model of highest order \code{order} with the model
+of highest order \code{order - 1}, using \code{layer_df} degrees of freedom.
+It is \code{NA} at orders 0 and 1, where the models are not nested,
+or when the test statistic or \code{layer_df} is non-positive.
+
+When \code{criterion = "lrt"}, the selected order is the highest order
+with a \code{p_value} below \code{lrt_alpha}, or 1 if no such order exists.
 }
 \description{
-Tables of a multi-order generative model
+Extract tables from a multi-order generative model
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
@@ -77,9 +99,4 @@ mg <- mogen(seqs, max_order = 2)
 hg_get(mg)
 hg_get(mg, what = "transitions", top = 5)
 hg_get(mg, what = "paths", k = 3)
-}
-\references{
-Scholtes, I. (2017). When is a network a network? Multi-order graphical
-model selection in pathways and temporal networks. \emph{Proceedings of
-KDD 2017}, 1037--1046. \doi{10.1145/3097983.3098145}
 }

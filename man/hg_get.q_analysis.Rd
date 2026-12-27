@@ -2,29 +2,31 @@
 % Please edit documentation in R/simplicial.R
 \name{hg_get.q_analysis}
 \alias{hg_get.q_analysis}
-\title{Tables of a q-analysis}
+\title{Extract tables from a q-analysis}
 \usage{
 \method{hg_get}{q_analysis}(x, what = c("q_levels", "nodes"), ..., top = NULL)
 }
 \arguments{
-\item{x}{A \code{q_analysis} object from \code{\link[=hg_qanalysis]{hg_qanalysis()}}.}
+\item{x}{A \code{q_analysis} object returned by \code{\link[=hg_qanalysis]{hg_qanalysis()}}.}
 
-\item{what}{\code{"q_levels"} (default) for the number of q-connected
-components at each level, or \code{"nodes"} for each node's highest
-q-level.}
+\item{what}{Character string specifying the table to return:
+\code{"q_levels"} (default) for the number of q-connected components
+at each q-level, or \code{"nodes"} for the highest q-level associated
+with each node.}
 
-\item{...}{Not used; an unknown argument is refused with
+\item{...}{Unused. Unrecognized arguments raise an error of class
 \code{hypergraphs_bad_input}.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows. Default
-\code{NULL} returns every row.}
+\item{top}{Integer or \code{NULL}. Maximum number of rows to return.
+Defaults to \code{NULL}, which returns all rows.}
 }
 \value{
-A data.frame. For \code{what = "q_levels"}, one row per level: \code{q},
-\code{components}. For \code{what = "nodes"}, one row per node: \code{node}, \code{max_q}.
+A data frame. For \code{what = "q_levels"}, returns one row per
+q-level, with columns \code{q} and \code{components}. For \code{what = "nodes"},
+returns one row per node, with columns \code{node} and \code{max_q}.
 }
 \description{
-Tables of a q-analysis
+Extract tables from a q-analysis
 }
 \examples{
 adj <- matrix(c(0, 1, 1, 0,

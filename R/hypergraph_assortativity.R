@@ -87,74 +87,80 @@
 
 #' Degree assortativity of a hypergraph
 #'
-#' Measures whether nodes of similar hyperdegree share hyperedges, with the
-#' three choice functions of Chodrow (2020, Sec. 4.2). From every hyperedge
-#' with at least two members a pair of nodes is chosen, and the coefficient
-#' is the correlation of their scores over hyperedges, each hyperedge
-#' counting once:
+#' Measure the tendency of nodes with similar hyperdegrees to belong to
+#' the same hyperedges. The coefficient is calculated as the correlation
+#' between the scores of two nodes selected from each hyperedge containing
+#' at least two members. All eligible hyperedges receive equal weight.
 #'
-#' * `"uniform"` -- a uniformly random pair of distinct members (computed
-#'   exactly, as the expectation over the random choice; the pair is
-#'   unordered, so both orders enter with equal weight);
-#' * `"top_2"` -- the two members of largest degree (unordered);
-#' * `"top_bottom"` -- the ordered pair (largest-degree member,
-#'   smallest-degree member), measuring whether the least-connected member
-#'   of a group is better connected when its best-connected member is.
+#' Three methods of selecting node pairs are available:
+#'
+#' * `"uniform"`: Select two distinct members uniformly at random.
+#'   The coefficient is computed exactly by taking the expectation over
+#'   all possible pairs. Pairs are unordered, with both orders receiving
+#'   equal weight.
+#' * `"top_2"`: Select the two members with the highest hyperdegrees.
+#'   Pairs are unordered.
+#' * `"top_bottom"`: Select the members with the highest and lowest
+#'   hyperdegrees, in that order. Measures whether the least-connected
+#'   members of hyperedges tend to be better connected when the
+#'   most-connected members are better connected.
 #'
 #' @details
-#' The score of a node is its hyperdegree (the number of hyperedges
-#' containing it). With `scale = "rank"` (default) the score is the node's
-#' rank by hyperdegree among all nodes (ties averaged), which gives
-#' Chodrow's "generalized Spearman" coefficient; `scale = "degree"` uses the
-#' raw hyperdegree (a Pearson coefficient, as XGI does).
+#' The hyperdegree of a node is the number of hyperedges containing it.
+#' With `scale = "rank"` (default), node scores are their hyperdegree
+#' ranks among all nodes, with ties assigned average ranks. This gives
+#' a generalized Spearman correlation coefficient. With `scale = "degree"`,
+#' node scores are their raw hyperdegrees, giving a Pearson correlation
+#' coefficient.
 #'
-#' On a graph (every hyperedge of size two) the three choice functions give
-#' the same pairs, and `type = "uniform", scale = "degree"` is Newman's
-#' degree assortativity (tested against `igraph::assortativity_degree()`).
+#' For ordinary graphs, where every hyperedge contains exactly two nodes,
+#' all three methods select the same two members. With `type = "uniform"`
+#' and `scale = "degree"`, the result is Newman's degree assortativity
+#' coefficient, as verified against `igraph::assortativity_degree()`.
 #'
-#' The conventions differ from XGI 0.10.2 (`degree_assortativity(exact =
-#' TRUE)`) in three places, all tested. XGI's exact `"uniform"` weights every
-#' hyperedge by its number of member pairs \eqn{m(m-1)} instead of counting
-#' each hyperedge once, so the two agree only on uniform hypergraphs (XGI's
-#' Monte Carlo sampler, `exact = FALSE`, samples Chodrow's edge-weighted
-#' quantity and agrees within sampling error); XGI symmetrizes
-#' `"top-bottom"` (both orders), whereas Chodrow's definition keeps the
-#' order (largest, smallest); XGI returns 0 where the coefficient is
-#' undefined. `"top_2"` agrees with XGI exactly.
+#' The calculation differs from the exact
+#' `degree_assortativity()` implementation in XGI 0.10.2 in three respects:
 #'
-#' The coefficient is undefined (`NA`) when either chosen score has zero
-#' variance across hyperedges, e.g. on a regular hypergraph.
+#' * For `"uniform"`, each hyperedge receives equal weight rather than
+#'   being weighted by its number of ordered member pairs,
+#'   \eqn{m(m-1)}, where \eqn{m} is the hyperedge size. The exact
+#'   calculations therefore agree only for uniform hypergraphs.
+#'   The XGI Monte Carlo implementation (`exact = FALSE`) gives equal
+#'   weight to hyperedges and agrees within sampling error.
+#' * For `"top_bottom"`, pairs retain the order from highest to lowest
+#'   hyperdegree, whereas XGI includes both orders for its `"top-bottom"`
+#'   method.
+#' * Undefined coefficients are returned as `NA` rather than 0.
 #'
-#' For `"top_2"` and `"top_bottom"` the value expected under random mixing
-#' is positive. Both pair order statistics of a hyperedge (its two largest
-#' scores, or its largest and smallest), which are correlated even when
-#' members are drawn at random (Chodrow 2020 compares against a null model
-#' for this reason). These two coefficients are judged against coefficients
-#' on degree-matched random hypergraphs; `"uniform"` is centred near 0
-#' under random mixing.
+#' These differences have been verified by testing. The `"top_2"` method
+#' agrees exactly with XGI when the coefficient is defined.
 #'
-#' @param hg A hypergraphs `net_hg`, dense or sparse.
-#' @param type One or more of `"uniform"` (default), `"top_2"`,
-#'   `"top_bottom"`.
-#' @param scale `"rank"` (default; Chodrow's generalized Spearman) or
-#'   `"degree"` (Pearson on raw hyperdegrees).
+#' The coefficient is undefined and returned as `NA` when either
+#' selected score has zero variance across hyperedges, as occurs in
+#' regular hypergraphs.
 #'
-#' @return A base `data.frame`, one row per `type`, with columns `type`,
-#'   `scale`, `assortativity` (in `[-1, 1]`, `NA` when undefined) and
-#'   `n_edges` (the hyperedges of size at least two that entered).
+#' Under random mixing, `"uniform"` has an expected value close to zero.
+#' In contrast, `"top_2"` and `"top_bottom"` have positive expected
+#' values because they correlate order statistics (the two highest scores,
+#' or the highest and lowest scores), which are correlated even when
+#' members are selected at random. Interpret these two coefficients
+#' relative to those obtained from degree-matched random hypergraphs.
 #'
-#' @section Conditions: Raises `hypergraphs_bad_input` when `hg` is not a
-#'   `net_hg` or has no hyperedge with at least two members.
+#' @param hg A `net_hg` object with a dense or sparse incidence matrix.
+#' @param type Character vector containing one or more of `"uniform"`
+#'   (default), `"top_2"` and `"top_bottom"`.
+#' @param scale Character string specifying the node scores: `"rank"`
+#'   (default) for generalized Spearman correlation or `"degree"` for
+#'   Pearson correlation of raw hyperdegrees.
 #'
-#' @references
-#' Chodrow, P. S. (2020). Configuration models of random hypergraphs.
-#' \emph{Journal of Complex Networks}, 8(3), cnaa018.
-#' \doi{10.1093/comnet/cnaa018}
+#' @return A `data.frame` with one row per requested `type` and columns
+#'   `type`, `scale`, `assortativity` (a coefficient between -1 and 1,
+#'   or `NA` if undefined) and `n_edges` (the number of hyperedges
+#'   containing at least two members used in the calculation).
 #'
-#' Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-#' Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-#' interactions: Structure and dynamics. \emph{Physics Reports}, 874, 1-92.
-#' \doi{10.1016/j.physrep.2020.05.004}
+#' @section Conditions:
+#' Raises `hypergraphs_bad_input` if `hg` is not a `net_hg` object or
+#' contains no hyperedges with at least two members.
 #'
 #' @seealso [hg_degree_correlation()], [hg_transitivity()].
 #'
@@ -205,38 +211,46 @@ hg_assortativity <- function(hg, type = "uniform",
 
 #' Correlation of hyperdegrees across interaction orders
 #'
-#' For every pair of hyperedge sizes \eqn{s < t} present in the hypergraph,
-#' the Pearson correlation across nodes between the size-\eqn{s} hyperdegree
-#' (the number of size-\eqn{s} hyperedges containing the node) and the
-#' size-\eqn{t} hyperdegree, as reported by Lotito et al. (2023) for the
-#' high-school contact hypergraph (\eqn{\rho_{2,3}}, \eqn{\rho_{2,4}},
-#' \eqn{\rho_{3,4}}). A high value means that nodes active in pairs are also
-#' active in larger groups.
+#' Calculate the Pearson correlation between node hyperdegrees at different
+#' hyperedge sizes. For each pair of distinct hyperedge sizes \eqn{s < t}
+#' present in the hypergraph, correlate the number of hyperedges of size
+#' \eqn{s} containing each node with the number of hyperedges of size
+#' \eqn{t} containing that node.
+#'
+#' For example, the sizes 2, 3 and 4 give the correlations
+#' \eqn{\rho_{2,3}}, \eqn{\rho_{2,4}} and \eqn{\rho_{3,4}}. A high positive correlation
+#' indicates that nodes participating frequently in interactions of one
+#' size also tend to participate frequently in interactions of another size.
 #'
 #' @details
-#' Every node of `hg` enters every correlation (with degree 0 at the sizes
-#' it does not take part in). Sizes below two are ignored, as in
-#' hypergraphx. A pair is `NA` when one of the two sequences is constant.
-#' hypergraphx 1.8.0 `degree_correlation()` returns the full
-#' `(max_size - 1)`-square matrix, including sizes with no hyperedge (all
-#' `NaN`); hypergraphs returns one row per pair of sizes that occur. Tested
-#' against hypergraphx at `1e-12`.
+#' All nodes are included in every correlation. Nodes that do not belong
+#' to any hyperedges of a given size are assigned a hyperdegree of zero
+#' for that size. Hyperedge sizes smaller than two are excluded.
 #'
-#' @param hg A hypergraphs `net_hg`, dense or sparse.
+#' A correlation is undefined and returned as `NA` if either of the
+#' two size-specific hyperdegree vectors is constant.
 #'
-#' @return A base `data.frame`, one row per pair of present hyperedge sizes
-#'   `size_1 < size_2`, with columns `size_1`, `size_2`, `correlation`
-#'   (Pearson, `NA` when undefined) and `n_nodes`.
+#' Unlike `degree_correlation()` in hypergraphx 1.8.0, which returns a
+#' square matrix of dimension `max_size - 1` and includes absent
+#' hyperedge sizes with `NaN` entries, this function returns only pairs
+#' of hyperedge sizes present in the hypergraph. The correlations have
+#' been verified against hypergraphx with a tolerance of `1e-12`.
 #'
-#' @section Conditions: Raises `hypergraphs_bad_input` when `hg` is not a
-#'   `net_hg` or has fewer than two distinct hyperedge sizes of at least
-#'   two.
+#' @param hg A `net_hg` object with a dense or sparse incidence matrix.
 #'
-#' @references
-#' Lotito, Q. F., Contisciani, M., De Bacco, C., Di Gaetano, L., Gallo, L.,
-#' Montresor, A., Musciotto, F., Ruggeri, N., & Battiston, F. (2023).
-#' Hypergraphx: a library for higher-order network analysis. \emph{Journal
-#' of Complex Networks}, 11(3), cnad019. \doi{10.1093/comnet/cnad019}
+#' @return A `data.frame` with one row per pair of distinct hyperedge
+#'   sizes present in the hypergraph, where `size_1 < size_2`, and the
+#'   following columns:
+#'
+#'   * `size_1`: The smaller hyperedge size.
+#'   * `size_2`: The larger hyperedge size.
+#'   * `correlation`: The Pearson correlation coefficient, or `NA`
+#'     if undefined.
+#'   * `n_nodes`: The number of nodes included in the calculation.
+#'
+#' @section Conditions:
+#' Raises `hypergraphs_bad_input` if `hg` is not a `net_hg` object or
+#' contains fewer than two distinct hyperedge sizes of at least two.
 #'
 #' @seealso [hg_assortativity()].
 #'

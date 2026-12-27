@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_wrappers.R
 \name{memory}
 \alias{memory}
-\title{Per-context path dependence}
+\title{Path dependence by context}
 \usage{
 memory(
   data,
@@ -18,50 +18,55 @@ memory(
 )
 }
 \arguments{
-\item{data}{Sequences in any form described in \link{sequence-input}: a long
-event table (with \code{action}), a wide data.frame, a list of vectors, or a
-model object carrying its sequences.}
+\item{data}{Sequences in any format described in \link{sequence-input}:
+a long event table (with \code{action} specified), a wide data frame,
+a list of vectors, or a model object containing its sequences.}
 
-\item{order}{Integer >= 2. The number of states in the conditioning
-context: \code{2} conditions on the last two states (contexts such as
-\code{"a -> b"}) and compares that two-step memory with one-step, \code{3} on
-the last three. Default \code{2}.}
+\item{order}{Integer of at least 2. Number of consecutive states on
+which to condition. For example, \code{2} uses two-state contexts such as
+\code{"a -> b"}, and \code{3} uses three-state contexts. In both cases, the
+observed distribution is compared with the first-order prediction.
+Defaults to \code{2}.}
 
-\item{min_count}{Integer. Contexts observed fewer times are dropped.
-Default \code{5}.}
+\item{min_count}{Integer. Minimum number of observations required to
+retain a context. Defaults to \code{5}.}
 
-\item{base}{Logarithm base of the entropies and divergences. Default \code{2}
-(bits).}
+\item{base}{Logarithm base used to calculate entropies and divergences.
+Defaults to \code{2}, expressing the results in bits.}
 
-\item{action}{For a long event table, name the column of observed states.
-Leave the column arguments \code{NULL} for wide tables, lists or models.}
+\item{action}{Name of the column containing the observed states in a
+long event table. Leave the column arguments at \code{NULL} when supplying
+a wide data frame, a list, or a model object.}
 
-\item{actor}{Column name or names identifying an actor. With \code{NULL},
-events are pooled across actors.}
+\item{actor}{Column name or names identifying actors. If \code{NULL}, the
+default, events are pooled across actors.}
 
-\item{time}{Column of timestamps, Unix times or positions. The default
-\code{NULL} keeps row order.}
+\item{time}{Name of the column containing timestamps, Unix times, or
+positions. If \code{NULL}, the default, the original row order is used.}
 
-\item{session}{Column name or names that separate sessions within each
-actor. The default \code{NULL} uses no session identifier.}
+\item{session}{Column name or names identifying sessions within each
+actor. If \code{NULL}, the default, no session identifier is used.}
 
-\item{time_threshold}{Start a sequence when a time gap exceeds this many
-seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
-splitting.}
+\item{time_threshold}{Maximum time gap, in seconds, between consecutive
+events in a sequence. A longer gap starts a new sequence.
+Defaults to \code{900} (15 minutes). Set to \code{FALSE} to disable splitting
+by time gaps.}
 
-\item{timezone}{Time zone for timestamps that lack one. The default is
-\code{"UTC"}.}
+\item{timezone}{Time zone to use for timestamps without time zone
+information. Defaults to \code{"UTC"}.}
 }
 \value{
-A \code{net_path_dependence} object. Read it with \code{\link[=hg_get]{hg_get()}}: one row
-per context (\code{what = "contexts"}), sorted by divergence, largest first.
+A \code{net_path_dependence} object. Use \code{\link[=hg_get]{hg_get()}} with
+\code{what = "contexts"} to obtain a table with one row per context,
+sorted by decreasing divergence.
 }
 \description{
-For every context of \code{order} states (the \code{order} most recent states),
-compares the observed next-state distribution with the first-order
-prediction from the most recent state alone: the Kullback-Leibler
-divergence and entropy drop say how much the longer history adds, and
-\code{flips} marks the contexts where it changes the most likely next state.
+Compares the observed next-state distribution for each context of
+\code{order} consecutive states with the first-order prediction based on
+the most recent state alone. The Kullback-Leibler divergence measures
+the difference between the two distributions, the reduction in entropy
+measures the additional information provided by the longer history,
+and \code{flips} indicates whether the most likely next state changes.
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
@@ -71,14 +76,6 @@ pd <- memory(seqs, order = 2, min_count = 1)
 hg_get(pd)
 # order = 3: three-state contexts ("a -> b -> c")
 hg_get(memory(seqs, order = 3, min_count = 1))
-}
-\references{
-Kullback, S., & Leibler, R. A. (1951). On information and sufficiency.
-\emph{The Annals of Mathematical Statistics}, 22(1), 79--86.
-\doi{10.1214/aoms/1177729694}
-
-Cover, T. M., & Thomas, J. A. (2006). \emph{Elements of Information
-Theory} (2nd ed.). Wiley.
 }
 \seealso{
 \code{\link[=markov_order]{markov_order()}}, \code{\link[=mogen]{mogen()}}

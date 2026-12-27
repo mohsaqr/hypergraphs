@@ -5,7 +5,7 @@
 \alias{long-data}
 \alias{ai_long}
 \alias{human_long}
-\title{Human-AI Vibe Coding Interaction Data (Long Format)}
+\title{Human-AI vibe coding interaction data in long format}
 \format{
 Data frames in long format with 9 columns:
 \describe{
@@ -35,19 +35,29 @@ human_long
 ai_long
 }
 \description{
-Coded turns from 429 human-AI pair programming sessions across 34
-projects. \code{human_long} holds 10,796 human turns in all 429 sessions.
-\code{ai_long} holds 8,551 AI turns in 428 of those sessions. The two tables
-share sessions and use different code vocabularies. Fit the sequences
-for each role separately. An independent-group permutation test on
-these two tables would ignore the pairing and compare different states.
+Coded interaction turns from 429 human-AI pair programming sessions
+across 34 projects. The \code{human_long} data frame contains 10,796 human
+turns from all 429 sessions. The \code{ai_long} data frame contains 8,551
+AI turns from 428 of these sessions.
 }
 \details{
-The same data feed all three structure families: the ordered codes are
-sequences for the memory family, a session is a natural hyperedge over
-the codes that co-occur in it (\code{\link[=hypergraph_membership]{hypergraph_membership()}}), and a fitted
-memory network becomes a pathway complex for the simplicial family
-(\code{\link[=simplicial]{simplicial()}} with \code{type = "pathway"}).
+The two data frames contain observations from shared sessions but use
+different interaction coding schemes. Sequence models should therefore
+be fitted separately for each role. An independent-group permutation
+test would be inappropriate because it would ignore the paired nature
+of the sessions and compare different sets of states.
+
+The data can be used to construct three types of higher-order
+structures:
+\itemize{
+\item Memory networks: The ordered interaction codes form sequences.
+\item Hypergraphs: Each session defines a hyperedge connecting the
+interaction codes that co-occur within it, using
+\code{\link[=hypergraph_membership]{hypergraph_membership()}}.
+\item Simplicial complexes: A fitted memory network can be used to
+construct a pathway complex with \code{\link[=simplicial]{simplicial()}} and
+\code{type = "pathway"}.
+}
 }
 \examples{
 bs <- hg_bootstrap(human_long, action = "code", actor = "session_id",

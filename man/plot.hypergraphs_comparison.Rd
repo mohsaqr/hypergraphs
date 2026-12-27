@@ -9,20 +9,21 @@
 \arguments{
 \item{x}{A \code{hypergraphs_comparison} object.}
 
-\item{top}{Integer. Number of edges to show (by descending absolute
-difference). Default \code{20}.}
+\item{top}{Integer. Number of edges to plot, selected in decreasing
+order of absolute probability difference. Defaults to \code{20}.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Additional arguments, ignored.}
 }
 \value{
-A ggplot object, invisibly. When no rule is estimated in both
-groups there is no difference to draw, and \code{hypergraphs_empty_result}
-is raised.
+A \code{ggplot} object, returned invisibly. If no rule is estimated
+in both groups, there are no differences to plot and a
+\code{hypergraphs_empty_result} error is raised.
 }
 \description{
-Difference plot of the per-edge probability differences, the largest
-absolute differences first. Significance (BH-adjusted) is encoded by
-both colour and point shape.
+Plots the difference in probability between groups for each rule edge,
+with the largest absolute differences shown first. Statistical
+significance, based on BH-adjusted p-values, is indicated by both
+colour and point shape.
 }
 \examples{
 set.seed(1)

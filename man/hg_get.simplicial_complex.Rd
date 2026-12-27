@@ -2,7 +2,7 @@
 % Please edit documentation in R/simplicial.R
 \name{hg_get.simplicial_complex}
 \alias{hg_get.simplicial_complex}
-\title{Tables of a simplicial complex}
+\title{Extract tables from a simplicial complex}
 \usage{
 \method{hg_get}{simplicial_complex}(
   x,
@@ -14,49 +14,65 @@
 )
 }
 \arguments{
-\item{x}{A \code{simplicial_complex} object from
-\code{\link[=simplicial]{simplicial()}}.}
+\item{x}{A \code{simplicial_complex} object returned by \code{\link[=simplicial]{simplicial()}}.}
 
-\item{what}{\code{"simplices"} (default) for one row per simplex,
-\code{"f_vector"} for the face counts by dimension, \code{"betti"} for the Betti
-numbers by dimension, \code{"degree"} for the
-simplicial degree of every node (the table of \code{\link[=hg_degree]{hg_degree()}}), or
-\code{"validation"} for the tests of a window complex built with
-\code{validate = TRUE}.}
+\item{what}{Character string specifying the table to return:
+\itemize{
+\item \code{"simplices"} (default): individual simplices.
+\item \code{"f_vector"}: face counts by dimension.
+\item \code{"betti"}: Betti numbers by dimension.
+\item \code{"degree"}: simplicial degrees for each node, as returned by
+\code{\link[=hg_degree]{hg_degree()}}.
+\item \code{"validation"}: validation tests for a window complex constructed
+with \code{validate = TRUE}.
+}}
 
-\item{...}{Not used; an unknown argument is refused with
+\item{...}{Unused. Unrecognized arguments raise an error of class
 \code{hypergraphs_bad_input}.}
 
-\item{dimension}{Integer or \code{NULL}. For \code{what = "simplices"}: keep only
-simplices of this dimension (\code{0} vertices, \code{1} edges, \code{2} triangles).
-For \code{what = "validation"}: keep only the sets of \code{dimension + 1} actions.
-Given with another table it is refused with \code{hypergraphs_bad_input}.}
+\item{dimension}{Integer or \code{NULL}. For \code{what = "simplices"}, restricts
+the results to simplices of the specified dimension (\code{0} for vertices,
+\code{1} for edges, and \code{2} for triangles). For \code{what = "validation"},
+restricts the results to sets of \code{dimension + 1} actions. Specifying
+a dimension for any other table raises an error of class
+\code{hypergraphs_bad_input}.}
 
-\item{normalized}{Logical. Only for \code{what = "degree"}: divide each count
-by its largest possible value. Default \code{FALSE}. Set to \code{TRUE} with
-another table it is refused with \code{hypergraphs_bad_input}.}
+\item{normalized}{Logical. For \code{what = "degree"}, whether to divide
+each count by its maximum possible value. Defaults to \code{FALSE}.
+Setting this argument to \code{TRUE} for any other table raises an error
+of class \code{hypergraphs_bad_input}.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows, applied
-after the \code{dimension} filter. Default \code{NULL} returns every row.}
+\item{top}{Integer or \code{NULL}. Maximum number of rows to return, applied
+after filtering by \code{dimension}. Defaults to \code{NULL}, which returns
+all rows.}
 }
 \value{
-A data.frame. For \code{what = "simplices"}, one row per simplex:
-\code{simplex} (its number), \code{dimension}, \code{size}, \code{members} (the node names,
-comma separated). For \code{what = "f_vector"}, one row per dimension:
-\code{dimension}, \code{count}. For \code{what = "betti"}, one row per dimension:
-\code{dimension}, \code{betti} (the number of connected parts, loops, voids, ...).
-For \code{what = "degree"}, one row per node, most
-connected first: \code{node}, \code{d0}, \code{d1}, ... and \code{total}. For
-\code{what = "validation"}, one row per tested set of actions, by size, then
-p-value, then \code{z}: \code{members} (the actions, comma separated), \code{size},
-\code{count} (windows with exactly these actions), \code{n_windows} (windows with
-this many distinct actions), \code{expected} (the mean count under the null
-model), \code{z} (the count minus \code{expected}, in null standard deviations),
-\code{p_value}, \code{p_adj} (Benjamini-Hochberg over \code{n_tests} possible sets),
-\code{n_tests}, \code{significant}.
+A data frame whose rows and columns depend on \code{what}:
+\itemize{
+\item \code{"simplices"}: one row per simplex, with columns \code{simplex}
+(simplex identifier), \code{dimension}, \code{size}, and \code{members}
+(comma-separated node names).
+\item \code{"f_vector"}: one row per dimension, with columns \code{dimension}
+and \code{count}.
+\item \code{"betti"}: one row per dimension, with columns \code{dimension} and
+\code{betti}. The Betti numbers count connected components, loops,
+voids, and their higher-dimensional counterparts.
+\item \code{"degree"}: one row per node, sorted by decreasing connectivity,
+with columns \code{node}, \code{d0}, \code{d1}, and so on, and \code{total}.
+\item \code{"validation"}: one row per tested set of actions, sorted by
+size, p-value, and then \code{z}. The columns are \code{members}
+(comma-separated action names), \code{size}, \code{count} (number of
+windows containing exactly these actions), \code{n_windows} (number
+of windows containing this many distinct actions), \code{expected}
+(mean count under the null model), \code{z} (difference between the
+observed and expected counts, expressed in null standard
+deviations), \code{p_value}, \code{p_adj} (p-value adjusted using the
+Benjamini-Hochberg procedure across \code{n_tests} possible sets),
+\code{n_tests}, and \code{significant}.
+}
 }
 \description{
-Tables of a simplicial complex
+Extract tables from a simplicial complex
 }
 \examples{
 adj <- matrix(c(0, 1, 1, 0,

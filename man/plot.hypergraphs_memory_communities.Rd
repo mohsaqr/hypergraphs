@@ -9,72 +9,85 @@
 \arguments{
 \item{x}{A \code{hypergraphs_memory_communities} object.}
 
-\item{type}{\code{"physical"} (default), \code{"network"} or \code{"states"}.}
+\item{type}{Character string specifying the plot type: \code{"physical"}
+(default), \code{"network"}, or \code{"states"}.}
 
-\item{show_zero_flow}{Draw the memory nodes with no flow in the
-\code{type = "states"} view? Default \code{FALSE}.}
+\item{show_zero_flow}{Logical. If \code{TRUE}, include memory nodes with
+zero flow when \code{type = "states"}. Defaults to \code{FALSE}.}
 
-\item{...}{Named drawing options override the defaults for the chosen view.
+\item{...}{Named graphical arguments used to override the defaults
+for the selected plot type.
 
-\strong{Physical states from \code{\link[=plot.net_hg]{plot.net_hg()}}}
+\strong{Physical view (\code{\link[=plot.net_hg]{plot.net_hg()}})}
 \describe{
-\item{\code{layout}}{Use \code{"bipartite"} (default), \code{"circle"}, \code{"spring"} or
-\code{"fan"}.}
-\item{\code{seed}}{Integer seed for the layout (default \code{1}).}
-\item{\code{label_size}}{Node label size in millimetres. \code{NULL} chooses the
-size automatically.}
-\item{\code{arrow_style}}{Draw the next-state triangle inside (\code{"inside"},
-default) or outside (\code{"outside"}) the node.}
-\item{\code{legend_title}}{Title for the colour key (default
-\code{"Community"}).}
+\item{\code{layout}}{Layout algorithm: \code{"bipartite"} (default),
+\code{"circle"}, \code{"spring"}, or \code{"fan"}.}
+\item{\code{seed}}{Integer random seed for the layout. Defaults to \code{1}.}
+\item{\code{label_size}}{Node label size in millimetres. Use \code{NULL}
+to select the size automatically.}
+\item{\code{arrow_style}}{Position of the next-state triangle relative
+to the node: \code{"inside"} (default) or \code{"outside"}.}
+\item{\code{legend_title}}{Title of the colour legend. Defaults to
+\code{"Community"}.}
 }
 
-\strong{Network and state views from \code{\link[cograph:overlay_communities]{cograph::overlay_communities()}}}
+\strong{Network and memory-node views (\code{\link[cograph:overlay_communities]{cograph::overlay_communities()}})}
 \describe{
-\item{\code{layout}}{Replace the computed positions with a
-\code{\link[cograph:splot]{cograph::splot()}} layout.}
-\item{\code{threshold}}{Minimum edge weight to display (default \code{0.05}).}
-\item{\code{edge_label_style}}{Show estimates (\code{"estimate"}) or omit edge
-labels (\code{"none"}).}
-\item{\code{blob_alpha}}{Opacity of the coloured community regions (default
-\code{0.15}).}
+\item{\code{layout}}{A \code{\link[cograph:splot]{cograph::splot()}} layout to use instead of the
+computed node positions.}
+\item{\code{threshold}}{Minimum edge weight to display. Defaults to
+\code{0.05}.}
+\item{\code{edge_label_style}}{Specify \code{"estimate"} to label edges with
+transition probabilities or \code{"none"} to omit edge labels.}
+\item{\code{blob_alpha}}{Opacity of the coloured community regions.
+Defaults to \code{0.15}.}
 }}
 }
 \value{
-For \code{"physical"}, a ggplot object (print it to draw). For
-\code{"network"} and \code{"states"}, \code{x}, invisibly (cograph plots with base
-graphics).
+For \code{type = "physical"}, a ggplot object that can be printed
+to display the plot. For \code{type = "network"} and \code{type = "states"},
+the object \code{x}, invisibly. These two views are drawn using base
+graphics through cograph.
 }
 \description{
+Visualize communities at the level of physical states or memory nodes
+using one of three plot types:
 \describe{
-\item{\code{type = "physical"} (default)}{every community as a pebble around
-the states it holds, through \code{\link[=plot.net_hg]{plot.net_hg()}} on the community
-hypergraph. A state shared by several communities lies inside each of
-their pebbles. Every state is a circle whose area follows its flow,
-with a triangle pointing at the state the walk most often moves to
-next, and every community has a title box with its flow.}
-\item{\code{type = "network"}}{the network of states as a transition network
-analysis plot through \code{\link[cograph:overlay_communities]{cograph::overlay_communities()}}: every arrow is
-a transition with its probability (transitions below 0.05 hidden),
-every state a circle whose area follows its flow, coloured
-(Okabe-Ito) by the community that holds most of its flow, and every
-community a blob around its states, so a shared state lies in two
-blobs.}
-\item{\code{type = "states"}}{the network of memory nodes plotted in the same
-way, laid out by the walk's transitions between them so that the nodes
-of a community sit together. Memory nodes with no flow are left out
-unless \code{show_zero_flow = TRUE}, and the title says how many. With more
-than 20 nodes the probabilities are not printed on the arrows.}
+\item{\code{type = "physical"} (default)}{Plots the community hypergraph
+using \code{\link[=plot.net_hg]{plot.net_hg()}}. Each community is represented by a pebble
+enclosing its physical states. States belonging to multiple
+communities appear within each corresponding pebble. Circles
+represent physical states, with areas proportional to their flow.
+Each circle has a triangle pointing towards the most likely next
+state. Community title boxes display the community flow.}
+\item{\code{type = "network"}}{Plots the physical-state transition network
+using \code{\link[cograph:overlay_communities]{cograph::overlay_communities()}}. Directed edges represent
+transitions and are labelled with their probabilities. By default,
+transitions with probabilities below 0.05 are omitted. Circle areas
+are proportional to state flow, and colours from the Okabe-Ito
+palette identify the community containing the largest share of each
+state's flow. Coloured regions enclose the states of each community,
+with overlapping regions indicating shared states.}
+\item{\code{type = "states"}}{Plots the memory-node transition network
+in the same manner. The layout is based on transitions between
+memory nodes, placing nodes from the same community close together.
+Memory nodes with zero flow are omitted unless
+\code{show_zero_flow = TRUE}, and the plot title reports the number
+omitted. Edge probability labels are suppressed when the network
+contains more than 20 nodes.}
 }
-Memory nodes with no flow (reached only by random jumps, see
-\code{\link[=hg_communities]{hg_communities()}}) carry no flow of their states and are never plotted in
-the physical view. The tables returned by
-\code{\link[=hg_get.hypergraphs_memory_communities]{hg_get.hypergraphs_memory_communities()}} are unaffected.
+}
+\details{
+Memory nodes with zero flow are reached only through random jumps
+(see \code{\link[=hg_communities]{hg_communities()}}). They do not contribute to the flow of their
+physical states and are never shown in the physical view. Their
+omission from plots does not affect the tables returned by
+\code{\link[=hg_get.hypergraphs_memory_communities]{hg_get.hypergraphs_memory_communities()}}.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} from \code{\link[=plot.net_hg]{plot.net_hg()}} for arguments passed
-through \code{...} that it rejects.
+A \code{hypergraphs_bad_input} condition is raised by \code{\link[=plot.net_hg]{plot.net_hg()}} if
+it rejects an argument supplied through \code{...}.
 }
 
 \examples{
@@ -84,12 +97,4 @@ comm <- hg_communities(hon(seqs, max_order = 2L), trials = 2L)
 plot(comm)
 plot(comm, type = "network")
 plot(comm, type = "states")
-}
-\references{
-Saqr, M., López-Pernas, S., Törmänen, T., Kaliisa, R., Misiejuk, K., &
-Tikka, S. (2025). Transition network analysis: A novel framework for
-modeling, visualizing, and identifying the temporal patterns of learners
-and learning processes. \emph{Proceedings of the 15th International
-Learning Analytics and Knowledge Conference (LAK '25)}, 351-361.
-\doi{10.1145/3706468.3706513}
 }

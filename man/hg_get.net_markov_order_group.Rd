@@ -2,35 +2,41 @@
 % Please edit documentation in R/memory_markov_order.R
 \name{hg_get.net_markov_order_group}
 \alias{hg_get.net_markov_order_group}
-\title{Tables of a grouped Markov order test}
+\title{Extract tables from a grouped Markov order test}
 \usage{
 \method{hg_get}{net_markov_order_group}(x, what = c("orders", "null"), ..., top = NULL)
 }
 \arguments{
-\item{x}{A \code{net_markov_order_group}, as returned by
-\code{\link[=markov_order]{markov_order()}} on a \code{netobject_group}.}
+\item{x}{A \code{net_markov_order_group} object returned by \code{\link[=markov_order]{markov_order()}}
+when applied to a \code{netobject_group} object.}
 
-\item{what}{\code{"orders"} (default) for one row per group and order, or
-\code{"null"} for the permutation null draws, one row per group, order and
-replicate.}
+\item{what}{Character string specifying the table to return.
+\code{"orders"} (the default) returns one row per group and order.
+\code{"null"} returns the permutation null draws, with one row per
+group, order and replicate.}
 
-\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unrecognised arguments raise a
+\code{hypergraphs_bad_input} error.}
 
-\item{top}{Keep only the first \code{top} rows, applied last.}
+\item{top}{Number of rows to retain from the beginning of the
+resulting table. Applied after all other processing.}
 }
 \value{
-A base \code{data.frame}. For \code{what = "orders"}, one row per group and
-order, with \code{group} first and then the columns of
-\code{\link[=hg_get.net_markov_order]{hg_get.net_markov_order()}}. For \code{what = "null"}, one row per
-group, order and replicate with columns \code{group}, \code{order}, \code{replicate},
-\code{g2}. Returns a zero-row frame with those columns when the group is
-empty.
+A base \code{data.frame}. For \code{what = "orders"}, the data frame
+contains one row per group and order, with \code{group} as the first
+column, followed by the columns described in
+\code{\link[=hg_get.net_markov_order]{hg_get.net_markov_order()}}. For \code{what = "null"}, it contains one
+row per group, order and replicate, with columns \code{group}, \code{order},
+\code{replicate} and \code{g2}. If the group is empty, a zero-row data frame
+with the corresponding columns is returned.
 }
 \description{
-The per-group test tables stacked into one data.frame, with a \code{group}
-column naming the group each row came from. This is the supported way to
-read a \code{net_markov_order_group}; the print method shows each group in turn
-but a comparison across groups needs one table.
+Combines the test tables from all groups into a single data frame,
+with a \code{group} column identifying the group to which each row belongs.
+This is the supported method for extracting results from a
+\code{net_markov_order_group} object. Unlike the print method, which
+displays each group separately, it provides a single table suitable
+for comparisons across groups.
 }
 \examples{
 seqs <- list(c("a", "b", "a", "c"), c("b", "a", "c", "a"))

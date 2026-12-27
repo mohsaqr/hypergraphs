@@ -2,58 +2,67 @@
 % Please edit documentation in R/hypergraph_project.R
 \name{plot.net_hg_pairwise}
 \alias{plot.net_hg_pairwise}
-\title{Plot the pairwise network of a hypergraph}
+\title{Plot a pairwise hypergraph network}
 \usage{
 \method{plot}{net_hg_pairwise}(x, overlay = FALSE, top = 4L, ...)
 }
 \arguments{
-\item{x}{A \code{net_hg_pairwise} from \code{\link[=pairwise_network]{pairwise_network()}}.}
+\item{x}{An object of class \code{net_hg_pairwise}, created by
+\code{\link[=pairwise_network]{pairwise_network()}}.}
 
-\item{overlay}{Logical. Draw the most frequent sets of the hypergraph
-over the network. Default \code{FALSE}.}
+\item{overlay}{Logical. Overlay the most frequent hyperedge member
+sets on the network. Defaults to \code{FALSE}.}
 
-\item{top}{With \code{overlay = TRUE}, the number of sets drawn, most frequent
-first. Default \code{4}.}
+\item{top}{Number of member sets to display when \code{overlay = TRUE}, in
+decreasing order of frequency. Defaults to \code{4}.}
 
-\item{...}{Named options override the defaults below. See \code{\link[cograph:splot]{cograph::splot()}}
-for further drawing options. With \code{overlay = TRUE}, the plot supplies
-the regions, colours and outlines.
+\item{...}{Named arguments overriding the plotting defaults described
+below. See \code{\link[cograph:splot]{cograph::splot()}} for additional plotting options. When
+\code{overlay = TRUE}, the plotting method supplies the overlay regions,
+colours, and outlines.
 
-\strong{Node and link styles}
+\strong{Node and edge styles}
 \describe{
-\item{\code{label_cex}}{Size multiplier for the haloed node labels (default
-\code{0.8}).}
-\item{\code{labels}}{With \code{FALSE} (default), the package draws node names
-with a halo. Set \code{TRUE} to use the labels drawn by
-\code{\link[cograph:splot]{cograph::splot()}}.}
+\item{\code{label_cex}}{Size multiplier for node labels with white halos
+(default \code{0.8}).}
+\item{\code{labels}}{With \code{FALSE} (default), node labels are drawn by
+hypergraphs with white halos. Set to \code{TRUE} to use the default
+labels provided by \code{\link[cograph:splot]{cograph::splot()}}.}
 \item{\code{layout}}{Node layout (default \code{"oval"}).}
 \item{\code{node_fill}}{Node fill colour (default \code{"#B3DDF5"}).}
 \item{\code{node_size}}{Node size (default \code{7.5}).}
-\item{\code{edge_color}}{Link colour (default \code{"#5A5A5A"}).}
-\item{\code{edge_alpha}}{Link opacity (default \code{0.55}).}
-\item{\code{edge_width_range}}{Minimum and maximum widths (default \code{c(0.4, 6)}). The default \code{edge_scale_mode = "sqrt"} scales widths by the
-square root of the weight.}
+\item{\code{edge_color}}{Edge colour (default \code{"#5A5A5A"}).}
+\item{\code{edge_alpha}}{Edge opacity (default \code{0.55}).}
+\item{\code{edge_width_range}}{Minimum and maximum edge widths
+(default \code{c(0.4, 6)}). With the default
+\code{edge_scale_mode = "sqrt"}, edge widths are scaled by the
+square root of their weights.}
 }}
 }
 \value{
-\code{x}, invisibly. cograph plots with base graphics.
+\code{x}, invisibly. The plot is drawn using base graphics via
+cograph.
 }
 \description{
-Plots the network returned by \code{\link[=pairwise_network]{pairwise_network()}} with
-\code{\link[cograph:splot]{cograph::splot()}} in the hypergraphs theme for pairwise networks: the
-nodes on an oval, opaque pale blue (Okabe-Ito sky blue mixed with
-white) with a faint border and their names inside
-with a white halo, and grey edges whose width grows with the square root
-of their weight. The nodes are ordered around the oval by their angle in
-a two-dimensional classical scaling (Gower 1966) of the distances
-\eqn{1 / \sqrt{w / \max w}}, so nodes that share many hyperedges sit
-close together and few thick edges cross the oval.
+Plots a network created by \code{\link[=pairwise_network]{pairwise_network()}} using \code{\link[cograph:splot]{cograph::splot()}}
+and the hypergraphs theme for pairwise networks.
 }
 \details{
-With \code{overlay = TRUE} the most frequent sets of nodes of the hypergraph
-are drawn over the network as shaded regions
-(\code{\link[cograph:overlay_communities]{cograph::overlay_communities()}}), with a key giving the number of
-hyperedges that hold exactly each set.
+By default, nodes are arranged on an oval and drawn in opaque pale blue
+(Okabe-Ito sky blue mixed with white), with subtle borders and node
+names surrounded by white halos. Edges are grey, with widths scaled
+by the square root of their weights.
+
+The order of nodes around the oval is determined by their angles in a
+two-dimensional classical multidimensional scaling of the distances
+\eqn{1 / \sqrt{w / \max w}}, where \eqn{w} denotes the edge weight.
+This places nodes that share many hyperedges close together and reduces
+crossings of high-weight edges.
+
+With \code{overlay = TRUE}, the most frequent hyperedge member sets are
+displayed as shaded regions using \code{\link[cograph:overlay_communities]{cograph::overlay_communities()}}.
+A legend shows the number of hyperedges whose members are exactly
+those in each displayed set.
 }
 \examples{
 meetings <- data.frame(
@@ -62,9 +71,4 @@ meetings <- data.frame(
 meeting_network <- pairwise_network(hypergraph(meetings, node = "person",
                                          hyperedge = "meeting"))
 plot(meeting_network)
-}
-\references{
-Gower, J. C. (1966). Some distance properties of latent root and vector
-methods used in multivariate analysis. \emph{Biometrika}, 53(3-4),
-325-338. \doi{10.1093/biomet/53.3-4.325}
 }

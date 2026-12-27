@@ -420,7 +420,7 @@
     ))
   }
   if (identical(what, "edges")) {
-    return(data.frame(edge = colnames(incidence), size = as.integer(sizes),
+    return(data.frame(edge = (colnames(incidence) %||% character(0)), size = as.integer(sizes),
                       row.names = NULL))
   }
   if (identical(what, "overlap")) {
@@ -442,8 +442,8 @@
     size_union <- s1 + s2 - ov
     # the dense engine scores a pair with an empty hyperedge as 0, not 0/0
     return(data.frame(
-      edge_1 = colnames(incidence)[pair[, "row"]],
-      edge_2 = colnames(incidence)[pair[, "col"]],
+      edge_1 = (colnames(incidence) %||% character(0))[pair[, "row"]],
+      edge_2 = (colnames(incidence) %||% character(0))[pair[, "col"]],
       overlap = as.numeric(ov),
       overlap_coefficient = as.numeric(ifelse(size_min > 0, ov / size_min, 0)),
       jaccard = as.numeric(ifelse(size_union > 0, ov / size_union, 0)),

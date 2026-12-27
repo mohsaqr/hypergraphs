@@ -16,90 +16,110 @@
 )
 }
 \arguments{
-\item{x}{A \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
+\item{x}{A \code{\link[=hypergraph_temporal]{hypergraph_temporal()}} object.}
 
-\item{at}{Snapshot time; defaults to the end of observation. Not used by
-the storyline.}
+\item{at}{Time at which to take the snapshot. Defaults to the end of
+the observation period. Not used for storylines.}
 
-\item{mode}{Snapshot mode passed to \code{\link[=hg_snapshot]{hg_snapshot()}}. With neither \code{at}
-nor \code{mode} given, the plot shows every hyperedge of the observation,
-the cumulative snapshot at its end. With \code{at} given, the default is
-\code{"active"}, the hyperedges active at \code{at}. Not used by the storyline.}
+\item{mode}{Snapshot mode passed to \code{\link[=hg_snapshot]{hg_snapshot()}}. If neither \code{at}
+nor \code{mode} is supplied, the cumulative snapshot at the end of the
+observation period is plotted, including all observed hyperedges.
+If \code{at} is supplied, the default is \code{"active"}, which includes only
+hyperedges active at that time. Not used for storylines.}
 
-\item{type}{\code{"hulls"} (default) or \code{"incidence"} plot the snapshot at
-\code{at} (see \code{\link[=plot.net_hg]{plot.net_hg()}}); \code{"storyline"} plots the whole history.}
+\item{type}{Plot type. One of \code{"hulls"} (default) or \code{"incidence"} for
+a snapshot (see \code{\link[=plot.net_hg]{plot.net_hg()}}), or \code{"storyline"} for the temporal
+history.}
 
-\item{top}{For \code{type = "storyline"}: the number of nodes with the most
-hyperedges to plot as lines (default \code{8}, one Okabe-Ito colour each;
-ties broken by name), or
-\code{NULL} for every node.}
+\item{top}{For \code{type = "storyline"}, the number of nodes with the most
+hyperedges to display. Defaults to \code{8}, providing a distinct
+Okabe-Ito colour for each node. Ties are broken by node name.
+Use \code{NULL} to display all nodes.}
 
-\item{start, end}{For \code{type = "storyline"}: plot only the hyperedges that
-begin in this period, as dates for a calendar hypergraph or numbers on
-its clock. \code{NULL} (default) leaves the period open.}
+\item{start, end}{For \code{type = "storyline"}, the bounds of the period
+within which hyperedges must begin to be included in the plot.
+Supply dates for a calendar hypergraph or numeric values on the
+hypergraph's time scale. \code{NULL} (default) leaves the corresponding
+bound unrestricted.}
 
-\item{...}{For \code{"hulls"} or \code{"incidence"}, style the snapshot with the
-options in \code{\link[=plot.net_hg]{plot.net_hg()}}. For \code{"storyline"}, use the four options
-below with \code{top}, \code{start} and \code{end}.
+\item{...}{Additional plotting arguments. For \code{"hulls"} and
+\code{"incidence"}, arguments are passed to \code{\link[=plot.net_hg]{plot.net_hg()}}. For
+\code{"storyline"}, the following storyline options are available.
 
 \strong{Snapshots}
 \describe{
-\item{\code{color_by}}{Attribute or vector assigning colours to
-hyperedges.}
-\item{\code{labels}}{Show node names (\code{TRUE}, default), hide them (\code{FALSE})
-or supply replacement labels named by node.}
-\item{\code{legend_title}}{Override the colour key title.}
-\item{\code{layout}}{Hull layout, such as \code{"bipartite"} (default) or
-\code{"circle"}.}
+\item{\code{color_by}}{A hyperedge attribute or a vector specifying
+hyperedge colours.}
+\item{\code{labels}}{Whether to display node names (\code{TRUE}, default)
+or omit them (\code{FALSE}), or a named vector of replacement labels
+indexed by node name.}
+\item{\code{legend_title}}{Replacement title for the colour legend.}
+\item{\code{layout}}{Hull layout, such as \code{"bipartite"} (default)
+or \code{"circle"}.}
 }
 
 \strong{Storylines}
 \describe{
-\item{\code{edge_labels}}{Label each column with the hyperedge and its
-start time (\code{TRUE}, default). Pass \code{FALSE} to hide the labels.}
-\item{\code{point_size}}{Size of the membership points (default \code{2.5}).}
-\item{\code{spacing}}{Keep neighbouring lines one row apart (\code{"even"},
-default) or bring them closer when the nodes share more hyperedges
-(\code{"strength"}). The strongest overlap reduces the gap to 0.35 rows.
-The order stays fixed.}
-\item{\code{width_by}}{Use equal line widths (\code{NULL}, default) or make
-lines wider for nodes in more hyperedges and add a legend
-(\code{"degree"}).}
+\item{\code{edge_labels}}{Whether to label each column with its
+hyperedge name and start time (\code{TRUE}, default). Use \code{FALSE}
+to omit the labels.}
+\item{\code{point_size}}{Size of the hyperedge membership points
+(default \code{2.5}).}
+\item{\code{spacing}}{With \code{"even"} (default), neighbouring lines are
+spaced one row apart. With \code{"strength"}, neighbouring lines
+are closer together when their nodes share more hyperedges.
+The strongest overlap reduces the spacing to 0.35 rows.
+The line order is unchanged.}
+\item{\code{width_by}}{Use equal line widths (\code{NULL}, default) or
+vary line width according to the number of hyperedges to which
+each node belongs (\code{"degree"}). The latter adds a legend.}
 }}
 }
 \value{
 A ggplot object.
 }
 \description{
-Plots the snapshot that \code{\link[=hg_snapshot]{hg_snapshot()}} takes at \code{at} as a hypergraph,
-with \code{\link[=plot.net_hg]{plot.net_hg()}}: the hyperedges active then, as hulls by default or
-as the incidence matrix with \code{type = "incidence"}. The snapshot keeps the
-hyperedge attributes and the data's names for nodes and hyperedges, so
-\code{color_by} can name an attribute and the legends use the data's words.
+Plots a snapshot of a temporal hypergraph or displays its history as a
+storyline.
 }
 \details{
-\code{type = "storyline"} plots the whole history instead (Tanahashi and Ma
-2012). Each of the \code{top} nodes with the most hyperedges is a line, from
-its first hyperedge to its last, and each hyperedge is a column, in order
-of its start, where a grey bar gathers the lines of its members among the
-plotted nodes. The columns are spaced by order, not by elapsed time, and
-are labelled with the hyperedge and its start. Lines are ordered by the
-barycentre rule of Sugiyama, Tagawa and Toda (1981): along the columns the
-members of each hyperedge move to the median of their current rows, and
-the ordering is refined over repeated sweeps, keeping the one with the
-fewest line crossings. Each line takes an Okabe-Ito colour and its points
-a shape, and the legend names the nodes in decreasing order of their
-number of hyperedges. Eight colours and nine shapes cycle, so up to 72
-lines differ in their pair of colour and shape.
+For \code{type = "hulls"} or \code{type = "incidence"}, a snapshot is obtained
+using \code{\link[=hg_snapshot]{hg_snapshot()}} and plotted using \code{\link[=plot.net_hg]{plot.net_hg()}}. Hyperedge
+attributes and the original node and hyperedge names are retained.
+Hyperedges can therefore be coloured by an attribute using \code{color_by},
+and the original names are used in the legends.
+
+For \code{type = "storyline"}, each of the \code{top} nodes with the most
+hyperedges is represented by a line extending from its first to its
+last hyperedge. Each column represents a hyperedge, ordered by start
+time. A grey bar connects the plotted members of each hyperedge.
+Columns are equally spaced regardless of the elapsed time between
+hyperedges and are labelled with the hyperedge name and start time.
+
+The vertical order of the lines is determined using the barycentre
+rule. At each column, members of the corresponding hyperedge are
+moved towards the median of their current row positions. The ordering
+is refined over repeated sweeps, retaining the arrangement with the
+fewest line crossings.
+
+Each node is represented by a line in an Okabe-Ito colour and a
+corresponding point shape. Eight colours and nine shapes are recycled,
+providing up to 72 distinct colour and shape combinations. The legend
+lists nodes in decreasing order of their number of hyperedges.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} when the snapshot holds no hyperedge (for
-\code{"hulls"}, none of two or more members), when no
-hyperedge begins between \code{start} and \code{end}, for an invalid \code{top}, for
-\code{at}, \code{mode} or an argument of \code{\link[=plot.net_hg]{plot.net_hg()}} with \code{type = "storyline"},
-for \code{top}, \code{start} or \code{end} with another type, and as \code{\link[=plot.net_hg]{plot.net_hg()}}
-raises it.
+Raises \code{hypergraphs_bad_input} if:
+\itemize{
+\item The snapshot contains no hyperedges, or, for \code{type = "hulls"},
+no hyperedges with at least two members.
+\item No hyperedges begin within the period specified by \code{start} and \code{end}.
+\item \code{top} is invalid.
+\item \code{at}, \code{mode} or an argument of \code{\link[=plot.net_hg]{plot.net_hg()}} is supplied with
+\code{type = "storyline"}.
+\item \code{top}, \code{start} or \code{end} is supplied with a snapshot plot type.
+\item \code{\link[=plot.net_hg]{plot.net_hg()}} raises this condition.
+}
 }
 
 \examples{
@@ -114,14 +134,4 @@ thg <- hypergraph_temporal(seats, node = "arbitrator", hyperedge = "case",
 plot(thg, at = 2.5)
 plot(thg, at = 2.5, type = "incidence", edge_labels = TRUE)
 plot(thg, type = "storyline")
-}
-\references{
-Tanahashi, Y., & Ma, K.-L. (2012). Design considerations for optimizing
-storyline visualizations. \emph{IEEE Transactions on Visualization and
-Computer Graphics}, 18(12), 2679-2688. \doi{10.1109/TVCG.2012.212}
-
-Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
-understanding of hierarchical system structures. \emph{IEEE Transactions on
-Systems, Man, and Cybernetics}, 11(2), 109-125.
-\doi{10.1109/TSMC.1981.4308636}
 }

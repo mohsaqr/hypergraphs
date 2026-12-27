@@ -3,23 +3,31 @@
 # hg_homology() wraps the Nestimate estimator and returns its object
 # unchanged; its tables are read here.
 
-#' Tables of a persistent homology result
+#' Extract tables from a persistent homology result
 #'
-#' @param x A `persistent_homology` object from
-#'   [hg_homology()].
-#' @param ... Not used; an unknown argument is refused with
-#'   `hypergraphs_bad_input`.
-#' @param what `"persistence"` (default) for the persistence diagram, or
-#'   `"betti"` for the Betti curves across the filtration.
-#' @param dimension Integer or `NULL`. Keep only this homological dimension.
-#' @param sort_by `NULL` (construction order, default) or `"persistence"` -
-#'   longest-lived features first. Only for `what = "persistence"`.
-#' @return A data.frame. For `what = "persistence"`, one row per feature:
-#'   `dimension`, `birth`, `death`, `persistence`. For `what = "betti"`, one
-#'   row per (threshold, dimension): `threshold`, `dimension`, `betti`.
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row.
+#' @param x A `persistent_homology` object returned by [hg_homology()].
+#' @param ... Unused. Unknown arguments raise `hypergraphs_bad_input`.
+#' @param what The table to extract: `"persistence"` (the default) for
+#'   the persistence diagram, or `"betti"` for the Betti curves across
+#'   the filtration.
+#' @param dimension Integer specifying the homological dimension to
+#'   retain, or `NULL` to retain all dimensions.
+#' @param sort_by The order of features in the persistence diagram.
+#'   The default, `NULL`, preserves the construction order.
+#'   Use `"persistence"` to place the longest-lived features first.
+#'   Only applicable when `what = "persistence"`.
+#' @param top Integer specifying the maximum number of rows to return.
+#'   Applied after filtering and sorting, so it can be combined with
+#'   `sort_by` to select the longest-lived features. The default,
+#'   `NULL`, returns all remaining rows.
+#' @return A data frame whose structure depends on `what`:
+#'   \describe{
+#'     \item{`"persistence"`}{One row per feature, with columns
+#'       `dimension`, `birth`, `death`, and `persistence`.}
+#'     \item{`"betti"`}{One row per filtration threshold and homological
+#'       dimension, with columns `threshold`, `dimension`, and `betti`.}
+#'   }
+#'
 #' @examples
 #' set.seed(1)
 #' w <- matrix(runif(36), 6, 6, dimnames = list(letters[1:6], letters[1:6]))

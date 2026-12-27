@@ -7,17 +7,19 @@
 \method{plot}{hypergraphs_hg_comparison}(x, ...)
 }
 \arguments{
-\item{x}{A \code{hypergraphs_hg_comparison} object.}
+\item{x}{An object of class \code{hypergraphs_hg_comparison}.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Additional arguments. Ignored.}
 }
 \value{
-A ggplot object, invisibly.
+A \code{ggplot} object, invisibly.
 }
 \description{
-The difference of every node, first group minus second, with its
-bootstrap interval, one panel per measure. Significance (BH-adjusted) is
-shown by both colour and point shape.
+Plots the difference in centrality between the first and second groups
+for each node, together with its bootstrap confidence interval.
+Each centrality measure is displayed in a separate panel. Statistical
+significance, based on Benjamini-Hochberg-adjusted p-values, is
+indicated by both point colour and shape.
 }
 \examples{
 moves <- data.frame(

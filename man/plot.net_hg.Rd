@@ -45,353 +45,454 @@
 )
 }
 \arguments{
-\item{x}{A \code{net_hg} with at least one hyperedge of two or more
-members. Draw a part of a large hypergraph by passing \code{\link[=hg_subset]{hg_subset()}}
-first.}
+\item{x}{A \code{net_hg} object containing at least one hyperedge with two or
+more members. Use \code{\link[=hg_subset]{hg_subset()}} to select a portion of a large
+hypergraph before plotting.}
 
-\item{layout}{\code{"bipartite"} (default; a Fruchterman-Reingold layout of the
-star expansion, nodes and hyperedges placed together), \code{"spring"} (the
-same on the clique projection), \code{"circle"}, \code{"fan"}, or a data.frame with \code{node},
-\code{x} and \code{y} columns to reuse node coordinates across panels (hyperedges
-then sit at the centroid of their members). The two force-directed
-layouts place each connected component separately and pack the results;
-a \code{layout} table is used exactly as given. \code{"fan"} is a layered
-drawing (Sugiyama et al. 1981) for nested sets: the nodes held by the
-most sets form a base row, each layer above holds nodes of fewer sets,
-and a node's direction from the base is its first principal coordinate
-(Gower 1966) on the sets that hold it, so each set opens upwards as a
-petal. \code{center} nodes join the base row.}
+\item{layout}{Layout algorithm: one of \code{"bipartite"}, \code{"spring"},
+\code{"circle"} or \code{"fan"}, or a data frame containing \code{node}, \code{x} and \code{y}
+columns.
 
-\item{center}{Node names to place in the middle of the picture, such as
-the outcome states every hyperedge ends in. Under \code{"bipartite"} and
-\code{"spring"} they are held on a small ring at the centre while the rest of
-the layout arranges around them; under \code{"circle"} they sit inside the
-ring of the other nodes. Names that are not nodes of this hypergraph are
-skipped, so one vector can serve several subsets; an error is raised
-only when none of them is. \code{NULL} (default) places every node freely.
-Not used with a \code{layout} table.}
+\code{"bipartite"} (default) applies the Fruchterman-Reingold algorithm to
+the star expansion, positioning nodes and hyperedges together.
+\code{"spring"} applies the same algorithm to the clique projection.
+Both force-directed layouts position disconnected components separately
+before packing them into a common frame.
 
-\item{seed}{Seed for the force-directed layouts (default \code{1}); the
-caller's random number stream is left untouched.}
+\code{"fan"} provides a layered layout for nested sets. Nodes belonging to
+the largest number of sets form the bottom row, with successive rows
+containing nodes belonging to fewer sets. Each node's direction from
+the base is determined by its first principal coordinate computed from
+the sets containing it, so each set extends upward like a petal.
+Nodes specified by \code{center} are included in the bottom row.
 
-\item{color_by}{Colour of the hulls: \code{NULL} (the frequency the package computed,
-described above: the count of a frequent set or text hyperedge, the window counts of a
-\code{\link[=hypergraph_window]{hypergraph_window()}}, else one colour), \code{"size"}
-(hyperedge cardinality, one Okabe-Ito colour per size), \code{"weight"}
-(the hyperedge weights of a \code{\link[=hypergraph_window]{hypergraph_window()}}, the number of
-windows behind each hyperedge), the name of a column in the
-edge metadata (\code{x$edge_data}), a vector named by hyperedge, or a vector
-with one value per hyperedge. Character or factor values get the
-Okabe-Ito palette; numeric values a sequential scale built from it. A
-hyperedge whose value is missing is drawn grey.}
+A data frame supplies fixed node coordinates, allowing the same layout
+to be reused across plots. Hyperedges are positioned at the centroids
+of their members, and the supplied coordinates are used unchanged.}
 
-\item{linetype_by}{Outline line type of the hulls, resolved like
-\code{color_by}. A discrete variable gets one line type per value. A numeric
-one, such as the \code{count} of a set, ranks the hyperedges: the largest value
-is solid and the next ones dashed, dotted, dot-dashed, long-dashed and
-two-dashed (more than six values are split by rank into six classes).
-A numeric line type has no legend, the colour scale showing the values.}
+\item{center}{Character vector of node names to place at the centre of
+the layout, such as outcome states shared by all hyperedges. In the
+\code{"bipartite"} and \code{"spring"} layouts, these nodes are fixed on a small
+central ring while the remaining nodes are arranged around them.
+In the \code{"circle"} layout, they are placed inside the ring of the
+remaining nodes. Names absent from the hypergraph are ignored, allowing
+the same vector to be used with several subsets. An error is raised
+if none of the names matches a node. \code{NULL} (default) leaves all node
+positions unconstrained. Ignored when \code{layout} is a data frame.}
 
-\item{labels}{\code{TRUE} (default) writes the node names, \code{FALSE} writes
-none, and a character vector named by node replaces the names shown.}
+\item{seed}{Random seed for force-directed layouts (default \code{1}).
+The caller's random number stream is not modified.}
 
-\item{label_size}{Text size of the node labels, in mm. \code{NULL} (default)
-scales it to the number of labelled nodes \code{n}: \code{3.2} up to 12 labels,
-then \code{3.2 * sqrt(12 / n)}, the side of the area each label can claim,
-down to a floor of \code{2.2} (reached at 25 labels). A number is used as
-given. With \code{type = "incidence"} it sizes the row names instead.}
+\item{color_by}{Variable determining hyperedge colours. One of:
+\itemize{
+\item \code{NULL} (default): use the recorded frequencies of frequent sets,
+text hyperedges or windows created by \code{\link[=hypergraph_window]{hypergraph_window()}}, as
+described above. Otherwise, use a single colour.
+\item \code{"size"}: hyperedge cardinality, with a separate Okabe-Ito colour
+for each size.
+\item \code{"weight"}: hyperedge weights from \code{\link[=hypergraph_window]{hypergraph_window()}}, representing
+the number of windows associated with each hyperedge.
+\item The name of a column in \code{x$edge_data}.
+\item A vector named by hyperedge, or a vector containing one value per
+hyperedge.
+}
 
-\item{edge_labels}{A storyline labels its columns by default. Pass
-\code{FALSE} to hide them. For the other views, \code{FALSE} (default)
-writes nothing, \code{TRUE} writes the hyperedge names, or pass a vector named
-by hyperedge to write something else. Under the bipartite layout each
-label sits at the hyperedge's own position; under the projection layouts,
-just outside the member furthest from the centre, clear of the crowded
-overlap.}
+Character and factor values use the Okabe-Ito palette. Numeric values
+use a sequential colour scale derived from that palette. Hyperedges
+with missing values are coloured grey.}
 
-\item{edge_label_size}{Text size for \code{edge_labels} (default \code{3}). For
-dismantled panels, reduce \code{ncol} to allow more room for long titles.}
+\item{linetype_by}{Variable determining the line types of hyperedge
+outlines, specified in the same way as \code{color_by}. Discrete variables
+receive a separate line type for each value. Numeric values are ranked
+in decreasing order and assigned solid, dashed, dotted, dot-dashed,
+long-dashed and two-dashed lines, respectively. If there are more than
+six distinct values, ranks are divided into six classes. No separate
+line type legend is displayed for numeric values, as the values are
+shown by the colour scale.}
 
-\item{dismantled}{Draw one panel per hyperedge instead of one figure with
-every hull overlaid (default \code{FALSE}), with
-\code{\link[cograph:plot_simplicial]{cograph::plot_simplicial()}}: the nodes in a circle and each panel's
-hyperedge a blob around its members, titled by them. Counted sets are
-ordered by their count. \code{edge_labels} does not apply.}
+\item{labels}{Node labels: \code{TRUE} (default) displays node names, \code{FALSE}
+omits them, and a character vector named by node supplies custom
+labels.}
 
-\item{ncol}{Columns in the panel grid when \code{dismantled = TRUE}
-(default: roughly square).}
+\item{label_size}{Node label size in mm. With \code{NULL} (default), the size
+depends on the number of labelled nodes, \code{n}: \code{3.2} for up to 12
+labels, and \code{3.2 * sqrt(12 / n)} thereafter, subject to a minimum of
+\code{2.2}, reached at 25 labels. This scales the text size according to
+the area available per label. A supplied numeric value is used
+unchanged. For \code{type = "incidence"}, this argument controls row label
+size.}
 
-\item{node_size}{Point size of the nodes (default \code{2.5}).}
+\item{edge_labels}{Hyperedge labels. For storyline plots, column names
+are displayed by default; use \code{FALSE} to hide them. For other views,
+use \code{FALSE} (default) to omit labels, \code{TRUE} to display hyperedge names,
+or a vector named by hyperedge to supply custom labels.
 
-\item{detail}{How much of the hull's shape the smoothing keeps: the width,
-in harmonics, of the Gaussian low-pass applied to the outline. The
-default \code{5} gives rounded, tapering petals; \code{3} is rounder still, \code{8}
-stays close to the members, and \code{Inf} plots the unsmoothed rounded hull.}
+In the bipartite layout, labels appear at the positions of their
+hyperedges. In projection layouts, labels are placed just beyond the
+member farthest from the centre, away from overlapping hulls.}
 
-\item{outline}{Outline colour: \code{"white"} (default) gives seams that part
-overlapping hyperedges, and a translucent dark grey is the default with
-\code{linetype_by} so the line types show; \code{"fill"} outlines each hyperedge in its own
-colour (pair it with a lower \code{alpha}, e.g. \code{0.15}); any other colour is
-used as given.}
+\item{edge_label_size}{Text size of hyperedge labels (default \code{3}).
+For dismantled plots with long panel titles, reduce \code{ncol} to provide
+more space for the titles.}
 
-\item{alpha}{Fill transparency (default \code{0.5}); the outline is always
-plotted at full strength.}
+\item{dismantled}{Logical. If \code{TRUE}, draw each hyperedge in a separate
+panel using \code{\link[cograph:plot_simplicial]{cograph::plot_simplicial()}}, rather than overlaying all
+hulls in one plot. Nodes are arranged in a circle, with a shape
+enclosing the members of the selected hyperedge. Panel titles identify
+the members, and panels for counted sets are ordered by their counts.
+The default is \code{FALSE}. The \code{edge_labels} argument does not apply.}
 
-\item{linewidth}{Width of the outlines (default \code{1.1}, or \code{0.3} with
-\code{linetype_by}).}
+\item{ncol}{Number of columns in the panel grid when
+\code{dismantled = TRUE}. Defaults to a roughly square arrangement.}
 
-\item{padding}{Room around the member positions as a fraction of the layout
-extent (default \code{0.045}). It also sets how far apart the layout packs
-disconnected components, so that two components' pebbles never touch and
-imply a member they do not share.}
+\item{node_size}{Size of node points (default \code{2.5}).}
 
-\item{legend_title}{Legend title for \code{color_by}; defaults to the
-selector's name.}
+\item{detail}{Amount of boundary detail retained during hull smoothing,
+expressed as the width, in harmonics, of the Gaussian low-pass filter
+applied to the outline. The default (\code{5}) produces rounded, tapering
+shapes. Smaller values, such as \code{3}, produce rounder shapes; larger
+values, such as \code{8}, more closely follow the member positions.
+Use \code{Inf} to draw the rounded hull without smoothing.}
 
-\item{node_sizes}{Size every node by a value, such as how often the node
-occurs: a data.frame with a node column and a value column, or a numeric
-vector named by node. The columns are \code{node} and \code{value} when those names
-are present; otherwise the one character (or factor) column holds the
-node names and the one numeric column the values, so a table such as
-\code{data.frame(state, trials)} is read as it is. Every node of the
-hypergraph needs a non-negative value; names that are not nodes are
-skipped, so one table serves every \code{\link[=hg_subset]{hg_subset()}}. Without \code{direction}
-the nodes are points whose area follows the value
-(\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}, largest 7 mm), with a size legend, and
-each label sits just above its dot. With \code{direction} they are circles in
-data units (the figure has a fixed 1:1 aspect): the largest has a radius
-of 4\% of the layout extent and none is smaller than 30\% of that radius,
-so the rarest nodes stay visible, and a caption says what area and
-triangle show. \code{NULL} (default) plots plain points.}
+\item{outline}{Hyperedge outline colour. The default, \code{"white"}, separates
+overlapping hyperedges with white borders. When \code{linetype_by} is
+supplied, the default is translucent dark grey to make the different
+line types visible. Use \code{"fill"} to match each outline to its hyperedge's
+fill colour, preferably with a lower \code{alpha} such as \code{0.15}.
+Other colour specifications are used unchanged.}
 
-\item{direction}{Mark on each circle where the walk goes next: a
-data.frame with columns \code{from}, \code{to} and a weight -- \code{weight}, or else
-the one other numeric column, such as \code{trials} (how often \code{to} follows
-\code{from}; repeated pairs are summed). Each node gets a triangle pointing at
-the other node that follows it with the largest weight, ties broken by
-node name; a node that nothing else follows (a sink, or only itself)
-gets no triangle. Rows naming a node that is not in the hypergraph are
-skipped. Requires \code{node_sizes}.}
+\item{alpha}{Fill opacity (default \code{0.5}). Outlines are not affected by
+this argument.}
 
-\item{arrow_style}{\code{"inside"} (default; a triangle inscribed in the
-circle, its apex on the rim facing the next node) or \code{"outside"} (the
-circle drawn out into a tip beyond its rim). An outside tip that points
-upward moves that node's label below the circle.}
+\item{linewidth}{Width of hyperedge outlines (default \code{1.1}, or \code{0.3}
+when \code{linetype_by} is supplied).}
 
-\item{node_fill}{Colour of the circles plotted by \code{node_sizes} with
-\code{direction} (default black).}
+\item{padding}{Margin around hyperedge members, expressed as a fraction
+of the layout extent (default \code{0.045}). Also determines the separation
+between packed components, preventing their hulls from touching and
+suggesting shared membership where none exists.}
 
-\item{arrow_fill}{Colour of the \code{direction} triangles. \code{NULL} (default) is
-a dark slate (\code{"#1F3A44"}) for \code{"inside"} and \code{node_fill} for
-\code{"outside"}.}
+\item{legend_title}{Title of the colour legend. Defaults to the name
+of the variable specified by \code{color_by}.}
 
-\item{transitions}{Draw the moves between nodes as curved arrows: a
-data.frame with \code{from}, \code{to} and a weight, read like \code{direction}. Line
-width follows the weight; a node followed by itself gets a small loop
-below it. Rows naming a node that is not in the hypergraph are skipped.
-The width legend is titled with the capitalised \code{unit} followed by
-"making the transition" when \code{unit} is given, and "Transition weight"
-otherwise.}
+\item{node_sizes}{Numeric values determining node sizes, such as node
+occurrence counts. Supply either a numeric vector named by node or
+a data frame containing node names and their associated values.
 
-\item{size_title}{What the node area shows (e.g. \code{"trials with the event"}): the caption reads "Circle area: " followed by it and the point
-size legend is titled with it. \code{NULL} (default) uses the unit followed
-by "with the event" when there is a unit, and otherwise says the area is
-proportional to the event value.}
+If the data frame contains columns named \code{node} and \code{value}, these
+are used. Otherwise, it must contain one character or factor column
+identifying nodes and one numeric column containing values. For example,
+\code{data.frame(state, trials)} can be used without renaming its columns.
+Every node in the hypergraph must have a non-negative value. Names
+absent from the hypergraph are ignored, allowing the same input to be
+used with several subsets created by \code{\link[=hg_subset]{hg_subset()}}.
 
-\item{titles}{Write a title box beside every hyperedge, just outside its
-pebble on the side facing away from the centre of the figure. \code{NULL}
-(default) writes the count of each hyperedge where described above (not
-when \code{dismantled = TRUE}), else none; \code{FALSE} writes
-none; \code{TRUE} writes the hyperedge names; a selector
-resolved like \code{color_by} (an edge-metadata column, a vector named by
-hyperedge, or one value per hyperedge) must be numeric and adds a second
-line with that number and \code{unit} (e.g. "3,667 trials"). A hyperedge with
-a single member gets its box beside that node. Boxes are placed in
-order of decreasing value (name breaks ties) and a box that would sit on
-an earlier one moves below it.}
+Without \code{direction}, nodes are drawn as points whose areas are scaled
+using \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}, with a maximum size of 7 mm.
+A size legend is displayed, and node labels appear above the points.
 
-\item{title_prefix}{Text written before each hyperedge name in its title
-box (default \code{""}), such as \code{"Mostly "}.}
+With \code{direction}, nodes are drawn as circles in data coordinates using
+a fixed 1:1 aspect ratio. The largest circle has a radius of 4\% of
+the layout extent. The minimum radius is 30\% of the largest radius
+to keep nodes with small values visible. A caption explains the
+meaning of the circle areas and directional markers.
 
-\item{notes}{A further line for some title boxes: a character vector named
-by hyperedge, or a data.frame with a \code{note} column and the hyperedge
-names in a \code{hyperedge}, \code{edge} or \code{group} column. Hyperedges without a
-note get none; names that are not hyperedges are skipped. Requires
-\code{titles}.}
+\code{NULL} (default) draws nodes as ordinary points.}
 
-\item{unit}{The word for what the values count (e.g. \code{"trials"},
-\code{"steps"}). It titles the \code{color_by} legend (capitalised, unless
-\code{legend_title} is given), follows the number in each title box, and
-names the node area ("trials with the event") and the transition
-widths. \code{NULL} (default) is the unit the hypergraph records
-(\code{"sequences"} for \code{\link[=hypergraph_membership]{hypergraph_membership()}} of a clustering), else those
-texts stay generic.}
+\item{direction}{Weighted transitions used to indicate the most frequent
+successor of each node. Supply a data frame containing \code{from}, \code{to}
+and a numeric weight column. The weight column must be named \code{weight}
+or be the only other numeric column, such as \code{trials}. Weights
+represent how often \code{to} follows \code{from}; weights for repeated pairs
+are summed.
 
-\item{pieces}{How the bipartite layout places a hypergraph that falls into
-disconnected pieces: \code{"packed"} (default; pieces are laid out one by
-one and packed into a square frame, so each takes room in proportion to
-its size) or \code{"row"} (every piece is laid out in a
-frame of its own, as if drawn alone, and the frames are set side by
-side 1.4 frame widths apart, in order of the piece's most prominent
-hyperedge -- see \code{titles} -- with a piece of one node at the middle of
-its frame). Only the bipartite layout has pieces; \code{"row"} given
-with another layout is an error.}
+Each node receives a triangular marker pointing towards its successor
+with the largest weight, excluding self-transitions. Ties are resolved
+by node name. Nodes without a successor other than themselves receive
+no marker. Rows referring to nodes absent from the hypergraph are
+ignored. Requires \code{node_sizes}.}
 
-\item{title_gap}{Distance of each title box beyond its pebble, in layout
-units (the layout spans 0 to 1; default \code{0.06}).}
+\item{arrow_style}{Appearance of directional markers. \code{"inside"}
+(default) draws a triangle inscribed within the node circle, with
+its apex on the circumference facing the successor. \code{"outside"}
+extends the circle into a pointed tip beyond its circumference.
+If an outside marker points upward, the node label is placed below
+the circle.}
 
-\item{group}{Draw one group only: the name of a value of the hyperedges'
-\code{group} attribute (a hypergraph of counted sets with a single group is
-drawn as that group without it), such as \code{"Cluster 1"} of a \code{\link[=hypergraph_membership]{hypergraph_membership()}} built
-from a clustering of sequences. Only that group's hyperedges and their
-members are plotted; for clustered sequences each node is sized by the
-sequences of the group containing it (unless \code{node_sizes} is given),
-each set is named by the states it adds to those every drawn set
-shares (listed in the subtitle), the figure is titled with the group
-and its number of sequences, \code{titles} defaults to \code{FALSE} and the
-legends are stacked. A
-name that is not a group, or a hypergraph without a \code{group} attribute,
-raises \code{hypergraphs_bad_input}. \code{NULL} (default) plots every hyperedge.}
+\item{node_fill}{Fill colour of node circles when both \code{node_sizes}
+and \code{direction} are supplied (default black).}
 
-\item{node_groups}{Colour and shape every node by its group, such as its
-community: an \code{\link[=hg_communities]{hg_communities()}}, \code{\link[=hg_mmsbm]{hg_mmsbm()}} or \code{\link[=hg_topics]{hg_topics()}} fit, a
-\code{\link[=hg_cluster]{hg_cluster()}} or \code{\link[=hg_classify]{hg_classify()}} result, or a data.frame with a \code{node}
-column and a \code{community}, \code{cluster}, \code{predicted}, \code{topic}, \code{block} or
-\code{label} column (read as \code{\link[=hg_agreement]{hg_agreement()}} reads a labeling). Groups take
-the Okabe-Ito colours in their natural order and a shape each; a node
-without a group is plotted as a small grey point. Without \code{color_by} the
-hulls are then grey, so the node colours carry the grouping. \code{NULL}
-(default) plots every node alike. Raises \code{hypergraphs_bad_input} with
-\code{node_sizes}, \code{direction}, \code{transitions}, \code{dismantled = TRUE} or
-\code{outline = "fill"}.}
+\item{arrow_fill}{Fill colour of the directional markers.
+\code{NULL} (default) uses dark slate (\code{"#1F3A44"}) for
+\code{arrow_style = "inside"} and \code{node_fill} for
+\code{arrow_style = "outside"}.}
 
-\item{type}{\code{"hulls"} (default) plots each hyperedge as a pebble around
-its members; \code{"incidence"} plots the incidence matrix; \code{"storyline"}
-plots the hyperedges in order as columns and the nodes as lines (see
-Details).}
+\item{transitions}{Weighted transitions to display as curved arrows
+between nodes. Supply a data frame containing \code{from}, \code{to} and a
+weight column, interpreted in the same way as \code{direction}. Arrow
+widths vary according to transition weights. Self-transitions are
+represented by small loops below the corresponding nodes. Rows
+referring to nodes absent from the hypergraph are ignored.
 
-\item{sort_by}{Column order of \code{type = "incidence"}: \code{NULL} (default;
-by highest member row, then name), \code{"size"}, the name of a column in the
-edge metadata such as a date, a vector named by hyperedge, or a vector
-with one value per hyperedge. Numbers sort largest first, as in
-\code{\link[=hg_get]{hg_get()}}; dates, text and a clock of the object (the \code{start} and \code{end}
-of a temporal hypergraph or snapshot, or a column declared as \code{time} or
-\code{end}) sort ascending. Ties fall back to the default order. For
-\code{type = "storyline"} it is the order of the columns, always ascending;
-\code{NULL} keeps the stored order of the hyperedges.}
+If \code{unit} is supplied, the line width legend is titled with the
+capitalised unit followed by "making the transition". Otherwise, the
+title is "Transition weight".}
 
-\item{...}{These named options apply only to \code{type = "storyline"}. Leave
-\code{...} empty for hulls and incidence plots.
+\item{size_title}{Description of the quantity represented by node area,
+for example \code{"trials with the event"}. Used as the point size legend
+title and in the caption following "Circle area: ".
+With \code{NULL} (default), the description is the unit followed by
+"with the event", if a unit is available. Otherwise, the caption
+indicates that circle area is proportional to the event value.}
+
+\item{titles}{Title boxes displayed beside hyperedges, just outside
+their hulls on the side facing away from the centre of the plot.
+\itemize{
+\item \code{NULL} (default): display the recorded counts for the hypergraphs
+described above, except when \code{dismantled = TRUE}. Otherwise, omit
+title boxes.
+\item \code{FALSE}: omit title boxes.
+\item \code{TRUE}: display hyperedge names.
+\item A numeric variable specified in the same way as \code{color_by}: display
+hyperedge names and a second line containing the corresponding value
+and \code{unit}, for example "3,667 trials". Supply an edge metadata
+column name, a vector named by hyperedge or a vector containing one
+value per hyperedge.
+}
+
+For singleton hyperedges, title boxes are placed beside their nodes.
+Boxes are positioned in decreasing order of value, with ties resolved
+by hyperedge name. A box that would overlap a previously placed box
+is moved below it.}
+
+\item{title_prefix}{Character string prepended to each hyperedge name
+in its title box, for example \code{"Mostly "}. Defaults to \code{""}.}
+
+\item{notes}{Additional text displayed on a separate line in selected
+title boxes. Supply a character vector named by hyperedge or a data
+frame with a \code{note} column and hyperedge names in a \code{hyperedge},
+\code{edge} or \code{group} column. Hyperedges without an associated note receive
+no additional text. Names absent from the hypergraph are ignored.
+Requires \code{titles}.}
+
+\item{unit}{Character string identifying the quantity counted, such
+as \code{"trials"} or \code{"steps"}. Used in the colour legend title
+(capitalised, unless \code{legend_title} is supplied), after numeric values
+in title boxes, and in descriptions of node areas and transition
+weights.
+
+\code{NULL} (default) uses the unit recorded in the hypergraph, such as
+\code{"sequences"} for a \code{\link[=hypergraph_membership]{hypergraph_membership()}} object constructed from
+a clustering. If no unit is recorded, generic descriptions are used.}
+
+\item{pieces}{Arrangement of disconnected components in the bipartite
+layout. \code{"packed"} (default) lays out each component separately and
+packs the components into a square frame, allocating space in
+proportion to their sizes. \code{"row"} lays out each component in its
+own frame as if it were plotted separately, then arranges the frames
+horizontally at intervals of 1.4 frame widths. Components are ordered
+according to their most prominent hyperedges (see \code{titles}). A
+component containing a single node is centred within its frame.
+This argument applies only to the bipartite layout. Using \code{"row"}
+with another layout raises an error.}
+
+\item{title_gap}{Distance between each title box and its hyperedge's
+hull, in layout coordinates. The layout spans 0 to 1.
+Defaults to \code{0.06}.}
+
+\item{group}{Character string selecting a single group from the hyperedges'
+\code{group} attribute, for example \code{"Cluster 1"} in a
+\code{\link[=hypergraph_membership]{hypergraph_membership()}} object constructed from clustered sequences.
+Only hyperedges in the selected group and their members are plotted.
+A hypergraph of counted sets containing only one group is displayed
+as that group without explicitly supplying this argument.
+
+For clustered sequences, nodes are sized by the number of sequences
+in the selected group containing them, unless \code{node_sizes} is
+supplied. Each set is labelled by the states it contains in addition
+to those common to all displayed sets. The common states are listed
+in the subtitle. The plot title identifies the group and its number
+of sequences, \code{titles} defaults to \code{FALSE}, and legends are stacked.
+
+An unknown group name, or a hypergraph without a \code{group} attribute,
+raises \code{hypergraphs_bad_input}. \code{NULL} (default) plots all hyperedges.}
+
+\item{node_groups}{Group assignments used to distinguish nodes by colour
+and shape. Supply a fitted object from \code{\link[=hg_communities]{hg_communities()}}, \code{\link[=hg_mmsbm]{hg_mmsbm()}}
+or \code{\link[=hg_topics]{hg_topics()}}, a result from \code{\link[=hg_cluster]{hg_cluster()}} or \code{\link[=hg_classify]{hg_classify()}}, or
+a data frame containing a \code{node} column and a \code{community}, \code{cluster},
+\code{predicted}, \code{topic}, \code{block} or \code{label} column. Group assignments are
+interpreted in the same way as by \code{\link[=hg_agreement]{hg_agreement()}}.
+
+Groups, taken in the natural order of their labels, receive the
+Okabe-Ito colours and a separate point shape. Unassigned nodes are drawn as small
+grey points. Unless \code{color_by} is supplied, all hulls are coloured
+grey to emphasise the node groups. \code{NULL} (default) draws all nodes
+in the same style.
+
+Cannot be combined with \code{node_sizes}, \code{direction}, \code{transitions},
+\code{dismantled = TRUE} or \code{outline = "fill"}. Such combinations raise
+\code{hypergraphs_bad_input}.}
+
+\item{type}{Plot type. One of \code{"hulls"} (default), which draws enclosing
+shapes around hyperedge members; \code{"incidence"}, which displays the
+incidence matrix; or \code{"storyline"}, which displays ordered hyperedges
+as columns and nodes as lines. See Details.}
+
+\item{sort_by}{Variable determining column order in incidence and
+storyline plots. For incidence plots, supply one of the following:
+\itemize{
+\item \code{NULL} (default): order by the highest member row and then by
+hyperedge name, or by frequency for counted sets as described above.
+\item \code{"size"}: order by hyperedge size.
+\item The name of an edge metadata column, such as a date.
+\item A vector named by hyperedge, or a vector containing one value per
+hyperedge.
+}
+
+Numeric values are sorted in decreasing order, as in \code{\link[=hg_get]{hg_get()}}.
+Dates, character values and time variables are sorted in increasing
+order. Time variables include the \code{start} and \code{end} times of temporal
+hypergraphs and snapshots, and columns declared as \code{time} or \code{end}.
+Ties are resolved using the default ordering.
+
+For storyline plots, supplied values are always sorted in increasing
+order. \code{NULL} retains the stored hyperedge order.}
+
+\item{...}{Additional named arguments for \code{type = "storyline"}.
+No additional arguments are accepted for hull or incidence plots.
 
 \strong{Storylines}
 \describe{
-\item{\code{top}}{Draw lines for the nodes in the most hyperedges (default
-\code{8}). Use \code{NULL} to include all nodes.}
+\item{\code{top}}{Number of nodes to display, selected by decreasing
+hyperdegree (default \code{8}). Use \code{NULL} to display all nodes.}
 \item{\code{point_size}}{Size of the membership points (default \code{2.5}).}
-\item{\code{spacing}}{Keep neighbouring lines one row apart (\code{"even"},
-default) or bring them closer when the nodes share more hyperedges
-(\code{"strength"}). The strongest overlap reduces the gap to 0.35 rows.
-The order stays fixed.}
-\item{\code{width_by}}{Use equal line widths (\code{NULL}, default) or make
-lines wider for nodes in more hyperedges and add a legend
-(\code{"degree"}).}
+\item{\code{spacing}}{Spacing between neighbouring node lines.
+\code{"even"} (default) separates lines by one row.
+\code{"strength"} reduces the separation between nodes that share
+more hyperedges, with a minimum separation of 0.35 rows for
+the strongest overlap. Node order remains unchanged.}
+\item{\code{width_by}}{Variable determining node line widths.
+\code{NULL} (default) uses equal widths. \code{"degree"} scales line widths
+according to the number of hyperedges containing each node
+and displays a legend.}
 }}
 }
 \value{
-A ggplot object. With \code{dismantled = TRUE}, the plot is drawn and
-the panels are returned invisibly as a gtable with gridExtra, or as a
-list of ggplots without it. Each displayed hyperedge of size at least
-two gets a panel. With \code{node_sizes} and \code{direction} the nodes are polygon
-layers in data units and the caption names what circle area and
-triangle show; with \code{node_sizes} alone they are points with a size
-legend. Title boxes are the last layer.
+A \code{ggplot} object. When \code{dismantled = TRUE}, the plot is drawn
+and the panels are returned invisibly as a gtable if gridExtra is
+available, or as a list of \code{ggplot} objects otherwise. Each displayed
+hyperedge containing at least two members receives a separate panel.
+
+When both \code{node_sizes} and \code{direction} are supplied, nodes are
+represented by polygon layers in data coordinates, with a caption
+identifying the quantities represented by circle areas and directional
+markers. When only \code{node_sizes} is supplied, nodes are represented by
+points with a size legend. Title boxes, when present, form the final
+plot layer.
 }
 \description{
-Draws every hyperedge as a smooth pebble around its members -- the convex
-hull of the members, widened by \code{padding} and with its corners smoothed
-away -- in a translucent fill parted from its neighbours by a white seam.
-Every member is guaranteed to lie inside its pebble. The default layout places the bipartite star expansion
-(nodes and hyperedges together), which gives each hyperedge a position of
-its own among its members; hulls fan out instead of piling onto shared
-nodes, and hyperedge labels sit at those positions. Hulls can be coloured
-by hyperedge size, by a column of the edge metadata, or by any value
-supplied per hyperedge, and outlined with a line type by the same kinds of
-selector. A hyperedge with a single member is drawn as its node alone.
+Plots each hyperedge as a smooth, translucent shape enclosing its members.
+The shape is constructed by expanding the convex hull of the members by
+\code{padding} and smoothing its boundary. White outlines separate overlapping
+hyperedges. Every member is guaranteed to lie inside its hyperedge's
+boundary. Hyperedges with a single member are represented by their node
+alone.
 }
 \details{
-The frequency the package computed for each hyperedge is drawn with no further
-argument: the count of each frequent set, the window counts of a window
-hypergraph and the count of a text hyperedge colour the pebbles and name the unit
-of the legends. A text hypergraph and frequent sets of several groups also get a
-title box beside each hyperedge. A numeric column of the data, whatever it is
-called, is shown only when named: \code{plot(hg, color_by = "trials", titles = "trials", unit = "trials")}. \code{color_by}, \code{titles} and \code{unit} override the default.
+The default layout positions the nodes and hyperedges together using the
+bipartite star expansion. Giving each hyperedge its own position helps
+separate overlapping hulls and provides a location for its label.
+Hyperedges can be coloured or assigned line types according to their size,
+edge metadata or user-supplied values.
 
-Node labels are bold with a white halo, the legends sit below the plot
-(a colour bar 2.5 cm per key, discrete legends at most four keys to a
-row) and the plot has wide margins (40, 130, 30 and 130 pt) so title
-boxes outside the pebbles are not cut. The look of
-earlier versions is partly available through arguments: \code{alpha = 0.45}
-and \code{label_size = 3}; the legend position and margins
-through \code{ggplot2::theme()} added to the result.
+By default, hyperedge colours and legend titles reflect frequencies
+recorded when the hypergraph was constructed: the counts of frequent sets,
+windows in a window hypergraph or occurrences of text hyperedges. Text
+hypergraphs and frequent sets identified within several groups also display
+a title box beside each hyperedge. Other numeric metadata columns are used
+only when explicitly selected, for example
+\code{plot(hg, color_by = "trials", titles = "trials", unit = "trials")}.
+The \code{color_by}, \code{titles} and \code{unit} arguments override these defaults.
 
-A hypergraph whose hyperedges repeat the same members, such as the trials
-of an event log, is drawn as its distinct sets: each set once, coloured by
-its number of copies, with each node sized by the hyperedges that contain
-it. A call that styles or labels the hyperedges one by one (\code{titles},
-\code{color_by}, \code{linetype_by}, \code{edge_labels}, \code{notes}, \code{dismantled}), or
-groups the nodes (\code{node_groups}), plots every hyperedge.
+Node labels are bold with a white halo. Legends appear below the plot,
+with colour bars measuring 2.5 cm per key and discrete legends containing
+at most four keys per row. The plot margins (40, 130, 30 and 130 pt)
+accommodate title boxes outside the hulls. To approximate the appearance
+of earlier versions, use \code{alpha = 0.45} and \code{label_size = 3}.
+Legend positions and margins can be changed by adding
+\code{\link[ggplot2:theme]{ggplot2::theme()}} to the returned plot.
 
-A hypergraph that falls into several disconnected pieces is laid out one
-piece at a time and the pieces are then packed into a roughly square frame.
-A force-directed layout has no force at all between two disconnected
-components -- they repel and nothing pulls back -- so laying the whole
-hypergraph out at once lets a stray hyperedge drift to the edge of the
-picture and set the scale for everything else, leaving the connected
-structure a speck in the middle. Packing keeps every component at its own
-size and the frame spent on structure.
+When several hyperedges have identical member sets, as in a hypergraph
+constructed from an event log, each distinct set is drawn once and
+coloured by its frequency. Nodes are sized according to the number of
+hyperedges containing them. All hyperedges are drawn separately when
+\code{titles}, \code{color_by}, \code{linetype_by}, \code{edge_labels}, \code{notes}, \code{dismantled}
+or \code{node_groups} is used to specify individual hyperedge or node
+properties.
 
-\code{type = "storyline"} plots a hypergraph whose hyperedges have an order,
-such as the windows of one sequence from
-\code{hypergraph_window(collapse = FALSE)}, as a storyline (Tanahashi and Ma
-2012): each hyperedge is a column, in stored order or by \code{sort_by}, and
-each of the busiest nodes a line that its hyperedges gather, laid out as
-for \code{\link[=plot.net_temporal_hypergraph]{plot.net_temporal_hypergraph()}}. It takes \code{sort_by}, \code{edge_labels}
-(\code{FALSE} drops the column names) and the storyline arguments in \code{...}.
+Disconnected components are laid out separately and packed into a roughly
+square frame. This prevents the repulsion between disconnected components
+in a force-directed layout from placing them excessively far apart and
+reducing the space available for displaying their internal structure.
+Each component retains its relative size within the packed layout.
 
-\code{type = "incidence"} plots the incidence matrix instead, after UpSet (Lex
-et al. 2014). Each node is a row and each hyperedge a column; a vertical
-bar joins the members of a hyperedge. Rows are ordered by decreasing
-hyperdegree, which a bar at the right of each row also shows, and columns
-by \code{sort_by}, then by their highest member row, so hyperedges that share
-the busiest nodes stand together. For counted sets (\code{group}, \code{top} or
-\code{min_share}), the bar above each column is the number of the set's
-hyperedges (steps, sessions, ...), and the columns are ordered by it
-unless \code{sort_by} is given; when the sets are counted within several
-groups, the bar is the set's share of its group, so groups of different
-sizes are compared on one scale. For any other hypergraph the bar above
-each column shows the hyperedge's size when sizes differ. Empty cells are grey points up to
-20,000 cells. Every hyperedge is a column, repeated sets included. The
-figure grows linearly with the number of hyperedges, so it stays legible
-where hulls overlap into one shape. It takes \code{color_by} (discrete values
-also get a point shape each), \code{legend_title}, \code{labels}, \code{edge_labels}
-(the column names), \code{label_size} and \code{edge_label_size} (row and column
-text in mm; defaults 8 and 7 pt).
+With \code{type = "storyline"}, ordered hyperedges, such as the windows of a
+sequence created with \code{hypergraph_window(collapse = FALSE)}, are displayed
+as a storyline. Each hyperedge occupies a column, and the most frequent
+nodes are represented by lines that converge at their shared hyperedges.
+Columns follow the stored hyperedge order unless \code{sort_by} is supplied.
+The layout follows that of \code{\link[=plot.net_temporal_hypergraph]{plot.net_temporal_hypergraph()}}.
+This view accepts \code{sort_by}, \code{edge_labels} and the storyline options
+supplied through \code{...}. Use \code{edge_labels = FALSE} to hide column names.
+
+With \code{type = "incidence"}, the incidence matrix is displayed as an
+UpSet-style plot. Rows represent nodes, columns represent hyperedges,
+and vertical bars connect the members of each hyperedge. Rows are ordered
+by decreasing hyperdegree, which is also shown by a bar to the right of
+each row. Columns are ordered by \code{sort_by}, when supplied, and then by
+their highest member row, bringing hyperedges that share the most
+frequent nodes together.
+
+For counted sets (\code{group}, \code{top} or \code{min_share}), the bar above each
+column shows the number of hyperedges represented by the set (such as
+steps or sessions). Columns are ordered by this count unless \code{sort_by}
+is supplied. When sets are counted within several groups, the bars show
+each set's share of its group, allowing comparison between groups of
+different sizes. For other hypergraphs, the bars show hyperedge sizes
+when these vary.
+
+Empty incidence matrix cells are represented by grey points when the
+matrix contains at most 20,000 cells. Every hyperedge occupies a separate
+column, including repeated member sets. The figure grows linearly with
+the number of hyperedges, providing an alternative when overlapping
+hulls become difficult to distinguish. This view accepts \code{color_by},
+\code{legend_title}, \code{labels}, \code{edge_labels} (the column names), \code{label_size} and
+\code{edge_label_size}. Discrete values of \code{color_by} are distinguished by
+both colour and point shape. Row and column label sizes are specified
+in mm and default to 8 and 7 pt, respectively.
 }
 \section{Conditions}{
 
-\code{hypergraphs_bad_input} for an invalid selector or layout, an \code{alpha},
-\code{padding}, \code{linewidth}, \code{node_size}, \code{detail}, \code{outline}, \code{dismantled},
-\code{ncol} or \code{seed} that is not a valid value, an argument the plot does not
-take, a \code{node_sizes}
-that misses a node or holds a negative value, a \code{direction} or
-\code{transitions} table without \code{from}, \code{to} and one non-negative numeric
-weight, a \code{direction} without \code{node_sizes}, \code{titles} that are not
-numeric, \code{notes} without titles, an invalid \code{unit}, \code{title_prefix} or
-\code{title_gap}, \code{pieces = "row"} with a layout other than
-\code{"bipartite"}, or node overlays or titles combined with
-\code{dismantled = TRUE}; with \code{type = "incidence"}, any argument of the hull
-plot other than those listed in Details, and \code{sort_by} with
-\code{type = "hulls"}.
+Raises \code{hypergraphs_bad_input} in the following cases:
+\itemize{
+\item An invalid selector or layout.
+\item An invalid value of \code{alpha}, \code{padding}, \code{linewidth}, \code{node_size},
+\code{detail}, \code{outline}, \code{dismantled}, \code{ncol} or \code{seed}.
+\item An unsupported argument.
+\item A \code{node_sizes} specification with missing nodes or negative values.
+\item A \code{direction} or \code{transitions} data frame without \code{from}, \code{to} and
+a non-negative numeric weight column.
+\item \code{direction} supplied without \code{node_sizes}.
+\item Non-numeric values supplied through a selector in \code{titles}.
+\item \code{notes} supplied without titles.
+\item An invalid value of \code{unit}, \code{title_prefix} or \code{title_gap}.
+\item \code{pieces = "row"} combined with a layout other than \code{"bipartite"}.
+\item Node overlays or titles combined with \code{dismantled = TRUE}.
+\item Hull-specific arguments other than those listed in Details supplied
+with \code{type = "incidence"}.
+\item \code{sort_by} supplied with \code{type = "hulls"}.
+}
 }
 
 \examples{
@@ -452,31 +553,4 @@ event_trials <- data.frame(state = c("Wrong", "Hint", "Question", "Retry"),
                            trials = c(200, 120, 80, 190))
 plot(trial_groups, color_by = "trials", titles = "trials", unit = "trials",
      node_sizes = event_trials)
-}
-\references{
-Gower, J. C. (1966). Some distance properties of latent root
-and vector methods used in multivariate analysis. \emph{Biometrika}, 53(3-4),
-325-338. \doi{10.1093/biomet/53.3-4.325}
-
-Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
-understanding of hierarchical system structures. \emph{IEEE Transactions on
-Systems, Man, and Cybernetics}, 11(2), 109-125.
-\doi{10.1109/TSMC.1981.4308636}
-
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
-
-Fruchterman, T. M. J., & Reingold, E. M. (1991). Graph drawing by
-force-directed placement. \emph{Software: Practice and Experience}, 21(11),
-1129-1164. \doi{10.1002/spe.4380211102}
-
-Tanahashi, Y., & Ma, K.-L. (2012). Design considerations for optimizing
-storyline visualizations. \emph{IEEE Transactions on Visualization and
-Computer Graphics}, 18(12), 2679-2688. \doi{10.1109/TVCG.2012.212}
-
-Lex, A., Gehlenborg, N., Strobelt, H., Vuillemot, R., & Pfister, H.
-(2014). UpSet: Visualization of intersecting sets. \emph{IEEE Transactions on
-Visualization and Computer Graphics}, 20(12), 1983-1992.
-\doi{10.1109/TVCG.2014.2346248}
 }

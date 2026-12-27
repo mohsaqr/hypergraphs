@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_communities.R
 \name{hg_get.hypergraphs_memory_communities}
 \alias{hg_get.hypergraphs_memory_communities}
-\title{Tidy tables of a memory-network community result}
+\title{Extract tables from a memory-network community result}
 \usage{
 \method{hg_get}{hypergraphs_memory_communities}(
   x,
@@ -15,42 +15,49 @@
 \arguments{
 \item{x}{A \code{hypergraphs_memory_communities} object.}
 
-\item{what}{Which table:
+\item{what}{Character string specifying the table to return:
 \describe{
-\item{\code{"states"} (default)}{one row per memory node: \code{node} (the
-memory node, \code{"a -> b"}), \code{state} (the physical state it belongs
-to, \code{b}), \code{community}, \code{flow}.}
-\item{\code{"physical"}}{one row per state x community it appears in:
-\code{state}, \code{community}, \code{flow} (\eqn{\pi_{i \cap m}}), \code{share} (of that
-state's flow), \code{n_communities} (> 1 marks an overlapping state).}
-\item{\code{"modules"}}{one row per community: \code{community}, \code{n_nodes}
-(memory nodes), \code{n_states}, \code{flow}, \code{exit_flow}, \code{enter_flow}.}
-\item{\code{"trials"}}{one row per search run: \code{run}, \code{codelength},
-\code{n_communities}, \code{ari_to_best} (adjusted Rand index with the kept
-partition), \code{best}.}
-\item{\code{"first_order"}}{one row per state: \code{state}, its \code{community}
-in the best first-order partition, and its first-order \code{flow}.}
-\item{\code{"codelength"}}{one row per model (\code{memory}, \code{first_order}):
-\code{codelength}, \code{index_codelength}, \code{module_codelength},
-\code{one_level_codelength}, \code{savings_bits}, \code{savings_pct} (0 when the
-one-module codelength is 0, as for a single state: there is
-nothing to save), \code{n_communities}.}
+\item{\code{"states"} (default)}{One row per memory node, with columns
+\code{node} (the memory node, e.g. \code{"a -> b"}), \code{state} (its physical
+state, e.g. \code{b}), \code{community}, and \code{flow}.}
+\item{\code{"physical"}}{One row per physical state and community
+combination, with columns \code{state}, \code{community},
+\code{flow} (\eqn{\pi_{i \cap m}}), \code{share} (the proportion of the
+state's flow assigned to the community), and \code{n_communities}
+(values greater than 1 indicate overlapping states).}
+\item{\code{"modules"}}{One row per community, with columns \code{community},
+\code{n_nodes} (number of memory nodes), \code{n_states}, \code{flow},
+\code{exit_flow}, and \code{enter_flow}.}
+\item{\code{"trials"}}{One row per search run, with columns \code{run},
+\code{codelength}, \code{n_communities}, \code{ari_to_best} (the adjusted Rand
+index relative to the retained partition), and \code{best}.}
+\item{\code{"first_order"}}{One row per physical state, with columns
+\code{state}, \code{community} (its community in the best first-order
+partition), and \code{flow} (its first-order flow).}
+\item{\code{"codelength"}}{One row per model (\code{memory} and \code{first_order}),
+with columns \code{codelength}, \code{index_codelength},
+\code{module_codelength}, \code{one_level_codelength}, \code{savings_bits},
+\code{savings_pct}, and \code{n_communities}. When the one-module
+codelength is zero, as for a single state, \code{savings_pct} is
+set to zero because no reduction is possible.}
 }}
 
-\item{...}{Must be empty: an argument this method does not take raises
-\code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unsupported arguments raise a
+\code{hypergraphs_bad_input} condition.}
 
-\item{community}{Integer vector or \code{NULL}: keep only these communities
-(tables \code{"states"}, \code{"physical"}, \code{"modules"}).}
+\item{community}{Integer vector of community identifiers to retain,
+or \code{NULL} to retain all communities. Applies to \code{"states"},
+\code{"physical"}, and \code{"modules"}.}
 
-\item{overlapping}{Logical: for \code{what = "physical"}, keep only states
-that appear in more than one community. Default \code{FALSE}.}
+\item{overlapping}{Logical. If \code{TRUE}, retain only physical states
+that belong to more than one community. Applies only when
+\code{what = "physical"}. Defaults to \code{FALSE}.}
 }
 \value{
-A base data.frame as described under \code{what}.
+A base R data frame with the columns described under \code{what}.
 }
 \description{
-Tidy tables of a memory-network community result
+Extract tables from a memory-network community result
 }
 \examples{
 seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),

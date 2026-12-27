@@ -485,7 +485,14 @@ test_that("hg_cluster() warns when the spectrum does not identify k clusters", {
   # an identified k is silent, and so is SymNMF, which uses no eigenvectors
   expect_no_warning(hg_cluster(dense, k = 2, seed = 1))
   expect_no_warning(hg_cluster(sparse, k = 2, seed = 1))
-  expect_no_warning(hg_cluster(dense, k = 3, seed = 1, algorithm = "symnmf"))
+  expect_no_warning(
+    suppressWarnings(hg_cluster(dense, k = 3, seed = 1, algorithm = "symnmf"),
+                     classes = "hypergraphs_no_converge"),
+    class = "hypergraphs_tied_spectrum")
+  # SymNMF that stops at max_iter says so
+  expect_warning(hg_cluster(dense, k = 3, seed = 1, algorithm = "symnmf",
+                            max_iter = 2L),
+                 class = "hypergraphs_no_converge")
 })
 
 # ---- Audit regressions (2026-11-01) ---------------------------------------

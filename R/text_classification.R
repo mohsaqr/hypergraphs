@@ -55,12 +55,11 @@
 # round(holdout * n) labels are hidden, at least one and leaving at least one
 # known. The caller's random-number stream is restored.
 .thg_holdout_split <- function(labels, holdout, seed) {
-  stopifnot(
-    "`holdout` must be a single number in (0, 1)" =
-      is.numeric(holdout) && length(holdout) == 1L && holdout > 0 &&
-      holdout < 1,
-    "`seed` must be a single integer" = length(seed) == 1L && is.finite(seed)
-  )
+  if (!(is.numeric(holdout) && length(holdout) == 1L && !is.na(holdout) &&
+        holdout > 0 && holdout < 1)) {
+    .thg_bad_input("`holdout` must be a single number in (0, 1)")
+  }
+  .thg_check_seed(seed)
   if (length(unique(labels)) < 2L) {
     .thg_bad_input("`labels` must hold at least two classes to hold some out")
   }
@@ -72,7 +71,10 @@
     rm(".Random.seed", envir = globalenv())
   }, add = TRUE, after = FALSE)
   set.seed(seed)
-  hidden <- unlist(lapply(split(names(labels), labels), \(nodes) {
+  # classes in C-locale order: the draws must not depend on the machine's
+  # collation
+  classes <- factor(labels, levels = .ho_sort(unique(as.character(labels))))
+  hidden <- unlist(lapply(split(names(labels), classes), \(nodes) {
     n_hide <- min(max(round(holdout * length(nodes)), 1L),
                   length(nodes) - 1L)
     if (n_hide < 1L) return(character())
@@ -97,50 +99,56 @@
             method = method, holdout = holdout)
 }
 
-#' Read a classification result
+#' Extract and display classification results
 #'
-#' `hg_classify()` with `holdout` returns an `hg_classification`: one row
-#' per document with its true label, its predicted label, its split and
-#' whether a held-out prediction is correct. `hg_get()` reads the
-#' evaluation tables.
+#' Extract evaluation tables from an `hg_classification` object returned
+#' by `hg_classify()` when `holdout` is specified. The object contains
+#' one row per document, recording its true and predicted labels, its
+#' assignment to a data split, and whether its held-out prediction is
+#' correct.
 #'
-#' @param x An `hg_classification`.
-#' @param what `"predictions"` (default), the per-document table: `node`,
-#'   `label` (the true label, `NA` for an unlabelled document),
-#'   `predicted`, `score`, `margin`, `split` (`"train"`, `"test"` or
-#'   `"unlabelled"`) and
-#'   `correct` (for the test documents); `"accuracy"`, one row: `n_test`,
-#'   `accuracy`, `balanced_accuracy` (the mean recall over the classes) and
-#'   `chance` (one over the number of classes, the balanced accuracy of a
-#'   random guess); `"classes"`, one row per class: `class`, `n_test`,
-#'   `correct`, `recall` (the share of the class's test documents predicted
-#'   as the class) and `precision` (the share of the test documents
-#'   predicted as the class that belong to it); `"confusion"`, one row per
-#'   true and predicted class: `label`, `predicted`, `n`.
-#' @param split For `"predictions"`: keep only the `"train"`, the `"test"`
-#'   or the `"unlabelled"` documents, the last being those without a label,
-#'   whose predictions are the classifier's output.
-#' @param correct For `"predictions"`: `TRUE` keeps the test documents
-#'   predicted correctly, `FALSE` those predicted wrongly.
-#' @param node For `"predictions"`: keep only these documents, given as
-#'   ids or as a table with a `node` column, such as a table `hg_get()`
-#'   returned.
-#' @param sort_by For `"predictions"`: `"margin"` or `"score"`, from the
-#'   largest.
-#' @param top For `"predictions"`: the first `top` rows of each true label,
-#'   so `split = "test", correct = TRUE, sort_by = "margin", top = 1` gives
-#'   the most confident correct prediction of each class.
-#' @param ... For [hg_get()], leave empty. Unknown arguments raise
-#'   `hypergraphs_bad_input`. Other methods on this page ignore extras.
-#' @return A base `data.frame` as described under `what`. `print()` shows
-#'   the held-out accuracy and the per-class table and returns `x`
-#'   invisibly; `summary()` returns the per-class table; `plot()` returns a
-#'   ggplot of the confusion table.
-#' @references
-#' Brodersen, K. H., Ong, C. S., Stephan, K. E., & Buhmann, J. M. (2010).
-#' The balanced accuracy and its posterior distribution. \emph{Proceedings
-#' of the 20th International Conference on Pattern Recognition}, 3121-3124.
-#' \doi{10.1109/ICPR.2010.764}
+#' @param x An `hg_classification` object.
+#' @param what Character string specifying the table to return:
+#'   - `"predictions"` (default): one row per document, with columns
+#'     `node`, `label` (the true label, or `NA` if unlabelled),
+#'     `predicted`, `score`, `margin`, `split` (`"train"`, `"test"` or
+#'     `"unlabelled"`) and `correct` (prediction correctness for test
+#'     documents).
+#'   - `"accuracy"`: one row with columns `n_test`, `accuracy`,
+#'     `balanced_accuracy` (mean recall across classes) and `chance`
+#'     (the reciprocal of the number of classes, representing the
+#'     balanced accuracy of random guessing).
+#'   - `"classes"`: one row per class, with columns `class`, `n_test`,
+#'     `correct`, `recall` (the proportion of test documents belonging
+#'     to the class that are correctly classified) and `precision`
+#'     (the proportion of test documents predicted to belong to the
+#'     class that actually belong to it).
+#'   - `"confusion"`: one row per combination of true and predicted
+#'     classes, with columns `label`, `predicted` and `n`.
+#' @param split When `what = "predictions"`, restrict the results to
+#'   `"train"`, `"test"` or `"unlabelled"` documents. Unlabelled
+#'   documents have no known true label; their predicted labels are
+#'   assigned by the classifier.
+#' @param correct When `what = "predictions"`, use `TRUE` to retain
+#'   correctly classified test documents or `FALSE` to retain
+#'   incorrectly classified test documents.
+#' @param node When `what = "predictions"`, retain only the specified
+#'   documents. Supply document identifiers or a table containing a
+#'   `node` column, such as a table returned by `hg_get()`.
+#' @param sort_by When `what = "predictions"`, sort the results by
+#'   `"margin"` or `"score"` in decreasing order.
+#' @param top When `what = "predictions"`, retain the first `top` rows
+#'   for each true label. For example, `split = "test", correct = TRUE,
+#'   sort_by = "margin", top = 1` selects the most confident correct
+#'   prediction for each class.
+#' @param ... Must be empty for [hg_get()]. Unknown arguments raise a
+#'   `hypergraphs_bad_input` error. The other methods documented on this
+#'   page ignore additional arguments.
+#' @return `hg_get()` returns a base `data.frame` as specified by `what`.
+#'   The `print()` method displays the held-out accuracy and per-class
+#'   evaluation table and returns `x` invisibly. The `summary()` method
+#'   returns the per-class table. The `plot()` method returns a ggplot
+#'   of the confusion table.
 #' @examples
 #' hg <- text_hypergraph(head(forum_posts, 60), column = "text")
 #' fit <- hg_classify(hg, labels = "topic", holdout = 0.25)

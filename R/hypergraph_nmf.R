@@ -4,7 +4,7 @@
 #   min_{F >= 0} ||S - F F'||_F^2.
 # The multiplicative update follows the positive/negative gradient split;
 # a square-root step accounts for updating both tied factors simultaneously.
-.hl_symnmf <- function(S, k, nstart = 1L, seed = NULL, max_iter = 500L,
+.hl_symnmf <- function(S, k, nstart = 1L, seed = NULL, max_iter = 5000L,
                        tol = 1e-6, epsilon = 1e-12, parallel = FALSE,
                        n_cores = 2L) {
   n <- nrow(S)
@@ -58,5 +58,14 @@
          converged = converged, restart = restart)
   }, parallel = parallel, n_cores = n_cores)
   # the first start with the lowest objective, as the serial loop kept it
-  fits[[which.min(vapply(fits, \(f) f$objective, numeric(1L)))]]
+  best <- fits[[which.min(vapply(fits, \(f) f$objective, numeric(1L)))]]
+  if (!isTRUE(best$converged)) {
+    warning(warningCondition(
+      sprintf(paste0("SymNMF did not converge in %d iterations (the kept ",
+                     "start); the clusters are those of its last iterate. ",
+                     "Raise `max_iter`."), as.integer(max_iter)),
+      class = "hypergraphs_no_converge"
+    ))
+  }
+  best
 }

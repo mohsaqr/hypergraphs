@@ -7,15 +7,17 @@
 hg_euler(sc)
 }
 \arguments{
-\item{sc}{A \code{simplicial_complex} from \code{\link[=simplicial]{simplicial()}}.}
+\item{sc}{A \code{simplicial_complex} object returned by \code{\link[=simplicial]{simplicial()}}.}
 }
 \value{
-A single integer.
+A single integer giving the Euler characteristic.
 }
 \description{
-\eqn{\chi = \sum_k (-1)^k f_k}, the alternating sum of the number of
-k-simplices; by the Euler-Poincare theorem it equals the alternating sum
-of the Betti numbers.
+Computes the Euler characteristic as the alternating sum of the
+numbers of simplices in each dimension:
+\eqn{\chi = \sum_k (-1)^k f_k}, where \eqn{f_k} is the number of
+k-dimensional simplices. By the Euler-Poincare theorem, this is also
+equal to the alternating sum of the Betti numbers.
 }
 \examples{
 adj <- matrix(c(0, 1, 1, 0,
@@ -23,10 +25,6 @@ adj <- matrix(c(0, 1, 1, 0,
                 1, 1, 0, 1,
                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
 hg_euler(simplicial(adj))
-}
-\references{
-Hatcher, A. (2002). \emph{Algebraic Topology}. Cambridge University
-Press.
 }
 \seealso{
 \code{\link[=hg_betti]{hg_betti()}}

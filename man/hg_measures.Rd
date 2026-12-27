@@ -2,7 +2,7 @@
 % Please edit documentation in R/text_verbs.R
 \name{hg_measures}
 \alias{hg_measures}
-\title{Structural measures for a hypergraph}
+\title{Structural measures of a hypergraph}
 \usage{
 hg_measures(
   hg,
@@ -11,45 +11,66 @@ hg_measures(
 )
 }
 \arguments{
-\item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}} (or any hypergraphs \code{net_hg}).}
+\item{hg}{A hypergraph of class \code{net_hg}, such as one created by
+\code{\link[=text_hypergraph]{text_hypergraph()}}.}
 
-\item{what}{Which table: \code{"nodes"} (default; one row per node with
-\code{hyperdegree}, \code{strength}, \code{max_edge_size} and \code{n_neighbors}, the
-distinct nodes it shares a hyperedge with), \code{"edges"} (one row per
-hyperedge with its \code{size}), \code{"overlap"} (one row per pair of hyperedges,
-\code{edge_1} and \code{edge_2}, with \code{overlap}, \code{overlap_coefficient} and
-\code{jaccard}), \code{"summary"} (one row per scalar \code{measure} with its \code{value}:
-\code{n_nodes}, \code{n_hyperedges}, \code{density}, \code{avg_edge_size} and
-\code{pairwise_participation}), \code{"distribution"} (the empirical distribution
-of \code{measure}, as a \code{hypergraphs_distribution} table whose \code{plot()} shows
-the complementary cumulative distribution), or \code{"components"} (one row
-per connected component through shared hyperedges, with its \code{n_nodes},
-\code{n_edges}, \code{share} of nodes and \code{diameter}).}
+\item{what}{Character string specifying the table to return:
+\describe{
+\item{\code{"nodes"}}{Node measures (default). One row per node, with
+columns \code{hyperdegree}, \code{strength}, \code{max_edge_size} and
+\code{n_neighbors}. The latter is the number of distinct other nodes
+that share at least one hyperedge with the node.}
+\item{\code{"edges"}}{Hyperedge sizes. One row per hyperedge, with
+column \code{size}.}
+\item{\code{"overlap"}}{Pairwise hyperedge overlap. One row per
+pair of hyperedges, identified by \code{edge_1} and \code{edge_2}, with
+columns \code{overlap}, \code{overlap_coefficient} and \code{jaccard}.}
+\item{\code{"summary"}}{Hypergraph-level measures. One row per measure,
+with columns \code{measure} and \code{value}. The measures are \code{n_nodes},
+\code{n_hyperedges}, \code{density}, \code{avg_edge_size} and
+\code{pairwise_participation}.}
+\item{\code{"distribution"}}{Empirical distribution of the measure
+specified by \code{measure}. Returns a table of class
+\code{hypergraphs_distribution}, with one row per distinct value.
+Its \code{plot()} method displays the complementary cumulative
+distribution.}
+\item{\code{"components"}}{Connected components defined by shared
+hyperedges. One row per component, with columns \code{n_nodes},
+\code{n_edges}, \code{share} (proportion of all nodes in the component)
+and \code{diameter}.}
+}}
 
-\item{measure}{For \code{what = "distribution"}: \code{"hyperdegree"} (default),
-\code{"strength"}, \code{"n_neighbors"} (node measures) or \code{"size"} (hyperedge
-cardinality).}
+\item{measure}{Character string specifying the measure to use when
+\code{what = "distribution"}: \code{"hyperdegree"} (default), \code{"strength"}
+or \code{"n_neighbors"} for node measures, or \code{"size"} for hyperedge
+cardinality.}
 }
 \value{
-A base \code{data.frame}, one row per node, edge, edge pair, measure,
-distinct value, or component according to \code{what}.
+A base \code{data.frame} with one row per node, hyperedge,
+hyperedge pair, summary measure, distinct measure value or connected
+component, depending on \code{what}.
 }
 \description{
-Node, hyperedge and whole-hypergraph measures of a
-\link[=hypergraph_cliques]{net_hg}, read from its incidence matrix. \code{what}
-selects the table.
+Computes structural measures of individual nodes, hyperedges and
+the entire hypergraph from the incidence matrix of a
+\link[=hypergraph_cliques]{net_hg} object. The \code{what} argument selects
+the type of measures to return.
 }
 \details{
-Let \eqn{B = (b_{ij})} be the binary incidence matrix, with
-\eqn{b_{ij} = 1} when node \eqn{i} is in hyperedge \eqn{j}. The
-hyperdegree of a node is its row sum, and the size of a hyperedge is its
-column sum. The overlap of hyperedges \eqn{i} and \eqn{j} is the
-\eqn{(i, j)} entry of \eqn{B^\top B}; the overlap coefficient divides it
-by the smaller of the two sizes, and the Jaccard index by the size of
-their union.
+Let \eqn{B = (b_{ij})} be the binary incidence matrix, where
+\eqn{b_{ij} = 1} if node \eqn{i} belongs to hyperedge \eqn{j}, and
+zero otherwise. The hyperdegree of a node is the corresponding row
+sum of \eqn{B}, and the size of a hyperedge is the corresponding
+column sum.
 
-A hypergraph with no hyperedges gives zero measures and tables with no
-rows.
+The overlap between hyperedges \eqn{i} and \eqn{j} is the number of
+nodes they share, given by entry \eqn{(i, j)} of the matrix
+\eqn{B^\top B}. The overlap coefficient is the overlap divided by
+the size of the smaller hyperedge. The Jaccard index is the overlap
+divided by the size of the union of the two hyperedges.
+
+For a hypergraph with no hyperedges, measures are zero and the
+corresponding empty tables contain no rows.
 }
 \examples{
 hg <- text_hypergraph(c(
@@ -60,14 +81,6 @@ hg <- text_hypergraph(c(
 hg_measures(hg)
 hg_measures(hg, what = "summary")
 hg_measures(hg, what = "components")
-}
-\references{
-Lee, G., Bu, F., Eliassi-Rad, T., & Shin, K. (2025). A survey on
-hypergraph mining: patterns, tools, and generators. \emph{ACM Computing
-Surveys}, 57(8), 203. \doi{10.1145/3719002}
-
-Do, M. T., Yoon, S., Hooi, B., & Shin, K. (2020). Structural patterns
-and generative models of real-world hypergraphs. arXiv:2006.07060.
 }
 \seealso{
 \code{\link[=hypergraph_cliques]{hypergraph_cliques()}}, \code{\link[=hypergraph_membership]{hypergraph_membership()}},

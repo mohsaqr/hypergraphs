@@ -4,7 +4,7 @@
 \alias{print.hg_communities}
 \alias{hg_get.hg_communities}
 \alias{plot.hg_communities}
-\title{Tables of a hypergraph community ensemble}
+\title{Inspect and plot hypergraph community detection results}
 \usage{
 \method{print}{hg_communities}(x, n = 10L, ...)
 
@@ -24,57 +24,78 @@
 
 \item{n}{Number of rows of the default table to print. Default \code{10}.}
 
-\item{...}{For \code{plot()}, override the network style as below. See
-\code{\link[=plot.net_hg_pairwise]{plot.net_hg_pairwise()}} for other style settings. Leave \code{...} empty
-for \code{\link[=hg_get]{hg_get()}}. Extra arguments to \code{print()} are ignored.
+\item{...}{Additional graphical arguments passed to \code{plot()} to
+override the default network style. See \code{\link[=plot.net_hg_pairwise]{plot.net_hg_pairwise()}}
+for additional style settings. Must be empty for \code{\link[=hg_get]{hg_get()}}.
+Ignored by \code{print()}.
 
-\strong{Community plot}
+\strong{Community plot settings}
 \describe{
-\item{\code{label_cex}}{Size multiplier for the haloed node labels (default
-\code{0.8}).}
-\item{\code{labels}}{With \code{FALSE} (default), the package draws node names
-with a halo. Set \code{TRUE} to use the labels drawn by
+\item{\code{label_cex}}{Size multiplier for node labels drawn with
+a halo (default \code{0.8}).}
+\item{\code{labels}}{If \code{FALSE} (default), node names are drawn with
+a halo by the package. If \code{TRUE}, labels are drawn by
 \code{\link[cograph:splot]{cograph::splot()}}.}
 \item{\code{layout}}{Node layout (default \code{"oval"}).}
 \item{\code{node_fill}}{Node fill colour (default \code{"#B3DDF5"}).}
 \item{\code{node_size}}{Node size (default \code{7.5}).}
-\item{\code{edge_color}}{Link colour (default \code{"#5A5A5A"}).}
-\item{\code{edge_alpha}}{Link opacity (default \code{0.55}).}
-\item{\code{edge_width_range}}{Minimum and maximum widths (default \code{c(0.4, 6)}). The default \code{edge_scale_mode = "sqrt"} scales widths by the
-square root of the weight.}
+\item{\code{edge_color}}{Edge colour (default \code{"#5A5A5A"}).}
+\item{\code{edge_alpha}}{Edge opacity (default \code{0.55}).}
+\item{\code{edge_width_range}}{Minimum and maximum edge widths
+(default \code{c(0.4, 6)}). With the default
+\code{edge_scale_mode = "sqrt"}, edge widths are scaled by the
+square root of the edge weights.}
 }}
 
-\item{what}{Table to return: \code{"medoid"} (default: one row per node with
-its community in the AMI-medoid run), \code{"partitions"}, \code{"runs"},
-\code{"sizes"}, \code{"ami"}, \code{"ari"}, \code{"nmi"}, or (IRMM fits only) \code{"weights"}.
-\code{"partitions"} has one row per node and run (\code{node}, \code{community},
-\code{run}, \code{seed}), \code{"runs"} one row per run (for Infomap \code{run}, \code{seed},
-\code{n_communities} and \code{codelength}), and \code{"sizes"} one row per community
-of the medoid (\code{community}, \code{n_nodes}). The three similarity tables have one row per distinct pair of runs
-(\code{run_a}, \code{run_b}, and the similarity), without the diagonal.}
+\item{what}{Character string specifying the table to return. One of:
+\describe{
+\item{\code{"medoid"}}{One row per node, giving its community assignment
+in the AMI-medoid run (default).}
+\item{\code{"partitions"}}{One row per node and run, with columns \code{node},
+\code{community}, \code{run} and \code{seed}.}
+\item{\code{"runs"}}{One row per run. For Infomap fits, the columns are
+\code{run}, \code{seed}, \code{n_communities} and \code{codelength}.}
+\item{\code{"sizes"}}{One row per community in the medoid partition,
+with columns \code{community} and \code{n_nodes}.}
+\item{\code{"ami"}, \code{"ari"}, \code{"nmi"}}{Pairwise similarities between
+runs. Each table contains one row per distinct pair of runs,
+excluding the diagonal, with columns \code{run_a}, \code{run_b} and
+the corresponding similarity measure.}
+\item{\code{"weights"}}{Weights from an IRMM fit. Available only for
+IRMM fits.}
+}}
 
-\item{converged}{For \code{what = "runs"} of an IRMM fit: \code{TRUE} keeps the
-runs whose weights settled, \code{FALSE} the runs that reached \code{max_iter}.
-\code{NULL} (default) keeps every run.}
+\item{converged}{Logical value used to filter the runs table of an
+IRMM fit (\code{what = "runs"}). If \code{TRUE}, retain runs whose weights
+converged. If \code{FALSE}, retain runs that reached \code{max_iter}.
+The default, \code{NULL}, retains all runs.}
 
-\item{sort_by}{For \code{what = "runs"}: a numeric column of the runs table
-(\code{"modularity"}, \code{"n_communities"} or \code{"iterations"}) to order the runs
-by, largest first, ties broken by run number. \code{NULL} (default) keeps run
-order.}
+\item{sort_by}{Character string specifying a numeric column by which
+to sort the runs table (\code{what = "runs"}): \code{"modularity"},
+\code{"n_communities"} or \code{"iterations"}. Runs are sorted in decreasing
+order, with ties broken by run number. The default, \code{NULL},
+preserves the original run order.}
 
-\item{top}{\code{NULL} (default, every row) or the number of first rows of
-any table to return, applied after \code{converged} and \code{sort_by}.}
+\item{top}{Number of rows to return from the beginning of the selected
+table, after filtering and sorting. The default, \code{NULL}, returns
+all rows.}
 }
 \value{
-\code{hg_get()}: a base data.frame. Raises \code{hypergraphs_bad_input}
-for \code{converged} or \code{sort_by} with a table other than \code{"runs"}, or
-\code{converged} with an Infomap fit. \code{print()}: \code{x}, invisibly.
-\code{plot()}: \code{x}, invisibly, after plotting the projection in the style
-of \code{\link[=plot.net_hg_pairwise]{plot.net_hg_pairwise()}} with each medoid community drawn as a
-shaded region around its nodes and a key below.
+\code{hg_get()} returns a base data frame containing the requested table.
+An error of class \code{hypergraphs_bad_input} is raised if \code{converged}
+or \code{sort_by} is used with a table other than \code{"runs"}, or if
+\code{converged} is used with an Infomap fit.
+
+\code{print()} returns \code{x} invisibly.
+
+\code{plot()} returns \code{x} invisibly after plotting the projection in
+the style of \code{\link[=plot.net_hg_pairwise]{plot.net_hg_pairwise()}}. Each community in the medoid
+partition is shown as a shaded region surrounding its nodes,
+with a legend below the plot.
 }
 \description{
-Reads, prints and plots the result of \code{\link[=hg_communities]{hg_communities()}} on a hypergraph.
+Extracts tables, prints results and plots communities from an ensemble
+of community detection runs obtained with \code{\link[=hg_communities]{hg_communities()}}.
 }
 \examples{
 dat <- data.frame(

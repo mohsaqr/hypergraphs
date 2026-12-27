@@ -4,7 +4,7 @@
 \alias{hg_snapshots}
 \alias{print.net_hg_snapshots}
 \alias{hg_get.net_hg_snapshots}
-\title{Extract a sequence of temporal-hypergraph snapshots}
+\title{Extract a sequence of snapshots of a temporal hypergraph}
 \usage{
 hg_snapshots(
   x,
@@ -22,44 +22,51 @@ hg_snapshots(
 \method{hg_get}{net_hg_snapshots}(x, what = NULL, ...)
 }
 \arguments{
-\item{x}{For \code{hg_snapshots()}, a temporal hypergraph from
-\code{\link[=hypergraph_temporal]{hypergraph_temporal()}}. For \code{print()} and \code{hg_get()}, the resulting
-\code{net_hg_snapshots} list.}
+\item{x}{For \code{hg_snapshots()}, a temporal hypergraph created by
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}}. For \code{print()} and \code{hg_get()}, a
+\code{net_hg_snapshots} object returned by \code{hg_snapshots()}.}
 
-\item{start, end}{Bounds of the measured period, as numbers on the
-hypergraph's clock or dates for a calendar hypergraph. Default: the
-observation window.}
+\item{start, end}{Start and end of the measurement period, given as
+numbers on the hypergraph's time scale or as dates for a calendar
+hypergraph. Defaults to the observation period.}
 
-\item{step}{How often to measure, in the hypergraph's time unit. \code{NULL}
-(default) measures at every event time.}
+\item{step}{Interval between consecutive measurements, expressed in the
+hypergraph's time unit. The default, \code{NULL}, selects event times.}
 
-\item{window}{How much time each measurement covers. Defaults to \code{step}
-when a step is given (a partition of the period) and to \code{0} otherwise
-(a point sample); larger than \code{step} gives a rolling window; \code{"all"}
-measures the whole period as one window.}
+\item{window}{Width of each measurement window. Defaults to \code{step} when
+specified, partitioning the measurement period into consecutive windows,
+and to \code{0} otherwise, producing point-in-time snapshots. A width
+greater than \code{step} produces overlapping rolling windows. Use \code{"all"}
+to measure the entire period in a single window.}
 
-\item{mode}{Use \code{"active"} for memberships active in each window or
-\code{"cumulative"} to include earlier memberships. See \code{\link[=hg_snapshot]{hg_snapshot()}}.}
+\item{mode}{Use \code{"active"} to include memberships active within each
+window or \code{"cumulative"} to include earlier memberships as well.
+See \code{\link[=hg_snapshot]{hg_snapshot()}} for details.}
 
-\item{at}{Instants to measure instead of a grid; may be a vector.}
+\item{at}{A single time value or a vector of time values specifying the
+measurement times instead of a measurement grid.}
 
-\item{multiedges}{Keep distinct edge identities with identical member sets?
-\code{TRUE} matches a multi-hypergraph; \code{FALSE} collapses them to one edge and
-records their counts in \code{edge_multiplicity}.}
+\item{multiedges}{Logical. If \code{TRUE}, retain distinct hyperedges with
+identical member sets, as in a multi-hypergraph. If \code{FALSE}, collapse
+them into a single hyperedge and record their multiplicity in
+\code{edge_multiplicity}.}
 
-\item{n}{Number of snapshots to print. Default \code{10}.}
+\item{n}{Number of snapshots to display. Defaults to \code{10}.}
 
-\item{...}{Ignored by \code{print()}. Must be empty for \code{hg_get()}.}
+\item{...}{Additional arguments. Ignored by \code{print()}; must be empty
+for \code{hg_get()}.}
 
-\item{what}{Leave as \code{NULL} for the only table of snapshot sizes.}
+\item{what}{Use the default, \code{NULL}, to retrieve the table of snapshot
+sizes, the only table available for this object.}
 }
 \value{
-A named list of \code{net_hg} objects with class
-\code{net_hg_snapshots}, named by the window starts on the
-hypergraph's clock.
+A named list of \code{net_hg} objects with class \code{net_hg_snapshots}.
+List elements are named by the start times of their respective windows
+on the hypergraph's time scale.
 
-\code{print()} returns \code{x} invisibly, after printing the number of
-snapshots, the window and one row per snapshot for the first \code{n}.
+The \code{print()} method displays the number of snapshots, the
+measurement window, and one row for each of the first \code{n} snapshots.
+It returns \code{x} invisibly.
 
 \code{hg_get()} returns a base data.frame with one row per snapshot:
 \code{snapshot} (its name in the list), \code{time} (the window start on the
@@ -67,11 +74,15 @@ hypergraph's clock), \code{datetime} for a calendar hypergraph, \code{n_nodes},
 \code{n_hyperedges} and \code{n_distinct_sets}.
 }
 \description{
-Snapshots on a measurement grid with Dynet's meaning: \code{start} and \code{end}
-bound the measured period (default: the observation window), \code{step} is
-how often to look, \code{window} how much time each look covers, and \code{at}
-names instants directly. Without \code{step} and \code{at}, the grid is the event
-times of the hypergraph, each looked at as a point.
+Extract snapshots at regularly spaced times or at explicitly specified
+time points. Following Dynet's measurement conventions, \code{start} and \code{end}
+define the measurement period, \code{step} specifies the spacing between
+measurements, and \code{window} determines the duration of each measurement.
+Alternatively, use \code{at} to specify measurement times directly.
+}
+\details{
+If neither \code{step} nor \code{at} is specified, point-in-time snapshots are
+extracted at each event time of the hypergraph.
 }
 \examples{
 seats <- data.frame(

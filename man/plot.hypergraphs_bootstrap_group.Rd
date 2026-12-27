@@ -2,29 +2,31 @@
 % Please edit documentation in R/memory_groups.R
 \name{plot.hypergraphs_bootstrap_group}
 \alias{plot.hypergraphs_bootstrap_group}
-\title{Plot one group of a grouped memory-network bootstrap}
+\title{Plot bootstrap results for one group of a memory network}
 \usage{
 \method{plot}{hypergraphs_bootstrap_group}(x, group = NULL, top = 20L, ...)
 }
 \arguments{
-\item{x}{A \code{hypergraphs_bootstrap_group} from \code{\link[=hg_bootstrap]{hg_bootstrap()}} on a group
-model from \code{\link[=hon]{hon()}} with \code{group}.}
+\item{x}{A \code{hypergraphs_bootstrap_group} object obtained by applying
+\code{\link[=hg_bootstrap]{hg_bootstrap()}} to a grouped model created by \code{\link[=hon]{hon()}} with the
+\code{group} argument.}
 
-\item{group}{The name of the group to plot. May be omitted when the
-bootstrap has one group; otherwise required. A missing or unknown
-group raises \code{hypergraphs_bad_input}.}
+\item{group}{Name of the group to plot. May be omitted if the bootstrap
+object contains only one group. Otherwise, a group must be specified.
+A missing required group or an unknown group name causes a
+\code{hypergraphs_bad_input} error.}
 
-\item{top}{Integer. Number of edges to show (by descending count).
-Default \code{20}.}
+\item{top}{Integer specifying the number of edges to display, selected
+in decreasing order of count. Defaults to \code{20}.}
 
-\item{...}{Passed to \code{\link[=plot.hypergraphs_bootstrap]{plot.hypergraphs_bootstrap()}}.}
+\item{...}{Additional arguments passed to \code{\link[=plot.hypergraphs_bootstrap]{plot.hypergraphs_bootstrap()}}.}
 }
 \value{
-The ggplot object of that group's plot, invisibly.
+Invisibly returns the ggplot object for the selected group.
 }
 \description{
-Draws the forest plot of \code{\link[=plot.hypergraphs_bootstrap]{plot.hypergraphs_bootstrap()}} for one group
-of a bootstrap of a group model.
+Draws a forest plot of the bootstrap results for a selected group using
+\code{\link[=plot.hypergraphs_bootstrap]{plot.hypergraphs_bootstrap()}}.
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b"), c("a", "b", "c", "a", "b"),

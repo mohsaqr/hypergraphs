@@ -21,67 +21,72 @@ markov_order(
 )
 }
 \arguments{
-\item{data}{Sequences in any form described in \link{sequence-input}; a
-\code{netobject_group} gives one test per group.}
+\item{data}{Sequences in any format described in \link{sequence-input}.
+If a \code{netobject_group} object is supplied, a separate test is
+performed for each group.}
 
-\item{max_order}{Integer. Highest order tested. Default \code{3}.}
+\item{max_order}{Integer. Maximum Markov order tested.
+Defaults to \code{3}.}
 
-\item{n_perm}{Integer. Permutations per order. Default \code{500}.}
+\item{n_perm}{Integer. Number of permutations per order.
+Defaults to \code{500}.}
 
-\item{alpha}{Significance level of the sequential selection. Default
-\code{0.05}.}
+\item{alpha}{Significance level used in sequential order selection.
+Defaults to \code{0.05}.}
 
-\item{parallel}{Logical. Run the permutations with
-\code{parallel::mclapply()} (not on Windows). Default \code{FALSE}.}
+\item{parallel}{Logical. Whether to perform permutations in parallel
+using \code{parallel::mclapply()}. Parallel execution is not available
+on Windows. Defaults to \code{FALSE}.}
 
-\item{n_cores}{Integer. Cores when \code{parallel = TRUE}. Default \code{2}.}
+\item{n_cores}{Integer. Number of cores to use when \code{parallel = TRUE}.
+Defaults to \code{2}.}
 
-\item{seed}{Integer or \code{NULL}. Seed for the permutations.}
+\item{seed}{Integer or \code{NULL}. Random seed for the permutations.}
 
-\item{action}{For a long event table, name the column of observed states.
-Leave the column arguments \code{NULL} for wide tables, lists or models.}
+\item{action}{Name of the column containing the observed states in a
+long event table. Leave the column arguments at \code{NULL} when supplying
+a wide data frame, a list, or a model object.}
 
-\item{actor}{Column name or names identifying an actor. With \code{NULL},
-events are pooled across actors.}
+\item{actor}{Column name or names identifying actors. If \code{NULL}, the
+default, events are pooled across actors.}
 
-\item{time}{Column of timestamps, Unix times or positions. The default
-\code{NULL} keeps row order.}
+\item{time}{Name of the column containing timestamps, Unix times, or
+positions. If \code{NULL}, the default, the original row order is used.}
 
-\item{session}{Column name or names that separate sessions within each
-actor. The default \code{NULL} uses no session identifier.}
+\item{session}{Column name or names identifying sessions within each
+actor. If \code{NULL}, the default, no session identifier is used.}
 
-\item{time_threshold}{Start a sequence when a time gap exceeds this many
-seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
-splitting.}
+\item{time_threshold}{Maximum time gap, in seconds, between consecutive
+events in a sequence. A longer gap starts a new sequence.
+Defaults to \code{900} (15 minutes). Set to \code{FALSE} to disable splitting
+by time gaps.}
 
-\item{timezone}{Time zone for timestamps that lack one. The default is
-\code{"UTC"}.}
+\item{timezone}{Time zone to use for timestamps without time zone
+information. Defaults to \code{"UTC"}.}
 }
 \value{
-A \code{net_markov_order} object (a \code{net_markov_order_group} for a
-\code{netobject_group}). Read it with \code{\link[=hg_get]{hg_get()}}: the per-order test table
-(\code{what = "orders"}, the default) or the permutation null draws
-(\code{"null"}).
+A \code{net_markov_order} object, or a \code{net_markov_order_group}
+object if \code{data} is a \code{netobject_group}. Use \code{\link[=hg_get]{hg_get()}} to extract
+the test results for each order (\code{what = "orders"}, the default)
+or the permutation null distributions (\code{what = "null"}).
 }
 \description{
-At each order k the likelihood-ratio statistic G2 tests whether the k-th
-state back adds information about the next state given the k - 1 most
-recent ones. The test shuffles next states within each shorter context.
-Overlapping windows in a sequence can be dependent, so the permutation
-p-values are approximate. The order is raised while the test rejects.
+Tests the Markov order of sequences using sequential likelihood-ratio
+tests. At each order \code{k}, the likelihood-ratio statistic G2 tests
+whether the state \code{k} steps back provides additional information
+about the next state, given the \code{k - 1} most recent states.
+}
+\details{
+The null distribution is obtained by permuting the next states
+within each shorter context. Because overlapping windows within a
+sequence may be dependent, the permutation p-values are approximate.
+The selected order is increased as long as the successive tests
+reject the null hypothesis.
 }
 \examples{
 seqs <- list(c("a", "b", "a", "c", "a", "b"), c("b", "a", "c", "a", "b", "a"))
 fit <- markov_order(seqs, max_order = 2L, n_perm = 20L, seed = 1L)
 hg_get(fit)
-}
-\references{
-Anderson, T. W., & Goodman, L. A. (1957). Statistical inference about
-Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1),
-89--110. \doi{10.1214/aoms/1177707039}
-
-Good, P. (2005). \emph{Permutation, Parametric and Bootstrap Tests of
-Hypotheses} (3rd ed.). Springer.
 }
 \seealso{
 \code{\link[=mogen]{mogen()}}, \code{\link[=memory]{memory()}}

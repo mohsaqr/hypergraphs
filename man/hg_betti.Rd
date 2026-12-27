@@ -7,23 +7,27 @@
 hg_betti(sc)
 }
 \arguments{
-\item{sc}{A \code{simplicial_complex} from \code{\link[=simplicial]{simplicial()}}.}
+\item{sc}{A \code{simplicial_complex} object returned by \code{\link[=simplicial]{simplicial()}}.}
 }
 \value{
-A named integer vector \code{c(b0 = , b1 = , ...)}.
+A named integer vector of Betti numbers, with elements named
+\code{b0}, \code{b1}, and so on.
 }
 \description{
-The ranks of the homology groups with rational coefficients:
-\eqn{\beta_0} counts connected components, \eqn{\beta_1} independent
-loops, \eqn{\beta_2} voids, and so on.
+Computes the Betti numbers of a simplicial complex as the ranks of
+its homology groups with rational coefficients. The zeroth Betti
+number \eqn{\beta_0} counts connected components, the first
+\eqn{\beta_1} counts independent loops, and the second
+\eqn{\beta_2} counts independent voids.
 }
 \details{
-The coefficients are rational, not Z/2. The two agree on most complexes
-but not on one with torsion: on the six-vertex real projective plane
-(RP2) \code{hg_betti()} gives \verb{(1, 0, 0)}, while \code{\link[=hg_homology]{hg_homology()}}, which
-reduces over Z/2 as the persistence literature does, ends its Betti
-curve at \verb{(1, 1, 1)}. Use \code{\link[=hg_homology]{hg_homology()}} when Z/2 Betti numbers are
-meant.
+Unlike \code{\link[=hg_homology]{hg_homology()}}, this function uses rational rather than Z/2
+coefficients. The resulting Betti numbers agree for most complexes
+but differ in the presence of torsion. For example, for the
+six-vertex triangulation of the real projective plane (RP2),
+\code{hg_betti()} returns \verb{(1, 0, 0)}, whereas the final Betti numbers
+obtained from \code{\link[=hg_homology]{hg_homology()}} are \verb{(1, 1, 1)}. Use \code{\link[=hg_homology]{hg_homology()}}
+to obtain Betti numbers over Z/2.
 }
 \examples{
 adj <- matrix(c(0, 1, 1, 0,
@@ -31,10 +35,6 @@ adj <- matrix(c(0, 1, 1, 0,
                 1, 1, 0, 1,
                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
 hg_betti(simplicial(adj))
-}
-\references{
-Hatcher, A. (2002). \emph{Algebraic Topology}. Cambridge University
-Press.
 }
 \seealso{
 \code{\link[=hg_euler]{hg_euler()}}, \code{\link[=hg_homology]{hg_homology()}}

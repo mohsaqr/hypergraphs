@@ -3,21 +3,28 @@
 # honem() returns the embedding object of the HONEM builder unchanged; its
 # tables are read here.
 
-#' Tables of a higher-order network embedding
+#' Extract tables from a higher-order network embedding
 #'
-#' @param x A `net_honem` object from [honem()].
-#' @param what `"embeddings"` (default) for the node coordinates, or
-#'   `"variance"` for the per-dimension singular values.
-#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
-#' @param top Integer or `NULL`. Return only the first `top` rows.
-#'   Default `NULL` returns every row.
-#' @return A data.frame. For `what = "embeddings"`, one row per higher-order
-#'   node: `node` followed by one column per embedding dimension (`dim1`,
-#'   `dim2`, ...). For `what = "variance"`, one row per dimension: `dimension`,
-#'   `singular_value`, `proportion` (that dimension's share of the total
-#'   squared singular value; `0` for every dimension when all singular
-#'   values are zero, as for a network without edges, whose embedding
-#'   carries no variance).
+#' @param x A `net_honem` object created by [honem()].
+#' @param what Character string specifying the table to return:
+#'   `"embeddings"` (default) for node coordinates or `"variance"`
+#'   for the singular values of the embedding dimensions.
+#' @param ... Must be empty. Unknown arguments cause a
+#'   `hypergraphs_bad_input` error.
+#' @param top Integer or `NULL`. Maximum number of rows to return.
+#'   Defaults to `NULL`, which returns all rows.
+#' @return A data frame whose structure depends on `what`:
+#'   - `"embeddings"`: one row per higher-order node, with column `node`
+#'     followed by one coordinate column per embedding dimension (`dim1`,
+#'     `dim2`, ...).
+#'   - `"variance"`: one row per embedding dimension, with columns
+#'     `dimension`, `singular_value` and `proportion`. The proportion is
+#'     the squared singular value of the dimension divided by the sum of
+#'     the squared singular values of the `dim` retained dimensions.
+#'     The proportions therefore sum to 1 regardless of how much of the
+#'     full spectrum is retained, unless all retained singular values
+#'     are zero. In that case, as for a network without edges, all
+#'     proportions are zero and the embedding contains no variance.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
 #'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))

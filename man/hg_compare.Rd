@@ -3,65 +3,74 @@
 \name{hg_compare}
 \alias{hg_compare}
 \alias{hg_compare.default}
-\title{Permutation comparison of two groups}
+\title{Permutation tests for differences between two groups}
 \usage{
 hg_compare(x, ...)
 
 \method{hg_compare}{default}(x, ...)
 }
 \arguments{
-\item{x}{A group model from \code{\link[=hon]{hon()}} with \code{group}, or a \code{net_hg}.}
+\item{x}{A grouped memory network fitted with \code{\link[=hon]{hon()}} using the \code{group}
+argument, or a hypergraph of class \code{net_hg}.}
 
-\item{...}{For a hypergraph, name the grouping attribute with \code{group}.
-For a memory network, fit \code{\link[=hon]{hon()}} with \code{group} first.
+\item{...}{Additional arguments passed to the comparison method.
+The available arguments depend on the class of \code{x}.
 
-\strong{Both inputs}
+\strong{Arguments for both methods}
 \describe{
-\item{\code{groups}}{Two group names in subtraction order (first minus
-second). Omit when there are exactly two groups.}
-\item{\code{n_perm}}{Number of label permutations, at least 2 (default
-\code{1000}).}
-\item{\code{alpha}}{Cutoff for the \code{significant} flag on Benjamini-Hochberg
-adjusted p-values (default \code{0.05}).}
-\item{\code{seed}}{Optional integer seed (default \code{NULL}) for reproducible
-resampling.}
+\item{\code{groups}}{Two group names specifying the direction of the
+comparison (first group minus second group). May be omitted if
+there are exactly two groups.}
+\item{\code{n_perm}}{Number of permutations of group labels. Must be at
+least 2. Defaults to \code{1000}.}
+\item{\code{alpha}}{Significance threshold applied to Benjamini-Hochberg
+adjusted p-values to determine the \code{significant} flag.
+Defaults to \code{0.05}.}
+\item{\code{seed}}{An integer seed for reproducible resampling.
+Defaults to \code{NULL}.}
 }
 
-\strong{Hypergraph} (\code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}})
+\strong{Hypergraph arguments} (\code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}})
 \describe{
-\item{\code{group}}{Required name of the hyperedge attribute holding group
-labels. Inspect attributes with \code{hg_get(x, what = "edge_data")}.}
-\item{\code{cluster}}{Attribute identifying independent clusters, such as
-students. Leave \code{NULL} for independent units.}
-\item{\code{unit}}{Attribute identifying units that carry a single group
-label, such as prompts containing several messages. Each unit must
-belong to one cluster. \code{NULL} treats each hyperedge as a unit.}
-\item{\code{type}}{One or more of \code{"degree"}, \code{"clique"} and \code{"pagerank"}.
-The default compares all three.}
-\item{\code{n_boot}}{Number of bootstrap draws, at least 2 (default
-\code{1000}).}
-\item{\code{level}}{Confidence level for the bootstrap intervals (default
-\code{0.95}).}
-\item{\code{damping}}{PageRank link-following probability (default
-\code{0.85}).}
+\item{\code{group}}{Name of the hyperedge attribute containing group
+labels. Required. Available attributes can be inspected with
+\code{hg_get(x, what = "edge_data")}.}
+\item{\code{cluster}}{Name of the attribute identifying independent
+clusters, such as students. Use \code{NULL} when units are independent.}
+\item{\code{unit}}{Name of the attribute identifying units that share a
+single group label, such as prompts containing multiple messages.
+Each unit must belong to a single cluster. Use \code{NULL} to treat
+each hyperedge as a separate unit.}
+\item{\code{type}}{One or more centrality measures: \code{"degree"},
+\code{"clique"} and \code{"pagerank"}. By default, all three are compared.}
+\item{\code{n_boot}}{Number of bootstrap draws. Must be at least 2.
+Defaults to \code{1000}.}
+\item{\code{level}}{Confidence level for bootstrap confidence intervals.
+Defaults to \code{0.95}.}
+\item{\code{damping}}{Probability of following a link in PageRank.
+Defaults to \code{0.85}.}
 }
 
-\strong{Grouped memory networks} (\code{\link[=hg_compare.hypergraphs_memory_group]{hg_compare.hypergraphs_memory_group()}})
+\strong{Grouped memory network arguments}
+(\code{\link[=hg_compare.hypergraphs_memory_group]{hg_compare.hypergraphs_memory_group()}})
 \describe{
-\item{\code{parallel}}{Evaluate permutations in parallel when \code{TRUE}
-(default \code{FALSE}). Windows runs serially.}
-\item{\code{n_cores}}{Workers for parallel evaluation (default \code{2}).}
+\item{\code{parallel}}{Logical. If \code{TRUE}, permutations are evaluated in
+parallel. Defaults to \code{FALSE}. On Windows, permutations are
+always evaluated serially.}
+\item{\code{n_cores}}{Number of workers used for parallel evaluation.
+Defaults to \code{2}.}
 }}
 }
 \value{
-A result object read with \code{\link[=hg_get]{hg_get()}}: a \code{hypergraphs_comparison}
-for a group model, a \code{hypergraphs_hg_comparison} for a hypergraph. Any
-other input raises \code{hypergraphs_bad_input}.
+An object of class \code{hypergraphs_comparison} for a grouped memory
+network, or \code{hypergraphs_hg_comparison} for a hypergraph. Use \code{\link[=hg_get]{hg_get()}}
+to extract the comparison results. Unsupported inputs raise a
+\code{hypergraphs_bad_input} error.
 }
 \description{
-Compare node centralities between groups of hyperedges or compare
-transition probabilities between groups of sequences. Permutations
-test the group differences. Hypergraph comparisons also report
+Compare node centralities between groups of hyperedges or transition
+probabilities between groups of sequences. Group differences are tested
+using permutations of group labels. Hypergraph comparisons also provide
 bootstrap confidence intervals.
 }
 \examples{

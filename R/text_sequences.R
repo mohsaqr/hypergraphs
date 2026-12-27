@@ -8,89 +8,94 @@
 # sequence table (`actor` / `time` / `action`) that the memory family reads.
 # ---------------------------------------------------------------------------
 
-#' Per-actor state sequences from a clustered corpus
+#' Construct actor-level state sequences from documents
 #'
-#' Turns document-level topic assignments into the canonical long sequence
-#' table the memory family consumes. Each document of a [text_hypergraph()]
-#' carries whatever metadata came with the corpus (an author, a turn, a
-#' timestamp); [hg_cluster()] gives each document a topic. `hg_sequences()`
-#' joins the two, orders the documents within each actor and returns one row
-#' per document as `actor` / `time` / `action` -- the long event table
-#' every memory-network verb reads through its `action` / `actor` / `time`
-#' arguments ([hon()], [mogen()], [hypa()], [markov_order()],
-#' [hg_bootstrap()], [hg_compare()], [hypergraph_window()]):
+#' Convert document-level state assignments into a long-format event table
+#' suitable for memory-network analysis. States can be obtained from a
+#' clustering, a mixed-membership topic model or an existing column of the
+#' documents table.
+#'
+#' `hg_sequences()` combines state assignments with document metadata,
+#' groups documents by actor and orders them within each group. The result
+#' contains one row per document and three columns: `actor`, `time` and
+#' `action`.
+#'
+#' The resulting table can be used directly with [hon()], [mogen()],
+#' [hypa()], [markov_order()], [hg_bootstrap()], [hg_compare()] and
+#' [hypergraph_window()]. For example:
 #'
 #' ```r
 #' seqs <- hg_sequences(hg, topics, actor = "student", order_by = "turn")
 #' hon(seqs, action = "action", actor = "actor", time = "time")
 #' ```
 #'
-#' Those three column names are fixed, which is what makes the second call
-#' the same every time. Name all three: column names give no role, and a call
-#' without `actor = "actor"` joins every actor's documents into one sequence.
+#' The output column names are fixed. When passing the table to these
+#' functions, specify the `action`, `actor` and `time` arguments explicitly.
+#' Column roles are not inferred from their names. Omitting
+#' `actor = "actor"` combines documents from all actors into a single
+#' sequence.
 #'
-#' This closes the one missing edge in the cross-family design:
-#' `hg_get(x, what = "pathways")` bridges the memory family to the others and [hypergraph_window()] bridges
-#' sequences to hypergraphs, but until now the text family dead-ended at
-#' clustering and the caller had to assemble the sequence table themselves.
+#' This function provides a direct way to use document states in
+#' memory-network analysis without manually constructing a sequence table.
+#' Pathway tables extracted with `hg_get(x, what = "pathways")` connect
+#' memory-network representations to other hypergraph representations,
+#' while [hypergraph_window()] constructs hypergraphs from sequences.
 #'
-#' @param hg A [text_hypergraph()] -- more generally, any `net_hg`
-#'   carrying a documents table, the one reached with
-#'   `hg_get(hg, what = "documents")`.
-#' @param clusters A partition of the documents, as returned by
-#'   [hg_cluster()]: a data.frame with one row per node, a `node` column
-#'   holding document identifiers and a state column (`cluster` by default,
-#'   or the column named by `state`). `NULL` (the default) takes the state
-#'   from the documents table instead, in which case `state` is required.
-#' @param actor Name of the documents-table column that groups the
-#'   documents into sequences, such as an author, a participant, a course or
-#'   a year. One sequence is returned per distinct value.
-#' @param order_by Name of the documents-table column ordering the documents
-#'   within an actor -- a turn number, an index, a date or a timestamp.
-#'   Anything `order()` can sort is accepted, and the values are carried
-#'   through to the `time` column unchanged.
+#' @param hg A [text_hypergraph()] object, or any `net_hg` object with a
+#'   documents table accessible through `hg_get(hg, what = "documents")`.
+#' @param clusters A partition of the documents, such as that returned by
+#'   [hg_cluster()]: a `data.frame` with one row per node, a `node`
+#'   column containing document identifiers and a state column. The state
+#'   column is named `"cluster"` by default or specified by `state`.
+#'   If `NULL` (the default), states are taken from the documents table
+#'   unless `topics` is supplied. When using the documents table, `state`
+#'   must be specified.
+#' @param actor Name of the column in the documents table that identifies
+#'   sequences, such as an author, participant, course or year. One
+#'   sequence is constructed for each distinct value.
+#' @param order_by Name of the column in the documents table that determines
+#'   the order of documents within each sequence, such as a turn number,
+#'   index, date or timestamp. Any values that `order()` can sort are
+#'   accepted. The original values are retained in the `time` column.
 #' @param topics A mixed-membership topic model of `hg` fitted by
-#'   [hg_topics()]. Each document's state is then its main topic, the topic
-#'   with its largest share (`hg_get(topics, what = "documents")`). Give
-#'   `topics` instead of `clusters` and `state`. A model fitted on another
-#'   corpus raises `hypergraphs_bad_input`.
-#' @param state Name of the column holding each document's state. With
-#'   `clusters` supplied it names a column of `clusters` and defaults to
-#'   `"cluster"`; with `clusters = NULL` it names a column of the documents
-#'   table and has no default.
+#'   [hg_topics()]. Each document is assigned its main topic, defined
+#'   as the topic with the largest share in
+#'   `hg_get(topics, what = "documents")`. Supply `topics` instead of
+#'   `clusters` and `state`. A model fitted to a different corpus raises
+#'   `hypergraphs_bad_input`.
+#' @param state Name of the column containing document states. If
+#'   `clusters` is supplied, this refers to a column of `clusters` and
+#'   defaults to `"cluster"`. If states are taken from the documents
+#'   table, this refers to a column of that table and has no default.
 #'
-#' @return A base `data.frame` with one row per document of `hg`, ordered by
-#'   `actor` and then `time`, with columns
+#' @return A base `data.frame` with one row per document of `hg`, sorted
+#'   by `actor` and then by `time`, with the following columns:
 #'   \describe{
-#'     \item{actor}{character. The value of the `actor` column; one sequence
-#'       per distinct value.}
-#'     \item{time}{The value of the `order_by` column, type unchanged, so a
-#'       numeric turn stays numeric and a `Date` stays a `Date`.}
-#'     \item{action}{character. The document's state -- its cluster label
-#'       under `clusters`, or the `state` column of the documents table.}
+#'     \item{actor}{Character. Sequence identifier obtained from the column
+#'       specified by `actor`.}
+#'     \item{time}{Value of the column specified by `order_by`, preserving
+#'       its original type. For example, numeric values remain numeric
+#'       and `Date` values remain dates.}
+#'     \item{action}{Character. Document state obtained from the supplied
+#'       partition, the main topic of the supplied topic model or the
+#'       specified column of the documents table.}
 #'   }
 #'
 #' @section Conditions:
-#' A `hypergraphs_bad_input` error is raised when `hg` is not a hypergraph,
-#' when it carries no documents table, when `actor`, `order_by` or `state`
-#' does not name a column of the table it is looked up in, when `clusters`
-#' lacks a `node` column or assigns a document more than one state, when
-#' some document of `hg` has no row in `clusters`, or when the actor, time
-#' or state values contain `NA` (which would silently shorten a sequence).
+#' A `hypergraphs_bad_input` error is raised if:
+#' - `hg` is not a hypergraph or has no documents table.
+#' - `actor`, `order_by` or `state` identifies a nonexistent column in
+#'   the corresponding table.
+#' - `clusters` has no `node` column or assigns more than one state to
+#'   a document.
+#' - Any document in `hg` has no corresponding row in `clusters`.
+#' - Any actor, time or state value is `NA`. Missing values are rejected
+#'   to prevent sequences from being silently shortened.
+#' - `topics` was fitted to a different corpus.
 #'
-#' @references
-#' Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-#' higher-order dependencies in networks. \emph{Science Advances}, 2(5),
-#' e1600028.
-#'
-#' Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
-#' clustering, classification, and embedding. \emph{Advances in Neural
-#' Information Processing Systems}, 19, 1601-1608.
-#' \doi{10.7551/mitpress/7503.003.0205}
-#'
-#' @seealso [hg_cluster()] for the partition, [hon()] and
-#'   [hg_bootstrap()] for what to do with the sequences,
-#'   [hypergraph_window()] to read them back into a hypergraph.
+#' @seealso [hg_cluster()] for obtaining document partitions, [hon()] and
+#'   [hg_bootstrap()] for analysing state sequences, and
+#'   [hypergraph_window()] for constructing hypergraphs from sequences.
 #'
 #' @examples
 #' posts <- data.frame(

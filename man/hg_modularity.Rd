@@ -13,60 +13,78 @@ hg_modularity(
 )
 }
 \arguments{
-\item{hg}{A \code{net_hg}.}
+\item{hg}{A \code{net_hg} object.}
 
-\item{partition}{The partition to score: a data.frame with \code{node} and a
-label column (\code{community}, \code{cluster}, \code{label} or \code{predicted}), a named
-label vector, an unnamed vector in node order, or an \code{\link[=hg_communities]{hg_communities()}}
-fit (its AMI medoid is scored). Every node must be labelled, once: a
-node listed twice with the same label counts once, with different
-labels it raises \code{hypergraphs_bad_input}.}
+\item{partition}{A node partition supplied as a data frame with a \code{node}
+column and a label column (\code{community}, \code{cluster}, \code{label} or
+\code{predicted}), a named vector of labels, an unnamed vector of labels
+in node order, or an \code{\link[=hg_communities]{hg_communities()}} fit, whose AMI medoid is used.
+Every node must have a label. Repeated entries with the same label
+are treated as a single entry; conflicting labels raise
+\code{hypergraphs_bad_input}.}
 
-\item{type}{Hyperedge weighting \eqn{\omega(d, c)}: \code{"linear"} (default),
+\item{type}{Hyperedge weighting scheme: \code{"linear"} (default),
 \code{"majority"} or \code{"strict"}.}
 
-\item{edge_weights}{Positive hyperedge weights (one per hyperedge, or one
-value recycled). \code{NULL} uses the window counts of a
-\code{\link[=hypergraph_window]{hypergraph_window()}}, else unit weights.}
+\item{edge_weights}{A positive weight for each hyperedge, or a single
+positive value recycled across all hyperedges. If \code{NULL}, uses the
+window counts for a hypergraph created by \code{\link[=hypergraph_window]{hypergraph_window()}}, and
+unit weights otherwise.}
 
-\item{what}{\code{"score"} (default; one row) or \code{"communities"} (one row per
-community; its \code{modularity} column sums to the score).}
+\item{what}{Output to return: \code{"score"} (default) for the overall
+modularity score or \code{"communities"} for community-level contributions.
+The community-level modularity values sum to the overall score.}
 }
 \value{
-A base data.frame. For \code{what = "score"}: one row with \code{type},
-\code{modularity}, \code{edge_contribution}, \code{degree_tax} (both already divided
-by \code{total_weight}, so \code{modularity = edge_contribution - degree_tax}),
-\code{n_communities}, \code{n_edges} (non-empty hyperedges) and \code{total_weight}.
-For \code{what = "communities"}: one row per community with \code{community},
-\code{n_nodes}, \code{volume} (summed weighted degree), \code{edge_contribution},
-\code{degree_tax} and \code{modularity}, sorted by decreasing \code{modularity}.
-Raises \code{hypergraphs_bad_input} for a non-\code{net_hg} input, a partition that
-misses a node, has \code{NA} labels or conflicting repeated nodes, a
-hypergraph with no non-empty hyperedge, or \code{edge_weights} that are not
-positive finite numbers of length one or one per hyperedge.
+A base data frame. For \code{what = "score"}, returns one row with
+columns \code{type}, \code{modularity}, \code{edge_contribution}, \code{degree_tax},
+\code{n_communities}, \code{n_edges} (the number of non-empty hyperedges) and
+\code{total_weight}. Both \code{edge_contribution} and \code{degree_tax} are
+normalised by \code{total_weight}, so that
+\code{modularity = edge_contribution - degree_tax}.
+
+For \code{what = "communities"}, returns one row per community with columns
+\code{community}, \code{n_nodes}, \code{volume} (the sum of weighted node degrees),
+\code{edge_contribution}, \code{degree_tax} and \code{modularity}. Rows are sorted
+by decreasing modularity.
+
+Raises \code{hypergraphs_bad_input} if \code{hg} is not a \code{net_hg} object,
+the partition omits a node or contains missing or conflicting labels,
+the hypergraph has no non-empty hyperedges, or \code{edge_weights} does
+not consist of positive finite numbers of length one or the number
+of hyperedges.
 }
 \description{
-Scores a partition of the nodes of a hypergraph with the hypergraph
-modularity of Kaminski et al. (2019): the weighted share of hyperedges
-that a community "owns" (the edge contribution) minus the share expected
-under the generalised Chung-Lu null model that preserves weighted degrees
-and hyperedge sizes (the degree tax). The hypergraph is read as a family
-of node sets: cell values of the incidence are ignored, only membership
-and one weight per hyperedge count.
+Computes the modularity of a node partition in a hypergraph. Modularity
+is the weighted contribution of hyperedges to communities minus the
+contribution expected under a generalised Chung-Lu null model that
+preserves weighted node degrees and hyperedge sizes. Only hyperedge
+membership and hyperedge weights are used; incidence matrix values
+are ignored.
 }
 \details{
-A hyperedge of size \eqn{d} whose largest part holds \eqn{c} of its nodes
-contributes \eqn{w_e\,\omega(d, c)} to the community holding that part
-when \eqn{c > d/2}. The three \code{type}s are HyperNetX's \code{wdc} functions:
-\code{"strict"} (\eqn{\omega = 1} only when the whole edge lies in one
-community, the strict modularity of Kaminski et al. 2019),
-\code{"majority"} (\eqn{\omega = 1} when a strict majority does), and
-\code{"linear"} (\eqn{\omega = c/d} for a strict majority, the HyperNetX
-default; Kaminski, Pralat & Theberge 2020). The degree tax of community
-\eqn{A} is \eqn{\sum_d W_d \sum_{c > d/2} \omega(d, c)\,
-\mathrm{Binom}(c; d, \mathrm{vol}(A)/\mathrm{vol}(V))}, with \eqn{W_d}
-the total weight of \eqn{d}-edges and \eqn{\mathrm{vol}} the weighted
-degree. Both terms are divided by the total hyperedge weight.
+A hyperedge of size \eqn{d} with \eqn{c} nodes in its largest community
+contributes \eqn{w_e\,\omega(d, c)} to that community if
+\eqn{c > d/2}, where \eqn{w_e} is the hyperedge weight.
+Three weighting schemes are available, corresponding to the
+HyperNetX \code{wdc} functions:
+\describe{
+\item{\code{"strict"}}{Weight 1 if all nodes belong to the same community,
+and 0 otherwise.}
+\item{\code{"majority"}}{Weight 1 if a strict majority of nodes belong to
+the same community, and 0 otherwise.}
+\item{\code{"linear"}}{Weight \eqn{c/d} if a strict majority of nodes
+belong to the same community, and 0 otherwise. This is the
+HyperNetX default.}
+}
+
+The expected contribution for community \eqn{A} (the degree tax) is
+\eqn{\sum_d W_d \sum_{c > d/2} \omega(d, c)\,
+\mathrm{Binom}(c; d, \mathrm{vol}(A)/\mathrm{vol}(V))},
+where \eqn{W_d} is the total weight of hyperedges of size \eqn{d}
+and \eqn{\mathrm{vol}} is the sum of weighted node degrees.
+Both the observed and expected contributions are divided by the total
+hyperedge weight.
 }
 \examples{
 dat <- data.frame(
@@ -80,16 +98,6 @@ split <- data.frame(node = c("a", "b", "c", "x", "y", "z"),
 hg_modularity(h, split)
 hg_modularity(h, split, type = "strict")
 hg_modularity(h, split, what = "communities")
-}
-\references{
-Kaminski, B., Poulin, V., Pralat, P., Szufel, P., &
-Theberge, F. (2019). Clustering via hypergraph modularity. \emph{PLoS ONE},
-14(11), e0224307. \doi{10.1371/journal.pone.0224307}
-
-Kaminski, B., Pralat, P., & Theberge, F. (2020). Community detection
-algorithm using hypergraph modularity. In \emph{Complex Networks & Their
-Applications IX}, Studies in Computational Intelligence 943, 152-163.
-\doi{10.1007/978-3-030-65347-7_13}
 }
 \seealso{
 \code{\link[=hg_communities]{hg_communities()}} with \code{type = "irmm"} to find a partition.

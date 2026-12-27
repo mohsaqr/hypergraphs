@@ -7,70 +7,87 @@
 hg_assortativity(hg, type = "uniform", scale = c("rank", "degree"))
 }
 \arguments{
-\item{hg}{A hypergraphs \code{net_hg}, dense or sparse.}
+\item{hg}{A \code{net_hg} object with a dense or sparse incidence matrix.}
 
-\item{type}{One or more of \code{"uniform"} (default), \code{"top_2"},
-\code{"top_bottom"}.}
+\item{type}{Character vector containing one or more of \code{"uniform"}
+(default), \code{"top_2"} and \code{"top_bottom"}.}
 
-\item{scale}{\code{"rank"} (default; Chodrow's generalized Spearman) or
-\code{"degree"} (Pearson on raw hyperdegrees).}
+\item{scale}{Character string specifying the node scores: \code{"rank"}
+(default) for generalized Spearman correlation or \code{"degree"} for
+Pearson correlation of raw hyperdegrees.}
 }
 \value{
-A base \code{data.frame}, one row per \code{type}, with columns \code{type},
-\code{scale}, \code{assortativity} (in \verb{[-1, 1]}, \code{NA} when undefined) and
-\code{n_edges} (the hyperedges of size at least two that entered).
+A \code{data.frame} with one row per requested \code{type} and columns
+\code{type}, \code{scale}, \code{assortativity} (a coefficient between -1 and 1,
+or \code{NA} if undefined) and \code{n_edges} (the number of hyperedges
+containing at least two members used in the calculation).
 }
 \description{
-Measures whether nodes of similar hyperdegree share hyperedges, with the
-three choice functions of Chodrow (2020, Sec. 4.2). From every hyperedge
-with at least two members a pair of nodes is chosen, and the coefficient
-is the correlation of their scores over hyperedges, each hyperedge
-counting once:
+Measure the tendency of nodes with similar hyperdegrees to belong to
+the same hyperedges. The coefficient is calculated as the correlation
+between the scores of two nodes selected from each hyperedge containing
+at least two members. All eligible hyperedges receive equal weight.
 }
 \details{
+Three methods of selecting node pairs are available:
 \itemize{
-\item \code{"uniform"} -- a uniformly random pair of distinct members (computed
-exactly, as the expectation over the random choice; the pair is
-unordered, so both orders enter with equal weight);
-\item \code{"top_2"} -- the two members of largest degree (unordered);
-\item \code{"top_bottom"} -- the ordered pair (largest-degree member,
-smallest-degree member), measuring whether the least-connected member
-of a group is better connected when its best-connected member is.
+\item \code{"uniform"}: Select two distinct members uniformly at random.
+The coefficient is computed exactly by taking the expectation over
+all possible pairs. Pairs are unordered, with both orders receiving
+equal weight.
+\item \code{"top_2"}: Select the two members with the highest hyperdegrees.
+Pairs are unordered.
+\item \code{"top_bottom"}: Select the members with the highest and lowest
+hyperdegrees, in that order. Measures whether the least-connected
+members of hyperedges tend to be better connected when the
+most-connected members are better connected.
 }
 
-The score of a node is its hyperdegree (the number of hyperedges
-containing it). With \code{scale = "rank"} (default) the score is the node's
-rank by hyperdegree among all nodes (ties averaged), which gives
-Chodrow's "generalized Spearman" coefficient; \code{scale = "degree"} uses the
-raw hyperdegree (a Pearson coefficient, as XGI does).
+The hyperdegree of a node is the number of hyperedges containing it.
+With \code{scale = "rank"} (default), node scores are their hyperdegree
+ranks among all nodes, with ties assigned average ranks. This gives
+a generalized Spearman correlation coefficient. With \code{scale = "degree"},
+node scores are their raw hyperdegrees, giving a Pearson correlation
+coefficient.
 
-On a graph (every hyperedge of size two) the three choice functions give
-the same pairs, and \verb{type = "uniform", scale = "degree"} is Newman's
-degree assortativity (tested against \code{igraph::assortativity_degree()}).
+For ordinary graphs, where every hyperedge contains exactly two nodes,
+all three methods select the same two members. With \code{type = "uniform"}
+and \code{scale = "degree"}, the result is Newman's degree assortativity
+coefficient, as verified against \code{igraph::assortativity_degree()}.
 
-The conventions differ from XGI 0.10.2 (\code{degree_assortativity(exact = TRUE)}) in three places, all tested. XGI's exact \code{"uniform"} weights every
-hyperedge by its number of member pairs \eqn{m(m-1)} instead of counting
-each hyperedge once, so the two agree only on uniform hypergraphs (XGI's
-Monte Carlo sampler, \code{exact = FALSE}, samples Chodrow's edge-weighted
-quantity and agrees within sampling error); XGI symmetrizes
-\code{"top-bottom"} (both orders), whereas Chodrow's definition keeps the
-order (largest, smallest); XGI returns 0 where the coefficient is
-undefined. \code{"top_2"} agrees with XGI exactly.
+The calculation differs from the exact
+\code{degree_assortativity()} implementation in XGI 0.10.2 in three respects:
+\itemize{
+\item For \code{"uniform"}, each hyperedge receives equal weight rather than
+being weighted by its number of ordered member pairs,
+\eqn{m(m-1)}, where \eqn{m} is the hyperedge size. The exact
+calculations therefore agree only for uniform hypergraphs.
+The XGI Monte Carlo implementation (\code{exact = FALSE}) gives equal
+weight to hyperedges and agrees within sampling error.
+\item For \code{"top_bottom"}, pairs retain the order from highest to lowest
+hyperdegree, whereas XGI includes both orders for its \code{"top-bottom"}
+method.
+\item Undefined coefficients are returned as \code{NA} rather than 0.
+}
 
-The coefficient is undefined (\code{NA}) when either chosen score has zero
-variance across hyperedges, e.g. on a regular hypergraph.
+These differences have been verified by testing. The \code{"top_2"} method
+agrees exactly with XGI when the coefficient is defined.
 
-For \code{"top_2"} and \code{"top_bottom"} the value expected under random mixing
-is positive. Both pair order statistics of a hyperedge (its two largest
-scores, or its largest and smallest), which are correlated even when
-members are drawn at random (Chodrow 2020 compares against a null model
-for this reason). These two coefficients are judged against coefficients
-on degree-matched random hypergraphs; \code{"uniform"} is centred near 0
-under random mixing.
+The coefficient is undefined and returned as \code{NA} when either
+selected score has zero variance across hyperedges, as occurs in
+regular hypergraphs.
+
+Under random mixing, \code{"uniform"} has an expected value close to zero.
+In contrast, \code{"top_2"} and \code{"top_bottom"} have positive expected
+values because they correlate order statistics (the two highest scores,
+or the highest and lowest scores), which are correlated even when
+members are selected at random. Interpret these two coefficients
+relative to those obtained from degree-matched random hypergraphs.
 }
 \section{Conditions}{
- Raises \code{hypergraphs_bad_input} when \code{hg} is not a
-\code{net_hg} or has no hyperedge with at least two members.
+
+Raises \code{hypergraphs_bad_input} if \code{hg} is not a \code{net_hg} object or
+contains no hyperedges with at least two members.
 }
 
 \examples{
@@ -81,16 +98,6 @@ groups <- data.frame(
 )
 hg <- hypergraph_membership(groups, node = "member", hyperedge = "group")
 hg_assortativity(hg, type = c("uniform", "top_2", "top_bottom"))
-}
-\references{
-Chodrow, P. S. (2020). Configuration models of random hypergraphs.
-\emph{Journal of Complex Networks}, 8(3), cnaa018.
-\doi{10.1093/comnet/cnaa018}
-
-Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-interactions: Structure and dynamics. \emph{Physics Reports}, 874, 1-92.
-\doi{10.1016/j.physrep.2020.05.004}
 }
 \seealso{
 \code{\link[=hg_degree_correlation]{hg_degree_correlation()}}, \code{\link[=hg_transitivity]{hg_transitivity()}}.

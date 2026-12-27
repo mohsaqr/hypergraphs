@@ -7,25 +7,27 @@
 hg_landscape(ph, k_max = 5L, dimension = 1L, t_grid = NULL)
 }
 \arguments{
-\item{ph}{A \code{\link[=hg_homology]{hg_homology()}} result, or a data.frame with columns
-\code{dimension}, \code{birth}, \code{death}.}
+\item{ph}{An object returned by \code{\link[=hg_homology]{hg_homology()}} or a data frame with
+columns \code{dimension}, \code{birth}, and \code{death}.}
 
-\item{k_max}{Highest landscape level. Default \code{5}.}
+\item{k_max}{Maximum landscape level to compute. Defaults to \code{5}.}
 
-\item{dimension}{Homology dimension. Default \code{1}.}
+\item{dimension}{Homology dimension to use. Defaults to \code{1}.}
 
-\item{t_grid}{Evaluation points. \code{NULL} uses 200 points spanning the
-pairs.}
+\item{t_grid}{Numeric vector of evaluation points. If \code{NULL}, a grid
+of 200 points spanning the birth-death pairs is used.}
 }
 \value{
-A \code{persistence_landscape} object. Read it with \code{\link[=hg_get]{hg_get()}}: one
-row per level and grid point (\code{what = "landscape"}).
+A \code{persistence_landscape} object. Use \code{\link[=hg_get]{hg_get()}} with
+\code{what = "landscape"} to extract the landscape, with one row per
+landscape level and grid point.
 }
 \description{
-The persistence landscape: at every filtration value t, the k-th
-largest of the tent functions \eqn{\max(0, \min(t - b, d - t))} of the
-diagram's (birth, death) pairs in one homology dimension. Essential
-classes, which never die, are left out.
+Computes the persistence landscape for a selected homology dimension.
+Each birth-death pair \eqn{(b, d)} defines a tent function
+\eqn{\max(0, \min(t - b, d - t))}. At each filtration value \eqn{t},
+the k-th landscape level is the k-th largest value of these functions.
+Essential classes (those that never die) are excluded.
 }
 \examples{
 set.seed(1)
@@ -34,11 +36,6 @@ w <- (w + t(w)) / 2
 diag(w) <- 0
 pl <- hg_landscape(hg_homology(w, n_steps = 10), dimension = 0)
 hg_get(pl, k = 1, top = 5)
-}
-\references{
-Bubenik, P. (2015). Statistical topological data analysis using
-persistence landscapes. \emph{Journal of Machine Learning Research}, 16,
-77--102.
 }
 \seealso{
 \code{\link[=hg_homology]{hg_homology()}}

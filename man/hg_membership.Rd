@@ -15,50 +15,76 @@ hg_membership(
 \method{plot}{hypergraphs_membership}(x, ...)
 }
 \arguments{
-\item{hg}{The document hypergraph the clustering was computed on.}
+\item{hg}{The document hypergraph used to obtain the clustering.}
 
-\item{clusters}{The tidy table returned by \code{\link[=hg_cluster]{hg_cluster()}} (columns
-\code{node}, \code{cluster}), or a named vector of cluster labels.}
+\item{clusters}{A data frame returned by \code{\link[=hg_cluster]{hg_cluster()}}, with columns
+\code{node} and \code{cluster}, or a named vector of cluster labels.}
 
-\item{type}{The Laplacian, as in \code{\link[=hg_laplacian]{hg_laplacian()}}: \code{"zhou"} (Zhou et al.
-2007) or \code{"random_walk"} (Hayashi et al. 2020).}
+\item{type}{Type of Laplacian, as in \code{\link[=hg_laplacian]{hg_laplacian()}}: \code{"zhou"} or
+\code{"random_walk"}.}
 
-\item{edge_weights}{One positive number or one per hyperedge. With \code{NULL}
-(default), \code{\link[=hg_laplacian]{hg_laplacian()}} uses window counts where available,
-otherwise unit weights for \code{"zhou"} and dispersion-based weights
-for \code{"random_walk"}. On a document hypergraph built with
-\code{weight = "tfidf"}, use \code{"idf"} to give less weight to words
-shared by many documents.}
+\item{edge_weights}{A positive number or a vector of positive numbers
+with one value per hyperedge. If \code{NULL} (default),
+\code{\link[=hg_laplacian]{hg_laplacian()}} uses window counts where available, and otherwise
+uses unit weights for \code{"zhou"} or dispersion-based weights for
+\code{"random_walk"}. For document hypergraphs created with
+\code{weight = "tfidf"}, use \code{"idf"} to reduce the contribution of
+words shared by many documents.}
 
 \item{x}{A table returned by the verb.}
 
 \item{...}{Unused; for S3 consistency.}
 }
 \value{
-A base \code{data.frame} of class \code{hypergraphs_membership}, one row per
-document and topic: \code{node}, \code{cluster} (the hard label), \code{topic},
-\code{membership} (rows of one document sum to one). \code{plot()} plots, per
-topic, the distribution of its documents' membership in it: a topic
-whose documents sit near 1 is compact, one whose documents spread
-towards 0.5 overlaps its neighbours. Raises \code{hypergraphs_bad_input} for
-unknown node names.
+A base \code{data.frame} of class \code{hypergraphs_membership}, with
+one row per document and topic combination and the following columns:
+\itemize{
+\item \code{node}: document node name.
+\item \code{cluster}: cluster label from the hard partition.
+\item \code{topic}: topic label for which membership is calculated.
+\item \code{membership}: soft membership weight. Weights sum to one across
+all topics for each document.
+}
+
+The \code{plot()} method shows, for each topic, the distribution of
+membership weights of the documents assigned to that topic.
+Weights concentrated near 1 indicate a compact topic, whereas
+weights extending towards 0.5 indicate overlap with neighbouring
+topics.
+
+Raises an error of class \code{hypergraphs_bad_input} if unknown node
+names are supplied.
 }
 \description{
-Turns a hard partition into a membership of every document in every
-topic. The documents are placed in the spectral embedding of the
-hypergraph Laplacian that \code{\link[=hg_cluster]{hg_cluster()}} cuts (the same \code{type} and
-\code{edge_weights}), each topic's centre is the mean position of its
-documents, and the membership of a document in a topic is the fuzzy
-c-means weight with fuzziness 2: the inverse squared distance to that
-centre, normalised over the topics. A document at a centre has
-membership 1 there (shared equally when several centres coincide); a
-document halfway between two centres has 0.5 in
-each. The values sum to one over the topics, so their level depends on
-the number of topics \code{k}: the uniform value is \code{1 / k}, and with many
-topics even a clearly assigned document has a modest membership. Read
-them as ratios between topics (a document with 0.15 and 0.11 in two
-topics is 1.4 times closer to the first), not as probabilities of
-belonging.
+Calculates soft topic memberships from a hard partition of documents.
+Each document is assigned a membership weight for every topic based
+on its distance from the topic centres in the spectral embedding.
+}
+\details{
+Documents are embedded using the same hypergraph Laplacian as
+\code{\link[=hg_cluster]{hg_cluster()}}, with the same \code{type} and \code{edge_weights} arguments.
+Each topic centre is the mean position of the documents assigned to
+that topic.
+
+Membership weights are calculated using fuzzy c-means with a fuzziness
+parameter of 2. A document's membership in a topic is proportional to
+the inverse squared distance between the document and the topic
+centre. Weights are normalised to sum to one across all topics for
+each document.
+
+A document located exactly at a topic centre has membership 1 in
+that topic. If several topic centres coincide at the document's
+position, membership is divided equally among them. With two topics,
+a document halfway between their centres has membership 0.5 in each.
+
+Membership weights depend on the number of topics \code{k}. Uniform
+membership corresponds to \code{1 / k}, so individual weights may be
+relatively small when there are many topics, even for documents with
+a clear preference for one topic. Interpret the weights as measures
+of relative association rather than probabilities of topic membership.
+For example, weights of 0.15 and 0.11 indicate that a document's
+membership in the first topic is approximately 1.4 times its
+membership in the second.
 }
 \examples{
 hg <- text_hypergraph(c(
@@ -69,8 +95,4 @@ hg <- text_hypergraph(c(
 ), stop_words = c("the", "with", "and", "a", "this", "at", "on", "all"))
 topics <- hg_cluster(hg, k = 2, seed = 1)
 hg_membership(hg, topics)
-}
-\references{
-Bezdek, J. C. (1981). \emph{Pattern Recognition with Fuzzy Objective Function
-Algorithms}. Plenum.
 }

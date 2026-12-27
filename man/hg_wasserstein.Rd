@@ -2,57 +2,60 @@
 % Please edit documentation in R/simplicial_distances.R
 \name{hg_wasserstein}
 \alias{hg_wasserstein}
-\title{Wasserstein Distance Between Persistence Diagrams}
+\title{Wasserstein distance between persistence diagrams}
 \usage{
 hg_wasserstein(d1, d2, dimension = NULL, order = 1, internal_p = Inf)
 }
 \arguments{
-\item{d1, d2}{\code{persistent_homology} objects from
-\code{\link[=hg_homology]{hg_homology()}}, or data.frames with columns
-\code{dimension}, \code{birth}, \code{death} (finite births; deaths finite or \code{Inf}).
-An invalid diagram raises \code{hypergraphs_bad_input}.}
+\item{d1, d2}{\code{persistent_homology} objects returned by
+\code{\link[=hg_homology]{hg_homology()}}, or data frames with columns \code{dimension}, \code{birth},
+and \code{death}. Birth values must be finite; death values may be
+finite or \code{Inf}. Invalid diagrams raise \code{hypergraphs_bad_input}.}
 
-\item{dimension}{Integer vector of dimensions to compare. \code{NULL}
-(default) compares all dimensions appearing in either diagram.}
+\item{dimension}{Integer vector specifying the homological dimensions
+to compare. The default, \code{NULL}, compares all dimensions present
+in either diagram.}
 
-\item{order}{Finite Wasserstein order, a number greater than or equal to
-one. The common choices are \code{1} and \code{2}.}
+\item{order}{Finite numeric value greater than or equal to one,
+specifying the Wasserstein order. Common choices are \code{1} and \code{2}.}
 
-\item{internal_p}{Ground-metric order, a number greater than or equal to
-one or \code{Inf} (the default).}
+\item{internal_p}{Numeric value greater than or equal to one,
+specifying the order of the ground metric. The default is \code{Inf}.}
 }
 \value{
-Named numeric vector, one value per requested dimension. Names are
-\code{"dim_<k>"}.
+A named numeric vector containing one distance per requested
+dimension, with names of the form \code{"dim_<k>"}.
 }
 \description{
 Computes the finite-order Wasserstein distance between persistence
-diagrams. For order \eqn{q}, it minimizes the sum of powered matching
-costs over bijections between diagram points and copies of the diagonal,
-then takes the \eqn{q}-th root. Point-to-point costs use an
-\eqn{L_p} ground metric; \code{internal_p = Inf} gives the usual
+diagrams. For order \eqn{q}, the distance is the \eqn{q}-th root of
+the minimum sum of matching costs raised to the power \eqn{q}, taken
+over all bijections between diagram points augmented with copies of
+the diagonal. Point-to-point costs are measured using an \eqn{L_p}
+ground metric. The default, \code{internal_p = Inf}, corresponds to the
 \eqn{L_\infty} convention used by GUDHI.
 }
 \details{
-Finite points may match the diagonal. Essential classes are matched only
-to essential classes, and a dimension whose essential counts differ has
-distance \code{Inf}. An \code{\link[=hg_homology]{hg_homology()}} result marks its essential classes
-itself (\code{death = Inf} in Vietoris--Rips mode, \code{death = 0} in clique mode
-and for a window complex); in a data.frame an essential class is written
-with \code{death = Inf}, and \code{death = 0} is an ordinary finite death. The
-finite assignment is solved exactly with a native Hungarian algorithm, so
-no optional optimization package is required. Distances are computed on
-rescaled coordinates, so large orders and wide coordinate ranges do not
-overflow.
+Finite points can be matched to the diagonal, whereas essential
+classes can only be matched to other essential classes. If the
+diagrams contain different numbers of essential classes in a given
+dimension, the distance for that dimension is \code{Inf}.
+
+Objects returned by \code{\link[=hg_homology]{hg_homology()}} identify essential classes
+internally: \code{death = Inf} in Vietoris--Rips mode and \code{death = 0}
+in clique mode or for a window complex. In a data frame, essential
+classes must have \code{death = Inf}; a death value of zero is treated
+as finite.
+
+The finite assignment problem is solved exactly using a native
+implementation of the Hungarian algorithm. No optional optimization
+package is required. Coordinates are rescaled before computing
+distances to prevent overflow for large orders or wide coordinate
+ranges.
 }
 \examples{
 d1 <- data.frame(dimension = 0L, birth = 0, death = 2)
 d2 <- data.frame(dimension = 0L, birth = 0, death = 3)
 hg_wasserstein(d1, d2)
 
-}
-\references{
-Kerber, M., Morozov, D., & Nigmetov, A. (2017). Geometry helps to compare
-persistence diagrams. \emph{Journal of Experimental Algorithmics}, 22, 1--20.
-\doi{10.1145/3064175}
 }

@@ -36,7 +36,9 @@
     text <- tolower(text)
   }
   text <- gsub("\u2019", "'", text)
-  tokens <- strsplit(text, "[^[:alpha:]']+")
+  # letters and their combining marks, so a decomposed accent or a vowel
+  # sign does not split a word
+  tokens <- strsplit(text, "(*UCP)[^\\p{L}\\p{M}']+", perl = TRUE)
   lapply(tokens, \(x) {
     x <- gsub("^'+|'+$", "", x)
     x[nzchar(x)]
@@ -139,161 +141,176 @@
 
 #' Build a weighted hypergraph from a text corpus
 #'
-#' Tokenizes a corpus (base R, deterministic) and builds a weighted
-#' hypergraph (a [hypergraph_membership()] object with a text layer), in one of
-#' three constructions:
+#' Tokenizes a text corpus using deterministic base R operations and constructs
+#' a weighted hypergraph using [hypergraph_membership()], with an additional
+#' text layer containing information about the corpus.
 #'
-#' * `construction = "bag"` (default): the document-word incidence. With
-#'   `nodes = "doc"`, documents are vertices and each word is a hyperedge
-#'   over the documents containing it (the orientation for document
-#'   clustering and transductive classification, Hayashi et al. 2020); with
-#'   `nodes = "word"` the orientation reverses (the HyperGAT
-#'   sentence-as-hyperedge setup generalized to whole documents).
-#' * `construction = "window"`: words are vertices and every token window is
-#'   a hyperedge -- the sliding-window sequential construction of Ding et al.
-#'   (2020, Sec. 3.2), extended with weights: each hyperedge is a distinct
-#'   window content (the sorted set of words co-occurring in a window) and
-#'   its incidence weight is the number of windows with that content.
-#'   Windows never cross document boundaries. `window_mode = "sliding"`
-#'   moves one token at a time (a document shorter than `window` forms one
-#'   whole-document window); `"tumbling"` uses consecutive chunks, trailing
-#'   partial chunk included. This is the text front end of
-#'   [hypergraph_window()]: on token sequences with no repeated word inside
-#'   a window, the two constructions produce the same incidence matrix
-#'   (tested), with the hyperedges here named by their word content. They
-#'   differ only at the edges of the definition -- a document shorter than
-#'   `window`, a trailing partial chunk, or a word repeated inside one
-#'   window, which a set-valued hyperedge collapses.
-#' * `construction = "sentence"`: words are vertices and every sentence is
-#'   a hyperedge -- HyperGAT's sentence-as-hyperedge construction (Ding et
-#'   al. 2020, Sec. 3.2) over the whole corpus. Documents are split at
-#'   `.`, `!`, `?` and `;`; each sentence with at least one surviving token
-#'   is one hyperedge named `<doc>#<sentence>`, and its incidence weight
-#'   is the word's occurrence count in that sentence. Two words are then
-#'   related when they share a sentence, not merely a document -- the
-#'   scope [hg_keywords()] uses for `type = "sentence_centrality"`.
-#' * `construction = "knn"`: documents are vertices and each document plus
-#'   its `k` nearest neighbors in an embedding space is one hyperedge,
-#'   weighted by cosine similarity (see [knn_hypergraph()]). Pass a
-#'   precomputed `embeddings` matrix, or leave it `NULL` to encode the text
-#'   with the `sbert` package (if installed; models download only on
-#'   explicit user confirmation, per sbert's policy).
+#' Four hypergraph constructions are available:
 #'
-#' Tokens are maximal runs of letters (with internal apostrophes); digits
-#' and punctuation are separators. `weight = "tfidf"` (bag construction
-#' only) uses the smoothed formula `tf * (log((1 + N) / (1 + df)) + 1)` with
-#' `tf` the raw count, `N` the number of documents, and `df` the word's
-#' document frequency -- the `smooth_idf` variant of Manning, Raghavan and
-#' Schutze (2008) as popularized by scikit-learn, which is never zero and so
-#' never silently disconnects a vertex. `stop_words` and `min_count`
-#' filtering happen before windowing, so removing a token closes the gap it
-#' leaves in the sequence.
+#' * `construction = "bag"` (default): constructs a hypergraph from
+#'   document-word incidence. With `nodes = "doc"`, documents are vertices
+#'   and each word defines a hyperedge connecting the documents in which
+#'   it occurs. This orientation is suitable for document clustering and
+#'   transductive classification. With `nodes = "word"`, words are vertices
+#'   and each document defines a hyperedge connecting its constituent words.
+#' * `construction = "window"`: words are vertices, and each distinct set
+#'   of words occurring together in a token window defines a hyperedge.
+#'   Hyperedges are identified by their sorted word sets and weighted by
+#'   the number of windows with the same word set. Windows do not cross
+#'   document boundaries. With `window_mode = "sliding"`, the window
+#'   advances one token at a time; documents shorter than `window` form
+#'   a single window. With `window_mode = "tumbling"`, documents are divided
+#'   into consecutive, non-overlapping windows, including any final partial
+#'   window. This construction provides a text interface to
+#'   [hypergraph_window()]. The two constructions have been verified to
+#'   produce identical incidence matrices for token sequences without
+#'   repeated words within windows, except when handling documents shorter
+#'   than the window size or trailing partial windows. Hyperedges in the
+#'   text construction are named by their word content, and repeated
+#'   occurrences of a word within a window are collapsed into a single
+#'   membership.
+#' * `construction = "sentence"`: words are vertices and sentences define
+#'   hyperedges. Documents are split at `.`, `!`, `?`, and `;`. Each
+#'   sentence containing at least one retained token defines a hyperedge
+#'   named `<doc>#<sentence>`. Incidence weights are the number of
+#'   occurrences of each word in the sentence. This construction captures
+#'   sentence-level rather than document-level word co-occurrence and is
+#'   used by [hg_keywords()] with `type = "sentence_centrality"`.
+#' * `construction = "knn"`: documents are vertices, and each document
+#'   together with its `k` nearest neighbors in an embedding space defines
+#'   a hyperedge. Incidence weights are based on cosine similarity; see
+#'   [knn_hypergraph()]. Document embeddings may be supplied directly
+#'   through `embeddings` or computed using the `sbert` package, if
+#'   installed. Model downloads require explicit user confirmation.
 #'
-#' @param x A character vector of documents, or a `data.frame` containing a
-#'   text column.
+#' Tokens consist of maximal sequences of letters, including internal
+#' apostrophes. Digits and other punctuation act as token separators.
+#'
+#' For the bag construction, `weight = "tfidf"` uses the smoothed
+#' term frequency-inverse document frequency formula
+#' `tf * (log((1 + N) / (1 + df)) + 1)`, where `tf` is the raw term
+#' frequency, `N` is the number of documents, and `df` is the number of
+#' documents containing the word. The smoothed inverse document frequency
+#' is always positive, so observed incidences retain nonzero weights and
+#' vertices are not disconnected as a result of weighting.
+#'
+#' Filtering by `stop_words` and `min_count` takes place before constructing
+#' token windows. Removing a token therefore closes the gap it leaves in
+#' the token sequence.
+#'
+#' @param x A character vector of documents or a `data.frame` containing
+#'   a text column.
 #' @param column Name of the text column when `x` is a `data.frame`.
-#' @param id Optional name of an ID column when `x` is a `data.frame`; its
-#'   values (unique, non-missing) become the document identifiers. Defaults
-#'   to the names of `x` when it is a named character vector, otherwise
-#'   `"doc_1"`, `"doc_2"`, ...
-#' @param construction `"bag"` (default), `"window"`, `"sentence"` or
-#'   `"knn"` -- see
-#'   Details.
-#' @param nodes Which entity is the vertex set for the bag construction:
-#'   `"doc"` (default) or `"word"`. Ignored by `"window"` (vertices are
-#'   words) and `"knn"` (vertices are documents).
-#' @param weight Term weighting for the bag construction: `"n"` (raw count,
-#'   default) or `"tfidf"`. The window construction always weights by
-#'   window counts, the sentence construction by in-sentence counts, the
-#'   knn construction by cosine similarity.
-#' @param stop_words Optional character vector of words to drop after
-#'   tokenization (compared after lowercasing when `lowercase = TRUE`); see
-#'   [stop_words_en()]. Not applicable to `"knn"`.
-#' @param min_count Minimum total corpus count for a word to be kept
-#'   (default `1L`, keep everything). Not applicable to `"knn"`.
-#' @param max_words Keep at most this many words, the most frequent first
-#'   (ties broken alphabetically). `Inf`, the default, keeps every word.
-#'   Pruning the long tail is the usual way to make a large corpus tractable:
-#'   the rare words carry little signal but dominate the vocabulary, and the
-#'   incidence has one hyperedge per word.
-#' @param coverage Keep the fewest most-frequent words whose combined corpus
-#'   count reaches this share of all tokens, a number in `(0, 1]`. `1`, the
-#'   default, keeps every word; `0.99` keeps the words carrying 99% of the
-#'   tokens. Applied together with `max_words` and `min_count`, the strictest
-#'   wins. Documents left with no tokens are dropped with a
+#' @param id Optional name of a document identifier column when `x` is a
+#'   `data.frame`. Identifiers must be unique and non-missing. For a named
+#'   character vector, the names are used by default. Otherwise, identifiers
+#'   are generated as `"doc_1"`, `"doc_2"`, and so on.
+#' @param construction Hypergraph construction method: `"bag"` (default),
+#'   `"window"`, `"sentence"`, or `"knn"`. See Details.
+#' @param nodes Entities to use as vertices in the bag construction:
+#'   `"doc"` (default) for documents or `"word"` for words. Ignored for
+#'   the window and knn constructions, which use words and documents as
+#'   vertices, respectively.
+#' @param weight Term weighting method for the bag construction:
+#'   `"n"` (default) for raw counts or `"tfidf"` for smoothed
+#'   term frequency-inverse document frequency. The window construction
+#'   always uses window counts, the sentence construction uses word counts
+#'   within sentences, and the knn construction uses cosine similarity.
+#' @param stop_words Optional character vector of words to exclude after
+#'   tokenization. Matching is performed on lowercased words when
+#'   `lowercase = TRUE`. See [stop_words_en()]. Not applicable to the knn
+#'   construction.
+#' @param min_count Minimum number of occurrences of a word across the
+#'   corpus for it to be retained. The default, `1L`, retains all observed
+#'   words. Not applicable to the knn construction.
+#' @param max_words Maximum number of words to retain, selected in
+#'   decreasing order of corpus frequency, with ties broken alphabetically.
+#'   The default, `Inf`, imposes no limit. Removing infrequent words can
+#'   improve scalability for large corpora, particularly when each word
+#'   defines a hyperedge, because rare words often contribute relatively
+#'   little information while accounting for a large proportion of the
+#'   vocabulary.
+#' @param coverage Proportion of corpus tokens to retain, specified as a
+#'   number in `(0, 1]`. Retains the smallest set of the most frequent
+#'   words whose cumulative frequency reaches the specified proportion.
+#'   The default, `1`, retains the entire vocabulary; `0.99` retains the
+#'   words accounting for at least 99% of all tokens. When combined with
+#'   `max_words` and `min_count`, the most restrictive criteria apply.
+#'   Documents containing no remaining tokens are dropped with a
 #'   `hypergraphs_dropped_documents` warning.
-#' @param min_chars Minimum number of characters for a word to be kept
-#'   (default `1L`, keep everything). Raise it to drop the single letters
-#'   and short fragments that initials, enumerations and hyphenated
-#'   line breaks leave behind. Not applicable to `"knn"`.
-#' @param lowercase Lowercase the text before tokenization (default `TRUE`).
-#' @param separator `NULL` (default) splits the text into words. A string
-#'   such as `";"` reads the column as a delimited field of terms instead,
-#'   such as the author keywords of a bibliographic export: each term is the
-#'   whole phrase between separators ("higher education"), trimmed, and
-#'   becomes one hyperedge, so a paper is bound to the keywords its authors
-#'   gave it. This is the keyword incidence of co-word analysis (Callon et
-#'   al. 1983) read as a hypergraph. `stop_words` then names whole terms to
-#'   drop and `min_count` the fewest occurrences a term needs. Bag
-#'   construction only.
-#' @param window Window size in tokens for `construction = "window"`
-#'   (default `3L`).
-#' @param window_mode `"sliding"` (default) or `"tumbling"`, for
-#'   `construction = "window"`.
-#' @param k Number of nearest neighbors per hyperedge for
-#'   `construction = "knn"` (default `10L`).
-#' @param embeddings Numeric matrix of document embeddings for
-#'   `construction = "knn"`: one row per document, either rownames matching
-#'   the document IDs or rows in document order. `NULL` (default) encodes
-#'   the text with `sbert`.
-#' @param model Passed to `sbert::encode()` when embeddings are computed
-#'   (`NULL` = sbert's default model).
-#' @param sparse Store the incidence as a `Matrix::dgCMatrix` (bag and
-#'   sentence constructions). Default `NULL` chooses: sparse when the
-#'   document-by-word incidence would have a million cells or more, dense
-#'   otherwise. Sparse hypergraphs scale to tens
-#'   of thousands of documents; [hg_cluster()], [hg_classify()],
-#'   [hg_pagerank()], and [hg_measures()] use sparse operator paths that
-#'   agree with the dense engines (tested), while tensor centralities and
-#'   the null test currently require the dense representation.
+#' @param min_chars Minimum number of characters in a word for it to be
+#'   retained. The default, `1L`, imposes no additional length restriction.
+#'   Larger values can remove isolated letters and short fragments arising
+#'   from initials, enumerations, and hyphenated line breaks. Not applicable
+#'   to the knn construction.
+#' @param lowercase Logical. Whether to convert text to lowercase before
+#'   tokenization. Defaults to `TRUE`.
+#' @param separator Optional term separator for the bag construction.
+#'   The default, `NULL`, tokenizes text into individual words. A separator
+#'   such as `";"` instead interprets the text as a delimited list of terms.
+#'   Each trimmed term is treated as a single unit, including multiword
+#'   phrases such as `"higher education"`. This is useful for constructing
+#'   hypergraphs from author keywords in bibliographic data: each keyword
+#'   defines a hyperedge connecting its associated documents when
+#'   `nodes = "doc"`. This representation supports co-word analysis.
+#'   When a separator is supplied, `stop_words` specifies whole terms to
+#'   exclude and `min_count` specifies their minimum corpus frequency.
+#' @param window Window size in tokens for the window construction.
+#'   Defaults to `3L`.
+#' @param window_mode Windowing method for the window construction:
+#'   `"sliding"` (default) or `"tumbling"`.
+#' @param k Number of nearest neighbors per hyperedge for the knn
+#'   construction. Defaults to `10L`.
+#' @param embeddings Numeric matrix of document embeddings for the knn
+#'   construction, with one row per document. Row names must match the
+#'   document identifiers, or rows must follow the order of the input
+#'   documents. If `NULL` (default), document embeddings are computed
+#'   using the `sbert` package.
+#' @param model Model argument passed to `sbert::encode()` when computing
+#'   document embeddings. The default, `NULL`, uses the default model
+#'   provided by `sbert`.
+#' @param sparse Logical or `NULL`. Whether to store the incidence matrix
+#'   as a sparse `Matrix::dgCMatrix` for the bag and sentence constructions.
+#'   The default, `NULL`, selects a sparse representation when the
+#'   document-by-word incidence matrix would contain at least one million
+#'   cells and a dense representation otherwise. Sparse representations
+#'   support corpora containing tens of thousands of documents.
+#'   [hg_cluster()], [hg_classify()], [hg_pagerank()], and [hg_measures()]
+#'   use sparse operators whose results have been verified against their
+#'   dense counterparts. Tensor centrality measures and the null test
+#'   currently require a dense representation.
 #'
-#' @return An object of class `c("text_hypergraph", "net_hg")` -- a
-#'   [hypergraph_membership()] hypergraph accepted by every hypergraphs
-#'   hypergraph verb and by [hg_measures()], [hg_centrality()],
-#'   [hg_cluster()], and [hg_classify()] -- with a `text` field recording the
-#'   corpus tables. Use [hg_get.text_hypergraph()] for the tidy
-#'   weight table, and its `what` argument for the document and vocabulary
+#' @return An object of class `c("text_hypergraph", "net_hg")`, constructed
+#'   using [hypergraph_membership()] and containing an additional `text`
+#'   field that stores the corpus tables. The object is compatible with
+#'   all hypergraph operations in the hypergraphs package, including
+#'   [hg_measures()], [hg_centrality()], [hg_cluster()], and [hg_classify()].
+#'   Use [hg_get.text_hypergraph()] to retrieve the tidy incidence weight
+#'   table or its `what` argument to retrieve the document and vocabulary
 #'   tables.
 #'
-#' @section Conditions: A data.frame column other than `column` and `id`
-#'   that shares a name with a column of the document table (`doc`, and for
-#'   the token-based constructions also `n_tokens` and `n_types`) is kept as
-#'   metadata under `input_<name>`, with a `hypergraphs_renamed_column`
-#'   warning. Raises `hypergraphs_bad_input` for a broken argument contract,
-#'   including bag-only arguments passed to other constructions and a
-#'   clashing column whose `input_<name>` is also taken, and a text that
-#'   is not valid UTF-8 (re-encode it with [iconv()] first);
-#'   `hypergraphs_empty_corpus` when no document survives tokenization and
-#'   filtering; `hypergraphs_missing_embeddings` for `construction = "knn"`
-#'   with neither `embeddings` nor the sbert package. Warns with
-#'   `hypergraphs_dropped_documents` when some documents end up empty.
+#' @section Conditions:
+#' Input `data.frame` columns other than those specified by `column` and
+#' `id` are retained as document metadata. If a column name conflicts with
+#' a reserved document table column (`doc` or, for token-based constructions,
+#' `n_tokens` and `n_types`), it is renamed to `input_<name>` and a
+#' `hypergraphs_renamed_column` warning is issued.
 #'
-#' @references
-#' Callon, M., Courtial, J.-P., Turner, W. A., & Bauin, S. (1983). From
-#' translations to problematic networks: An introduction to co-word
-#' analysis. *Social Science Information*, 22(2), 191-235.
-#' \doi{10.1177/053901883022002003}
+#' The following error conditions may be raised:
 #'
-#' Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
-#' Hypergraph attention networks for inductive text classification.
-#' *EMNLP 2020*. \doi{10.18653/v1/2020.emnlp-main.399}
+#' * `hypergraphs_bad_input`: invalid arguments, including arguments
+#'   specific to the bag construction supplied to other constructions,
+#'   metadata column names for which the corresponding `input_<name>`
+#'   name is already in use, or text that is not valid UTF-8. Invalid text
+#'   encoding can be converted using [iconv()].
+#' * `hypergraphs_empty_corpus`: no documents remain after tokenization
+#'   and filtering.
+#' * `hypergraphs_missing_embeddings`: the knn construction is requested
+#'   without supplied embeddings and the `sbert` package is not installed.
 #'
-#' Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-#' random walks, Laplacians, and clustering. *CIKM 2020*.
-#' \doi{10.1145/3340531.3412034}
-#'
-#' Manning, C. D., Raghavan, P., & Schutze, H. (2008). *Introduction to
-#' Information Retrieval*. Cambridge University Press.
+#' A `hypergraphs_dropped_documents` warning is issued when some documents
+#' contain no tokens after tokenization and filtering and are removed
+#' from the corpus.
 #'
 #' @examples
 #' corpus <- c(
@@ -370,6 +387,8 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
   if (isTRUE(lowercase) && !is.null(stop_words)) {
     stop_words <- tolower(stop_words)
   }
+  # the tokenizer writes the typographic apostrophe as "'"
+  if (!is.null(stop_words)) stop_words <- gsub("\u2019", "'", stop_words)
   if (!is.null(separator)) {
     if (!is.character(separator) || length(separator) != 1L ||
         is.na(separator) || !nzchar(separator)) {
@@ -399,9 +418,10 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
         ))
       }
       doc_id <- as.character(x[[id]])
-      if (anyNA(doc_id) || anyDuplicated(doc_id) > 0L) {
+      if (anyNA(doc_id) || anyDuplicated(doc_id) > 0L ||
+          !all(nzchar(doc_id))) {
         stop(errorCondition(
-          sprintf("`%s` must hold unique, non-missing document IDs", id),
+          sprintf("`%s` must hold unique, non-missing, non-empty document IDs", id),
           class = "hypergraphs_bad_input", call = NULL
         ))
       }
@@ -613,6 +633,9 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
     win_counts$w <- as.numeric(win_counts$n)
     hg <- hypergraph_membership(win_counts, node = "word",
                                       hyperedge = "edge", weight = "w")
+    # the number of windows with this word set is the hyperedge weight, as
+    # in hypergraph_window()
+    hg$window_counts <- as.integer(table(keys)[colnames(hg$incidence)])
     weights <- data.frame(edge = win_counts$edge, word = win_counts$word,
                           weight = win_counts$w)
     weights <- weights[.ho_order(weights$edge, weights$word), , drop = FALSE]
@@ -764,7 +787,7 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
 #' Print a text hypergraph
 #'
 #' @param x A [text_hypergraph()] object.
-#' @param n Number of rows of the default table to print. Default `10`.
+#' @param n Number of rows to print from the default table. Defaults to `10`.
 #' @param ... Unused.
 #' @return `x`, invisibly.
 #' @examples
@@ -813,32 +836,42 @@ print.text_hypergraph <- function(x, n = 10L, ...) {
   invisible(x)
 }
 
-#' Tidy tables of a text hypergraph
+#' Extract tables from a text hypergraph
 #'
 #' @param x A [text_hypergraph()] object.
-#' @param what Which table: `"weights"` (default) -- for the bag construction
-#'   one row per document-word pair (`doc`, `word`, `count`, `weight`); for the
-#'   window construction one row per window-content/word membership
-#'   (`edge`, `word`, `weight` = window count); for the sentence
-#'   construction one row per sentence/word membership (`edge`, `word`,
-#'   `weight` = in-sentence count); for the knn construction one
-#'   row per hyperedge membership (`doc`, `edge`, `weight` = cosine
-#'   similarity). `"sentences"` (sentence construction only) gives one row
-#'   per sentence hyperedge (`edge`, `doc`, `sentence`, `n_tokens`).
-#'   `"documents"` gives one row per document (with
-#'   `n_tokens`/`n_types` for token-based constructions, plus any metadata
-#'   columns carried from the input). `"vocabulary"` gives one row per word
-#'   (`word`, `count`, `doc_freq`, and `idf` under tf-idf weighting; empty for
-#'   the knn construction, which has no token layer).
-#' @param node For `"documents"`: keep only these documents, given as ids
-#'   or as a table with a `node` column, such as the predictions of
-#'   [hg_classify()], in the order given.
-#' @param sort_by For `"vocabulary"`: `"count"` (total occurrences) or
-#'   `"doc_freq"` (documents that contain the word), from the largest, ties
-#'   by word.
-#' @param top Keep only the first `top` rows of the returned table.
-#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
-#' @return A base `data.frame` as described under `what`.
+#' @param what Table to return. One of:
+#'   - `"weights"` (default): the membership and weight table. Its
+#'     structure depends on the construction method:
+#'     - Bag: one row per document-word pair, with columns `doc`, `word`,
+#'       `count` and `weight`.
+#'     - Window: one row per window content-word membership, with columns
+#'       `edge`, `word` and `weight` (window count).
+#'     - Sentence: one row per sentence-word membership, with columns
+#'       `edge`, `word` and `weight` (word count within the sentence).
+#'     - knn: one row per hyperedge membership, with columns `doc`,
+#'       `edge` and `weight` (cosine similarity).
+#'   - `"sentences"`: one row per sentence hyperedge, with columns `edge`,
+#'     `doc`, `sentence` and `n_tokens`. Available only for the sentence
+#'     construction.
+#'   - `"documents"`: one row per document, including `n_tokens` and
+#'     `n_types` for token-based constructions and any metadata columns
+#'     retained from the input.
+#'   - `"vocabulary"`: one row per word, with columns `word`, `count`
+#'     and `doc_freq`, and an additional `idf` column under tf-idf
+#'     weighting. Returns an empty table for the knn construction,
+#'     which has no token layer.
+#' @param node For `"documents"`, document identifiers to retain, either
+#'   as a vector of identifiers or as a table containing a `node` column,
+#'   such as the predictions returned by [hg_classify()]. Documents are
+#'   returned in the specified order.
+#' @param sort_by For `"vocabulary"`, column by which to sort: `"count"`
+#'   (total word occurrences) or `"doc_freq"` (number of documents
+#'   containing the word). Rows are sorted in decreasing order, with
+#'   ties broken by word.
+#' @param top Number of rows to retain from the beginning of the returned
+#'   table.
+#' @param ... Must be empty. Unknown arguments raise `hypergraphs_bad_input`.
+#' @return A base `data.frame` with the structure described in `what`.
 #' @examples
 #' hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"))
 #' hg_get(hg)

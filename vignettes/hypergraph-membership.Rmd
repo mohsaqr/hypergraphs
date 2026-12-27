@@ -311,24 +311,53 @@ plot(group_sets, group = "low", layout = "fan", linetype_by = "count")
 
 ## Communities of states
 
-Infomap groups the nodes of a network into communities that a random walk
-tends to stay within (Rosvall and Bergstrom 2008). Here it runs on the
-pairwise network of the hypergraph, and the result is the medoid partition
-of ten runs. This section uses the optional `igraph` package.
+A community is a set of nodes that share more hyperedges with each other
+than with the other nodes. Iteratively reweighted modularity maximisation
+finds communities from the hyperedges themselves (Kumar et al. 2020). It
+gives more weight to a hyperedge whose nodes fall in one community and
+less to a hyperedge split between communities, and repeats until the
+weights settle. The result is the medoid partition of ten runs. This
+section uses the optional `igraph` package.
 
 ```{r communities, eval = requireNamespace("igraph", quietly = TRUE)}
-state_communities <- hg_communities(steps, n_runs = 10)
+state_communities <- hg_communities(steps, type = "irmm", n_runs = 10)
 state_communities
 ```
 
-The 11 states form one community. Every state shares steps with `Attempt`,
-`Right` and `Praise`, so the random walk has no region to stay within. The
-figure plots the network the communities were found on, with each
-community drawn as a shaded region around its states.
-
-```{r communities-plot, eval = requireNamespace("igraph", quietly = TRUE), fig.width = 8, fig.height = 7, results = "hide"}
-plot(state_communities)
+```{r communities-values, include = FALSE, eval = requireNamespace("igraph", quietly = TRUE)}
+community_table <- hg_get(state_communities)
+community_sizes <- hg_get(state_communities, what = "sizes")
+with_right <- subset(community_table, node == "Right")$community
+solved <- subset(community_table, community == with_right)$node
+tick <- rawToChar(as.raw(96))
+solved_text <- paste(paste0(tick, solved, tick), collapse = ", ")
+pairwise_communities <- hg_communities(steps, n_runs = 10)
+n_pairwise <- nrow(hg_get(pairwise_communities, what = "sizes"))
 ```
+
+The `r nrow(community_table)` states form `r nrow(community_sizes)`
+communities. One holds `r solved_text`,
+the states of a step solved at the first attempt. The other holds the
+wrong answer and the states that follow it. Infomap on the pairwise network
+(Rosvall and Bergstrom 2008) finds `r n_pairwise` community for the same
+states, because almost every pair of states shares a step.
+
+The figure plots the eight most frequent sets of states as regions and
+marks each state by its community. The sets come from the table of
+frequent steps, with each set split back into its states.
+
+```{r communities-sets, eval = requireNamespace("igraph", quietly = TRUE)}
+frequent_sets <- hypergraph(frequent_steps, type = "membership",
+                            node = "set", hyperedge = "hyperedge",
+                            separator = " + ")
+```
+
+```{r communities-plot, eval = requireNamespace("igraph", quietly = TRUE), fig.width = 9, fig.height = 8}
+plot(frequent_sets, node_groups = state_communities)
+```
+
+The smallest region holds the first community alone. Every other region
+adds states of the second community to it.
 
 ## The pairwise network
 
@@ -475,6 +504,10 @@ persistence and simplification. *Discrete & Computational Geometry*, 28(4),
 
 Gotelli, N. J. (2000). Null model analysis of species co-occurrence
 patterns. *Ecology*, 81(9), 2606–2621.
+
+Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy, S., &
+Ravindran, B. (2020). Hypergraph clustering by iteratively reweighted
+modularity maximization. *Applied Network Science*, 5, 52.
 
 LaRock, T., Nanumyan, V., Scholtes, I., Casiraghi, G., Eliassi-Rad, T., &
 Schweitzer, F. (2020). HYPA: Efficient detection of path anomalies in time

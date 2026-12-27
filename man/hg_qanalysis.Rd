@@ -7,17 +7,20 @@
 hg_qanalysis(sc)
 }
 \arguments{
-\item{sc}{A \code{simplicial_complex} from \code{\link[=simplicial]{simplicial()}}.}
+\item{sc}{A \code{simplicial_complex} object returned by \code{\link[=simplicial]{simplicial()}}.}
 }
 \value{
-A \code{q_analysis} object. Read it with \code{\link[=hg_get]{hg_get()}}: the components
-per level (\code{what = "q_levels"}, the default) or each node's highest
-level (\code{"nodes"}).
+A \code{q_analysis} object. Use \code{\link[=hg_get]{hg_get()}} to extract the number
+of q-connected components at each level (\code{what = "q_levels"},
+the default) or the highest q-connectivity level of each node
+(\code{what = "nodes"}).
 }
 \description{
-Q-connectivity (Atkin 1974): two maximal simplices are q-connected when
-they share a face of dimension at least q. Reports the number of
-q-connected components at every level and each node's highest level.
+Examines the connectivity of a simplicial complex at different
+q-connectivity levels. Two maximal simplices are directly
+q-connected if they share a face of dimension at least q.
+The analysis determines the number of q-connected components at
+each level and the highest level attained by each node.
 }
 \examples{
 adj <- matrix(c(0, 1, 1, 0,
@@ -25,10 +28,6 @@ adj <- matrix(c(0, 1, 1, 0,
                 1, 1, 0, 1,
                 0, 1, 1, 0), 4, 4, dimnames = list(letters[1:4], letters[1:4]))
 hg_get(hg_qanalysis(simplicial(adj)))
-}
-\references{
-Atkin, R. H. (1974). \emph{Mathematical Structure in Human Affairs}.
-Heinemann.
 }
 \seealso{
 \code{\link[=simplicial]{simplicial()}}

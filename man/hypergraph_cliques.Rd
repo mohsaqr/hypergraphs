@@ -4,7 +4,7 @@
 \alias{hypergraph_cliques}
 \alias{print.net_hg}
 \alias{summary.net_hg}
-\title{Build a hypergraph from the cliques of a network}
+\title{Construct a hypergraph from network cliques}
 \usage{
 hypergraph_cliques(
   net,
@@ -21,35 +21,38 @@ hypergraph_cliques(
 \method{summary}{net_hg}(object, ...)
 }
 \arguments{
-\item{net}{A \code{netobject}, \code{cograph_network}, \code{tna} model,
-\code{simplicial_complex}, or numeric adjacency / weight matrix (dense, or a
-sparse \code{Matrix}). Directed inputs are symmetrised by the underlying
-clique enumerator.}
+\item{net}{An object of class \code{netobject}, \code{cograph_network}, \code{tna},
+or \code{simplicial_complex}, or a numeric adjacency or weight matrix
+(either dense or a sparse \code{Matrix} object). Directed networks are
+symmetrised during clique enumeration.}
 
-\item{p}{Probability in \verb{[0, 1]} that each k-clique with k >= 3 becomes a
-k-hyperedge. Default \code{1} (deterministic - every found clique is
-included).}
+\item{p}{Probability that a clique of size k >= 3 is included as a
+hyperedge of size k. Must be between 0 and 1, inclusive. Default
+\code{1}, which includes every enumerated clique.}
 
-\item{type}{Hyperedge enumeration. \code{"clique"} (default) promotes
-k-cliques in the binarised adjacency to k-hyperedges. A metric
-Vietoris-Rips construction is \strong{not implemented}; \code{"vr"} /
-\code{"rips"} are accepted by \code{match.arg} but raise an error rather than
-silently aliasing \code{"clique"}.}
+\item{type}{Method for enumerating hyperedges. The default, \code{"clique"},
+converts cliques in the binarised adjacency matrix into hyperedges.
+Metric Vietoris-Rips construction is \strong{not implemented}.
+Although \code{"vr"} and \code{"rips"} are accepted by \code{match.arg()}, both
+raise an error rather than falling back to \code{"clique"}.}
 
-\item{include_pairwise}{Logical. Include 2-edges from the input network as
-2-hyperedges. Default \code{TRUE}. Set \code{FALSE} for a "fully higher-order"
-hypergraph containing only k-hyperedges with k >= 3.}
+\item{include_pairwise}{Logical. Whether to retain the original
+pairwise edges as hyperedges of size 2. Default \code{TRUE}. Set to
+\code{FALSE} to construct a hypergraph containing only higher-order
+hyperedges of size 3 or greater.}
 
-\item{max_size}{One whole number >= 2. Maximum hyperedge size to extract.
-Default \code{3L} (triangles only). \code{4L} also includes 4-cliques as
-4-hyperedges, etc. A fraction is refused, not truncated.}
+\item{max_size}{A single whole number greater than or equal to 2
+specifying the maximum hyperedge size. Default \code{3L}, which includes
+only triangles as higher-order hyperedges. A value of \code{4L} also
+includes cliques of size 4, and so on. Fractional values are rejected
+rather than truncated.}
 
-\item{threshold}{Numeric. Edge weight cutoff used to binarise the
-adjacency for clique enumeration. Default \code{0} (any non-zero weight is
-an edge).}
+\item{threshold}{Numeric edge weight cutoff used to binarise the
+adjacency matrix before enumerating cliques. Default \code{0}, which
+treats any non-zero weight as an edge.}
 
-\item{seed}{Optional integer for reproducible Bernoulli sampling when
-\verb{0 < p < 1}.}
+\item{seed}{Optional integer seed for reproducible Bernoulli sampling
+when \verb{0 < p < 1}.}
 
 \item{x}{A \code{net_hg} object (for \code{print}).}
 
@@ -60,13 +63,14 @@ an edge).}
 \item{object}{A \code{net_hg} object (for \code{summary}).}
 }
 \value{
-A \code{net_hg} with \code{print}, \code{summary} and \code{plot} methods.
-An argument out of range, or an input of a class the constructor does
-not read, raises \code{hypergraphs_bad_input}.
-\code{\link[=hg_get]{hg_get()}} returns one row per hyperedge (named \code{h1}, \code{h2}, ...), and
-\code{what = "nodes"} and \code{what = "memberships"} return the nodes and the
-node-hyperedge pairs; \code{\link[=hg_measures]{hg_measures()}} gives the distribution of
-hyperedge sizes.
+An object of class \code{net_hg} with \code{print()}, \code{summary()} and
+\code{plot()} methods. An out-of-range argument or an unsupported input
+class raises a \code{hypergraphs_bad_input} error.
+
+By default, \code{\link[=hg_get]{hg_get()}} returns one row per hyperedge, with hyperedges
+named \code{h1}, \code{h2}, and so on. Use \code{what = "nodes"} to retrieve the
+nodes or \code{what = "memberships"} to retrieve the node-hyperedge pairs.
+Use \code{\link[=hg_measures]{hg_measures()}} to obtain the distribution of hyperedge sizes.
 
 The input \code{x} invisibly.
 
@@ -77,28 +81,30 @@ of nodes among them, and the mean and largest size: \code{summary(x)}
 prints the summary and nothing else; assign the result to keep the table.
 }
 \description{
-\code{hypergraph(type = "cliques")}, or for short \code{hypergraph_cliques()},
-builds a hypergraph from a pairwise network by promoting its k-cliques
-(k >= 3) to k-hyperedges. Each k-clique is independently included as a k-hyperedge
-with probability \code{p}. Optionally retains the underlying pairwise edges as
-2-hyperedges. Foundation for higher-order analyses.
+\code{hypergraph(type = "cliques")} and its shorthand,
+\code{hypergraph_cliques()}, construct a hypergraph from a pairwise network
+by converting cliques of size k, with k >= 3, into hyperedges of size k.
+Each clique is included independently with probability \code{p}. The
+original pairwise edges can also be retained as hyperedges of size 2.
+The resulting hypergraph can be used for higher-order network analysis.
 }
 \details{
-The construction follows Burgio, Matamalas, Gomez & Arenas (2020) on
-simplicial / hypergraph contagion. For each k-clique with k >= 3 found in
-the underlying graph (via \code{\link[=simplicial]{simplicial()}}), an independent
-Bernoulli(\code{p}) trial decides whether that clique becomes a k-hyperedge.
-Underlying pairwise edges are always retained when
-\code{include_pairwise = TRUE}, so the resulting hypergraph contains both the
-original 2-edge structure and the sampled higher-order interactions.
+Cliques of size 3 or greater are enumerated using \code{\link[=simplicial]{simplicial()}}.
+For each clique, an independent Bernoulli trial with probability \code{p}
+determines whether it is included as a hyperedge of the same size.
+When \code{include_pairwise = TRUE}, all original pairwise edges are
+retained, regardless of \code{p}. The resulting hypergraph therefore
+combines the original pairwise structure with the sampled higher-order
+interactions.
 
-At the limits:
+Two limiting cases are:
 \itemize{
-\item \code{p = 0} with \code{include_pairwise = TRUE} reproduces the input
-pairwise network as a hypergraph of size-2 edges.
-\item \code{p = 1} with \code{include_pairwise = FALSE} returns a fully
-higher-order hypergraph containing only the k-hyperedges (k >= 3)
-found in the network's clique complex.
+\item \code{p = 0} and \code{include_pairwise = TRUE} reproduce the original
+pairwise network as a hypergraph containing only hyperedges of
+size 2.
+\item \code{p = 1} and \code{include_pairwise = FALSE} produce a hypergraph
+containing all enumerated cliques of size 3 or greater, without
+any hyperedges of size 2.
 }
 }
 \examples{
@@ -113,12 +119,6 @@ print(hg)
 summary(hg)
 
 }
-\references{
-Burgio, G., Matamalas, J. T., Gomez, S., & Arenas, A. (2020). Evolution
-of cooperation in the presence of higher-order interactions: from
-networks to hypergraphs. \emph{Entropy} 22(7), 744.
-\doi{10.3390/e22070744}
-}
 \seealso{
-\code{\link[=simplicial]{simplicial()}} (underlying clique enumeration).
+\code{\link[=simplicial]{simplicial()}} for the underlying clique enumeration.
 }

@@ -5,29 +5,40 @@
 # Observed structure beyond that null is structure the degree sequences
 # alone cannot explain.
 
-# One MCMC chain of checkerboard swap attempts on a binary matrix. A swap
-# picks two rows and two columns showing a [1,0;0,1] or [0,1;1,0] pattern
-# and flips it, preserving all row and column sums exactly.
+# One MCMC chain of checkerboard swap attempts on a binary matrix. An
+# attempt draws two memberships (two occupied cells) uniformly at random
+# and, when they lie in different rows and columns and the two crossed cells
+# are empty, moves them to the crossed cells: [1,0;0,1] becomes [0,1;1,0].
+# All row and column sums are kept exactly. The proposal is symmetric, so
+# the chain is uniform over the matrices with these margins. Drawing
+# occupied cells, not two rows and two columns, is what lets the chain move
+# on a sparse matrix: two random rows and columns show a checkerboard with
+# probability near 2 p^2 (1 - p)^2 at fill p, which is about zero for the
+# fill of an ordinary hypergraph. A matrix more than half full is swapped
+# on its complement, which has the same checkerboards.
 .thg_swap_chain <- function(m, attempts) {
-  n_row <- nrow(m)
-  n_col <- ncol(m)
-  rows_1 <- sample.int(n_row, attempts, replace = TRUE)
-  rows_2 <- sample.int(n_row, attempts, replace = TRUE)
-  cols_1 <- sample.int(n_col, attempts, replace = TRUE)
-  cols_2 <- sample.int(n_col, attempts, replace = TRUE)
-  # sequential MCMC: each accepted swap changes the state the next attempt
-  # sees, so the loop cannot be vectorized; candidate indices are drawn in
-  # one vectorized batch above
-  for (i in seq_len(attempts)) {
-    r1 <- rows_1[i]; r2 <- rows_2[i]; c1 <- cols_1[i]; c2 <- cols_2[i]
-    if (r1 == r2 || c1 == c2) next
-    a <- m[r1, c1]; b <- m[r1, c2]; d <- m[r2, c1]; e <- m[r2, c2]
-    if (a + e == 2L && b + d == 0L) {
+  dense <- 2 * sum(m) > length(m)
+  if (dense) m <- 1L - m
+  cells <- which(m == 1L, arr.ind = TRUE)
+  n_cells <- nrow(cells)
+  if (n_cells >= 2L && attempts > 0L) {
+    rows <- cells[, 1L]
+    cols <- cells[, 2L]
+    first <- sample.int(n_cells, attempts, replace = TRUE)
+    second <- sample.int(n_cells, attempts, replace = TRUE)
+    # sequential MCMC: each accepted swap changes the state the next attempt
+    # sees, so the loop cannot be vectorized; candidate cells are drawn in
+    # one vectorized batch above
+    for (i in seq_len(attempts)) {
+      a <- first[i]; b <- second[i]
+      r1 <- rows[a]; c1 <- cols[a]; r2 <- rows[b]; c2 <- cols[b]
+      if (r1 == r2 || c1 == c2) next
+      if (m[r1, c2] != 0L || m[r2, c1] != 0L) next
       m[r1, c1] <- 0L; m[r2, c2] <- 0L; m[r1, c2] <- 1L; m[r2, c1] <- 1L
-    } else if (a + e == 0L && b + d == 2L) {
-      m[r1, c1] <- 1L; m[r2, c2] <- 1L; m[r1, c2] <- 0L; m[r2, c1] <- 0L
+      cols[a] <- c2; cols[b] <- c1
     }
   }
+  if (dense) m <- 1L - m
   m
 }
 
@@ -141,90 +152,111 @@
   invisible(seed)
 }
 
-#' Degree-preserving null-model test of hypergraph structure
+#' Degree-preserving null-model tests for hypergraphs
 #'
-#' Tests whether an observed structural statistic exceeds what the degree
-#' sequences alone imply. The null model fixes both margins of the binary
-#' membership (every vertex keeps its hyperdegree, every hyperedge its
-#' size) and randomizes the memberships by checkerboard swaps (Gotelli
-#' 2000) -- a sequential MCMC with burn-in `10 * nnz` swap attempts and
-#' thinning `nnz` between samples, `nnz` being the number of memberships.
-#' Statistics are evaluated on the binarized hypergraph (weights carry no
-#' meaning under this null). `"pairwise_participation"` equals the value of
-#' `hg_measures(hg, what = "summary")`. The density and the mean hyperedge
-#' size are not tested. The swap and assignment nulls keep the number of
-#' vertices, the number of hyperedges and the hyperedge sizes, so both
-#' statistics are constant under them, and under the configuration null
-#' they change only when stub matching collapses a membership. They are
-#' read with [hg_measures()].
+#' Tests whether an observed structural statistic exceeds the value expected
+#' under a null model based on the degree sequences of the hypergraph.
 #'
-#' The permutation p-value is `(1 + extreme) / (n + 1)` (Phipson & Smyth
-#' 2010), two-sided by default around the null mean. `null_lo` and
-#' `null_hi` are the 2.5% and 97.5% null quantiles, which place the
-#' observed value within the null distribution.
+#' The default null model preserves both margins of the binary incidence
+#' matrix: every vertex retains its hyperdegree, and every hyperedge retains
+#' its size. Memberships are randomized by a Markov chain Monte Carlo
+#' (MCMC) procedure based on checkerboard swaps. Each swap attempt selects
+#' two memberships at random and exchanges their hyperedges if neither
+#' vertex is already a member of the other's hyperedge. The procedure
+#' also makes moves when memberships are few, and it has a uniform
+#' stationary distribution over hypergraphs with the specified margins. The burn-in consists of
+#' `10 * nnz` swap attempts, with `nnz` attempts between successive samples,
+#' where `nnz` is the number of memberships.
 #'
-#' @param hg A [text_hypergraph()], [knn_hypergraph()], or any hypergraphs
-#'   `net_hg`.
-#' @param statistic Statistics to test; any of `"pairwise_participation"`,
-#'   `"avg_jaccard"` (mean pairwise edge Jaccard), `"repeated_edges"` (hyperedges whose member set already
-#'   occurred: the paper's repeated collaboration trios) and
-#'   `"repeated_pairs"` (member pairs counted with multiplicity minus the
-#'   distinct co-occurring pairs: its repeated collaboration pairs). Several
-#'   allowed.
-#' @param method Which null. `"swap"` (default) is the checkerboard swap
-#'   chain above: both margins are preserved *exactly*, and no vertex may
-#'   repeat within a hyperedge. `"configuration"` draws independent
-#'   stub-matchings (Chodrow 2020), the standard higher-order configuration
-#'   model: vertex stubs are matched uniformly at random to hyperedge slots,
-#'   so margins hold only up to collapse (a vertex whose stubs land twice in
-#'   one hyperedge loses a degree). `"assignment"` is the degree-ordered
-#'   assignment Coupette et al. (2024) use for their repeated-collaboration
-#'   test: vertices in decreasing degree each choose their hyperedges without
-#'   replacement among those with a free slot, so both margins hold exactly
-#'   and no vertex repeats within a hyperedge, at the price of a draw that is
-#'   not uniform over configurations. `"swap"` is the stricter null; use
-#'   `"configuration"` to compare against the higher-order network
-#'   literature, which reports it.
-#' @param n Number of null samples: one whole number >= 19 (default
-#'   `199L`).
-#' @param seed `NULL` (default: the current random stream) or one whole
-#'   number seeding the null draws; set it for a reproducible test. The
-#'   caller's random number stream is restored on exit.
-#' @param alternative `"two_sided"` (default), `"greater"`, or `"less"`.
-#' @return A base `data.frame`, one row per statistic: `statistic`,
-#'   `observed`, `null_mean`, `null_lo`, `null_hi`, `z`, `p_value`, `n`,
-#'   `method`.
-#' @section Conditions: Raises `hypergraphs_bad_input` for broken contracts,
-#'   including an `n` that is not one whole number >= 19, a `seed` that is
-#'   not `NULL` or one whole number, and a request for
-#'   `"density"` or `"avg_edge_size"` (see Description), whatever the storage
-#'   of the incidence matrix.
-#'   `"avg_jaccard"` on fewer than two hyperedges is undefined in every null
-#'   draw as well (the nulls keep the hyperedge count), so its row is `NA`
-#'   in every column but `statistic`, `n` and `method`, with a
-#'   `hypergraphs_undefined_statistic` warning; the other requested
-#'   statistics are tested as usual.
-#'   `method = "configuration"` signals a `hypergraphs_configuration_collapse`
-#'   warning when stub matching collapses more than 1% of memberships on
-#'   average, which happens whenever hyperedges are large relative to the
-#'   vertex set -- the usual case in the document orientation.
-#'   A hypergraph stored as a sparse matrix (`sparse = TRUE`) raises
-#'   `hypergraphs_sparse_unsupported`.
-#' @references
-#' Gotelli, N. J. (2000). Null model analysis of species co-occurrence
-#' patterns. *Ecology*, 81(9), 2606-2621.
+#' All statistics are computed on the binarized hypergraph, as incidence
+#' weights have no meaning under these null models. The statistic
+#' `"pairwise_participation"` is the same as that reported by
+#' `hg_measures(hg, what = "summary")`.
 #'
-#' Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
-#' zero. *Statistical Applications in Genetics and Molecular Biology*, 9(1),
-#' Article 39. \doi{10.2202/1544-6115.1585}
+#' Density and mean hyperedge size are not tested. Both are constant
+#' under the swap and assignment null models, which preserve the number
+#' of vertices, the number of hyperedges, and all hyperedge sizes. Under
+#' the configuration null model, these statistics change only when
+#' multiple memberships collapse into one. Use [hg_measures()] to
+#' obtain their observed values.
 #'
-#' Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-#' *Philosophical Transactions of the Royal Society A*, 382(2270),
-#' 20230141. \doi{10.1098/rsta.2023.0141}
+#' The permutation p-value is computed as `(1 + extreme) / (n + 1)`,
+#' where `extreme` is the number of null statistics at least as extreme
+#' as the observed statistic. By default, the test is two-sided, with
+#' deviations measured from the null mean. The 2.5% and 97.5% quantiles
+#' of the null distribution are reported in `null_lo` and `null_hi`,
+#' respectively, to help assess the position of the observed statistic
+#' within the null distribution.
 #'
-#' Chodrow, P. S. (2020). Configuration models of random hypergraphs.
-#' *Journal of Complex Networks*, 8(3), cnaa018.
-#' \doi{10.1093/comnet/cnaa018}
+#' @param hg A `net_hg` hypergraph, such as one created by
+#'   [text_hypergraph()] or [knn_hypergraph()].
+#' @param statistic A character vector specifying one or more statistics
+#'   to test:
+#'   \describe{
+#'     \item{`"pairwise_participation"`}{Pairwise participation.}
+#'     \item{`"avg_jaccard"`}{Mean pairwise Jaccard similarity between
+#'       hyperedges.}
+#'     \item{`"repeated_edges"`}{Number of hyperedges whose member sets
+#'       have already occurred.}
+#'     \item{`"repeated_pairs"`}{Number of co-occurring vertex pairs
+#'       counted with multiplicity minus the number of distinct
+#'       co-occurring vertex pairs.}
+#'   }
+#' @param method A character string specifying the null model:
+#'   \describe{
+#'     \item{`"swap"`}{The default checkerboard swap model. Both margins
+#'       are preserved exactly, and no vertex can occur more than once
+#'       in a hyperedge.}
+#'     \item{`"configuration"`}{The standard higher-order configuration
+#'       model. Independent samples are generated by matching vertex
+#'       stubs uniformly at random to hyperedge slots. Multiple stubs
+#'       from the same vertex assigned to the same hyperedge collapse
+#'       into a single membership, potentially reducing vertex degrees
+#'       and hyperedge sizes.}
+#'     \item{`"assignment"`}{A degree-ordered assignment model. Vertices
+#'       are processed in decreasing order of degree, each selecting
+#'       hyperedges without replacement from those with available slots.
+#'       Both margins are preserved exactly, and no vertex occurs more
+#'       than once in a hyperedge. However, the resulting samples are
+#'       not uniformly distributed over the possible configurations.}
+#'   }
+#'   The swap model is more restrictive than the configuration model.
+#'   The configuration model is useful for comparisons with results
+#'   based on the standard higher-order configuration model.
+#' @param n Number of null samples. A single whole number of at least
+#'   19. Defaults to `199L`.
+#' @param seed A single whole number used to seed the random number
+#'   generator for reproducible null sampling, or `NULL` (the default)
+#'   to use the current random number stream. The caller's random
+#'   number stream is restored on exit.
+#' @param alternative A character string specifying the alternative
+#'   hypothesis: `"two_sided"` (the default), `"greater"`, or `"less"`.
+#' @return A base `data.frame` with one row per requested statistic
+#'   and columns `statistic`, `observed`, `null_mean`, `null_lo`,
+#'   `null_hi`, `z`, `p_value`, `n`, and `method`.
+#' @section Conditions:
+#'   An error of class `hypergraphs_bad_input` is raised for invalid
+#'   inputs, including an `n` that is not a single whole number of
+#'   at least 19, a `seed` that is neither `NULL` nor a single whole
+#'   number, and requests for `"density"` or `"avg_edge_size"`,
+#'   regardless of the storage format of the incidence matrix.
+#'
+#'   The statistic `"avg_jaccard"` is undefined for hypergraphs with
+#'   fewer than two hyperedges. Because the null models preserve the
+#'   number of hyperedges, it is also undefined in every null sample.
+#'   A warning of class `hypergraphs_undefined_statistic` is issued,
+#'   and all columns in the corresponding result row contain `NA`
+#'   except `statistic`, `n`, and `method`. Other requested statistics
+#'   are tested as usual.
+#'
+#'   With `method = "configuration"`, a warning of class
+#'   `hypergraphs_configuration_collapse` is issued if more than 1%
+#'   of memberships collapse on average during stub matching. This
+#'   occurs when hyperedges are large relative to the vertex set,
+#'   as is typically the case in the document orientation.
+#'
+#'   Hypergraphs stored using a sparse incidence matrix (`sparse = TRUE`)
+#'   raise an error of class `hypergraphs_sparse_unsupported`.
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   a = "salt and soup and onions",

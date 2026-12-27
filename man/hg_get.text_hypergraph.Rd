@@ -2,7 +2,7 @@
 % Please edit documentation in R/text_hypergraph.R
 \name{hg_get.text_hypergraph}
 \alias{hg_get.text_hypergraph}
-\title{Tidy tables of a text hypergraph}
+\title{Extract tables from a text hypergraph}
 \usage{
 \method{hg_get}{text_hypergraph}(
   x,
@@ -16,38 +16,52 @@
 \arguments{
 \item{x}{A \code{\link[=text_hypergraph]{text_hypergraph()}} object.}
 
-\item{what}{Which table: \code{"weights"} (default) -- for the bag construction
-one row per document-word pair (\code{doc}, \code{word}, \code{count}, \code{weight}); for the
-window construction one row per window-content/word membership
-(\code{edge}, \code{word}, \code{weight} = window count); for the sentence
-construction one row per sentence/word membership (\code{edge}, \code{word},
-\code{weight} = in-sentence count); for the knn construction one
-row per hyperedge membership (\code{doc}, \code{edge}, \code{weight} = cosine
-similarity). \code{"sentences"} (sentence construction only) gives one row
-per sentence hyperedge (\code{edge}, \code{doc}, \code{sentence}, \code{n_tokens}).
-\code{"documents"} gives one row per document (with
-\code{n_tokens}/\code{n_types} for token-based constructions, plus any metadata
-columns carried from the input). \code{"vocabulary"} gives one row per word
-(\code{word}, \code{count}, \code{doc_freq}, and \code{idf} under tf-idf weighting; empty for
-the knn construction, which has no token layer).}
+\item{what}{Table to return. One of:
+\itemize{
+\item \code{"weights"} (default): the membership and weight table. Its
+structure depends on the construction method:
+\itemize{
+\item Bag: one row per document-word pair, with columns \code{doc}, \code{word},
+\code{count} and \code{weight}.
+\item Window: one row per window content-word membership, with columns
+\code{edge}, \code{word} and \code{weight} (window count).
+\item Sentence: one row per sentence-word membership, with columns
+\code{edge}, \code{word} and \code{weight} (word count within the sentence).
+\item knn: one row per hyperedge membership, with columns \code{doc},
+\code{edge} and \code{weight} (cosine similarity).
+}
+\item \code{"sentences"}: one row per sentence hyperedge, with columns \code{edge},
+\code{doc}, \code{sentence} and \code{n_tokens}. Available only for the sentence
+construction.
+\item \code{"documents"}: one row per document, including \code{n_tokens} and
+\code{n_types} for token-based constructions and any metadata columns
+retained from the input.
+\item \code{"vocabulary"}: one row per word, with columns \code{word}, \code{count}
+and \code{doc_freq}, and an additional \code{idf} column under tf-idf
+weighting. Returns an empty table for the knn construction,
+which has no token layer.
+}}
 
-\item{node}{For \code{"documents"}: keep only these documents, given as ids
-or as a table with a \code{node} column, such as the predictions of
-\code{\link[=hg_classify]{hg_classify()}}, in the order given.}
+\item{node}{For \code{"documents"}, document identifiers to retain, either
+as a vector of identifiers or as a table containing a \code{node} column,
+such as the predictions returned by \code{\link[=hg_classify]{hg_classify()}}. Documents are
+returned in the specified order.}
 
-\item{sort_by}{For \code{"vocabulary"}: \code{"count"} (total occurrences) or
-\code{"doc_freq"} (documents that contain the word), from the largest, ties
-by word.}
+\item{sort_by}{For \code{"vocabulary"}, column by which to sort: \code{"count"}
+(total word occurrences) or \code{"doc_freq"} (number of documents
+containing the word). Rows are sorted in decreasing order, with
+ties broken by word.}
 
-\item{top}{Keep only the first \code{top} rows of the returned table.}
+\item{top}{Number of rows to retain from the beginning of the returned
+table.}
 
-\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 }
 \value{
-A base \code{data.frame} as described under \code{what}.
+A base \code{data.frame} with the structure described in \code{what}.
 }
 \description{
-Tidy tables of a text hypergraph
+Extract tables from a text hypergraph
 }
 \examples{
 hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"))

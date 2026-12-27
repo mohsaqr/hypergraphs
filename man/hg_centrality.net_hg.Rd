@@ -2,7 +2,7 @@
 % Please edit documentation in R/text_verbs.R
 \name{hg_centrality.net_hg}
 \alias{hg_centrality.net_hg}
-\title{Hypergraph eigenvector centralities}
+\title{Hypergraph centralities}
 \usage{
 \method{hg_centrality}{net_hg}(
   x,
@@ -19,143 +19,175 @@
 )
 }
 \arguments{
-\item{x}{A \code{\link[=text_hypergraph]{text_hypergraph()}} (or any hypergraphs \code{net_hg}).}
+\item{x}{A hypergraph of class \code{net_hg}, such as one created by
+\code{\link[=text_hypergraph]{text_hypergraph()}}.}
 
-\item{type}{Centralities to compute; any of \code{"clique"} (default), \code{"Z"},
-\code{"H"} (uniform hypergraphs only), \code{"pagerank"}, \code{"subhypergraph"},
-\code{"katz"}.}
+\item{type}{Character vector specifying the centrality measures to compute.
+Possible values are \code{"clique"} (default), \code{"Z"}, \code{"H"}, \code{"pagerank"},
+\code{"subhypergraph"}, and \code{"katz"}. The \code{"Z"} and \code{"H"} measures require
+a uniform hypergraph.}
 
-\item{sort_by}{Optional centrality name to sort by, descending (ties broken
-by node name); default keeps node order.}
+\item{sort_by}{Optional name of a centrality measure by which to sort
+the results in decreasing order, with ties broken by node name.
+By default, the original node order is preserved.}
 
-\item{n}{Return only the first \code{n} rows after sorting (default all) --
-e.g. \verb{sort_by = "clique", n = 10} for the ten most central nodes.}
+\item{n}{Maximum number of rows to return after sorting. By default,
+all rows are returned. For example, \verb{sort_by = "clique", n = 10}
+returns the ten nodes with the highest clique-motif centrality.}
 
-\item{max_iter}{Maximum number of power-iteration steps of the \code{"Z"}
-and \code{"H"} tensor centralities. Default \code{1000}. The \code{"clique"}
-centrality is solved directly (the Perron vector of each connected
-component) and does not iterate.}
+\item{max_iter}{Maximum number of power iterations for the \code{"Z"} and
+\code{"H"} centralities. Defaults to \code{1000}. The \code{"clique"} centrality
+is computed directly from the Perron vector of each connected
+component and does not require iteration.}
 
-\item{tol}{Convergence tolerance of the \code{"Z"} and \code{"H"} iterations, on
-the L1 change between successive iterates. Default \code{1e-8}. An
-iteration that does not reach it within \code{max_iter} steps warns with
-class \code{hypergraphs_no_converge}.}
+\item{tol}{Convergence tolerance for the \code{"Z"} and \code{"H"} iterations,
+measured as the L1 distance between successive iterates.
+Defaults to \code{1e-8}. If convergence is not reached within
+\code{max_iter} iterations, a warning of class \code{hypergraphs_no_converge}
+is issued.}
 
-\item{normalize}{Logical. If \code{TRUE} (default), each returned
-centrality vector is L2-normalized to unit norm. With \code{FALSE} the
-vector of type \code{"clique"} is scaled to a maximum of 1, the scale of
-\code{igraph::eigen_centrality()}. Does not
-apply to \code{"pagerank"}, which always sums to 1, or
-\code{"subhypergraph"}, which is returned on its natural log scale.}
+\item{normalize}{Logical. If \code{TRUE} (default), each eigenvector
+centrality vector is scaled to have unit L2 norm. If \code{FALSE},
+\code{"clique"} centrality is scaled to have a maximum of 1, as in
+\code{igraph::eigen_centrality()}. This argument does not affect
+\code{"pagerank"}, which always sums to 1, \code{"subhypergraph"}, which
+is returned on its natural logarithmic scale, or \code{"katz"},
+which is returned on its original scale.}
 
-\item{damping}{Single numeric in (0, 1). PageRank damping factor
-(probability of following the walk rather than teleporting).
-Default \code{0.85}. Only used by \code{type = "pagerank"}.}
+\item{damping}{Numeric scalar strictly between 0 and 1 specifying
+the PageRank damping factor, i.e. the probability of following
+the random walk rather than teleporting. Defaults to \code{0.85}.
+Used only for \code{type = "pagerank"}.}
 
-\item{edge_weights}{NULL, a single positive number (recycled to every
-hyperedge, e.g. \code{1} for unit weights), or a positive numeric vector,
-one per hyperedge. Hyperedge weights of the EDVW random walk behind
-\code{type = "pagerank"}; \code{NULL} defaults to the window counts for
-hypergraphs built by \code{\link[=hypergraph_window]{hypergraph_window()}}, else the Hayashi et al.
-dispersion heuristic (unit weights on a binary incidence). Only used
-by \code{type = "pagerank"}.}
+\item{edge_weights}{\code{NULL}, a positive numeric scalar recycled across
+all hyperedges, or a positive numeric vector with one element per
+hyperedge. Specifies the hyperedge weights of the random walk used
+to compute PageRank. A value of \code{1} assigns equal weight to all
+hyperedges. If \code{NULL}, the weights are the window counts for
+hypergraphs created by \code{\link[=hypergraph_window]{hypergraph_window()}}, or are determined
+by a dispersion-based heuristic otherwise. The heuristic assigns
+unit weights when the incidence matrix is binary.
+Used only for \code{type = "pagerank"}.}
 
-\item{alpha}{Attenuation factor of \code{type = "katz"}: a single number in
-\eqn{(0, 1/\lambda_{max})}, where \eqn{\lambda_{max}} is the largest
-eigenvalue of the hypergraph adjacency. There is no correct default;
-\code{type = "katz"} without \code{alpha} raises \code{hypergraphs_bad_input}, and so
-does an \code{alpha} at or above the bound (the message reports it).}
+\item{alpha}{Numeric scalar specifying the attenuation factor for
+\code{type = "katz"}. Must lie in \eqn{(0, 1/\lambda_{max})},
+where \eqn{\lambda_{max}} is the largest eigenvalue of the
+hypergraph adjacency matrix. There is no default. Omitting
+\code{alpha} when requesting Katz centrality, or specifying a value
+at or above the upper bound, raises \code{hypergraphs_bad_input}.
+In the latter case, the error message reports the upper bound.}
 
-\item{...}{Must be empty: an argument that only the memory-network
-method takes raises \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Supplying an argument supported only by
+the memory-network method raises \code{hypergraphs_bad_input}.}
 }
 \value{
-A base \code{data.frame}, one row per node (or the \code{n} requested rows),
-with one column per requested centrality.
+A base \code{data.frame} with one row per node, or up to \code{n} rows
+if requested, and one column for each requested centrality measure.
 }
 \description{
-The hypergraph method of \code{\link[=hg_centrality]{hg_centrality()}}. Computes one or more eigenvector-style centralities on a
-\link[=hypergraph_cliques]{net_hg}: \emph{clique-motif} (CEC),
-\emph{Z-eigenvector} (ZEC), and \emph{H-eigenvector} (HEC). Each variant
-captures influence differently - CEC flattens group structure via
-clique expansion, while ZEC and HEC propagate through the
-higher-order groups directly.
+The hypergraph method of \code{\link[=hg_centrality]{hg_centrality()}} computes one or more
+centrality measures for a \link[=hypergraph_cliques]{net_hg} object.
+Clique-motif eigenvector centrality (CEC) measures node importance
+through the pairwise clique expansion of the hypergraph, whereas
+Z-eigenvector centrality (ZEC) and H-eigenvector centrality (HEC)
+account for higher-order interactions directly.
 }
 \details{
-\code{type} also accepts \code{"pagerank"} (EDVW hypergraph PageRank),
-\code{"subhypergraph"} and \code{"katz"} (Katz centrality, which needs \code{alpha});
-the result is one row per node.
+Other available measures include hypergraph PageRank, subhypergraph
+centrality, and Katz centrality.
 
-\strong{Clique-motif eigenvector centrality (CEC)}: forms the
-clique-expanded pairwise graph \eqn{W} where
-\eqn{W_{ij} = |\{e : i, j \in e\}|} and returns the leading
-eigenvector of \eqn{W}. With \code{normalize = FALSE} it equals
-\code{igraph::eigen_centrality()} on \code{pairwise_network(hg, weighted = FALSE)}
-output. Incidence magnitudes are ignored by CEC.
+\strong{Clique-motif eigenvector centrality (CEC)} (\code{"clique"})
+is the leading eigenvector of the weighted clique adjacency
+matrix \eqn{W}, whose entries are
+\eqn{W_{ij} = |\{e : i, j \in e\}|}, the number of hyperedges
+containing both nodes. Incidence magnitudes are ignored.
+With \code{normalize = FALSE}, the result agrees with
+\code{igraph::eigen_centrality()} applied to the graph returned by
+\code{pairwise_network(hg, weighted = FALSE)}.
 
-\strong{Z-eigenvector centrality (ZEC)}: solves the linear
-eigen-equation on the hyperedge tensor,
-\deqn{\lambda\, x_i \;=\; \sum_{e \ni i}\; \prod_{j \in e,\; j \neq i} x_j,}
-via shifted power iteration.
+\strong{Z-eigenvector centrality (ZEC)} (\code{"Z"}) is computed by shifted
+power iteration on the hyperedge tensor, solving
+\deqn{\lambda x_i = \sum_{e \ni i} \prod_{j \in e,\; j \neq i} x_j.}
 
-\strong{H-eigenvector centrality (HEC)}: solves the power-k-1
-eigen-equation,
-\deqn{\lambda\, x_i^{k-1} \;=\; \sum_{e \ni i}\; \prod_{j \in e,\; j \neq i} x_j.}
+\strong{H-eigenvector centrality (HEC)} (\code{"H"}) solves the equation
+\deqn{\lambda x_i^{k-1} = \sum_{e \ni i} \prod_{j \in e,\; j \neq i} x_j,}
+where \eqn{k} is the common hyperedge size.
 
-Z and H are defined for uniform hypergraphs only (Benson 2019): on mixed
-hyperedge sizes they raise \code{hypergraphs_nonuniform_hypergraph}. Use
-\code{"clique"} or \code{"pagerank"} there.
+ZEC and HEC are defined only for uniform hypergraphs, in which
+all hyperedges have the same size. Requesting either measure
+for a nonuniform hypergraph raises
+\code{hypergraphs_nonuniform_hypergraph}. Clique-motif centrality
+or PageRank can be used instead.
 
-The Z-eigenvector is not unique when the hypergraph has several components:
-different iterations can solve the equation with different vectors, so compare
-\code{"Z"} values within one connected hypergraph only.
+The Z-eigenvector need not be unique for a disconnected hypergraph.
+Different iterations may converge to different solutions of the
+eigen-equation. ZEC values should therefore be compared only within
+a connected hypergraph.
 
-\strong{Hypergraph PageRank} (\code{"pagerank"}): the stationary distribution of
-the damped EDVW random walk of Chitra & Raphael (2019): from node
-\eqn{v}, pick a hyperedge \eqn{e \ni v} with probability proportional
-to its weight \eqn{w(e)}, then a node \eqn{u \in e} with probability
-proportional to its edge-dependent vertex weight \eqn{\gamma_e(u)}
-(the incidence cell, i.e. occurrence totals for
-\code{\link[=hypergraph_window]{hypergraph_window()}}); with probability \eqn{1 - damping} teleport
-uniformly. Their collapse theorem: with edge-\emph{independent} vertex
-weights (a binary incidence) the walk is equivalent to PageRank on the
-weighted clique expansion with edge weights
-\eqn{\sum_{e \ni u,v} w(e)/\delta(e)} -- the hypergraph adds
-information beyond this reduction only if \eqn{\gamma} is edge-dependent;
-edge dependence alone is not sufficient. Nodes left in
-no hyperedge (possible after \code{min_weight}/\code{min_size} filtering)
-teleport from every step and receive only teleportation mass. The
-undamped stationary distribution of the same walk is the \code{pi} column
-reported by \code{\link[=hg_cluster]{hg_cluster()}}.
+\strong{Hypergraph PageRank} (\code{"pagerank"}) is the stationary distribution
+of a damped random walk with edge-dependent vertex weights (EDVW).
+From a node \eqn{v}, the walk selects an incident hyperedge
+\eqn{e \ni v} with probability proportional to its weight
+\eqn{w(e)}, then selects a node \eqn{u \in e} with probability
+proportional to its edge-dependent vertex weight
+\eqn{\gamma_e(u)}. These vertex weights are the entries of the
+incidence matrix, corresponding to occurrence counts for
+hypergraphs created by \code{\link[=hypergraph_window]{hypergraph_window()}}.
+With probability \eqn{1 - \mathrm{damping}}, the walk instead
+teleports to a uniformly selected node.
 
-\strong{Subhypergraph centrality} (\code{"subhypergraph"}): the logarithm of the
-diagonal of the matrix exponential of the clique adjacency derived from
-binary incidence (so entries count shared hyperedges),
-\eqn{\log[\exp(W)]_{ii}}. It counts closed walks based at each node with a
-factorial penalty for length and matches the implementation used by
-HypergraphX 1.5 in the legal-hypergraphs analysis.
+With edge-independent vertex weights, as in a binary incidence
+matrix, the walk is equivalent to PageRank on the weighted clique
+expansion with edge weights
+\eqn{\sum_{e \ni u,v} w(e)/\delta(e)}.
+Edge-dependent vertex weights are necessary, but not sufficient,
+for the hypergraph walk to capture information beyond this
+pairwise representation.
 
-\strong{Katz centrality} (\code{"katz"}): Katz's (1953) status index on the
-hypergraph adjacency of Estrada & Rodriguez-Velazquez (2006),
-\eqn{A_{ij}} = the number of hyperedges containing both \eqn{i} and
-\eqn{j} (the weighted clique expansion),
-\deqn{x = \sum_{k \ge 1} \alpha^k A^k \mathbf{1} = (I - \alpha A)^{-1}
-\alpha A \mathbf{1},\qquad 0 < \alpha < 1/\lambda_{max}(A),}
-the \eqn{\alpha}-discounted number of walks leaving each node (Battiston
-et al. 2020, Sec. III.B.3). Returned on this natural scale, not
-normalized; the alpha centrality of Bonacich & Lloyd (2001) with unit
-exogenous status, which also counts the length-0 walk, is \code{katz + 1}
-(tested against \code{igraph::alpha_centrality()} on the clique expansion).
-XGI's \code{katz_centrality()} is the same vector for its fixed
-\eqn{\alpha = 2^{-n}}, rescaled to sum to one (tested). It is the only
-type that also runs on a sparse incidence.
+Nodes that belong to no hyperedge, such as those remaining after
+filtering by \code{min_weight} or \code{min_size}, teleport at every step
+and receive only teleportation mass. The stationary distribution
+of the corresponding undamped walk is returned in the \code{pi}
+column of the result of \code{\link[=hg_cluster]{hg_cluster()}}.
+
+\strong{Subhypergraph centrality} (\code{"subhypergraph"}) is the natural
+logarithm of the diagonal entries of the matrix exponential of
+the clique adjacency matrix \eqn{W},
+\eqn{\log[\exp(W)]_{ii}}.
+The adjacency matrix is constructed from binary incidence, so
+its entries count shared hyperedges. The measure accounts for
+closed walks starting and ending at each node, weighting walks
+by the reciprocal of the factorial of their length.
+This definition agrees with the HypergraphX 1.5 implementation
+used in the analysis of legal hypergraphs.
+
+\strong{Katz centrality} (\code{"katz"}) measures the weighted number of
+walks originating at each node. It uses the hypergraph adjacency
+matrix \eqn{A}, where \eqn{A_{ij}} is the number of hyperedges
+containing both nodes \eqn{i} and \eqn{j}.
+Walks of length \eqn{k} are discounted by \eqn{\alpha^k}:
+\deqn{x = \sum_{k \ge 1} \alpha^k A^k \mathbf{1}
+= (I - \alpha A)^{-1} \alpha A \mathbf{1},
+\qquad 0 < \alpha < 1/\lambda_{max}(A).}
+
+Katz centrality is returned without normalization. Alpha centrality
+with unit exogenous status also includes walks of length zero and
+is therefore equal to \code{katz + 1}. This equivalence has been tested
+against \code{igraph::alpha_centrality()} applied to the clique expansion.
+With the fixed attenuation factor \eqn{\alpha = 2^{-n}},
+rescaling the vector to sum to 1 gives the result of XGI's
+\code{katz_centrality()}, as verified by testing.
+Katz centrality is the only supported measure for hypergraphs
+with sparse incidence matrices.
 }
 \section{Conditions}{
- Raises \code{hypergraphs_bad_input} for a broken argument
-contract, and \code{hypergraphs_sparse_unsupported} for a type other than
-\code{"katz"} on a hypergraph stored as a sparse matrix. Warns with
-\code{hypergraphs_no_converge} when an eigenvector iteration stops at
-\code{max_iter}; the last iterate is returned.
+
+Invalid arguments raise \code{hypergraphs_bad_input}. Requesting a
+centrality measure other than \code{"katz"} for a hypergraph stored
+as a sparse matrix raises \code{hypergraphs_sparse_unsupported}.
+If an eigenvector iteration fails to converge within \code{max_iter}
+iterations, a warning of class \code{hypergraphs_no_converge} is issued
+and the last iterate is returned.
 }
 
 \examples{
@@ -167,39 +199,6 @@ hg <- text_hypergraph(c(
 hg_centrality(hg, type = "clique")
 hg_centrality(hg, type = c("clique", "katz"), alpha = 0.1)
 }
-\references{
-Benson, A. R. (2019). Three hypergraph eigenvector centralities.
-\emph{SIAM Journal on Mathematics of Data Science} 1(2), 293-312.
-arXiv:1807.09644.
-
-Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-edge-dependent vertex weights. \emph{Proceedings of the 36th
-International Conference on Machine Learning}, PMLR 97, 1172-1181.
-
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. \emph{Proceedings of CIKM
-2020}, 495-504. \doi{10.1145/3340531.3412034}
-
-Estrada, E., & Rodriguez-Velazquez, J. A. (2005). Complex networks as
-hypergraphs. \emph{arXiv preprint physics/0505137}.
-
-Estrada, E., & Rodriguez-Velazquez, J. A. (2006). Subgraph centrality
-and clustering in complex hyper-networks. \emph{Physica A}, 364,
-581-594. \doi{10.1016/j.physa.2005.12.002}
-
-Katz, L. (1953). A new status index derived from sociometric analysis.
-\emph{Psychometrika}, 18(1), 39-43. \doi{10.1007/BF02289026}
-
-Bonacich, P., & Lloyd, P. (2001). Eigenvector-like measures of
-centrality for asymmetric relations. \emph{Social Networks}, 23(3),
-191-201. \doi{10.1016/S0378-8733(01)00038-7}
-
-Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-interactions: Structure and dynamics. \emph{Physics Reports}, 874,
-1-92. \doi{10.1016/j.physrep.2020.05.004}
-}
 \seealso{
-\code{\link[=hypergraph_cliques]{hypergraph_cliques()}}, \code{\link[=pairwise_network]{pairwise_network()}},
-\code{\link[=hg_measures]{hg_measures()}}.
+\code{\link[=hypergraph_cliques]{hypergraph_cliques()}}, \code{\link[=pairwise_network]{pairwise_network()}}, \code{\link[=hg_measures]{hg_measures()}}.
 }

@@ -5,51 +5,62 @@
 
 #' Growth of a temporal hypergraph over time
 #'
-#' Counts, on a measurement grid, the nodes and hyperedges present in the
-#' temporal hypergraph: the descriptive time series of Coupette et al.
-#' (2024, Figures 4a and 5b). Hyperedges are counted twice, as they are
-#' (`n_edges`, the multi-hypergraph) and as distinct member sets
-#' (`n_edges_distinct`, the binary hypergraph), so the two representations of
-#' the paper's Table 2 can be read against each other over time.
+#' Measures the numbers of nodes and hyperedges in a temporal hypergraph
+#' over a grid of time windows. Hyperedges are counted both with
+#' multiplicity (`n_edges`) and as distinct sets of members
+#' (`n_edges_distinct`), allowing the growth of the multi-hypergraph and
+#' binary hypergraph representations to be compared.
 #'
-#' `mode = "active"` counts what each window measures -- an interval
-#' hyperedge active in it, a contact hyperedge occurring in it -- and adds
-#' the `_cumulative` columns, the hyperedges begun by the end of the window,
-#' the static aggregate that a point-aggregation model would report.
-#' `mode = "cumulative"` reports only that growing view, and then counts a
-#' node from its own entry time when the constructor received a node table
-#' with a `start` column, otherwise from the first hyperedge that contains
-#' it.
+#' With `mode = "active"`, each window includes interval hyperedges that
+#' are active during the window and contact hyperedges that occur within
+#' it. Additional columns with the suffix `_cumulative` describe the
+#' aggregate hypergraph formed by all hyperedges that have started by the
+#' end of the window.
 #'
-#' When each membership has its own time, as in an event log, a hyperedge
-#' holds at each time the members that have joined it by then, as in
-#' [hg_snapshot()]. The cumulative count of hyperedges never falls, but the
-#' cumulative count of distinct sets falls when a hyperedge in progress
-#' grows into a set that another hyperedge already holds.
+#' With `mode = "cumulative"`, only the cumulative hypergraph is measured.
+#' If the hypergraph was constructed with a node table containing a `start`
+#' column, nodes are counted from their recorded entry times. Otherwise,
+#' nodes are counted from their first occurrence in a hyperedge.
+#'
+#' When individual memberships have their own timestamps, as in an event
+#' log, each hyperedge contains only the members that have joined it by
+#' the measurement time, as in [hg_snapshot()]. Although the cumulative
+#' number of hyperedges cannot decrease, the cumulative number of
+#' distinct member sets can decrease if a growing hyperedge becomes
+#' identical to another hyperedge.
 #'
 #' @inheritParams hg_snapshots
-#' @param x For `hg_growth()`, a temporal hypergraph from
-#'   [hypergraph_temporal()]. For `plot()`, the resulting
-#'   `hypergraphs_series` table.
-#' @param components Also report the connectivity of the measured hypergraph
-#'   at each time: the number of connected components, the share of its nodes
-#'   in the largest, and its diameter (longest shortest path between two
-#'   nodes sharing a chain of hyperedges)? Default `FALSE`; the computation
-#'   is a breadth-first search per node and time.
-#' @return A base data.frame of class `hypergraphs_series`, one row per window,
-#'   with `time` (the window start on the hypergraph's clock), `n_nodes`,
-#'   `n_edges`, `n_edges_distinct`, `n_memberships` (the rows of the
-#'   membership table present, so a node recorded twice in one hyperedge,
-#'   or a state at two positions of a sequence, counts twice; the same
-#'   count `summary()` of the temporal hypergraph reports), and for
-#'   `mode = "active"` also `n_nodes_cumulative`, `n_edges_cumulative` and
-#'   `n_edges_distinct_cumulative`. With `components = TRUE`, further
-#'   `n_components`, `largest_component` (share of active nodes) and
-#'   `diameter`. `plot()` plots each count against time, on the calendar
-#'   when the hypergraph has one.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
+#' @param x For `hg_growth()`, a temporal hypergraph created by
+#'   [hypergraph_temporal()]. For `plot()`, the `hypergraphs_series` data
+#'   frame returned by `hg_growth()`.
+#' @param components Logical. If `TRUE`, also compute the number of
+#'   connected components, the proportion of nodes in the largest
+#'   component, and the diameter (the longest shortest path between
+#'   nodes connected through a chain of hyperedges). Defaults to `FALSE`.
+#'   These computations require a breadth-first search from each node
+#'   at each measurement time.
+#' @return A base data frame of class `hypergraphs_series` with one row
+#'   per time window and the following columns:
+#'   - `time`: the start of the window on the hypergraph's time scale.
+#'   - `n_nodes`: the number of nodes.
+#'   - `n_edges`: the number of hyperedges, including multiplicities.
+#'   - `n_edges_distinct`: the number of distinct sets of members.
+#'   - `n_memberships`: the number of membership table rows present.
+#'     Repeated memberships of a node in a hyperedge, or repeated
+#'     occurrences of a state at different positions in a sequence,
+#'     are counted separately, as in `summary()` for temporal hypergraphs.
+#'
+#'   With `mode = "active"`, the result also contains
+#'   `n_nodes_cumulative`, `n_edges_cumulative`, and
+#'   `n_edges_distinct_cumulative`.
+#'
+#'   With `components = TRUE`, the result additionally contains
+#'   `n_components` (the number of connected components),
+#'   `largest_component` (the proportion of active nodes in the largest
+#'   component), and `diameter`.
+#'
+#'   The `plot()` method displays the measurements over time, using
+#'   calendar dates when the hypergraph has a calendar time scale.
 #' @examples
 #' seats <- data.frame(
 #'   case = rep(c("A", "B", "C"), each = 3),
@@ -262,12 +273,13 @@ hg_growth <- function(x, start = NULL, end = NULL, step = NULL, window = NULL,
 }
 
 #' @rdname hg_growth
-#' @param columns Which numeric columns to draw; default all but `time`.
-#' @param facets Draw one panel per column (default `TRUE`, because node
-#'   and hyperedge counts live on different scales) or all columns in one
-#'   panel with a legend.
-#' @param ... Unused; for S3 consistency.
-#' @return For `plot`, a ggplot object.
+#' @param columns Numeric columns to plot. By default, all numeric columns
+#'   except `time` are plotted.
+#' @param facets Logical. If `TRUE` (the default), draw a separate panel
+#'   for each column to accommodate differences in measurement scales.
+#'   If `FALSE`, draw all selected columns in a single panel with a legend.
+#' @param ... Unused. Included for consistency with the S3 generic.
+#' @return The `plot()` method returns a ggplot object.
 #' @export
 plot.hypergraphs_series <- function(x, columns = NULL, facets = TRUE, ...) {
   d <- .ho_plain(x)
@@ -318,8 +330,8 @@ plot.hypergraphs_series <- function(x, columns = NULL, facets = TRUE, ...) {
 #'
 #' The table returned by [hg_edges()] and [hg_measures()] with
 #' `what = "distribution"`: one row per distinct observed value with its
-#' count, proportion and complementary cumulative share, the CCDF that the
-#' descriptive figures of Coupette et al. (2024) draw on a logarithmic axis.
+#' count, proportion and complementary cumulative share (the CCDF), which
+#' the plot draws on a logarithmic axis.
 #' A grouping column (`time`, `s`) present in the table gives one curve per
 #' group.
 #'

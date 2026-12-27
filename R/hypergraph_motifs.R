@@ -76,43 +76,60 @@
   current[!duplicated(signatures)]
 }
 
-#' Y, T and O motif census with a hypergraph configuration null
+#' Hypergraph motif counts and configuration model tests
 #'
-#' Counts the three possible induced four-node motifs in a simple 3-uniform
-#' hypergraph: Y contains two of the four possible triples, T contains three,
-#' and O contains all four. Repeated identical hyperedges are collapsed for
-#' the motif census, matching HypergraphX 1.5. The null repeatedly reshuffles
-#' pairs of equal-size hyperedges while preserving every node degree and edge
-#' cardinality before duplicate-edge collapse.
+#' Counts the Y, T and O induced four-node motifs in a simple 3-uniform
+#' hypergraph. Of the four possible three-node hyperedges on a set of
+#' four nodes, motif Y contains two, motif T contains three and motif O
+#' contains all four.
 #'
-#' @param hg A 3-uniform `net_hg` or a [hypergraph_temporal()].
-#' @param n Number of configuration-model draws. The paper uses 1000. For
-#'   `print()`: the number of rows of the test table shown (default `10`).
-#' @param seed `NULL` (default: the current random stream) or one whole
-#'   number for the null draws; the caller's RNG state is restored on exit.
-#'   A temporal input seeds snapshot `i` with `seed + i - 1`. Any other
-#'   value raises `hypergraphs_bad_input`.
-#' @param what For `hg_motifs()`, choose `"test"` (observed and null
-#'   summaries, the default), `"counts"` (observed counts only) or
-#'   `"draws"` (all null counts). On a fitted test, [hg_get()] accepts
-#'   `"test"` (default) or `"draws"`.
-#' @param alternative Direction of the empirical permutation test:
-#'   `"two_sided"` (default), `"greater"` or `"less"`.
+#' Identical hyperedges are collapsed before counting motifs, consistent
+#' with HypergraphX 1.5. The configuration null model repeatedly
+#' reshuffles pairs of equal-sized hyperedges, preserving all node degrees
+#' and hyperedge sizes before duplicate hyperedges are collapsed.
+#'
+#' @param hg A 3-uniform `net_hg` object or a [hypergraph_temporal()]
+#'   object.
+#' @param n Number of configuration model draws. The original analysis
+#'   used 1000 draws. For `print()`, the number of rows of the test
+#'   table to display (default `10`).
+#' @param seed A single whole number specifying the random seed for the
+#'   null model draws, or `NULL` (default) to use the current random
+#'   number stream. The caller's random number generator state is restored
+#'   on exit. For temporal input, snapshot `i` uses `seed + i - 1` when
+#'   a seed is supplied. Invalid values raise `hypergraphs_bad_input`.
+#' @param what For `hg_motifs()`, the output to return: `"test"`
+#'   (default) for observed counts and null model summaries, `"counts"`
+#'   for observed counts only, or `"draws"` for all null model counts.
+#'   For a fitted test, [hg_get()] accepts `"test"` (default) or
+#'   `"draws"`.
+#' @param alternative Alternative hypothesis for the empirical permutation
+#'   test: `"two_sided"` (default), `"greater"` or `"less"`.
 #' @inheritParams hg_snapshots
-#' @param snapshot_mode For temporal input, count memberships active in
+#' @param snapshot_mode For temporal input, use memberships active within
 #'   each window (`"active"`, default) or include earlier memberships
-#'   (`"cumulative"`). Use `start`, `end`, `step`, `window` and `at` as in
-#'   [hg_snapshots()]. Omit the time settings for a static hypergraph.
-#' @return A tidy data frame. The test table has one row per motif:
-#'   `motif`, `count` (observed), `expected` and `null_sd` (mean and
-#'   standard deviation of the null counts), `z`, `p_value` (empirical),
-#'   `delta` (relative abundance), `normalized_delta` (the motif profile used
-#'   by HypergraphX), `n_null` (null draws) and `method`. Temporal input adds
-#'   a leading `time` column, the snapshot time: a date for a calendar
-#'   hypergraph, the number on its clock otherwise.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#' hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#' 382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
+#'   (`"cumulative"`). The arguments `start`, `end`, `step`, `window`
+#'   and `at` are interpreted as in [hg_snapshots()]. Omit the time
+#'   arguments for a static hypergraph.
+#' @return A tidy data frame. The test table contains one row per motif
+#'   with the following columns:
+#'   \describe{
+#'     \item{`motif`}{Motif type.}
+#'     \item{`count`}{Observed motif count.}
+#'     \item{`expected`}{Mean motif count under the null model.}
+#'     \item{`null_sd`}{Standard deviation of the null model counts.}
+#'     \item{`z`}{Standardised difference between the observed and
+#'       expected counts.}
+#'     \item{`p_value`}{Empirical permutation p-value.}
+#'     \item{`delta`}{Relative motif abundance.}
+#'     \item{`normalized_delta`}{Normalised relative abundance, as used
+#'       in the HypergraphX motif profile.}
+#'     \item{`n_null`}{Number of null model draws.}
+#'     \item{`method`}{Test method.}
+#'   }
+#'   For temporal input, an additional leading column, `time`, gives the
+#'   snapshot time as a date for a calendar hypergraph or as a numeric
+#'   time value otherwise.
 #' @examples
 #' dat <- data.frame(
 #'   member = c(1, 2, 3, 1, 2, 4), edge = rep(c("e1", "e2"), each = 3)
@@ -205,11 +222,12 @@ hg_motifs <- function(hg, n = 1000L, seed = NULL,
 
 #' @rdname hg_motifs
 #' @param x A `hypergraphs_motifs` test table.
-#' @param ... For [hg_get()], leave empty. Unknown arguments raise
-#'   `hypergraphs_bad_input`. Other methods on this page ignore extras.
-#' @return For `hg_get()`, the test table (`what = "test"`) or every null
-#'   count (`what = "draws"`, columns `run`, `motif`, `count`) as a plain
-#'   data.frame.
+#' @param ... Additional arguments. Must be empty for [hg_get()];
+#'   unknown arguments raise `hypergraphs_bad_input`. Ignored by the
+#'   other methods documented on this page.
+#' @return For `hg_get()`, a base data frame containing either the test
+#'   table (`what = "test"`) or all null model counts (`what = "draws"`),
+#'   with columns `run`, `motif` and `count` in the latter case.
 #' @export
 hg_get.hypergraphs_motifs <- function(x, what = c("test", "draws"), ...) {
   .ho_no_dots(..., .for = "hg_get() on a `hypergraphs_motifs`")

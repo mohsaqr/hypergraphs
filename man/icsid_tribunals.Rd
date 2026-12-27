@@ -3,7 +3,7 @@
 \docType{data}
 \name{icsid_tribunals}
 \alias{icsid_tribunals}
-\title{ICSID arbitration tribunals, one row per seat}
+\title{ICSID arbitration tribunal membership}
 \format{
 A data frame with 2,226 rows and 10 columns:
 \describe{
@@ -30,13 +30,16 @@ Built by \code{data-raw/legal_hypergraphs.R}.
 icsid_tribunals
 }
 \description{
-The 742 cases registered at the International Centre for Settlement of
-Investment Disputes between 1974 and June 2023 for which the three
-tribunal members and the dates are known, as released by Coupette,
-Hartung and Katz (2024): one row per seat, so a case has three rows.
-Arbitrators sharing a case are the co-occurrence data of a temporal
-hypergraph whose hyperedges are tribunals active from constitution to
-conclusion; see \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.
+Tribunal membership for 742 cases registered at the International Centre
+for Settlement of Investment Disputes (ICSID) between 1974 and June 2023
+for which all three tribunal members and the relevant dates are known.
+Each case is represented by three rows, one for each tribunal seat.
+}
+\details{
+The data can be used to construct a temporal hypergraph in which
+arbitrators are nodes and tribunals are hyperedges. Each tribunal is
+active from its constitution to the conclusion of the case.
+See \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.
 }
 \examples{
 head(icsid_tribunals)
@@ -44,10 +47,5 @@ tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
                                  hyperedge = "case", start = "constituted",
                                  end = "concluded")
 summary(tribunals)
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 }
 \keyword{datasets}

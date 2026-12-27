@@ -2,45 +2,61 @@
 % Please edit documentation in R/hypergraph_knn.R
 \name{knn_hypergraph}
 \alias{knn_hypergraph}
-\title{Build a k-nearest-neighbor hypergraph from embeddings}
+\title{Construct a k-nearest-neighbor hypergraph from embeddings}
 \usage{
 knn_hypergraph(embeddings, k, weight = c("cosine", "binary"))
 }
 \arguments{
-\item{embeddings}{Numeric matrix, one row per item, with unique non-empty
-rownames (the item IDs). Finite values only, none missing; no all-zero
-rows.}
+\item{embeddings}{A numeric matrix with one row per item and unique,
+non-empty row names identifying the items. All entries must be
+finite and non-missing. Rows consisting entirely of zeros are not
+allowed.}
 
-\item{k}{Number of neighbors per hyperedge, one whole number between 1
-and \code{nrow(embeddings) - 1}; a fraction is refused, not truncated.}
+\item{k}{Number of nearest neighbors to include in each hyperedge.
+Must be a single whole number between 1 and
+\code{nrow(embeddings) - 1}, inclusive. Non-integer values are rejected
+rather than truncated.}
 
-\item{weight}{\code{"cosine"} (default) or \code{"binary"}.}
+\item{weight}{Incidence weighting method. Either \code{"cosine"} (the
+default) for cosine similarity weights or \code{"binary"} for unit
+weights.}
 }
 \value{
-A \code{net_hg} (from \code{\link[=hypergraph_membership]{hypergraph_membership()}}) with one
-hyperedge per item, each of size \code{k + 1}, plus a \code{knn} field recording
-\code{k} and the weighting. Accepted by \code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_centrality]{hg_centrality()}},
-\code{\link[=hg_cluster]{hg_cluster()}}, and \code{\link[=hg_classify]{hg_classify()}}.
+A \code{net_hg} object constructed using
+\code{\link[=hypergraph_membership]{hypergraph_membership()}}, with one hyperedge per item and
+exactly \code{k + 1} nodes per hyperedge. The additional \code{knn} field
+records the number of neighbors and the weighting method.
+The returned object can be used with \code{\link[=hg_measures]{hg_measures()}},
+\code{\link[=hg_centrality]{hg_centrality()}}, \code{\link[=hg_cluster]{hg_cluster()}}, and \code{\link[=hg_classify]{hg_classify()}}.
 }
 \description{
-Every row of \code{embeddings} becomes one hyperedge containing the row itself
-and its \code{k} nearest neighbors by cosine similarity (ties broken
-deterministically by row name). With \code{weight = "cosine"} the incidence
-entries are the similarities to the hyperedge's center (1 for the center
-itself); \code{weight = "binary"} gives the unweighted membership hypergraph
-(the \code{HyperG::knn_hypergraph()} construction, which this generalizes).
+Constructs one hyperedge for each row of an embedding matrix.
+Each hyperedge contains its central item and the \code{k} items most
+similar to it, as measured by cosine similarity. Ties are resolved
+deterministically by row name.
 }
 \details{
-Cosine similarity and Euclidean distance order neighbors identically on
-L2-normalized embeddings, so normalized encoder output (the default of
-\code{sbert::encode()}) gives the conventional kNN structure.
+With \code{weight = "cosine"}, each incidence entry is the cosine
+similarity between the corresponding item and the central item of
+the hyperedge. The central item has an incidence weight of 1.
+With \code{weight = "binary"}, all incidence weights are 1, producing
+the unweighted construction used by \code{HyperG::knn_hypergraph()}.
+
+Cosine similarity and Euclidean distance produce the same nearest-neighbor
+ordering for L2-normalized embeddings. Normalized encoder output, such
+as that returned by default by \code{sbert::encode()}, therefore produces
+the conventional k-nearest-neighbor structure.
 }
 \section{Conditions}{
- Raises \code{hypergraphs_bad_input} for broken contracts, and
-\code{hypergraphs_nonpositive_similarity} when \code{weight = "cosine"} selects a neighbor
-with similarity <= 0 -- a non-positive incidence weight would invalidate
-the random-walk machinery downstream; use \code{weight = "binary"} or a
-smaller \code{k} instead.
+
+An error of class \code{hypergraphs_bad_input} is raised if an argument
+does not satisfy the input requirements.
+
+An error of class \code{hypergraphs_nonpositive_similarity} is raised
+if \code{weight = "cosine"} and any selected neighbor has a cosine
+similarity less than or equal to zero. Non-positive incidence
+weights are incompatible with subsequent random-walk calculations.
+Use \code{weight = "binary"} or reduce \code{k} instead.
 }
 
 \examples{
@@ -49,9 +65,4 @@ emb <- matrix(rnorm(20, mean = 3), nrow = 5,
               dimnames = list(paste0("doc_", 1:5), NULL))
 hg <- knn_hypergraph(emb, k = 2)
 hg_measures(hg, what = "edges")
-}
-\references{
-Feng, Y., You, H., Zhang, Z., Ji, R., & Gao, Y. (2019). Hypergraph neural
-networks. \emph{Proceedings of the AAAI Conference on Artificial Intelligence},
-33(01), 3558-3565. \doi{10.1609/aaai.v33i01.33013558}
 }

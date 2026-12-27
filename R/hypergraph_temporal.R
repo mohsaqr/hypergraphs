@@ -322,126 +322,164 @@
 #' Build a temporal hypergraph
 #'
 #' @description
-#' `hypergraph(type = "temporal")`, or for short `hypergraph_temporal()`,
-#' builds a hypergraph whose hyperedges carry a time, the way a temporal
-#' network is defined from
-#' data in this ecosystem (Dynet's `dynet()`): one row per relation, with the
-#' columns that name its ends and its clock. Two input shapes are accepted.
-#' An **edge list** names `from` and `to`, and every row is a hyperedge of
-#' size two, so an ordinary temporal network is the same object.
-#' **Membership data** name a `node` and a `hyperedge`: every node sharing
-#' one value of `hyperedge` (a case, a citation block, a seminar) belongs to one
-#' hyperedge. Two clocks are understood, and the one you name selects the
-#' format:
+#' `hypergraph(type = "temporal")` and its shorthand
+#' `hypergraph_temporal()` construct a hypergraph in which hyperedges and
+#' their memberships are associated with time. Three input formats are
+#' supported:
+#'
+#' - **Edge list:** Each row defines a pairwise relation using the columns
+#'   specified by `from` and `to`. Each relation forms a hyperedge of size
+#'   two, allowing ordinary temporal networks to be represented as temporal
+#'   hypergraphs.
+#' - **Membership data:** Each row associates a node with a hyperedge using
+#'   the columns specified by `node` and `hyperedge`. Nodes sharing the same
+#'   hyperedge identifier belong to the same hyperedge.
+#' - **Sequence data:** Each session defines a hyperedge whose members are
+#'   the states observed during that session.
+#'
+#' Relational data support two temporal formats, and the clock arguments
+#' given select the format:
 #'
 #' \describe{
-#'   \item{interval}{`start` and `end`: the hyperedge is active on the closed
-#'     interval between them. A missing `end` means it stays active through
-#'     the end of observation.}
-#'   \item{contact}{`time`: the hyperedge is an instantaneous event, as in a
-#'     contact log -- a citation, a message, a meeting on one day. It is
-#'     present at that instant only. The cumulative view in which every
-#'     hyperedge stays once it has appeared (the point-aggregation model of
-#'     Coupette et al. 2024) is a snapshot `mode`, not a property of the
-#'     data: ask for it with `mode = "cumulative"` in [hg_snapshot()],
-#'     [hg_growth()] and [hg_edges()].}
+#'   \item{Interval}{The `start` and `end` columns define the closed interval
+#'     during which a hyperedge is active. A missing `end` indicates that
+#'     the hyperedge remains active through the end of the observation
+#'     window.}
+#'   \item{Contact}{The `time` column defines the instant at which a
+#'     hyperedge occurs. A contact hyperedge is active only at that instant.
+#'     To retain hyperedges after their first occurrence, use
+#'     `mode = "cumulative"` in [hg_snapshot()], [hg_growth()] or
+#'     [hg_edges()]. Cumulative aggregation is a property of the snapshot
+#'     rather than the underlying data.}
 #' }
 #'
-#' A third shape is a **sequence table**: one row per session and one column
-#' per position holding the state at that step (the wide format of tna and
-#' TraMineR), a list of character vectors, or a `tna` / `netobject` model
-#' built from one. It is recognised when no column is named, none is called
-#' like a relational or clock column (`from`, `time`, `actor` with `group`, ...;
-#' such a table raises `hypergraphs_bad_input` so its columns get declared), and
-#' every column is categorical. Each session is one hyperedge
-#' whose members are the states it contains, and a state's membership is a
-#' contact at its position, `1` to the session's length, on a `"step"`
-#' clock: the simple co-occurrence reading in which time is order.
+#' Sequence data may be supplied as a wide table with one row per session
+#' and one column per state position, a list of character vectors, or a
+#' `tna` or `netobject` model constructed from such data. A table is
+#' automatically recognised as sequence data when no column roles are
+#' specified, all columns are categorical, and the column names do not
+#' suggest relational or temporal data, such as `from`, `time`, or the
+#' combination of `actor` and `group`. Tables with such names require
+#' explicit column specification; otherwise, a `hypergraphs_bad_input`
+#' error is raised.
 #'
-#' In any shape a membership may carry its own time, as when a log has one
-#' row per attendance rather than one time per group. The hyperedge then
-#' spans from its first to its last membership, each membership is present
-#' on its own spell only, and a snapshot keeps the memberships present in
-#' its window: `mode = "cumulative"` at step `t` is what each session had
-#' shown by `t`, and `window = 3` at `t` is what it showed on steps `t` to
-#' `t + 2`. When every membership carries its hyperedge's time, as a
-#' tribunal or a citation block does, nothing changes.
+#' Each session forms a hyperedge containing the states observed in its
+#' sequence. Each state occurrence defines a contact membership at its
+#' corresponding position, from 1 to the length of the session. Time is
+#' therefore measured in `"step"` units and represents sequence order.
 #'
-#' Column names give no role: the columns of a table are named in the call, and
-#' a name you give must exist as written. Times may be numeric, `Date`, `POSIXct`
-#' or character date-time strings. Numeric times are kept as they are and
-#' reported in `"step"` units; calendar input is converted to elapsed time
-#' since the earliest time in the data, in a unit chosen for the span
-#' (`"days"` beyond three days) or given as `time_unit`, and the unit and
-#' origin are stored in the object and shown by `print()`. Every time you
-#' pass later -- `at`, `start`, `end`, the observation bounds -- may be a
-#' date for a calendar hypergraph or a number on that clock, and every
-#' `time` column in a result is on that clock.
+#' In all input formats, individual memberships may have their own temporal
+#' information. For example, an attendance log may record a different time
+#' for each participant rather than a single time for the entire group.
+#' In this case, the hyperedge spans the period from its earliest to its
+#' latest membership, while each membership is active only during its own
+#' interval or at its own contact time.
 #'
-#' `observation_start` and `observation_end` declare the study window when it
-#' is known independently of the log, with Dynet's meaning: they bound the
-#' snapshot times and the measurement grid, and an open-ended hyperedge is
-#' active through `observation_end`, but the stored memberships are never
-#' rewritten and `hg_get()` returns the original spells. Without them
-#' the window is the span of the data.
+#' Snapshots retain the memberships present within the specified temporal
+#' window, whatever the input shape. For sequence data, for example,
+#' `mode = "cumulative"` at step `t` includes all states observed in each
+#' session up to and including that step, and `window = 3` at step `t`
+#' includes states observed from `t` to `t + 2`. When every membership
+#' carries the time of its hyperedge, as in a tribunal or a citation
+#' block, the snapshots are the same as with hyperedge-level times.
 #'
-#' A membership with a missing or empty node, hyperedge or time, or a
-#' missing weight, is dropped with a `hypergraphs_dropped_rows` warning that
-#' counts the rows of `data` it came from; a missing `end` is an open end,
-#' not a missing value. Time strings that cannot be read raise
-#' `hypergraphs_unparsed_time`.
+#' Column roles must be specified explicitly for relational data. Supplied
+#' column names must match the names in `data` exactly.
 #'
-#' Every other column that is constant within a hyperedge is kept as a
-#' hyperedge attribute in the edge metadata, where `plot()` can colour by it
-#' and where [pairwise_network()] finds the source a citation block belongs to.
-#' Columns that vary within a hyperedge, such as the seat an arbitrator held,
-#' are not attributes of the hyperedge and are left out.
+#' Times may be supplied as numeric values, `Date` or `POSIXct` objects,
+#' or character strings representing dates or date-times. Numeric times
+#' are retained unchanged and expressed in `"step"` units. Calendar times
+#' are converted to elapsed time relative to the earliest time in the data.
+#' The unit is selected automatically according to the temporal span
+#' (`"days"` for spans exceeding three days), or specified through
+#' `time_unit`. Both the time unit and the origin are stored in the object
+#' and displayed by `print()`.
 #'
-#' @param data A data frame with one row per relation, or a sequence table
-#'   (a wide data frame of states, a list of character vectors, or a `tna` /
-#'   `netobject` model); see Details.
-#' @param from,to Column names of a pairwise edge list. Column names give no
-#'   role, so a relational table names either these two or `node` and
-#'   `hyperedge`; otherwise it raises `hypergraphs_bad_input`.
-#' @param node,hyperedge Column names of membership data: the node, and the
-#'   grouping whose shared values bind nodes into one hyperedge. Name both.
-#' @param time Column with the instant of a contact hyperedge.
-#' @param start,end Columns with the interval on which a hyperedge is active.
-#'   `start` without an `end` column is read as a contact clock.
-#' @param weight Optional membership-weight column.
-#' @param nodes Optional node universe: a character vector of node names, or
-#'   a data frame whose first column holds the names and whose `start` column,
-#'   if present, gives the time each node enters (on the same clock as `data`).
-#'   Nodes that never appear in a hyperedge are
-#'   then kept as zero-degree nodes of every snapshot, and [hg_growth()]
-#'   counts a node from its own start. Every observed node must be in the
-#'   universe.
-#' @param time_unit Unit for calendar times: `"auto"` (default),
-#'   `"seconds"`, `"minutes"`, `"hours"`, `"days"` or `"weeks"`. Numeric
-#'   times are left alone and reported as `"step"`.
-#' @param observation_start,observation_end Optional bounds of the
-#'   observation window, as numbers on the stored clock or as dates for a
-#'   calendar hypergraph. Either may be omitted; the corresponding limit of
-#'   the data is then used.
-#' @param separator Split the `node` column on this string, one row per
-#'   member, before building. Bibliographic exports ship a hyperedge's members
-#'   as a single delimited cell -- EUR-Lex `citationcelex` and `eurovoc`,
-#'   Scopus and Web of Science reference and keyword fields -- so
-#'   `separator = ";"` replaces the caller's own split, trim and
-#'   drop-empties. Members empty after trimming are dropped, and a row left
-#'   with no member contributes no hyperedge.
-#' @param sparse Store every snapshot's incidence as a sparse `Matrix`?
-#'   Default `FALSE`.
-#' @return A `net_temporal_hypergraph` holding the membership table (`node`,
-#'   `edge`, `start`, `end`, `weight`), the edge metadata (`edge`, `start`,
-#'   `end` and the hyperedge attributes), the node universe with entry
-#'   times, the sorted event times, `format` (`"interval"` or `"contact"`),
-#'   `time_unit`, `origin` and the `observation` bounds. `hg_get(x,
-#'   what = "memberships" | "edges" | "nodes")` returns the three tables;
-#'   `summary()` the one-row description.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
+#' Subsequent temporal arguments, including `at`, `start`, `end` and the
+#' observation bounds, may be specified as numeric values on the stored
+#' time scale or, for calendar-based hypergraphs, as dates. All `time`
+#' columns in returned results use the stored time scale.
+#'
+#' The observation window may be specified independently of the data using
+#' `observation_start` and `observation_end`. These bounds determine the
+#' range of snapshot times and the temporal measurement grid. Open-ended
+#' hyperedges remain active through `observation_end`. The observation
+#' bounds do not modify the stored memberships, and [hg_get()] returns
+#' the original membership spells. By default, the observation window
+#' extends from the earliest to the latest time in the data.
+#'
+#' Memberships with missing or empty node identifiers, hyperedge
+#' identifiers or times, or with missing weights, are omitted. A
+#' `hypergraphs_dropped_rows` warning reports the number of affected input
+#' rows. Missing `end` values are permitted and indicate open-ended
+#' intervals. Temporal strings that cannot be parsed raise a
+#' `hypergraphs_unparsed_time` error.
+#'
+#' Additional columns whose values are constant within each hyperedge are
+#' retained as hyperedge attributes in the edge metadata. These attributes
+#' can be used to colour hyperedges in `plot()` or to identify the source
+#' of a citation block in [pairwise_network()]. Columns whose values vary
+#' within a hyperedge are not retained.
+#'
+#' @param data A data frame with one row per relation or membership, a wide
+#'   sequence table, a list of character vectors, or a `tna` or `netobject`
+#'   model constructed from sequence data.
+#' @param from,to Column names identifying the endpoints of pairwise
+#'   relations. Both must be specified when supplying an edge list.
+#'   Relational data require either `from` and `to` or `node` and
+#'   `hyperedge`; otherwise, a `hypergraphs_bad_input` error is raised.
+#' @param node,hyperedge Column names identifying nodes and their hyperedge
+#'   memberships, respectively. Nodes with the same hyperedge identifier
+#'   belong to the same hyperedge. Both arguments must be specified when
+#'   supplying membership data.
+#' @param time Column name identifying the occurrence time of a contact
+#'   hyperedge.
+#' @param start,end Column names identifying the beginning and end of an
+#'   interval. If `start` is specified without `end`, the data are treated
+#'   as contact data.
+#' @param weight Optional column name identifying membership weights.
+#' @param nodes Optional specification of the node universe, either as a
+#'   character vector of node names or as a data frame whose first column
+#'   contains the node names. An optional `start` column specifies each
+#'   node's entry time on the same time scale as `data`. Nodes that never
+#'   belong to a hyperedge are retained as zero-degree nodes in every
+#'   snapshot. [hg_growth()] counts each node from its specified entry
+#'   time. The node universe must contain all nodes observed in `data`.
+#' @param time_unit Time unit for calendar-based data. One of `"auto"`
+#'   (the default), `"seconds"`, `"minutes"`, `"hours"`, `"days"` or
+#'   `"weeks"`. Numeric times are retained unchanged and expressed in
+#'   `"step"` units.
+#' @param observation_start,observation_end Optional lower and upper bounds
+#'   of the observation window, respectively. Supply numeric values on
+#'   the stored time scale or dates for calendar-based hypergraphs.
+#'   If either bound is omitted, the corresponding temporal limit of
+#'   the data is used.
+#' @param separator Optional string used to split values in the `node`
+#'   column into separate membership rows before constructing the
+#'   hypergraph. This is useful when multiple members are stored in a
+#'   single delimited cell, as in the `citationcelex` and `eurovoc` fields
+#'   of EUR-Lex data or the reference and keyword fields of Scopus and
+#'   Web of Science exports. For example, `separator = ";"` splits
+#'   semicolon-delimited values. Leading and trailing whitespace is
+#'   removed from each member, and empty values are discarded. Rows
+#'   with no remaining members do not contribute a hyperedge.
+#' @param sparse Logical. If `TRUE`, the incidence matrix of each snapshot
+#'   is stored as a sparse `Matrix`. Defaults to `FALSE`.
+#' @return An object of class `net_temporal_hypergraph` containing:
+#'
+#' - The membership table, with columns `node`, `edge`, `start`, `end`
+#'   and `weight`.
+#' - The hyperedge metadata, with columns `edge`, `start`, `end` and
+#'   any retained hyperedge attributes.
+#' - The node universe and node entry times.
+#' - The sorted event times.
+#' - The temporal `format`, either `"interval"` or `"contact"`.
+#' - The `time_unit` and temporal `origin`.
+#' - The `observation` bounds.
+#'
+#' Use [hg_get()] with `what = "memberships"`, `what = "edges"` or
+#' `what = "nodes"` to retrieve the corresponding table. `summary()`
+#' returns a one-row summary of the hypergraph.
 #' @examples
 #' seats <- data.frame(
 #'   case = c("A", "A", "A", "B", "B", "B"),
@@ -551,6 +589,15 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
   if (any(!is.finite(memberships$weight)) || any(memberships$weight < 0)) {
     .thg_bad_input("membership weights must be finite and non-negative")
   }
+  # a weight of zero is no membership, as in hypergraph_membership()
+  member <- memberships$weight > 0
+  if (!any(member)) {
+    .thg_bad_input("every membership weight is zero")
+  }
+  memberships <- memberships[member, , drop = FALSE]
+  metadata <- metadata[member, , drop = FALSE]
+  rownames(memberships) <- NULL
+  rownames(metadata) <- NULL
 
   # One clock for every time the object holds: hyperedge starts and ends and
   # the node entry times share the origin and the unit.
@@ -892,8 +939,13 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
 # memberships and node entries alike, so growth counts and snapshots agree.
 .thg_begun <- function(start, t, window, closed = FALSE) {
   upper <- t + window
-  if (window > 0 && !closed) start < upper else start <= upper
+  slack <- .thg_time_slack(upper)
+  if (window > 0 && !closed) start < upper - slack else start <= upper + slack
 }
+
+# A grid time is start + k * step in floating point, so 3 * 0.1 is not the
+# recorded 0.3. Times closer than this relative slack are the same time.
+.thg_time_slack <- function(t) 1e-12 * max(1, abs(t))
 
 # Logical over the edge metadata: which hyperedges a window from `t`
 # measures. A point (window 0) is closed: an interval ending exactly at `t`
@@ -905,13 +957,14 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
 .thg_spells_in_window <- function(start, end, t, window, mode, closed = FALSE) {
   begun <- .thg_begun(start, t, window, closed)
   if (identical(mode, "cumulative")) return(begun)
-  begun & (is.na(end) | end >= t)
+  begun & (is.na(end) | end >= t - .thg_time_slack(t))
 }
 
 .thg_edges_in_window <- function(x, t, window, mode, closed = FALSE) {
   ed <- x$edge_data
   if (identical(x$format, "contact") && !identical(mode, "cumulative")) {
-    return(.thg_begun(ed$start, t, window, closed) & ed$start >= t)
+    return(.thg_begun(ed$start, t, window, closed) &
+             ed$start >= t - .thg_time_slack(t))
   }
   .thg_spells_in_window(ed$start, ed$end, t, window, mode, closed)
 }
@@ -944,6 +997,11 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
 .thg_snapshot_at <- function(x, t, window, mode, multiedges, closed = FALSE) {
   ed <- x$edge_data
   d <- x$memberships[.thg_memberships_in_window(x, t, window, mode, closed), , drop = FALSE]
+  # without a weight column a membership is present or absent: a node
+  # recorded twice in a hyperedge is in it once, as in hypergraph_membership()
+  if (is.null(x$params$weight)) {
+    d <- d[!duplicated(d[c("node", "edge")]), , drop = FALSE]
+  }
   sparse <- isTRUE(x$params$sparse)
   universe <- .thg_snapshot_nodes(x, t, window, closed, d$node)
   if (nrow(d) == 0L) {
@@ -989,27 +1047,35 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
   }
 }
 
-#' Extract one snapshot from a temporal hypergraph
+#' Extract a snapshot of a temporal hypergraph
 #'
-#' A snapshot is a static `net_hg` holding the hyperedges a window
-#' measures. `mode = "active"` follows the format: an interval hyperedge is
-#' active on its closed interval, a contact hyperedge at its instant.
-#' `mode = "cumulative"` keeps every hyperedge begun by the end of the
-#' window, the growing view of a contact log; with `at` unset it is the
-#' static aggregate of everything observed.
+#' A snapshot is a static `net_hg` containing the hyperedges selected within
+#' a given time window. With `mode = "active"`, interval hyperedges are active
+#' throughout their closed intervals, and contact hyperedges are active at
+#' their event times.
 #'
-#' @param x A [hypergraph_temporal()].
-#' @param at One time value, as a number on the hypergraph's clock or a date
-#'   for a calendar hypergraph. `NULL` (default) is the end of observation.
-#' @param window How much time the snapshot covers, in the hypergraph's time
-#'   unit: `0` (default) evaluates the instant `at`; a positive width covers
-#'   `[at, at + window)`; `"all"` covers the whole observation period.
-#' @param mode `"active"` (default) or `"cumulative"`, see Description.
-#' @param multiedges Keep distinct edge identities with identical member sets?
-#'   `TRUE` matches a multi-hypergraph; `FALSE` collapses them to one edge and
-#'   records their counts in `edge_multiplicity`.
-#' @return A static `net_hg` usable by every hypergraphs hypergraph verb;
-#'   its `params` record `at`, `window`, `temporal_mode` and the clock.
+#' With `mode = "cumulative"`, the snapshot includes all hyperedges that have
+#' started by the end of the window, providing a growing view of a contact
+#' log. If `at` is not specified, the result is a static aggregate of the
+#' entire observed hypergraph.
+#'
+#' @param x A temporal hypergraph created by [hypergraph_temporal()].
+#' @param at A single time value, given as a number on the hypergraph's time
+#'   scale or as a date for a calendar hypergraph. The default, `NULL`,
+#'   corresponds to the end of the observation period.
+#' @param window Width of the time window, expressed in the hypergraph's
+#'   time unit. The default, `0`, selects the instant `at`. A positive
+#'   width defines the half-open interval `[at, at + window)`.
+#'   Use `"all"` to cover the entire observation period.
+#' @param mode Character string specifying which hyperedges to include:
+#'   `"active"` (default) or `"cumulative"`. See Description.
+#' @param multiedges Logical. If `TRUE`, retain distinct hyperedges with
+#'   identical member sets, as in a multi-hypergraph. If `FALSE`, collapse
+#'   them into a single hyperedge and record their multiplicity in
+#'   `edge_multiplicity`.
+#' @return A static `net_hg` object compatible with all hypergraph
+#'   operations in the hypergraphs package. Its `params` component records
+#'   `at`, `window`, `temporal_mode`, and the hypergraph's time scale.
 #' @examples
 #' seats <- data.frame(
 #'   case = c("A", "A", "A", "B", "B", "B"),
@@ -1040,28 +1106,33 @@ hg_snapshot <- function(x, at = NULL, window = 0,
   .thg_snapshot_at(x, grid$times, grid$window, mode, multiedges, grid$closed)
 }
 
-#' Extract a sequence of temporal-hypergraph snapshots
+#' Extract a sequence of snapshots of a temporal hypergraph
 #'
-#' Snapshots on a measurement grid with Dynet's meaning: `start` and `end`
-#' bound the measured period (default: the observation window), `step` is
-#' how often to look, `window` how much time each look covers, and `at`
-#' names instants directly. Without `step` and `at`, the grid is the event
-#' times of the hypergraph, each looked at as a point.
+#' Extract snapshots at regularly spaced times or at explicitly specified
+#' time points. Following Dynet's measurement conventions, `start` and `end`
+#' define the measurement period, `step` specifies the spacing between
+#' measurements, and `window` determines the duration of each measurement.
+#' Alternatively, use `at` to specify measurement times directly.
+#'
+#' If neither `step` nor `at` is specified, point-in-time snapshots are
+#' extracted at each event time of the hypergraph.
 #'
 #' @inheritParams hg_snapshot
-#' @param start,end Bounds of the measured period, as numbers on the
-#'   hypergraph's clock or dates for a calendar hypergraph. Default: the
-#'   observation window.
-#' @param step How often to measure, in the hypergraph's time unit. `NULL`
-#'   (default) measures at every event time.
-#' @param window How much time each measurement covers. Defaults to `step`
-#'   when a step is given (a partition of the period) and to `0` otherwise
-#'   (a point sample); larger than `step` gives a rolling window; `"all"`
-#'   measures the whole period as one window.
-#' @param at Instants to measure instead of a grid; may be a vector.
-#' @return A named list of `net_hg` objects with class
-#'   `net_hg_snapshots`, named by the window starts on the
-#'   hypergraph's clock.
+#' @param start,end Start and end of the measurement period, given as
+#'   numbers on the hypergraph's time scale or as dates for a calendar
+#'   hypergraph. Defaults to the observation period.
+#' @param step Interval between consecutive measurements, expressed in the
+#'   hypergraph's time unit. The default, `NULL`, selects event times.
+#' @param window Width of each measurement window. Defaults to `step` when
+#'   specified, partitioning the measurement period into consecutive windows,
+#'   and to `0` otherwise, producing point-in-time snapshots. A width
+#'   greater than `step` produces overlapping rolling windows. Use `"all"`
+#'   to measure the entire period in a single window.
+#' @param at A single time value or a vector of time values specifying the
+#'   measurement times instead of a measurement grid.
+#' @return A named list of `net_hg` objects with class `net_hg_snapshots`.
+#'   List elements are named by the start times of their respective windows
+#'   on the hypergraph's time scale.
 #' @examples
 #' seats <- data.frame(
 #'   case = rep(c("A", "B", "C"), each = 3),
@@ -1105,16 +1176,20 @@ hg_snapshots <- function(x, start = NULL, end = NULL, step = NULL,
   out
 }
 
-#' @param x For `hg_snapshots()`, a temporal hypergraph from
-#'   [hypergraph_temporal()]. For `print()` and `hg_get()`, the resulting
-#'   `net_hg_snapshots` list.
-#' @param mode Use `"active"` for memberships active in each window or
-#'   `"cumulative"` to include earlier memberships. See [hg_snapshot()].
-#' @param n Number of snapshots to print. Default `10`.
-#' @param what Leave as `NULL` for the only table of snapshot sizes.
-#' @param ... Ignored by `print()`. Must be empty for `hg_get()`.
-#' @return `print()` returns `x` invisibly, after printing the number of
-#'   snapshots, the window and one row per snapshot for the first `n`.
+#' @param x For `hg_snapshots()`, a temporal hypergraph created by
+#'   [hypergraph_temporal()]. For `print()` and `hg_get()`, a
+#'   `net_hg_snapshots` object returned by `hg_snapshots()`.
+#' @param mode Use `"active"` to include memberships active within each
+#'   window or `"cumulative"` to include earlier memberships as well.
+#'   See [hg_snapshot()] for details.
+#' @param n Number of snapshots to display. Defaults to `10`.
+#' @param what Use the default, `NULL`, to retrieve the table of snapshot
+#'   sizes, the only table available for this object.
+#' @param ... Additional arguments. Ignored by `print()`; must be empty
+#'   for `hg_get()`.
+#' @return The `print()` method displays the number of snapshots, the
+#'   measurement window, and one row for each of the first `n` snapshots.
+#'   It returns `x` invisibly.
 #' @rdname hg_snapshots
 #' @export
 print.net_hg_snapshots <- function(x, n = 10L, ...) {
@@ -1141,14 +1216,23 @@ hg_get.net_hg_snapshots <- function(x, what = NULL, ...) {
   .thg_snapshot_table(x)
 }
 
-#' @param x A `net_temporal_hypergraph` (for `print`).
-#' @param n Number of membership rows to print. Default `10`.
-#' @param ... Ignored.
-#' @return `print()` returns `x` invisibly. `summary()` returns a one-row
-#'   data.frame: `n_nodes`, `n_hyperedges`, `n_event_times`, `first_time`,
-#'   `last_time`, `n_memberships`, `mean_edge_size`, `median_edge_size`
-#'   (distinct members per hyperedge), `mean_duration` (`NA` for a contact
-#'   log), `format` and `time_unit`.
+#' @param x A `net_temporal_hypergraph` object (for `print()`).
+#' @param n Number of membership rows to display. Defaults to `10`.
+#' @param ... Additional arguments. Ignored.
+#' @return The `print()` method returns `x` invisibly. The `summary()`
+#'   method returns a one-row `data.frame` with the following columns:
+#'   \describe{
+#'     \item{`n_nodes`}{Number of nodes.}
+#'     \item{`n_hyperedges`}{Number of hyperedges.}
+#'     \item{`n_event_times`}{Number of event times.}
+#'     \item{`first_time`, `last_time`}{First and last times.}
+#'     \item{`n_memberships`}{Number of memberships.}
+#'     \item{`mean_edge_size`, `median_edge_size`}{Mean and median numbers
+#'       of distinct members per hyperedge.}
+#'     \item{`mean_duration`}{Mean duration, or `NA` for a contact log.}
+#'     \item{`format`}{Temporal hypergraph format.}
+#'     \item{`time_unit`}{Time unit of the hypergraph.}
+#'   }
 #' @rdname hypergraph_temporal
 #' @export
 print.net_temporal_hypergraph <- function(x, n = 10L, ...) {
@@ -1211,18 +1295,26 @@ summary.net_temporal_hypergraph <- function(object, ...) {
   )
 }
 
-#' Tidy tables of a temporal hypergraph
+#' Extract tidy tables from a temporal hypergraph
 #'
-#' @param x A [hypergraph_temporal()].
-#' @param what `"memberships"` (default) for one row per node-in-hyperedge
-#'   spell (`node`, `edge`, `start`, `end`, `weight`), `"edges"` for one
-#'   row per hyperedge with its clock and attributes (`edge`, `start`, `end`,
-#'   ...), `"nodes"` for the node universe with entry times (`node`,
-#'   `start`). Times are on the hypergraph's clock.
-#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
-#' @param top Integer or `NULL`. Return only the first `top` rows. Default
-#'   `NULL` returns every row.
-#' @return A base `data.frame`.
+#' @param x A temporal hypergraph created by [hypergraph_temporal()].
+#' @param what Character string specifying the table to extract:
+#'   \describe{
+#'     \item{`"memberships"`}{One row per node membership spell in a
+#'       hyperedge, with columns `node`, `edge`, `start`, `end`, and
+#'       `weight`. This is the default.}
+#'     \item{`"edges"`}{One row per hyperedge, including its temporal
+#'       information and attributes (`edge`, `start`, `end`, and any
+#'       additional attribute columns).}
+#'     \item{`"nodes"`}{One row per node in the node universe, with its
+#'       entry time (`node` and `start`).}
+#'   }
+#'   All times are expressed on the hypergraph's time scale.
+#' @param ... Must be empty. Unrecognized arguments raise a
+#'   `hypergraphs_bad_input` error.
+#' @param top Integer specifying the maximum number of rows to return.
+#'   The default, `NULL`, returns all rows.
+#' @return A base R `data.frame`.
 #' @examples
 #' seats <- data.frame(
 #'   case = c("A", "A", "A", "B", "B", "B"),
@@ -1246,87 +1338,97 @@ hg_get.net_temporal_hypergraph <- function(x, what = c("memberships",
 
 #' Plot a temporal hypergraph
 #'
-#' Plots the snapshot that [hg_snapshot()] takes at `at` as a hypergraph,
-#' with [plot.net_hg()]: the hyperedges active then, as hulls by default or
-#' as the incidence matrix with `type = "incidence"`. The snapshot keeps the
-#' hyperedge attributes and the data's names for nodes and hyperedges, so
-#' `color_by` can name an attribute and the legends use the data's words.
+#' Plots a snapshot of a temporal hypergraph or displays its history as a
+#' storyline.
 #'
-#' `type = "storyline"` plots the whole history instead (Tanahashi and Ma
-#' 2012). Each of the `top` nodes with the most hyperedges is a line, from
-#' its first hyperedge to its last, and each hyperedge is a column, in order
-#' of its start, where a grey bar gathers the lines of its members among the
-#' plotted nodes. The columns are spaced by order, not by elapsed time, and
-#' are labelled with the hyperedge and its start. Lines are ordered by the
-#' barycentre rule of Sugiyama, Tagawa and Toda (1981): along the columns the
-#' members of each hyperedge move to the median of their current rows, and
-#' the ordering is refined over repeated sweeps, keeping the one with the
-#' fewest line crossings. Each line takes an Okabe-Ito colour and its points
-#' a shape, and the legend names the nodes in decreasing order of their
-#' number of hyperedges. Eight colours and nine shapes cycle, so up to 72
-#' lines differ in their pair of colour and shape.
+#' For `type = "hulls"` or `type = "incidence"`, a snapshot is obtained
+#' using [hg_snapshot()] and plotted using [plot.net_hg()]. Hyperedge
+#' attributes and the original node and hyperedge names are retained.
+#' Hyperedges can therefore be coloured by an attribute using `color_by`,
+#' and the original names are used in the legends.
 #'
-#' @param x A [hypergraph_temporal()].
-#' @param at Snapshot time; defaults to the end of observation. Not used by
-#'   the storyline.
-#' @param mode Snapshot mode passed to [hg_snapshot()]. With neither `at`
-#'   nor `mode` given, the plot shows every hyperedge of the observation,
-#'   the cumulative snapshot at its end. With `at` given, the default is
-#'   `"active"`, the hyperedges active at `at`. Not used by the storyline.
-#' @param type `"hulls"` (default) or `"incidence"` plot the snapshot at
-#'   `at` (see [plot.net_hg()]); `"storyline"` plots the whole history.
-#' @param top For `type = "storyline"`: the number of nodes with the most
-#'   hyperedges to plot as lines (default `8`, one Okabe-Ito colour each;
-#'   ties broken by name), or
-#'   `NULL` for every node.
-#' @param start,end For `type = "storyline"`: plot only the hyperedges that
-#'   begin in this period, as dates for a calendar hypergraph or numbers on
-#'   its clock. `NULL` (default) leaves the period open.
-#' @param ... For `"hulls"` or `"incidence"`, style the snapshot with the
-#'   options in [plot.net_hg()]. For `"storyline"`, use the four options
-#'   below with `top`, `start` and `end`.
+#' For `type = "storyline"`, each of the `top` nodes with the most
+#' hyperedges is represented by a line extending from its first to its
+#' last hyperedge. Each column represents a hyperedge, ordered by start
+#' time. A grey bar connects the plotted members of each hyperedge.
+#' Columns are equally spaced regardless of the elapsed time between
+#' hyperedges and are labelled with the hyperedge name and start time.
+#'
+#' The vertical order of the lines is determined using the barycentre
+#' rule. At each column, members of the corresponding hyperedge are
+#' moved towards the median of their current row positions. The ordering
+#' is refined over repeated sweeps, retaining the arrangement with the
+#' fewest line crossings.
+#'
+#' Each node is represented by a line in an Okabe-Ito colour and a
+#' corresponding point shape. Eight colours and nine shapes are recycled,
+#' providing up to 72 distinct colour and shape combinations. The legend
+#' lists nodes in decreasing order of their number of hyperedges.
+#'
+#' @param x A [hypergraph_temporal()] object.
+#' @param at Time at which to take the snapshot. Defaults to the end of
+#'   the observation period. Not used for storylines.
+#' @param mode Snapshot mode passed to [hg_snapshot()]. If neither `at`
+#'   nor `mode` is supplied, the cumulative snapshot at the end of the
+#'   observation period is plotted, including all observed hyperedges.
+#'   If `at` is supplied, the default is `"active"`, which includes only
+#'   hyperedges active at that time. Not used for storylines.
+#' @param type Plot type. One of `"hulls"` (default) or `"incidence"` for
+#'   a snapshot (see [plot.net_hg()]), or `"storyline"` for the temporal
+#'   history.
+#' @param top For `type = "storyline"`, the number of nodes with the most
+#'   hyperedges to display. Defaults to `8`, providing a distinct
+#'   Okabe-Ito colour for each node. Ties are broken by node name.
+#'   Use `NULL` to display all nodes.
+#' @param start,end For `type = "storyline"`, the bounds of the period
+#'   within which hyperedges must begin to be included in the plot.
+#'   Supply dates for a calendar hypergraph or numeric values on the
+#'   hypergraph's time scale. `NULL` (default) leaves the corresponding
+#'   bound unrestricted.
+#' @param ... Additional plotting arguments. For `"hulls"` and
+#'   `"incidence"`, arguments are passed to [plot.net_hg()]. For
+#'   `"storyline"`, the following storyline options are available.
 #'
 #'   **Snapshots**
 #'   \describe{
-#'     \item{`color_by`}{Attribute or vector assigning colours to
-#'       hyperedges.}
-#'     \item{`labels`}{Show node names (`TRUE`, default), hide them (`FALSE`)
-#'       or supply replacement labels named by node.}
-#'     \item{`legend_title`}{Override the colour key title.}
-#'     \item{`layout`}{Hull layout, such as `"bipartite"` (default) or
-#'       `"circle"`.}
+#'     \item{`color_by`}{A hyperedge attribute or a vector specifying
+#'       hyperedge colours.}
+#'     \item{`labels`}{Whether to display node names (`TRUE`, default)
+#'       or omit them (`FALSE`), or a named vector of replacement labels
+#'       indexed by node name.}
+#'     \item{`legend_title`}{Replacement title for the colour legend.}
+#'     \item{`layout`}{Hull layout, such as `"bipartite"` (default)
+#'       or `"circle"`.}
 #'   }
 #'
 #'   **Storylines**
 #'   \describe{
-#'     \item{`edge_labels`}{Label each column with the hyperedge and its
-#'       start time (`TRUE`, default). Pass `FALSE` to hide the labels.}
-#'     \item{`point_size`}{Size of the membership points (default `2.5`).}
-#'     \item{`spacing`}{Keep neighbouring lines one row apart (`"even"`,
-#'       default) or bring them closer when the nodes share more hyperedges
-#'       (`"strength"`). The strongest overlap reduces the gap to 0.35 rows.
-#'       The order stays fixed.}
-#'     \item{`width_by`}{Use equal line widths (`NULL`, default) or make
-#'       lines wider for nodes in more hyperedges and add a legend
-#'       (`"degree"`).}
+#'     \item{`edge_labels`}{Whether to label each column with its
+#'       hyperedge name and start time (`TRUE`, default). Use `FALSE`
+#'       to omit the labels.}
+#'     \item{`point_size`}{Size of the hyperedge membership points
+#'       (default `2.5`).}
+#'     \item{`spacing`}{With `"even"` (default), neighbouring lines are
+#'       spaced one row apart. With `"strength"`, neighbouring lines
+#'       are closer together when their nodes share more hyperedges.
+#'       The strongest overlap reduces the spacing to 0.35 rows.
+#'       The line order is unchanged.}
+#'     \item{`width_by`}{Use equal line widths (`NULL`, default) or
+#'       vary line width according to the number of hyperedges to which
+#'       each node belongs (`"degree"`). The latter adds a legend.}
 #'   }
 #' @return A ggplot object.
 #' @section Conditions:
-#' `hypergraphs_bad_input` when the snapshot holds no hyperedge (for
-#' `"hulls"`, none of two or more members), when no
-#' hyperedge begins between `start` and `end`, for an invalid `top`, for
-#' `at`, `mode` or an argument of [plot.net_hg()] with `type = "storyline"`,
-#' for `top`, `start` or `end` with another type, and as [plot.net_hg()]
-#' raises it.
-#' @references
-#' Tanahashi, Y., & Ma, K.-L. (2012). Design considerations for optimizing
-#' storyline visualizations. *IEEE Transactions on Visualization and
-#' Computer Graphics*, 18(12), 2679-2688. \doi{10.1109/TVCG.2012.212}
+#' Raises `hypergraphs_bad_input` if:
 #'
-#' Sugiyama, K., Tagawa, S., & Toda, M. (1981). Methods for visual
-#' understanding of hierarchical system structures. *IEEE Transactions on
-#' Systems, Man, and Cybernetics*, 11(2), 109-125.
-#' \doi{10.1109/TSMC.1981.4308636}
+#' * The snapshot contains no hyperedges, or, for `type = "hulls"`,
+#'   no hyperedges with at least two members.
+#' * No hyperedges begin within the period specified by `start` and `end`.
+#' * `top` is invalid.
+#' * `at`, `mode` or an argument of [plot.net_hg()] is supplied with
+#'   `type = "storyline"`.
+#' * `top`, `start` or `end` is supplied with a snapshot plot type.
+#' * [plot.net_hg()] raises this condition.
 #' @examples
 #' seats <- data.frame(
 #'   case = rep(c("A", "B", "C"), each = 3),

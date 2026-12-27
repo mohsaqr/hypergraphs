@@ -2,29 +2,37 @@
 % Please edit documentation in R/hypergraph_temporal.R
 \name{hg_get.net_temporal_hypergraph}
 \alias{hg_get.net_temporal_hypergraph}
-\title{Tidy tables of a temporal hypergraph}
+\title{Extract tidy tables from a temporal hypergraph}
 \usage{
 \method{hg_get}{net_temporal_hypergraph}(x, what = c("memberships", "edges", "nodes"), ..., top = NULL)
 }
 \arguments{
-\item{x}{A \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
+\item{x}{A temporal hypergraph created by \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
 
-\item{what}{\code{"memberships"} (default) for one row per node-in-hyperedge
-spell (\code{node}, \code{edge}, \code{start}, \code{end}, \code{weight}), \code{"edges"} for one
-row per hyperedge with its clock and attributes (\code{edge}, \code{start}, \code{end},
-...), \code{"nodes"} for the node universe with entry times (\code{node},
-\code{start}). Times are on the hypergraph's clock.}
+\item{what}{Character string specifying the table to extract:
+\describe{
+\item{\code{"memberships"}}{One row per node membership spell in a
+hyperedge, with columns \code{node}, \code{edge}, \code{start}, \code{end}, and
+\code{weight}. This is the default.}
+\item{\code{"edges"}}{One row per hyperedge, including its temporal
+information and attributes (\code{edge}, \code{start}, \code{end}, and any
+additional attribute columns).}
+\item{\code{"nodes"}}{One row per node in the node universe, with its
+entry time (\code{node} and \code{start}).}
+}
+All times are expressed on the hypergraph's time scale.}
 
-\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unrecognized arguments raise a
+\code{hypergraphs_bad_input} error.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows. Default
-\code{NULL} returns every row.}
+\item{top}{Integer specifying the maximum number of rows to return.
+The default, \code{NULL}, returns all rows.}
 }
 \value{
-A base \code{data.frame}.
+A base R \code{data.frame}.
 }
 \description{
-Tidy tables of a temporal hypergraph
+Extract tidy tables from a temporal hypergraph
 }
 \examples{
 seats <- data.frame(

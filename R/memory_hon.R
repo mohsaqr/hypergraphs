@@ -675,39 +675,47 @@
 # hg_get() for net_hon
 # ---------------------------------------------------------------------------
 
-#' Tables of a higher-order network
+#' Extract tables from a higher-order network
 #'
-#' @param x A `net_hon` object from [hon()].
-#' @param what `"rules"` (default) for the extracted higher-order rules,
-#'   `"nodes"` for the node table of the higher-order topology, or
-#'   `"pathways"` for the genuinely higher-order rules written as pathways
-#'   (`"a b -> c"`: the context states, then the next state), most frequent
-#'   first -- the form [simplicial()] turns into simplices.
-#' @param ... Additional filters for `what = "pathways"` only.
+#' @param x A `net_hon` object created by [hon()].
+#' @param what Character string specifying the table to return:
+#'   `"rules"` (default) for the extracted rules, `"nodes"` for the nodes
+#'   of the higher-order network topology, or `"pathways"` for rules with
+#'   contexts of order two or higher. Pathways are returned in decreasing
+#'   order of frequency and are expressed as the context states followed
+#'   by the next state (e.g. `"a b -> c"`), in the format that
+#'   [simplicial()] converts to simplices.
+#' @param ... Additional filtering arguments, available only when
+#'   `what = "pathways"`.
 #'
 #'   **Pathway filters**
 #'   \describe{
-#'     \item{`min_count`}{Minimum rule count (default `1`).}
-#'     \item{`min_prob`}{Minimum rule probability (default `0`).}
-#'     \item{`order`}{Select a single context order. `NULL` includes all
-#'       orders.}
+#'     \item{`min_count`}{Minimum rule count. Defaults to `1`.}
+#'     \item{`min_prob`}{Minimum rule probability. Defaults to `0`.}
+#'     \item{`order`}{A single context order to retain. Use `NULL` to
+#'       include all orders.}
 #'   }
-#' @param order_min Integer or `NULL`. Keep only rules whose source context
-#'   is at least this order (e.g. `2` for the genuinely higher-order rules).
-#'   Only for `what = "rules"`; with another `what` it raises
-#'   `hypergraphs_bad_input`.
-#' @param sort_by `NULL` (construction order, default), `"count"` or
-#'   `"probability"` - sort largest first, ties broken by `from`/`to` so the
-#'   order is deterministic. Only for `what = "rules"`; with another
-#'   `what` it raises `hypergraphs_bad_input`.
-#' @param top Integer or `NULL`. Return only the first `top` rows,
-#'   applied after any filter and after `sort_by`, so `sort_by` and
-#'   `top` compose. Default `NULL` returns every row.
-#' @return A data.frame. For `what = "rules"`, one row per rule edge with
-#'   columns `path`, `from`, `to`, `count`, `probability`, `from_order`,
-#'   `to_order`. For `what = "nodes"`, one row per higher-order node with
-#'   columns `id` and `node`. For `what = "pathways"`, one row per
-#'   higher-order rule with the column `pathway`.
+#' @param order_min Integer or `NULL`. Minimum source context order of the
+#'   rules to retain. Use `2` to retain only genuinely higher-order rules.
+#'   Specifying this argument for a value of `what` other than `"rules"`
+#'   causes a `hypergraphs_bad_input` error.
+#' @param sort_by Sorting criterion: `NULL` (default) preserves construction
+#'   order, while `"count"` and `"probability"` sort rules in decreasing
+#'   order of the corresponding value. Ties are resolved using `from`
+#'   and `to` to ensure deterministic ordering. Specifying this argument
+#'   for a value of `what` other than `"rules"` causes a
+#'   `hypergraphs_bad_input` error.
+#' @param top Integer or `NULL`. Maximum number of rows to return.
+#'   Applied after filtering and sorting, so it can be combined with
+#'   `sort_by` to select the highest-ranked rows. Defaults to `NULL`,
+#'   which returns all rows.
+#' @return A data frame whose structure depends on `what`:
+#'   - `"rules"`: one row per rule edge, with columns `path`, `from`,
+#'     `to`, `count`, `probability`, `from_order` and `to_order`.
+#'   - `"nodes"`: one row per higher-order node, with columns `id`
+#'     and `node`.
+#'   - `"pathways"`: one row per higher-order rule, with a single
+#'     column `pathway`.
 #' @examples
 #' seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
 #'              c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"))

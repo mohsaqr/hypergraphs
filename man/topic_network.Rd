@@ -23,80 +23,98 @@ hg_relations(
 )
 }
 \arguments{
-\item{hg}{The document hypergraph the topics were computed on.}
+\item{hg}{The document hypergraph from which the topics were obtained.}
 
-\item{clusters}{A partition: the tidy table returned by \code{\link[=hg_cluster]{hg_cluster()}}
-(columns \code{node}, \code{cluster}), a named vector of cluster labels, or the
-name of a column of the hypergraph's document table.}
+\item{clusters}{A partition of the documents, specified as the tidy
+table returned by \code{\link[=hg_cluster]{hg_cluster()}} (with columns \code{node} and \code{cluster}),
+a named vector of cluster labels, or the name of a column in the
+hypergraph's document table.}
 
-\item{topics}{A mixed-membership topic model of \code{hg} fitted by
-\code{\link[=hg_topics]{hg_topics()}}. Give \code{clusters} or \code{topics}.}
+\item{topics}{A mixed-membership topic model fitted to \code{hg} with
+\code{\link[=hg_topics]{hg_topics()}}. Supply exactly one of \code{clusters} and \code{topics}.}
 
-\item{threshold}{Topic model only: the share at which a topic counts as
-present in a document, one number in (0, 1]. \code{NULL} (default) relates
-topics by the correlation of their shares instead.}
+\item{threshold}{Numeric value in \verb{(0, 1]} specifying the minimum topic
+share required for a topic to be considered present in a document.
+Applies only to topic models. If \code{NULL} (the default), topics are
+related by the correlation of their shares across documents.}
 
-\item{cutoff}{Topic model without \code{threshold} only: the correlation a pair
-must exceed to be kept (default \code{0.01}, as in \code{stm::topicCorr()}).}
+\item{cutoff}{Minimum correlation that a pair of topics must exceed
+to be retained. Applies only to topic models when \code{threshold} is
+\code{NULL}. Defaults to \code{0.01}, as in \code{stm::topicCorr()}.}
 
-\item{similarity}{\code{"none"} (default, the raw count), \code{"association"},
-\code{"cosine"}, \code{"jaccard"}, \code{"inclusion"} or \code{"equivalence"}. Count
-networks only.}
+\item{similarity}{Similarity measure for count networks: \code{"none"}
+(the default, retaining raw counts), \code{"association"}, \code{"cosine"},
+\code{"jaccard"}, \code{"inclusion"} or \code{"equivalence"}.}
 
-\item{what}{\code{"edges"} (default) for the edge list, \code{"network"} for a
-\code{cograph_network} built from it with \code{\link[cograph:as_cograph]{cograph::as_cograph()}}, whose
-node table carries each topic's \code{size}.}
+\item{what}{Output format: \code{"edges"} (the default) returns an edge
+list; \code{"network"} returns a \code{cograph_network} constructed with
+\code{\link[cograph:as_cograph]{cograph::as_cograph()}}, with topic sizes stored in the \code{size} column
+of the node table.}
 }
 \value{
-For \code{what = "edges"}: a base \code{data.frame}, one row per pair of
-topics with a positive weight, columns \code{source}, \code{target}, \code{weight},
-pairs in the topics' natural order. For \code{what = "network"}: a
-\code{cograph_network} with one node per topic (\code{label}, \code{name}, \code{size}),
-a topic without any edge included, and one undirected weighted edge per
-pair; \code{size} is the number of
-documents of a cluster, the documents in which a topic is present, or
-(without \code{threshold}) a topic's expected number of documents. Raises
-\code{hypergraphs_bad_input} for unknown node names, for neither or both of
-\code{clusters} and \code{topics}, for a topic model not fitted on \code{hg}, for an
-invalid \code{threshold} or \code{cutoff}, and for a similarity measure on a
-correlation network. A topic whose share is the same in every
-document has no correlation with any other: it is kept without edges,
-with a \code{hypergraphs_constant_topics} warning.
+If \code{what = "edges"}, a base \code{data.frame} with columns \code{source},
+\code{target} and \code{weight}, and one row per pair of topics with a positive
+edge weight. Pairs are represented in the natural order of the topics.
+
+If \code{what = "network"}, a \code{cograph_network} with one node per topic
+(node columns \code{label}, \code{name} and \code{size}) and one undirected, weighted
+edge per connected pair of topics. Topics without edges are also
+included. The \code{size} column contains the number of documents in each
+cluster, the number of documents in which each topic is present, or,
+for a topic model without \code{threshold}, the expected number of
+documents per topic.
+
+Raises a \code{hypergraphs_bad_input} error if node names are unknown,
+neither or both of \code{clusters} and \code{topics} are supplied, the topic
+model was not fitted to \code{hg}, \code{threshold} or \code{cutoff} is invalid, or
+a similarity measure is requested for a correlation network.
+
+When constructing a correlation network, topics whose shares are
+constant across documents have undefined correlations with other
+topics. They are retained as isolated nodes, and a
+\code{hypergraphs_constant_topics} warning is issued.
 }
 \description{
-Builds the topic-by-topic network of a document hypergraph, one node per
-topic and one undirected weighted edge per pair of related topics. The
-topics come either from a partition of the documents or from a
+Constructs a network of topics in a document hypergraph, with one node
+per topic and an undirected, weighted edge between each pair of related
+topics. Topics can be defined by a partition of the documents or by a
 mixed-membership topic model.
 }
 \details{
-For a partition (\code{clusters}), the network is the co-occurrence network of
-the bibliometric kind: the strength between two topics is the sum, over
-all words, of the product of the number of documents in each topic that
-contain the word (full counting, the aggregation bibnets uses for keyword
-co-occurrence).
+For a partition (\code{clusters}), edge weights measure word co-occurrence
+across topics. For each pair of topics, the weight is the sum over all
+words of the product of the number of documents in each topic containing
+that word. This is the full-counting method used by bibnets for keyword
+co-occurrence networks.
 
-For a topic model fitted by \code{\link[=hg_topics]{hg_topics()}} (\code{topics}), two topics are
-related when the same documents draw on both. Without \code{threshold}, the
-weight is the correlation of the two topics' shares over the documents,
-and the pairs with a correlation above \code{cutoff} are kept, the "simple"
-topic correlation of \code{stm::topicCorr()} (Roberts et al. 2019). With
-\code{threshold}, a topic counts as present in a document when its share is at
-least \code{threshold}, and the weight of a pair is the number of documents in
-which both are present (Abuhay et al. 2017; Cassi et al. 2017).
+For a topic model fitted with \code{\link[=hg_topics]{hg_topics()}} (\code{topics}), edge weights
+measure how strongly topics co-occur across documents. If \code{threshold}
+is \code{NULL}, the weight is the correlation between the two topics' shares
+across documents. Only pairs with a correlation greater than \code{cutoff}
+are retained, as in the simple correlation method of \code{stm::topicCorr()}.
+If \code{threshold} is supplied, a topic is considered present in a document
+when its share is at least \code{threshold}. The edge weight is then the
+number of documents in which both topics are present.
 
-A count network, from a partition or from a thresholded topic model, can
-be normalised by the similarity measures of bibnets' \code{normalize()}, with
-each topic's total on the diagonal (its documents with the word, or its
-documents with the topic present). With \code{D_i} the diagonal entry of topic
-i and \code{A_ij} the raw count: \code{"association"} is \verb{A_ij / (D_i D_j)},
-\code{"cosine"} is \verb{A_ij / sqrt(D_i D_j)}, \code{"jaccard"} is
-\code{A_ij / (D_i + D_j - A_ij)}, \code{"inclusion"} is \code{A_ij / min(D_i, D_j)} and
-\code{"equivalence"} is \verb{A_ij^2 / (D_i D_j)} (van Eck & Waltman 2009).
+For count networks obtained from a partition or a thresholded topic
+model, edge weights can be normalised using the similarity measures
+implemented in bibnets' \code{normalize()}. The diagonal contains the
+topic totals, based on document counts for words in a partition or
+document counts for topics in a thresholded model. Let \code{D_i} denote
+the diagonal entry for topic i and \code{A_ij} the raw count for topics
+i and j. The available measures are:
+\itemize{
+\item \code{"association"}: \verb{A_ij / (D_i D_j)}.
+\item \code{"cosine"}: \verb{A_ij / sqrt(D_i D_j)}.
+\item \code{"jaccard"}: \code{A_ij / (D_i + D_j - A_ij)}.
+\item \code{"inclusion"}: \code{A_ij / min(D_i, D_j)}.
+\item \code{"equivalence"}: \verb{A_ij^2 / (D_i D_j)}.
+}
 
-The pairwise network of topics is the projection of the topic
-combinations that \code{\link[=hypergraph_membership]{hypergraph_membership()}} builds from the same topic model,
-in which every document binds all the topics it contains at once.
+The pairwise topic network is a projection of the topic combinations
+constructed by \code{\link[=hypergraph_membership]{hypergraph_membership()}} from the same topic model.
+In the latter representation, each document connects all the topics
+it contains through a single hyperedge.
 
 \code{hg_relations()} is the earlier name of \code{topic_network()} for a
 clustering, with its earlier arguments \verb{(hg, clusters, similarity, what)}, kept so that scripts using it run unchanged. It returns what
@@ -120,25 +138,4 @@ corpus <- c(
 corpus_hg <- text_hypergraph(corpus)
 model <- hg_topics(corpus_hg, k = 2, nstart = 2)
 topic_network(corpus_hg, topics = model, threshold = 0.2)
-}
-\references{
-van Eck, N. J., & Waltman, L. (2009). How to normalize cooccurrence
-data? An analysis of some well-known similarity measures. \emph{Journal of
-the American Society for Information Science and Technology}, 60(8),
-1635--1651.
-
-Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-for structural topic models. \emph{Journal of Statistical Software},
-91(2), 1-40. \doi{10.18637/jss.v091.i02}
-
-Abuhay, T. M., Kovalchuk, S. V., Bochenina, K., Kampis, G.,
-Krzhizhanovskaya, V. V., & Lees, M. H. (2017). Analysis of computational
-science papers from ICCS 2001-2016 using topic modeling and graph theory.
-\emph{Procedia Computer Science}, 108, 7-17.
-\doi{10.1016/j.procs.2017.05.183}
-
-Cassi, L., Lahatte, A., Rafols, I., Sautier, P., & de Turckheim, E.
-(2017). Improving fitness: Mapping research priorities against societal
-needs on obesity. \emph{Journal of Informetrics}, 11(4), 1095-1113.
-\doi{10.1016/j.joi.2017.09.010}
 }

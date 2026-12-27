@@ -2,32 +2,38 @@
 % Please edit documentation in R/memory_markov_order.R
 \name{hg_get.net_markov_order}
 \alias{hg_get.net_markov_order}
-\title{Tables of a Markov order test}
+\title{Extract tables from a Markov order test}
 \usage{
 \method{hg_get}{net_markov_order}(x, what = c("orders", "null"), ..., top = NULL)
 }
 \arguments{
-\item{x}{A \code{net_markov_order} object from \code{\link[=markov_order]{markov_order()}}.}
+\item{x}{A \code{net_markov_order} object returned by \code{\link[=markov_order]{markov_order()}}.}
 
-\item{what}{\code{"orders"} (default) for the per-order test table, or
-\code{"null"} for the permutation null distribution behind it.}
+\item{what}{Character string specifying the table to return.
+\code{"orders"} (the default) returns the test results for each candidate
+order. \code{"null"} returns the corresponding permutation null
+distribution.}
 
-\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unrecognised arguments raise a
+\code{hypergraphs_bad_input} error.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows.
-Default \code{NULL} returns every row.}
+\item{top}{Integer or \code{NULL}. Number of rows to retain from the
+beginning of the table. Defaults to \code{NULL}, which retains all rows.}
 }
 \value{
-A data.frame. For \code{what = "orders"}, one row per candidate order:
+A data frame. For \code{what = "orders"}, the data frame contains
+one row per candidate order and the following columns:
 \code{order}, \code{log_likelihood}, \code{aic}, \code{bic}, \code{df}, \code{g2} (the
-likelihood-ratio statistic against the order below), \code{p_value} (its
-permutation p-value), \code{p_asymptotic} (its chi-squared p-value) and
-\code{significant}. For \code{what = "null"}, one row per
-permutation replicate: \code{order}, \code{replicate}, \code{g2} (the replicate's
-likelihood-ratio statistic under the null).
+likelihood-ratio statistic comparing the candidate order with the
+preceding order), \code{p_value} (the permutation p-value),
+\code{p_asymptotic} (the chi-squared p-value) and \code{significant}.
+For \code{what = "null"}, the data frame contains one row per
+permutation replicate and the columns \code{order}, \code{replicate} and
+\code{g2} (the likelihood-ratio statistic for the replicate under the
+null hypothesis).
 }
 \description{
-Tables of a Markov order test
+Extract tables from a Markov order test
 }
 \examples{
 seqs <- list(c("a", "b", "a", "c", "a", "b"), c("b", "a", "c", "a", "b", "a"))

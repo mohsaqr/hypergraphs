@@ -3,7 +3,7 @@
 \docType{data}
 \name{ring_communities}
 \alias{ring_communities}
-\title{Planted communities of the ring sequences}
+\title{Planted communities of the simulated ring sequences}
 \format{
 A data frame with 56 rows (one per node) and 2 columns:
 \describe{
@@ -18,11 +18,17 @@ Built with \link{ring_sequences} by \code{data-raw/ring_sequences.R}.
 ring_communities
 }
 \description{
-The true community of every node a second-order network built from
-\link{ring_sequences} can hold. A node \code{"u -> v"} belongs to the one group
-holding both \code{u} and \code{v}; the first-order node of an action that is not
-shared (\code{"p1_1"}) belongs to that action's group. First-order nodes of
-the shared actions (\code{"s1"}, ...) have no single group and are not listed.
+The true community memberships of all nodes with an unambiguous
+community assignment in a second-order network constructed from
+\link{ring_sequences}.
+}
+\details{
+A second-order node of the form \code{"u -> v"} belongs to the community
+containing both actions \code{u} and \code{v}. A first-order node representing
+an action unique to one community, such as \code{"p1_1"}, belongs to that
+community. First-order nodes representing shared actions, such as
+\code{"s1"}, do not have a unique community membership and are therefore
+excluded.
 }
 \examples{
 ring_communities

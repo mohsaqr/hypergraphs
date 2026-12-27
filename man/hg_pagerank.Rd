@@ -16,75 +16,101 @@ hg_pagerank(
 )
 }
 \arguments{
-\item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}}, \code{\link[=knn_hypergraph]{knn_hypergraph()}}, or any hypergraphs
-\code{net_hg} (connected when \code{damping = 1}). A vertex in no hyperedge (left
-by \verb{nodes =} or by filtering) sends its mass to the teleport
-distribution at every step, so it receives teleport mass only, as in
-\code{hg_centrality(type = "pagerank")}.}
+\item{hg}{A \code{net_hg} hypergraph, such as one created by
+\code{\link[=text_hypergraph]{text_hypergraph()}} or \code{\link[=knn_hypergraph]{knn_hypergraph()}}. The hypergraph must
+be connected when \code{damping = 1}. An isolated vertex, for example
+one retained through \verb{nodes =} or filtering, redistributes its
+probability mass according to the teleportation distribution
+at every step and receives mass only through teleportation,
+as in \code{hg_centrality(type = "pagerank")}.}
 
-\item{damping}{Probability of following the hypergraph walk (default
-\code{0.85}); \code{1 - damping} is the teleport probability. Must be in
-\verb{(0, 1]}; \code{damping = 1} gives the pure stationary distribution, which
-is unique only on a connected hypergraph: a disconnected one raises
-\code{hypergraphs_hypergraph_disconnected}.}
+\item{damping}{Probability of following the hypergraph random walk.
+A single number in \verb{(0, 1]}, defaulting to \code{0.85}. The teleportation
+probability is \code{1 - damping}. Setting \code{damping = 1} gives the
+stationary distribution of the undamped random walk, which is
+unique only for a connected hypergraph.}
 
-\item{personalized}{Optional restart preference: a character vector of
-vertex names (uniform teleport over exactly those vertices; a name
-given twice counts once), or a named vector of finite non-negative
-teleport weights over (a subset of) the vertex names, each name at
-most once; unnamed vertices get teleport probability 0. \code{NULL}
-(default) teleports uniformly.}
+\item{personalized}{An optional specification of the teleportation
+distribution. A character vector of vertex names specifies
+uniform teleportation over the distinct vertices listed. A named
+numeric vector specifies finite, non-negative teleportation
+weights for some or all vertices, with each vertex name occurring
+at most once. Vertices not specified have zero teleportation
+probability. If \code{NULL} (the default), teleportation is uniform
+over all vertices.}
 
-\item{edge_weights}{Positive hyperedge weights (one per hyperedge, or a
-single number recycled to every hyperedge), or
-\code{NULL} (default): a window hypergraph's window counts when present,
-otherwise the Hayashi et al. heuristic used by the Laplacian engines
-(the population standard deviation of each edge's non-zero vertex
-weights plus one, which reduces to unit weights on a binary
-incidence).}
+\item{edge_weights}{Positive numeric hyperedge weights, supplied
+either as one value per hyperedge or as a single value recycled
+across all hyperedges. If \code{NULL} (the default), window counts
+are used for window hypergraphs when available. Otherwise,
+the weight of each hyperedge is one plus the population standard
+deviation of its nonzero incidence weights, as in the Laplacian
+methods. This gives unit hyperedge weights for binary incidence
+matrices.}
 
-\item{sort_by}{\code{NULL} (default, vertex order) or \code{"pagerank"} to sort
-descending (ties broken by vertex name).}
+\item{sort_by}{If \code{NULL} (the default), results are returned in
+vertex order. If \code{"pagerank"}, results are sorted by decreasing
+PageRank score, with ties broken by vertex name.}
 
-\item{n}{Return only the first \code{n} rows after sorting: a whole number
-of at least 1, or \code{Inf} (default) for all.}
+\item{n}{Maximum number of rows to return after sorting. A single
+whole number of at least 1, or \code{Inf} (the default) to return
+all rows.}
 
-\item{max_iter, tol}{Power-iteration cap (a whole number of at least 1) and L1
-convergence tolerance (a positive number).}
+\item{max_iter, tol}{Maximum number of power iterations and
+convergence tolerance in the L1 norm, respectively. \code{max_iter}
+must be a whole number of at least 1, and \code{tol} must be positive.}
 }
 \value{
-A base \code{data.frame}, one row per vertex, with columns \code{node} and
-\code{pagerank} (non-negative, summing to 1).
+A base \code{data.frame} with columns \code{node} and \code{pagerank}
+and one row per vertex, subject to \code{n}. PageRank scores are
+non-negative and sum to 1 across all vertices.
 }
 \description{
-Ranks the vertices of a weighted hypergraph by the stationary importance
-of the Chitra & Raphael (2019) random walk: from a vertex, pick an
-incident hyperedge with probability proportional to its edge weight,
-then land on a member vertex with probability proportional to that
-vertex's \emph{edge-dependent} incidence weight (for a text hypergraph, e.g.,
-the tf-idf of the word in the document). Damping and an optional
-personalization vector turn the stationary distribution into PageRank
-(Page et al. 1999): with probability \code{damping} the walker follows the
-hypergraph walk, otherwise it teleports.
+Computes PageRank scores for the vertices of a weighted hypergraph
+using a random walk with edge-dependent vertex weights.
 }
 \details{
-Chitra & Raphael prove that with edge-\emph{independent} vertex weights the
-walk collapses to a random walk on a weighted clique-expansion graph —
-so edge-dependent weights are necessary for this walk to carry information
-beyond that graph reduction; they are not sufficient on their own
-(the edge-independent case is tested against the graph stationary distribution). With
-\code{damping = 1} and default \code{edge_weights}, the result equals the
-stationary distribution of the Hayashi et al. (2020) EDVW walk used by
-\code{\link[=hg_cluster]{hg_cluster()}} (tested at \code{1e-12} against \code{\link[=hg_laplacian]{hg_laplacian()}}), and
-with uniform teleportation it equals
-\code{hg_centrality(type = "pagerank")} (tested).
+At each step of the random walk, an incident hyperedge is selected
+with probability proportional to its hyperedge weight. A member
+vertex is then selected with probability proportional to its
+incidence weight within that hyperedge. These incidence weights
+may vary across hyperedges; for example, they may represent the
+tf-idf weights of words in individual documents.
+
+With probability \code{damping}, the walker follows the hypergraph random
+walk. With probability \code{1 - damping}, it moves directly to a vertex
+sampled from the teleportation distribution, which may be uniform
+or personalized. PageRank scores are given by the stationary
+distribution of the resulting process.
+
+With edge-independent vertex weights, the hypergraph random walk
+is equivalent to a random walk on a weighted clique-expansion
+graph. Edge-dependent weights are therefore necessary, but not
+sufficient, for the walk to capture information beyond that
+represented by the clique expansion. The edge-independent case
+has been tested against the corresponding graph stationary
+distribution.
+
+With \code{damping = 1} and the default \code{edge_weights}, the result is
+the stationary distribution of the edge-dependent vertex-weighted
+random walk used by \code{\link[=hg_cluster]{hg_cluster()}}. This equivalence has been
+verified against \code{\link[=hg_laplacian]{hg_laplacian()}} to a tolerance of \code{1e-12}.
+With uniform teleportation, the PageRank scores agree with those
+returned by \code{hg_centrality(type = "pagerank")}.
 }
 \section{Conditions}{
- Raises \code{hypergraphs_bad_input} for broken contracts
-(including a non-finite, duplicated or unknown \code{personalized} entry),
-\code{hypergraphs_hypergraph_disconnected} for \code{damping = 1} on a
-disconnected hypergraph, and warns with \code{hypergraphs_no_converge}
-(returning the last iterate) when \code{max_iter} is reached before \code{tol}.
+
+An error of class \code{hypergraphs_bad_input} is raised for invalid
+inputs, including non-finite teleportation weights, duplicated
+names in a named \code{personalized} vector, and unknown vertex names.
+
+An error of class \code{hypergraphs_hypergraph_disconnected} is raised
+if \code{damping = 1} is used with a disconnected hypergraph.
+
+If convergence to the specified tolerance is not achieved within
+\code{max_iter} iterations, a warning of class \code{hypergraphs_no_converge}
+is issued and the PageRank scores from the last iteration are
+returned.
 }
 
 \examples{
@@ -97,15 +123,4 @@ hg <- text_hypergraph(c(
    weight = "tfidf")
 hg_pagerank(hg, sort_by = "pagerank")
 hg_pagerank(hg, personalized = c(cooking_1 = 1), sort_by = "pagerank")
-}
-\references{
-Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-edge-dependent vertex weights. \emph{ICML 2019}.
-
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. \emph{CIKM 2020}.
-\doi{10.1145/3340531.3412034}
-
-Page, L., Brin, S., Motwani, R., & Winograd, T. (1999). The PageRank
-citation ranking: Bringing order to the web. Stanford InfoLab.
 }

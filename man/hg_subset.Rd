@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_subset.R
 \name{hg_subset}
 \alias{hg_subset}
-\title{Sub-hypergraph by hyperedges, nodes or hyperedge attributes}
+\title{Subset a hypergraph}
 \usage{
 hg_subset(
   hg,
@@ -15,55 +15,69 @@ hg_subset(
 )
 }
 \arguments{
-\item{hg}{A \code{net_hg} (from \code{\link[=hypergraph_membership]{hypergraph_membership()}},
-\code{\link[=hg_snapshot]{hg_snapshot()}}, \code{\link[=text_hypergraph]{text_hypergraph()}}, ...).}
+\item{hg}{A \code{net_hg} object, such as one returned by
+\code{\link[=hypergraph_membership]{hypergraph_membership()}}, \code{\link[=hg_snapshot]{hg_snapshot()}}, or \code{\link[=text_hypergraph]{text_hypergraph()}}.}
 
-\item{edges}{Hyperedge names to keep: a character vector, or a data.frame
-with an \code{edge} column such as the table \code{\link[=hg_edge_centrality]{hg_edge_centrality()}} or
-\code{\link[=hg_edges]{hg_edges()}} returns, so a ranking can be passed straight through.}
+\item{edges}{Hyperedges to retain, specified as a character vector of
+hyperedge names or a data frame containing an \code{edge} column.
+This allows results from functions such as \code{\link[=hg_edge_centrality]{hg_edge_centrality()}}
+and \code{\link[=hg_edges]{hg_edges()}} to be supplied directly.}
 
-\item{nodes}{Character vector of node names. Only hyperedges contained in
-this set are kept, and the node set of the result is exactly \code{nodes}.}
+\item{nodes}{Character vector of node names. Only hyperedges whose
+members are all in this vector are retained. The resulting node set
+consists of exactly the specified nodes.}
 
-\item{where}{Hyperedge attribute values to keep: a named vector or list,
-one element per attribute column of the edge metadata (the columns
-\code{\link[=hypergraph_temporal]{hypergraph_temporal()}} keeps because they are constant within a
-hyperedge), each holding the value or values to keep.}
+\item{where}{A named vector or list of hyperedge attribute values to
+retain. Each element corresponds to a column of the hyperedge
+metadata and specifies one or more acceptable values.
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}} retains attributes that are constant
+within each hyperedge.}
 
-\item{size}{Hyperedge sizes to keep, as a vector of member counts (distinct
-members): \code{size = 3} keeps the hyperedges with exactly three members, the
-3-uniform hypergraph that \code{\link[=hg_motifs]{hg_motifs()}} needs.}
+\item{size}{Numeric vector of hyperedge sizes to retain, measured by
+the number of distinct members. For example, \code{size = 3} retains
+hyperedges with exactly three members, producing the 3-uniform
+hypergraph required by \code{\link[=hg_motifs]{hg_motifs()}}.}
 
-\item{component}{\code{"all"} (default) keeps every connected component;
-\code{"largest"} keeps only the largest connected component, in which two
-nodes are connected when a chain of shared hyperedges joins them.
-Spectral clustering and label spreading need a connected hypergraph
-(Hayashi et al. 2020), and a corpus of short texts often holds a few
-texts that share no word with the rest. Applied after the other
-filters.}
+\item{component}{Character string specifying which connected components
+to retain. \code{"all"} (the default) retains every component;
+\code{"largest"} retains only the largest connected component.
+Two nodes are connected if they are joined by a chain of shared
+hyperedges. This option is useful for spectral clustering and label
+spreading, which require a connected hypergraph, or for text corpora
+containing documents that share no words with the remaining documents.
+Component selection is applied after the other filters.}
 
-\item{drop_isolated}{Drop nodes that belong to no retained hyperedge?
-Default \code{TRUE}. Ignored when \code{nodes} is given.}
+\item{drop_isolated}{Logical. If \code{TRUE} (the default), remove nodes
+that belong to no retained hyperedge. Ignored when \code{nodes} is supplied.}
 }
 \value{
-A \code{net_hg} whose incidence matrix is the selected
-sub-matrix of the input, sparse if the input is sparse. Edge metadata
-(\code{edge_data}), duplicate multiplicities (\code{edge_multiplicity}) and the
-window counts of a \code{\link[=hypergraph_window]{hypergraph_window()}} are subset alongside. The
-labels of removed nodes are set aside with a
-\code{hypergraphs_dropped_documents} warning by \code{\link[=hg_classify]{hg_classify()}},
-\code{\link[=hg_keywords]{hg_keywords()}} and the other verbs that take labels, so the table that
-built the hypergraph can be passed back whole.
+A \code{net_hg} object whose incidence matrix is the selected
+submatrix of the original incidence matrix. The result remains
+sparse if the original incidence matrix is sparse. Hyperedge
+metadata (\code{edge_data}), duplicate hyperedge multiplicities
+(\code{edge_multiplicity}), and window counts from \code{\link[=hypergraph_window]{hypergraph_window()}}
+are subset accordingly.
+
+When labels for removed nodes are subsequently supplied to
+\code{\link[=hg_classify]{hg_classify()}}, \code{\link[=hg_keywords]{hg_keywords()}}, or other functions that accept
+labels, those labels are set aside and a
+\code{hypergraphs_dropped_documents} warning is issued. This allows
+the original input table to be reused without manually removing
+entries for excluded nodes.
 }
 \description{
-Keeps part of a hypergraph and returns it as a \code{net_hg} with the
-same incidence weights, edge metadata and multiplicities. Three selectors
-combine by intersection. \code{edges} names the hyperedges to keep. \code{nodes}
-keeps the hyperedges whose members all lie in the set, the induced
-sub-hypergraph of HypergraphX. \code{where} keeps the hyperedges whose
-attributes take given values, so \code{where = c(citing = "153-001")} on a
-citation-block hypergraph is the hypergraph of one citing decision
-(Coupette et al. 2024, Figure 3).
+Extracts a sub-hypergraph while preserving incidence weights, hyperedge
+metadata, and multiplicities. Hyperedges can be selected by name,
+member nodes, attribute values, or size.
+}
+\details{
+The \code{edges}, \code{nodes}, and \code{where} selectors can be used together. Only
+hyperedges satisfying all supplied conditions are retained. The \code{nodes}
+selector produces a node-induced sub-hypergraph by retaining only
+hyperedges whose members are all in the specified node set. The \code{where}
+selector filters hyperedges by their metadata. For example, in a
+citation-block hypergraph, \code{where = c(citing = "153-001")} retains
+the hyperedges associated with a single citing decision.
 }
 \examples{
 dat <- data.frame(
@@ -76,13 +90,4 @@ hg_subset(hg, edges = c("e1", "e2"))
 hg_subset(hg, nodes = c("b", "c", "d", "e"))
 hg_subset(hg, where = c(kind = "y"))
 hg_subset(hg, edges = c("e1", "e3"), component = "largest")
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
-
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. \emph{Proceedings of CIKM 2020},
-495-504. \doi{10.1145/3340531.3412034}
 }

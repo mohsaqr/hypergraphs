@@ -8,248 +8,312 @@
 # returns (igraph's clique enumeration and the Euler-Poincare identity),
 # surfaced as a classed warning, never a silent pass.
 
-#' Simplicial complex from a hypergraph, sequences, a network or a memory
-#' network
+#' Construct a simplicial complex
 #'
-#' Builds a simplicial complex: the hyperedges of a hypergraph
-#' (`type = "hypergraph"`), the sets of actions that occur together in
-#' windows of consecutive actions (`type = "window"`), every clique of a
-#' thresholded weighted network (`type = "clique"`), every higher-order
-#' pathway of a memory network (`type = "pathway"`), or the Vietoris-Rips
-#' complex of a distance matrix (`type = "vr"`). Every face of every simplex
-#' is included.
+#' Constructs a simplicial complex from a hypergraph, sequences, a
+#' network, a memory network, distances or points. The construction
+#' method determines which sets of nodes form simplices. Every face of
+#' every simplex is included.
 #'
-#' `type = "window"` is a co-occurrence complex (Salnikov et al. 2018) whose
-#' unit of co-occurrence is a window of `window` consecutive actions in a
-#' sequence (Ding et al. 2020). The distinct actions of each window form a
-#' set; a set observed in at least `min_count` windows becomes a simplex,
-#' together with all its subsets. A window of `window` actions yields
-#' simplices of dimension at most `window - 1`.
+#' **Window complex**
 #'
-#' `type = "hypergraph"`, the default for a hypergraph, is the simplicial
-#' closure of its hyperedges (Battiston et al. 2020): each distinct set of
-#' nodes held by a hyperedge becomes a simplex together with all its
-#' subsets, so the complex contains a set of nodes only when some hyperedge
-#' holds it. A clique complex of the pairwise network of the same
-#' hypergraph also fills in sets whose pairs all occur but which no
-#' hyperedge holds. The count of a set is the number of hyperedges holding
-#' exactly that set (for a [hypergraph_window()], its number of windows),
-#' and a set is kept when its count reaches `min_count`. As for a window
-#' complex, the count of a simplex is the largest count of a kept set that
-#' contains it, and [hg_homology()] reads the count filtration of these
-#' values.
+#' With `type = "window"`, simplices represent the co-occurrence of
+#' actions within windows of consecutive actions in a sequence.
+#' Each window contains `window` consecutive actions and is represented
+#' by the set of its distinct actions. A set that occurs in at least
+#' `min_count` windows forms a simplex together with all its subsets.
+#' The maximum possible simplex dimension is `window - 1`.
 #'
-#' With `validate = TRUE` a window complex needs no count threshold. A set
-#' of actions becomes a simplex when it occurs in more windows than a null
-#' model predicts. With `null = "swap"` (default) the null is swap
-#' randomization (Gionis et al. 2007): the windows and their actions are
-#' shuffled by checkerboard swaps (Gotelli 2000) so that every window keeps
-#' its number of actions and every action its number of windows, and only
-#' which actions share a window changes. The p-value of a set is the share of
-#' `n_null` shuffled copies in which the set occurs at least as often as
-#' observed, counting the observed data (Phipson & Smyth 2010). With
-#' `null = "hypergeometric"` the null is the statistically validated
-#' hypergraph of Musciotto, Battiston & Mantegna (2021): a set of n actions
-#' is tested against the windows with exactly n distinct actions, each
-#' action falls into these windows independently of the others, and the
-#' p-value is exact (their Eq. 3). That null ignores that a window holds
-#' exactly n actions. It suits sparse co-occurrence, where most possible
-#' sets of actions are rare or absent and each is expected in less than one
-#' window, as with many actors who meet in small groups. On dense data, such
-#' as a few actions that all occur together often, it expects more
-#' co-occurrence than the windows can hold and validates little; when the
-#' median tested set of a size is expected in one window or more it raises
-#' the warning `hypergraphs_dense_cooccurrence`. For either
-#' null the p-values of the sets of each size are corrected with the
-#' Benjamini-Hochberg false discovery rate over all possible sets of that
-#' size, and a set is validated when its adjusted p-value is at most
-#' `alpha`. Every action remains a vertex. The tests are read with
-#' `hg_get(x, what = "validation")`.
+#' **Hypergraph complex**
 #'
-#' `type = "clique"` builds the clique (flag) complex of a network: every
-#' clique of the thresholded network becomes a simplex (Giusti, Ghrist &
-#' Bassett 2016). A directed network is made undirected by `direction`: with
-#' `"either"` (default) a pair is joined when the larger of its two weights
-#' reaches `threshold`, and with `"both"` when both weights do. `"both"` gives
-#' the cliques of `tna::cliques()` with the same threshold (Tikka,
-#' Lopez-Pernas & Saqr 2025): the triangles of the complex are its cliques of
-#' size three, and so on. Given sequences instead of a network, the clique
-#' complex is built on their transition network: the relative transition
-#' probabilities that the tna family estimates from the same sequences.
+#' With `type = "hypergraph"` (the default for hypergraphs), the
+#' simplicial complex is the simplicial closure of the hypergraph.
+#' Each distinct set of nodes contained in a hyperedge forms a simplex
+#' together with all its subsets. Consequently, a set of nodes can
+#' form a simplex only if some hyperedge contains all its nodes.
+#' In contrast, a clique complex constructed from the corresponding
+#' pairwise network can also include sets whose pairs all occur
+#' together but which are not contained in any single hyperedge.
 #'
-#' A clique complex is checked on construction (`verify = TRUE`): its
-#' simplices must be exactly the cliques igraph enumerates on the same
-#' thresholded graph (when igraph is installed), and its Euler characteristic
-#' from the face counts must equal the alternating sum of its Betti numbers
-#' (the Euler-Poincare identity). A failed check raises the warning
-#' `hypergraphs_simplicial_unverified`; the complex is returned either way.
+#' The count of a set is the number of hyperedges containing exactly
+#' that set of nodes. For a hypergraph constructed with
+#' [hypergraph_window()], this is the number of corresponding windows.
+#' Only sets with a count of at least `min_count` are retained.
+#' In both hypergraph and window complexes, the count assigned to a
+#' simplex is the largest count among the retained sets containing it.
+#' These counts define the filtration used by [hg_homology()].
 #'
-#' @param x A hypergraph from [hypergraph()] for `type = "hypergraph"`;
-#'   sequences for `type = "window"`, in any form described in
-#'   [sequence-input]; a square weighted matrix, a network object carrying
-#'   one (`netobject`, `tna`) or sequences for `type = "clique"`; a memory
-#'   network ([hon()], [hypa()] on sequences or [mogen()]) or a `netobject`
-#'   or `tna` with sequence data for `type = "pathway"`. Use
-#'   a distance matrix, a `dist` object or points for `type = "vr"`. Supply
-#'   points as a
-#'   table or matrix with one row per point and one numeric column per
-#'   coordinate (not square), or a data frame of numeric coordinates, whose
-#'   one character column, if present, names the points. Points are turned
-#'   into Euclidean distances. A square numeric matrix is read as distances.
-#' @param type For `simplicial()`, build a `"clique"` complex (default for
-#'   networks and sequences), a `"hypergraph"` closure (default for a
-#'   hypergraph), a `"window"` or `"pathway"` complex, or a Vietoris-Rips
-#'   complex with `"vr"` or `"rips"`. Long event columns apply to `"window"`
-#'   and to `"clique"` with sequences.
-#'   For `plot()`, `"simplices"` (default) draws the maximal simplices.
-#'   `"summary"` shows face counts, Betti numbers and simplicial degree.
-#'   Only `"simplices"` accepts `dismantled` and `top`.
-#' @param window For `type = "window"`: the number of consecutive actions in
-#'   a window. Default `3`.
-#' @param min_count For `type = "window"`: the number of windows in which a
-#'   set of actions must occur to become a simplex. Not used with
-#'   `validate = TRUE`. For `type = "hypergraph"`: the number of hyperedges
-#'   that must hold a set of nodes for it to become a simplex. Default `1`.
-#' @param validate For `type = "window"`: `TRUE` keeps only the sets of
-#'   actions that pass the statistical validation described in Details.
-#'   Default `FALSE`.
-#' @param alpha For `validate = TRUE`: the false discovery rate. Default
-#'   `0.05`.
-#' @param null For `validate = TRUE`: `"swap"` (default) or
-#'   `"hypergeometric"` (see Details).
-#' @param n_null For `null = "swap"`: the number of shuffled copies. The
-#'   smallest possible p-value is `1 / (n_null + 1)`, and a set can pass on
-#'   its own only if this is at most `alpha` divided by the number of
-#'   possible sets of its size. `NULL` (default) takes the smallest number
-#'   that meets this for every size, and at least 999. A number given here
-#'   that does not meet it raises the warning `hypergraphs_low_resolution`
-#'   with the number that would.
-#' @param seed For `null = "swap"`: a seed for the shuffles, applied locally
-#'   so the global random state is restored. `NULL` (default) uses the
-#'   current random state.
+#' **Statistical validation of window complexes**
+#'
+#' With `validate = TRUE`, statistical validation replaces the
+#' minimum count threshold. A set of actions is retained if its
+#' observed co-occurrence frequency is significantly greater than
+#' expected under the specified null model.
+#'
+#' The following null models are available:
+#'
+#' - `"swap"` (default): randomizes the assignments of actions to
+#'   windows using checkerboard swaps. Randomization preserves the
+#'   number of distinct actions in each window and the number of
+#'   windows containing each action, but changes which actions occur
+#'   together. The p-value is the proportion of randomized datasets
+#'   in which the set occurs at least as often as observed, including
+#'   the observed dataset itself in the calculation. A total of
+#'   `n_null` randomized datasets is generated.
+#' - `"hypergeometric"`: uses a statistically validated hypergraph
+#'   model. A set of n actions is tested using only windows containing
+#'   exactly n distinct actions. The model assumes that each action
+#'   occurs in these windows independently of the other actions and
+#'   provides an exact p-value.
+#'
+#' The hypergeometric model does not account for the constraint that
+#' each window contains exactly n distinct actions. It is suitable
+#' for sparse co-occurrence data, where most possible sets of actions
+#' are rare or absent and the expected count of each set is less than
+#' one, such as data on many actors meeting in small groups.
+#' For dense co-occurrence data, such as a small number of actions
+#' that frequently occur together, the model expects more
+#' co-occurrence than the windows can hold and validates few sets. If the median expected count
+#' of the tested sets of a given size is at least one, the warning
+#' `hypergraphs_dense_cooccurrence` is issued.
+#'
+#' For both null models, p-values are adjusted separately for each
+#' set size using the Benjamini-Hochberg procedure, with the number
+#' of all possible sets of that size used for the correction.
+#' A set is retained if its adjusted p-value is at most `alpha`.
+#' All faces of retained sets are included, and every action is
+#' retained as a vertex regardless of the validation results.
+#' Use `hg_get(x, what = "validation")` to retrieve the test results.
+#'
+#' **Clique complex**
+#'
+#' With `type = "clique"`, every clique in the thresholded network
+#' forms a simplex. The resulting complex is also known as a flag
+#' complex.
+#'
+#' For directed networks, `direction` determines how the network is
+#' converted to an undirected network. With `direction = "either"`
+#' (default), two nodes are connected if the larger of their two
+#' edge weights reaches `threshold`. With `direction = "both"`,
+#' both edge weights must reach the threshold.
+#'
+#' The latter rule produces the same cliques as `tna::cliques()`
+#' with the same threshold: cliques of size three correspond to
+#' triangles, cliques of size four to tetrahedra, and so on.
+#'
+#' When sequences are supplied instead of a network, the clique
+#' complex is constructed from their transition network, using the
+#' relative transition probabilities estimated by the tna family
+#' of functions.
+#'
+#' By default (`verify = TRUE`), the resulting clique complex is
+#' checked in two ways:
+#'
+#' - If igraph is installed, the simplices are compared with the
+#'   cliques enumerated by igraph for the same thresholded network.
+#' - The Euler characteristic calculated from the face counts is
+#'   compared with the alternating sum of the Betti numbers
+#'   (the Euler-Poincare identity).
+#'
+#' If either check fails, the warning
+#' `hypergraphs_simplicial_unverified` is issued. The complex is
+#' returned regardless of the outcome of the checks.
+#'
+#' **Pathway complex**
+#'
+#' With `type = "pathway"`, simplices are constructed from the
+#' higher-order pathways of a memory network.
+#'
+#' **Vietoris-Rips complex**
+#'
+#' With `type = "vr"` (or `"rips"`), a Vietoris-Rips complex is
+#' constructed from a distance matrix. Alternatively, distances
+#' can be calculated from the coordinates of a set of points.
+#'
+#' @param x Input data. The supported inputs depend on `type`:
+#'   - `"hypergraph"`: a hypergraph constructed with [hypergraph()].
+#'   - `"window"`: sequences in any of the formats described in
+#'     [sequence-input].
+#'   - `"clique"`: a square weighted matrix, a network object
+#'     containing such a matrix (`netobject` or `tna`), or sequences.
+#'   - `"pathway"`: a memory network constructed with [hon()],
+#'     [hypa()] on sequences or [mogen()], or a `netobject` or `tna`
+#'     object containing sequence data.
+#'   - `"vr"` or `"rips"`: a distance matrix, a `dist` object or
+#'     point coordinates.
+#'
+#'   Supply point coordinates as a non-square table or matrix with
+#'   one row per point and one numeric column per coordinate, or as
+#'   a data frame of numeric coordinates. The data frame may contain
+#'   one character column specifying the point names. Euclidean
+#'   distances are calculated from the coordinates. A square numeric
+#'   matrix is interpreted as a distance matrix.
+#'
+#'   For the `plot()` method, a `simplicial_complex` object.
+#' @param type Character string specifying the construction or
+#'   plotting method.
+#'
+#'   For `simplicial()`:
+#'   - `"clique"`: clique complex (default for networks and sequences).
+#'   - `"hypergraph"`: simplicial closure of a hypergraph (default
+#'     for hypergraphs).
+#'   - `"window"`: window complex.
+#'   - `"pathway"`: pathway complex.
+#'   - `"vr"` or `"rips"`: Vietoris-Rips complex.
+#'
+#'   Arguments specifying columns in long-format event data apply
+#'   to `"window"` and to `"clique"` when constructed from sequences.
+#'
+#'   For `plot()`:
+#'   - `"simplices"` (default): plot the maximal simplices.
+#'   - `"summary"`: plot face counts, Betti numbers and simplicial
+#'     degrees.
+#'
+#'   The `dismantled` and `top` arguments apply only to
+#'   `type = "simplices"`.
+#' @param window For `type = "window"`, the number of consecutive
+#'   actions in each window. Defaults to `3`.
+#' @param min_count For `type = "window"`, the minimum number of
+#'   windows in which a set of actions must occur to form a simplex.
+#'   Ignored when `validate = TRUE`. For `type = "hypergraph"`, the
+#'   minimum number of hyperedges containing exactly a given set of
+#'   nodes for that set to form a simplex. Defaults to `1`.
+#' @param validate Logical. For `type = "window"`, whether to use
+#'   statistical validation instead of a minimum count threshold.
+#'   See Details. Defaults to `FALSE`.
+#' @param alpha For `validate = TRUE`, the false discovery rate.
+#'   Defaults to `0.05`.
+#' @param null For `validate = TRUE`, the null model used for
+#'   statistical validation: `"swap"` (default) or
+#'   `"hypergeometric"`. See Details.
+#' @param n_null For `null = "swap"`, the number of randomized
+#'   datasets. The smallest attainable p-value is
+#'   `1 / (n_null + 1)`. For a set to be validated on its own,
+#'   this value must not exceed `alpha` divided by the number of
+#'   possible sets of the same size.
+#'
+#'   If `NULL` (default), the smallest number of randomized
+#'   datasets satisfying this requirement for every set size is
+#'   used, with a minimum of 999. If the supplied value does not
+#'   satisfy this requirement, the warning
+#'   `hypergraphs_low_resolution` is issued, indicating the
+#'   required value.
+#' @param seed For `null = "swap"`, a random seed for the
+#'   randomization. The seed is applied locally, and the global
+#'   random state is restored afterwards. If `NULL` (default),
+#'   the current random state is used.
 #' @inheritParams hon
-#' @param threshold For `type = "clique"`: the smallest absolute edge
-#'   weight kept (default `0`, every non-zero edge).
-#' @param direction For `type = "clique"` on a directed network: `"either"`
-#'   (default, a pair is joined when the larger of its two weights reaches
-#'   `threshold`) or `"both"` (when both weights do, as in `tna::cliques()`).
-#' @param max_dim Integer. Highest simplex dimension (a k-simplex has k + 1
-#'   nodes). Default `10`.
-#' @param max_pathways For `type = "pathway"`: keep at most this many
-#'   pathways, ranked by count (HON) or ratio (HYPA). `NULL` keeps all.
-#' @param anomaly For a HYPA pathway complex: `"all"` (default), `"over"`
-#'   or `"under"`.
-#' @param max_scale For `type = "vr"`: the longest edge admitted. `NULL`
-#'   uses the largest distance.
-#' @param verify Logical. Check a clique complex on construction (see
-#'   Details); for a hypergraph closure only the Euler-Poincare identity is
-#'   checked. Default `TRUE`; set `FALSE` to skip the check on very large
+#' @param threshold For `type = "clique"`, the minimum absolute
+#'   edge weight required to retain an edge. Defaults to `0`,
+#'   retaining all non-zero edges.
+#' @param direction For `type = "clique"` with a directed network,
+#'   the rule for converting directed edges to undirected edges.
+#'   With `"either"` (default), the larger of the two edge weights
+#'   must reach `threshold`. With `"both"`, both edge weights must
+#'   reach `threshold`, as in `tna::cliques()`.
+#' @param max_dim Integer. Maximum simplex dimension, where a
+#'   k-dimensional simplex contains k + 1 nodes. Defaults to `10`.
+#' @param max_pathways For `type = "pathway"`, the maximum number
+#'   of pathways to retain, ranked by count for HON or by ratio
+#'   for HYPA. If `NULL`, all pathways are retained.
+#' @param anomaly For a HYPA pathway complex, the types of
+#'   pathways to retain: `"all"` (default), `"over"` or `"under"`.
+#' @param max_scale For `type = "vr"`, the maximum edge length.
+#'   If `NULL`, the largest distance is used.
+#' @param verify Logical. Whether to check the resulting clique
+#'   complex as described in Details. For a hypergraph complex,
+#'   only the Euler-Poincare identity is checked. Defaults to
+#'   `TRUE`. Set to `FALSE` to skip verification for very large
 #'   complexes.
-#' @param ... For `simplicial()`, extra arguments apply only to `type = "pathway"`
-#'   on a `netobject` or `tna` containing sequences. Omit them for fitted
-#'   models. For [hg_get()], see [hg_get.simplicial_complex()].
+#' @param ... Additional arguments. For `simplicial()`, these
+#'   arguments apply only to `type = "pathway"` when `x` is a
+#'   `netobject` or `tna` object containing sequences. Omit these
+#'   arguments when supplying an already fitted memory network.
+#'   For arguments to [hg_get()], see
+#'   [hg_get.simplicial_complex()].
 #'
-#'   **Pathway construction with [Nestimate::build_simplicial()]**
+#'   **Pathway construction**
+#'
 #'   \describe{
-#'     \item{`method`}{Fit `"hon"` (default), `"hypa"` or `"mogen"` before
-#'       extracting paths.}
-#'     \item{`max_order`}{Highest order to consider for HON or MOGen (default
-#'       `5`).}
-#'     \item{`min_freq`}{Minimum transition frequency for HON (default `1`).}
-#'     \item{`collapse_repeats`}{Combine adjacent identical states before
-#'       fitting HON (default `FALSE`).}
-#'     \item{`order`}{HYPA path order (default `2`). Use `order` in place of
-#'       the deprecated `k`.}
-#'     \item{`p_adjust`}{Multiplicity correction for HYPA (default `"none"`).
-#'       For custom `alpha` or `min_count`, fit [hypa()] first and supply the
-#'       fit as `x`.}
-#'     \item{`criterion`}{MOGen order selection by `"aic"` (default), `"bic"`
-#'       or `"lrt"`.}
-#'     \item{`lrt_alpha`}{Significance threshold for the MOGen
-#'       likelihood-ratio test (default `0.01`).}
-#'     \item{`dof`}{Count degrees of freedom from possible paths (`"paths"`,
-#'       default) or observed transitions (`"observed"`).}
+#'     \item{`method`}{Memory network model to fit before extracting
+#'       pathways: `"hon"` (default), `"hypa"` or `"mogen"`.}
+#'     \item{`max_order`}{Maximum order considered when fitting
+#'       HON or MOGen. Defaults to `5`.}
+#'     \item{`min_freq`}{Minimum transition frequency for HON.
+#'       Defaults to `1`.}
+#'     \item{`collapse_repeats`}{Logical. Whether to combine
+#'       consecutive identical states before fitting HON.
+#'       Defaults to `FALSE`.}
+#'     \item{`order`}{Path order for HYPA. Defaults to `2`.
+#'       Use this argument instead of the deprecated `k`.}
+#'     \item{`p_adjust`}{Multiple testing correction method for
+#'       HYPA. Defaults to `"none"`. To specify custom values of
+#'       `alpha` or `min_count`, fit the model with [hypa()] first
+#'       and supply the fitted model as `x`.}
+#'     \item{`criterion`}{Order selection criterion for MOGen:
+#'       `"aic"` (default), `"bic"` or `"lrt"`.}
+#'     \item{`lrt_alpha`}{Significance level for the MOGen
+#'       likelihood-ratio test. Defaults to `0.01`.}
+#'     \item{`dof`}{Method for calculating degrees of freedom:
+#'       possible paths (`"paths"`, default) or observed
+#'       transitions (`"observed"`).}
 #'   }
 #'
 #'   **Plotting a complex**
+#'
 #'   \describe{
-#'     \item{`combined`}{With `type = "summary"`, arrange panels together
-#'       (`TRUE`, default) or return separate ggplots (`FALSE`).}
-#'     \item{`ncol`}{Columns for dismantled simplex panels (default
-#'       automatic).}
-#'     \item{`layout`}{Layout for simplex nodes (default `"circle"`).}
-#'     \item{`node_size`}{Size of simplex nodes (default `22`, or `12` above
-#'       12 nodes).}
-#'     \item{`label_size`}{Node label size (default `5`, or `3.2` above 12
-#'       nodes).}
-#'     \item{`blob_colors`}{Fill colours for the displayed simplices.}
-#'     \item{`title`}{Replace the title showing the number of maximal
-#'       simplices drawn. See [cograph::plot_simplicial()] for additional
-#'       styling.}
+#'     \item{`combined`}{Logical. With `type = "summary"`, whether
+#'       to combine the panels into a single plot (`TRUE`, default)
+#'       or return separate ggplot objects (`FALSE`).}
+#'     \item{`ncol`}{Number of columns when plotting dismantled
+#'       simplices. Determined automatically by default.}
+#'     \item{`layout`}{Node layout for plotting simplices.
+#'       Defaults to `"circle"`.}
+#'     \item{`node_size`}{Node size in simplex plots. Defaults to
+#'       `22`, or `12` when there are more than 12 nodes.}
+#'     \item{`label_size`}{Node label size. Defaults to `5`, or
+#'       `3.2` when there are more than 12 nodes.}
+#'     \item{`blob_colors`}{Fill colours for the plotted simplices.}
+#'     \item{`title`}{Custom plot title, replacing the default title
+#'       indicating the number of maximal simplices displayed.
+#'       See [cograph::plot_simplicial()] for additional styling
+#'       arguments.}
 #'   }
-#' @return A `simplicial_complex` object. Read it with [hg_get()]: one row
-#'   per simplex (`what = "simplices"`, the default), the face counts
-#'   (`"f_vector"`), the per-node simplicial degree (`"degree"`) or, for a
-#'   validated window complex, one row per tested set of actions
-#'   (`"validation"`), and the Betti numbers (`"betti"`, with rational
-#'   coefficients as in [hg_betti()]). `plot()` plots
-#'   the maximal simplices, those no larger simplex contains, as regions
-#'   around their nodes (`cograph::plot_simplicial()`; its arguments pass
-#'   through `...`): the largest simplices first and, among simplices of
-#'   one size, the largest validation z-score first for a validated window
-#'   complex, the most frequent first for a window complex, the closest
-#'   first for a Vietoris-Rips complex, and by node names otherwise. With `type = "summary"`, `plot()`
-#'   plots the summary of the complex instead: the face counts by dimension,
-#'   the Betti numbers, the simplicial degree of each node and its degree by
-#'   dimension. Use `combined = FALSE` with `type = "summary"` to get the
-#'   four ggplots separately without gridExtra. The combined summary
-#'   requires gridExtra. For dismantled simplices, the return value is
-#'   a gtable with gridExtra and a list of ggplots without it. For the
-#'   `plot()` method, `x` is the complex.
-#' @references
-#' Hatcher, A. (2002). \emph{Algebraic Topology}. Cambridge University
-#' Press.
+#' @return `simplicial()` returns a `simplicial_complex` object.
+#'   Use [hg_get()] to retrieve its components:
 #'
-#' Giusti, C., Ghrist, R., & Bassett, D. S. (2016). Two's company, three (or
-#' more) is a simplex. \emph{Journal of Computational Neuroscience}, 41,
-#' 1-14. \doi{10.1007/s10827-016-0608-6}
+#'   - `"simplices"` (default): one row per simplex.
+#'   - `"f_vector"`: face counts by dimension.
+#'   - `"degree"`: simplicial degree of each node.
+#'   - `"validation"`: one row per tested set of actions, available
+#'     for statistically validated window complexes.
+#'   - `"betti"`: Betti numbers calculated with rational
+#'     coefficients, as in [hg_betti()].
 #'
-#' Tikka, S., Lopez-Pernas, S., & Saqr, M. (2025). tna: An R package for
-#' transition network analysis. \emph{Applied Psychological Measurement}, 49,
-#' 326-328. \doi{10.1177/01466216251348840}
+#'   With `type = "simplices"`, the `plot()` method displays the
+#'   maximal simplices, that is, simplices not contained in any
+#'   larger simplex, as regions surrounding their nodes. Plotting
+#'   is performed by `cograph::plot_simplicial()`, whose additional
+#'   arguments can be supplied through `...`.
 #'
-#' Salnikov, V., Cassese, D., Lambiotte, R., & Jones, N. S. (2018).
-#' Co-occurrence simplicial complexes in mathematics: identifying the holes
-#' of knowledge. \emph{Applied Network Science}, 3, 37.
-#' \doi{10.1007/s41109-018-0074-3}
+#'   Simplices are displayed in decreasing order of size. Within
+#'   each size, their order depends on the construction method:
 #'
-#' Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
-#' Hypergraph attention networks for inductive text classification.
-#' \emph{Proceedings of EMNLP 2020}, 4927-4936.
-#' \doi{10.18653/v1/2020.emnlp-main.399}
+#'   - Validated window complexes: decreasing validation z-score.
+#'   - Other window complexes: decreasing frequency.
+#'   - Vietoris-Rips complexes: closest simplices first.
+#'   - Other complexes: by node names.
 #'
-#' Gionis, A., Mannila, H., Mielikainen, T., & Tsaparas, P. (2007).
-#' Assessing data mining results via swap randomization. \emph{ACM
-#' Transactions on Knowledge Discovery from Data}, 1(3), 14.
-#' \doi{10.1145/1297332.1297338}
+#'   When plotting dismantled simplices, the return value is a
+#'   gtable object if gridExtra is installed and a list of ggplot
+#'   objects otherwise.
 #'
-#' Gotelli, N. J. (2000). Null model analysis of species co-occurrence
-#' patterns. \emph{Ecology}, 81(9), 2606-2621.
-#' \doi{10.1890/0012-9658(2000)081[2606:NMAOSC]2.0.CO;2}
-#'
-#' Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
-#' zero. \emph{Statistical Applications in Genetics and Molecular Biology},
-#' 9(1), 39. \doi{10.2202/1544-6115.1585}
-#'
-#' Musciotto, F., Battiston, F., & Mantegna, R. N. (2021). Detecting
-#' informative higher-order interactions in statistically validated
-#' hypergraphs. \emph{Communications Physics}, 4, 218.
-#' \doi{10.1038/s42005-021-00710-4}
-#'
-#' Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-#' Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-#' interactions: Structure and dynamics. \emph{Physics Reports}, 874,
-#' 1--92. \doi{10.1016/j.physrep.2020.05.004}
+#'   With `type = "summary"`, the `plot()` method produces four
+#'   panels showing the face counts by dimension, Betti numbers,
+#'   simplicial degree of each node, and simplicial degree of each
+#'   node by dimension. The combined plot requires gridExtra.
+#'   Set `combined = FALSE` to return the four ggplot objects
+#'   separately without requiring gridExtra.
 #' @seealso [hg_betti()], [hg_euler()], [hg_qanalysis()], [hg_homology()]
 #' @examples
 #' adj <- matrix(c(0, 1, 1, 0,
@@ -274,6 +338,7 @@ simplicial <- function(x, type = "clique", threshold = 0, max_dim = 10L,
                        time_threshold = 900, timezone = "UTC", ...) {
   # a hypergraph is closed under subsets unless another type is asked for
   if (missing(type) && inherits(x, "net_hg")) type <- "hypergraph"
+  x <- .sc_logical_network(x)
   type <- .sc_choice(type, c("clique", "window", "pathway", "vr", "rips",
                              "hypergraph"), "type")
   # an argument the chosen type does not read is refused, never ignored
@@ -291,6 +356,11 @@ simplicial <- function(x, type = "clique", threshold = 0, max_dim = 10L,
     anomaly <- .sc_choice(anomaly, c("all", "over", "under"), "anomaly")
     if (!is.null(max_pathways)) {
       .ho_check_count(max_pathways, "max_pathways", min = 0)
+    }
+    if (inherits(x, "net_mogen") && isTRUE(x$optimal_order < 1)) {
+      .thg_bad_input(paste0(
+        "the multi-order model selected order 0: the states are independent ",
+        "and there are no pathways to build a complex from"))
     }
     if (!inherits(x, c("net_hon", "net_hypa", "net_mogen", "tna",
                        "netobject"))) {
@@ -546,48 +616,49 @@ print.hypergraphs_simplicial <- function(x, n = 10L, ...) {
   invisible(NULL)
 }
 
-#' Persistent homology of a weighted network or a distance matrix
+#' Persistent homology of a weighted network or distance matrix
 #'
-#' Tracks the homology classes (components, loops, voids) of a filtration:
-#' a weighted clique filtration of a similarity matrix (`type = "clique"`,
-#' strongest edges first) or a Vietoris-Rips filtration of a distance
-#' matrix (`type = "vr"`). Every class is paired with the simplex that
-#' creates it (birth) and the one that destroys it (death), by exact
-#' boundary-matrix reduction over Z/2.
+#' Computes persistent homology for a weighted clique filtration of a
+#' similarity matrix (`type = "clique"`), adding the strongest edges first,
+#' or a Vietoris-Rips filtration of a distance matrix (`type = "vr"`).
+#' Homology classes, such as connected components, loops, and voids, are
+#' tracked throughout the filtration. Birth and death simplices are paired
+#' by exact boundary matrix reduction over Z/2.
 #'
-#' @param x A square matrix, a network object carrying one (`netobject`,
-#'   `tna`), points for `type = "vr"` (see [simplicial()]), a
-#'   `simplicial_complex` built with `type = "vr"` (its stored
-#'   filtration is used as is), a window complex from
-#'   `simplicial(type = "window")`, or the closure of a hypergraph from
-#'   `simplicial(type = "hypergraph")`, whose count filtration counts
-#'   hyperedges in place of windows. For a window complex the filtration is
-#'   the count filtration (Petri et al. 2013): the complex at count `t` holds
-#'   the sets of actions observed in at least `t` windows and their faces, so
-#'   a class is born at the count where it appears and dies at a lower count;
-#'   `birth`, `death` and the Betti-curve `threshold` are counts, and
-#'   `n_steps` is not used (every observed count is a threshold). A class
-#'   that never dies (essential) has `death = 0` and `persistence = birth`,
-#'   as in clique mode, and every row of the Betti curve, the last
-#'   included, counts the Z/2 classes alive at that count in the complex
-#'   truncated at `max_dim`.
-#' @param n_steps Grid points of the reported Betti curve. Default `20`; the
-#'   persistence diagram itself is exact.
-#' @param max_dim Highest simplex dimension tracked. Default `3`.
-#' @param type `"clique"` (default) or `"vr"` (alias `"rips"`).
-#' @param max_scale For `type = "vr"`: the longest edge admitted. `NULL`
-#'   uses the largest distance.
-#' @return A `persistent_homology` object. Read it with [hg_get()]: the
-#'   persistence diagram (`what = "persistence"`, the default) or the Betti
-#'   curves (`"betti"`).
-#' @references
-#' Edelsbrunner, H., Letscher, D., & Zomorodian, A. (2002). Topological
-#' persistence and simplification. \emph{Discrete & Computational Geometry},
-#' 28, 511--533. \doi{10.1007/s00454-002-2885-2}
+#' @param x A square matrix; a network object containing such a matrix
+#'   (`netobject` or `tna`); a set of points for `type = "vr"` (see
+#'   [simplicial()]); a `simplicial_complex` constructed with
+#'   `type = "vr"`; a window complex constructed with
+#'   `simplicial(type = "window")`; or the simplicial closure of a
+#'   hypergraph constructed with `simplicial(type = "hypergraph")`.
+#'   For a Vietoris-Rips complex, the stored filtration is used unchanged.
 #'
-#' Petri, G., Scolamiero, M., Donato, I., & Vaccarino, F. (2013).
-#' Topological strata of weighted complex networks. \emph{PLoS ONE}, 8(6),
-#' e66506. \doi{10.1371/journal.pone.0066506}
+#'   For a window complex, a count filtration is used. At threshold `t`,
+#'   the complex contains all sets of actions observed in at least `t`
+#'   windows and their faces. A homology class is born at the count at
+#'   which it first appears and dies at a lower count. The `birth` and
+#'   `death` values in the persistence diagram and the `threshold` values
+#'   in the Betti curves are therefore counts. The `n_steps` argument is
+#'   ignored because every observed count is used as a threshold.
+#'   As in clique mode, essential classes (those that never die) have
+#'   `death = 0` and `persistence = birth`. Every row of the Betti curve,
+#'   including the last, counts the homology classes over Z/2 that are
+#'   alive at the corresponding threshold in the complex truncated at
+#'   `max_dim`.
+#'
+#'   The count filtration for a hypergraph closure is defined in the same
+#'   way, using hyperedge counts instead of window counts.
+#' @param n_steps Number of grid points used to report the Betti curves.
+#'   Defaults to `20`. The persistence diagram is computed exactly,
+#'   independently of this argument.
+#' @param max_dim Maximum simplex dimension to include. Defaults to `3`.
+#' @param type Filtration type: `"clique"` (the default) or `"vr"`
+#'   (equivalently, `"rips"`).
+#' @param max_scale Maximum edge length admitted to the Vietoris-Rips
+#'   filtration (`type = "vr"`). If `NULL`, the largest distance is used.
+#' @return A `persistent_homology` object. Use [hg_get()] to extract the
+#'   persistence diagram (`what = "persistence"`, the default) or the
+#'   Betti curves (`what = "betti"`).
 #' @seealso [hg_landscape()], [hg_bottleneck()], [hg_wasserstein()]
 #' @examples
 #' set.seed(1)
@@ -616,7 +687,9 @@ hg_homology <- function(x, n_steps = 20L, max_dim = 3L, type = "clique",
       "complex; pass the network or distances it was built from"),
       x$type %||% "plain"))
   }
+  x <- .sc_logical_network(x)
   if (type %in% c("vr", "rips")) x <- .sc_distances(x)
+  .sc_check_complete(x)
   .ho_result(Nestimate::persistent_homology(x, n_steps = n_steps,
                                             max_dim = max_dim, type = type,
                                             max_scale = max_scale))
@@ -624,23 +697,21 @@ hg_homology <- function(x, n_steps = 20L, max_dim = 3L, type = "clique",
 
 #' Persistence landscape of a persistence diagram
 #'
-#' The persistence landscape: at every filtration value t, the k-th
-#' largest of the tent functions \eqn{\max(0, \min(t - b, d - t))} of the
-#' diagram's (birth, death) pairs in one homology dimension. Essential
-#' classes, which never die, are left out.
+#' Computes the persistence landscape for a selected homology dimension.
+#' Each birth-death pair \eqn{(b, d)} defines a tent function
+#' \eqn{\max(0, \min(t - b, d - t))}. At each filtration value \eqn{t},
+#' the k-th landscape level is the k-th largest value of these functions.
+#' Essential classes (those that never die) are excluded.
 #'
-#' @param ph A [hg_homology()] result, or a data.frame with columns
-#'   `dimension`, `birth`, `death`.
-#' @param k_max Highest landscape level. Default `5`.
-#' @param dimension Homology dimension. Default `1`.
-#' @param t_grid Evaluation points. `NULL` uses 200 points spanning the
-#'   pairs.
-#' @return A `persistence_landscape` object. Read it with [hg_get()]: one
-#'   row per level and grid point (`what = "landscape"`).
-#' @references
-#' Bubenik, P. (2015). Statistical topological data analysis using
-#' persistence landscapes. \emph{Journal of Machine Learning Research}, 16,
-#' 77--102.
+#' @param ph An object returned by [hg_homology()] or a data frame with
+#'   columns `dimension`, `birth`, and `death`.
+#' @param k_max Maximum landscape level to compute. Defaults to `5`.
+#' @param dimension Homology dimension to use. Defaults to `1`.
+#' @param t_grid Numeric vector of evaluation points. If `NULL`, a grid
+#'   of 200 points spanning the birth-death pairs is used.
+#' @return A `persistence_landscape` object. Use [hg_get()] with
+#'   `what = "landscape"` to extract the landscape, with one row per
+#'   landscape level and grid point.
 #' @seealso [hg_homology()]
 #' @examples
 #' set.seed(1)
@@ -652,6 +723,7 @@ hg_homology <- function(x, n_steps = 20L, max_dim = 3L, type = "clique",
 #' @export
 hg_landscape <- function(ph, k_max = 5L, dimension = 1L, t_grid = NULL) {
   .ph_check_input(ph, "ph")
+  .ph_check_diagram(.ph_as_diagram(ph), "ph")
   .ho_check_count(k_max, "k_max")
   .ho_check_count(dimension, "dimension", min = 0)
   if (!is.null(t_grid) &&
@@ -666,33 +738,32 @@ hg_landscape <- function(ph, k_max = 5L, dimension = 1L, t_grid = NULL) {
 
 #' Bottleneck distance between persistence diagrams
 #'
-#' The largest displacement of the best matching between two persistence
-#' diagrams, where a point may also match the diagonal. Essential classes
-#' are matched only to essential classes; a dimension whose essential
-#' counts differ is `Inf` apart.
+#' Computes the bottleneck distance between two persistence diagrams.
+#' The distance is the minimum possible maximum displacement among all
+#' matchings between the diagrams, allowing points to be matched to the
+#' diagonal. Essential classes can be matched only to other essential
+#' classes. The distance is `Inf` in any dimension in which the diagrams
+#' contain different numbers of essential classes.
 #'
-#' An essential class is a row with `death = Inf` or `death = 0`, in an
-#' [hg_homology()] result and in a data.frame alike. [hg_wasserstein()]
-#' reads a data.frame differently: there only `death = Inf` marks an
-#' essential class and `death = 0` is a finite death, so the two distances
-#' can disagree on a data.frame with rows that die at 0.
+#' A class is treated as essential if its death value is `Inf` or `0`,
+#' regardless of whether the input is an object returned by [hg_homology()]
+#' or a data frame. In contrast, [hg_wasserstein()] treats only
+#' `death = Inf` as essential in data frame inputs and interprets
+#' `death = 0` as a finite death. The two functions may therefore treat
+#' classes with zero death values differently when given data frames.
 #'
-#' @param d1,d2 [hg_homology()] results, or data.frames with columns
-#'   `dimension`, `birth`, `death`. Anything else raises
-#'   `hypergraphs_bad_input`.
-#' @param dimension Integer vector of dimensions to compare. `NULL` compares
-#'   every dimension present in either diagram.
-#' @param tol Tolerance of the binary search. Default
+#' @param d1,d2 Objects returned by [hg_homology()] or data frames with
+#'   columns `dimension`, `birth`, and `death`. Other inputs raise a
+#'   `hypergraphs_bad_input` error.
+#' @param dimension Integer vector specifying the homology dimensions
+#'   to compare. If `NULL`, all dimensions present in either diagram
+#'   are compared.
+#' @param tol Binary search tolerance, relative to the largest finite
+#'   birth or death value in either diagram. Defaults to
 #'   `.Machine$double.eps^0.5`.
-#' @return A named numeric vector, one distance per dimension, named
-#'   `"dim_<k>"`.
-#' @references
-#' Cohen-Steiner, D., Edelsbrunner, H., & Harer, J. (2007). Stability of
-#' persistence diagrams. \emph{Discrete & Computational Geometry}, 37,
-#' 103--120. \doi{10.1007/s00454-006-1276-5}
-#'
-#' Edelsbrunner, H., & Harer, J. (2010). \emph{Computational Topology: An
-#' Introduction}. American Mathematical Society.
+#' @return A named numeric vector containing one bottleneck distance per
+#'   homology dimension. Each element is named `"dim_<k>"`, where `k`
+#'   is the dimension.
 #' @seealso [hg_wasserstein()]
 #' @examples
 #' d1 <- data.frame(dimension = 0L, birth = 0, death = 2)
@@ -707,27 +778,59 @@ hg_bottleneck <- function(d1, d2, dimension = NULL,
   if (!(is.numeric(tol) && length(tol) == 1L && is.finite(tol) && tol > 0)) {
     .thg_bad_input("`tol` must be one finite number > 0")
   }
-  Nestimate::bottleneck_distance(d1, d2, dimension = dimension, tol = tol)
+  df1 <- .ph_as_diagram(d1)
+  df2 <- .ph_as_diagram(d2)
+  .ph_check_diagram(df1, "d1")
+  .ph_check_diagram(df2, "d2")
+  # `tol` is the precision of the search relative to the scale of the
+  # diagrams: they are compared in units of their largest finite coordinate,
+  # so a diagram at scale 1e-7 is as exact as one at 1. Rescaling keeps the
+  # marks of essential classes (Inf, or 0 in clique mode).
+  finite <- c(df1$birth, df2$birth, df1$death, df2$death)
+  finite <- abs(finite[is.finite(finite)])
+  largest <- if (length(finite)) max(finite) else 1
+  # coordinates of ordinary size are left as they are; others are brought
+  # near 1 by a power of two, which changes no digit of them
+  scale <- if (largest > 0 && (largest < 1e-3 || largest > 1e3)) {
+    2^round(log2(largest))
+  } else {
+    1
+  }
+  rescale <- function(d) {
+    if (is.data.frame(d)) {
+      d$birth <- d$birth / scale
+      d$death <- d$death / scale
+    } else {
+      d$persistence$birth <- d$persistence$birth / scale
+      d$persistence$death <- d$persistence$death / scale
+    }
+    d
+  }
+  d1 <- rescale(d1)
+  d2 <- rescale(d2)
+  scale * Nestimate::bottleneck_distance(d1, d2, dimension = dimension,
+                                         tol = tol)
 }
 
 #' Betti numbers of a simplicial complex
 #'
-#' The ranks of the homology groups with rational coefficients:
-#' \eqn{\beta_0} counts connected components, \eqn{\beta_1} independent
-#' loops, \eqn{\beta_2} voids, and so on.
+#' Computes the Betti numbers of a simplicial complex as the ranks of
+#' its homology groups with rational coefficients. The zeroth Betti
+#' number \eqn{\beta_0} counts connected components, the first
+#' \eqn{\beta_1} counts independent loops, and the second
+#' \eqn{\beta_2} counts independent voids.
 #'
-#' The coefficients are rational, not Z/2. The two agree on most complexes
-#' but not on one with torsion: on the six-vertex real projective plane
-#' (RP2) `hg_betti()` gives `(1, 0, 0)`, while [hg_homology()], which
-#' reduces over Z/2 as the persistence literature does, ends its Betti
-#' curve at `(1, 1, 1)`. Use [hg_homology()] when Z/2 Betti numbers are
-#' meant.
+#' Unlike [hg_homology()], this function uses rational rather than Z/2
+#' coefficients. The resulting Betti numbers agree for most complexes
+#' but differ in the presence of torsion. For example, for the
+#' six-vertex triangulation of the real projective plane (RP2),
+#' `hg_betti()` returns `(1, 0, 0)`, whereas the final Betti numbers
+#' obtained from [hg_homology()] are `(1, 1, 1)`. Use [hg_homology()]
+#' to obtain Betti numbers over Z/2.
 #'
-#' @param sc A `simplicial_complex` from [simplicial()].
-#' @return A named integer vector `c(b0 = , b1 = , ...)`.
-#' @references
-#' Hatcher, A. (2002). \emph{Algebraic Topology}. Cambridge University
-#' Press.
+#' @param sc A `simplicial_complex` object returned by [simplicial()].
+#' @return A named integer vector of Betti numbers, with elements named
+#'   `b0`, `b1`, and so on.
 #' @seealso [hg_euler()], [hg_homology()]
 #' @examples
 #' adj <- matrix(c(0, 1, 1, 0,
@@ -743,15 +846,14 @@ hg_betti <- function(sc) {
 
 #' Euler characteristic of a simplicial complex
 #'
-#' \eqn{\chi = \sum_k (-1)^k f_k}, the alternating sum of the number of
-#' k-simplices; by the Euler-Poincare theorem it equals the alternating sum
-#' of the Betti numbers.
+#' Computes the Euler characteristic as the alternating sum of the
+#' numbers of simplices in each dimension:
+#' \eqn{\chi = \sum_k (-1)^k f_k}, where \eqn{f_k} is the number of
+#' k-dimensional simplices. By the Euler-Poincare theorem, this is also
+#' equal to the alternating sum of the Betti numbers.
 #'
-#' @param sc A `simplicial_complex` from [simplicial()].
-#' @return A single integer.
-#' @references
-#' Hatcher, A. (2002). \emph{Algebraic Topology}. Cambridge University
-#' Press.
+#' @param sc A `simplicial_complex` object returned by [simplicial()].
+#' @return A single integer giving the Euler characteristic.
 #' @seealso [hg_betti()]
 #' @examples
 #' adj <- matrix(c(0, 1, 1, 0,
@@ -767,17 +869,17 @@ hg_euler <- function(sc) {
 
 #' Q-analysis of a simplicial complex
 #'
-#' Q-connectivity (Atkin 1974): two maximal simplices are q-connected when
-#' they share a face of dimension at least q. Reports the number of
-#' q-connected components at every level and each node's highest level.
+#' Examines the connectivity of a simplicial complex at different
+#' q-connectivity levels. Two maximal simplices are directly
+#' q-connected if they share a face of dimension at least q.
+#' The analysis determines the number of q-connected components at
+#' each level and the highest level attained by each node.
 #'
-#' @param sc A `simplicial_complex` from [simplicial()].
-#' @return A `q_analysis` object. Read it with [hg_get()]: the components
-#'   per level (`what = "q_levels"`, the default) or each node's highest
-#'   level (`"nodes"`).
-#' @references
-#' Atkin, R. H. (1974). \emph{Mathematical Structure in Human Affairs}.
-#' Heinemann.
+#' @param sc A `simplicial_complex` object returned by [simplicial()].
+#' @return A `q_analysis` object. Use [hg_get()] to extract the number
+#'   of q-connected components at each level (`what = "q_levels"`,
+#'   the default) or the highest q-connectivity level of each node
+#'   (`what = "nodes"`).
 #' @seealso [simplicial()]
 #' @examples
 #' adj <- matrix(c(0, 1, 1, 0,
@@ -791,22 +893,19 @@ hg_qanalysis <- function(sc) {
   .ho_result(Nestimate::q_analysis(sc))
 }
 
-#' Simplicial degree of every node
+#' Simplicial degree of nodes
 #'
-#' How many simplices of each dimension contain each node.
+#' Count the number of simplices of each dimension that contain each node
+#' of a simplicial complex.
 #'
-#' @param sc A `simplicial_complex` from [simplicial()].
-#' @param normalized Logical. Divide each count by its largest possible
-#'   value. Default `FALSE`.
-#' @return A base `data.frame`, one row per node, most connected first:
-#'   `node`, one column per dimension (`d0`, `d1`, ...), and `total` (the
-#'   simplices of dimension one and above). The same table is
+#' @param sc A `simplicial_complex` object returned by [simplicial()].
+#' @param normalized Logical. If `TRUE`, divide each count by its maximum
+#'   possible value. Defaults to `FALSE`.
+#' @return A base `data.frame` with one row per node, ordered by decreasing
+#'   connectivity. The columns are `node`, one column for each simplex
+#'   dimension (`d0`, `d1`, ...), and `total`, which counts simplices of
+#'   dimension one or higher. The same table can be obtained with
 #'   `hg_get(sc, what = "degree")`.
-#' @references
-#' Serrano, D. H., & Gomez, D. S. (2020). Centrality measures in simplicial
-#' complexes: Applications of topological data analysis to network science.
-#' \emph{Applied Mathematics and Computation}, 382, 125331.
-#' \doi{10.1016/j.amc.2020.125331}
 #' @seealso [simplicial()]
 #' @examples
 #' adj <- matrix(c(0, 1, 1, 0,
@@ -922,6 +1021,9 @@ hg_degree <- function(sc, normalized = FALSE) {
   sc <- .sc_make_complex(simplices, nodes, type)
   sc$count <- .sc_face_counts(sc$simplices, sets, counts, max_dim)
   sc$count[lengths(sc$simplices) == 1L] <- max(sc$count)
+  # a set larger than max_dim + 1 nodes was cut: the top Betti number then
+  # counts cycles that the missing simplices would fill
+  sc$truncated <- any(lengths(sets) > max_dim + 1L)
   sc
 }
 
@@ -1055,6 +1157,15 @@ hg_degree <- function(sc, normalized = FALSE) {
 
 
 
+# A square logical matrix is an adjacency matrix, read as 0/1 weights; left
+# logical it would be taken for sequences of the states "TRUE" and "FALSE".
+.sc_logical_network <- function(x) {
+  if (is.matrix(x) && is.logical(x) && nrow(x) == ncol(x)) {
+    storage.mode(x) <- "numeric"
+  }
+  x
+}
+
 # The weight matrix of a network input (a matrix, or an object carrying one
 # in `$weights`: netobject, tna, cograph_network, net_hon).
 # Sequences (a long or wide data frame, a list of sequences, or long-format
@@ -1086,6 +1197,7 @@ hg_degree <- function(sc, normalized = FALSE) {
                             "coordinate columns and at most one label column"))
     }
     points <- as.matrix(x[numeric_cols])
+    .sc_check_points(points)
     rownames(points) <- if (length(label_cols)) {
       as.character(x[[label_cols]])
     } else {
@@ -1095,10 +1207,22 @@ hg_degree <- function(sc, normalized = FALSE) {
   }
   if (is.matrix(x) && is.numeric(x) && nrow(x) != ncol(x)) {
     points <- unclass(x)
+    .sc_check_points(points)
     return(as.matrix(stats::dist(matrix(points, nrow(points),
                                         dimnames = dimnames(points)))))
   }
   x
+}
+
+# dist() imputes a missing coordinate from the others; a point needs all
+# of its coordinates.
+.sc_check_points <- function(points) {
+  if (anyNA(points)) {
+    .thg_bad_input(sprintf(paste0(
+      "%d point(s) have a missing coordinate; a Vietoris-Rips complex needs ",
+      "every coordinate"), sum(rowSums(is.na(points)) > 0L)))
+  }
+  invisible(NULL)
 }
 
 .sc_weight_matrix <- function(x) {

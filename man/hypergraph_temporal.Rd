@@ -29,149 +29,202 @@ hypergraph_temporal(
 \method{summary}{net_temporal_hypergraph}(object, ...)
 }
 \arguments{
-\item{data}{A data frame with one row per relation, or a sequence table
-(a wide data frame of states, a list of character vectors, or a \code{tna} /
-\code{netobject} model); see Details.}
+\item{data}{A data frame with one row per relation or membership, a wide
+sequence table, a list of character vectors, or a \code{tna} or \code{netobject}
+model constructed from sequence data.}
 
-\item{from, to}{Column names of a pairwise edge list. Column names give no
-role, so a relational table names either these two or \code{node} and
-\code{hyperedge}; otherwise it raises \code{hypergraphs_bad_input}.}
+\item{from, to}{Column names identifying the endpoints of pairwise
+relations. Both must be specified when supplying an edge list.
+Relational data require either \code{from} and \code{to} or \code{node} and
+\code{hyperedge}; otherwise, a \code{hypergraphs_bad_input} error is raised.}
 
-\item{node, hyperedge}{Column names of membership data: the node, and the
-grouping whose shared values bind nodes into one hyperedge. Name both.}
+\item{node, hyperedge}{Column names identifying nodes and their hyperedge
+memberships, respectively. Nodes with the same hyperedge identifier
+belong to the same hyperedge. Both arguments must be specified when
+supplying membership data.}
 
-\item{time}{Column with the instant of a contact hyperedge.}
+\item{time}{Column name identifying the occurrence time of a contact
+hyperedge.}
 
-\item{start, end}{Columns with the interval on which a hyperedge is active.
-\code{start} without an \code{end} column is read as a contact clock.}
+\item{start, end}{Column names identifying the beginning and end of an
+interval. If \code{start} is specified without \code{end}, the data are treated
+as contact data.}
 
-\item{weight}{Optional membership-weight column.}
+\item{weight}{Optional column name identifying membership weights.}
 
-\item{nodes}{Optional node universe: a character vector of node names, or
-a data frame whose first column holds the names and whose \code{start} column,
-if present, gives the time each node enters (on the same clock as \code{data}).
-Nodes that never appear in a hyperedge are
-then kept as zero-degree nodes of every snapshot, and \code{\link[=hg_growth]{hg_growth()}}
-counts a node from its own start. Every observed node must be in the
-universe.}
+\item{nodes}{Optional specification of the node universe, either as a
+character vector of node names or as a data frame whose first column
+contains the node names. An optional \code{start} column specifies each
+node's entry time on the same time scale as \code{data}. Nodes that never
+belong to a hyperedge are retained as zero-degree nodes in every
+snapshot. \code{\link[=hg_growth]{hg_growth()}} counts each node from its specified entry
+time. The node universe must contain all nodes observed in \code{data}.}
 
-\item{time_unit}{Unit for calendar times: \code{"auto"} (default),
-\code{"seconds"}, \code{"minutes"}, \code{"hours"}, \code{"days"} or \code{"weeks"}. Numeric
-times are left alone and reported as \code{"step"}.}
+\item{time_unit}{Time unit for calendar-based data. One of \code{"auto"}
+(the default), \code{"seconds"}, \code{"minutes"}, \code{"hours"}, \code{"days"} or
+\code{"weeks"}. Numeric times are retained unchanged and expressed in
+\code{"step"} units.}
 
-\item{observation_start, observation_end}{Optional bounds of the
-observation window, as numbers on the stored clock or as dates for a
-calendar hypergraph. Either may be omitted; the corresponding limit of
-the data is then used.}
+\item{observation_start, observation_end}{Optional lower and upper bounds
+of the observation window, respectively. Supply numeric values on
+the stored time scale or dates for calendar-based hypergraphs.
+If either bound is omitted, the corresponding temporal limit of
+the data is used.}
 
-\item{sparse}{Store every snapshot's incidence as a sparse \code{Matrix}?
-Default \code{FALSE}.}
+\item{sparse}{Logical. If \code{TRUE}, the incidence matrix of each snapshot
+is stored as a sparse \code{Matrix}. Defaults to \code{FALSE}.}
 
-\item{separator}{Split the \code{node} column on this string, one row per
-member, before building. Bibliographic exports ship a hyperedge's members
-as a single delimited cell -- EUR-Lex \code{citationcelex} and \code{eurovoc},
-Scopus and Web of Science reference and keyword fields -- so
-\code{separator = ";"} replaces the caller's own split, trim and
-drop-empties. Members empty after trimming are dropped, and a row left
-with no member contributes no hyperedge.}
+\item{separator}{Optional string used to split values in the \code{node}
+column into separate membership rows before constructing the
+hypergraph. This is useful when multiple members are stored in a
+single delimited cell, as in the \code{citationcelex} and \code{eurovoc} fields
+of EUR-Lex data or the reference and keyword fields of Scopus and
+Web of Science exports. For example, \code{separator = ";"} splits
+semicolon-delimited values. Leading and trailing whitespace is
+removed from each member, and empty values are discarded. Rows
+with no remaining members do not contribute a hyperedge.}
 
-\item{x}{A \code{net_temporal_hypergraph} (for \code{print}).}
+\item{x}{A \code{net_temporal_hypergraph} object (for \code{print()}).}
 
-\item{n}{Number of membership rows to print. Default \code{10}.}
+\item{n}{Number of membership rows to display. Defaults to \code{10}.}
 
-\item{...}{Ignored.}
+\item{...}{Additional arguments. Ignored.}
 
 \item{object}{A \code{net_temporal_hypergraph} (for \code{summary}).}
 }
 \value{
-A \code{net_temporal_hypergraph} holding the membership table (\code{node},
-\code{edge}, \code{start}, \code{end}, \code{weight}), the edge metadata (\code{edge}, \code{start},
-\code{end} and the hyperedge attributes), the node universe with entry
-times, the sorted event times, \code{format} (\code{"interval"} or \code{"contact"}),
-\code{time_unit}, \code{origin} and the \code{observation} bounds. \code{hg_get(x, what = "memberships" | "edges" | "nodes")} returns the three tables;
-\code{summary()} the one-row description.
+An object of class \code{net_temporal_hypergraph} containing:
+\itemize{
+\item The membership table, with columns \code{node}, \code{edge}, \code{start}, \code{end}
+and \code{weight}.
+\item The hyperedge metadata, with columns \code{edge}, \code{start}, \code{end} and
+any retained hyperedge attributes.
+\item The node universe and node entry times.
+\item The sorted event times.
+\item The temporal \code{format}, either \code{"interval"} or \code{"contact"}.
+\item The \code{time_unit} and temporal \code{origin}.
+\item The \code{observation} bounds.
+}
 
-\code{print()} returns \code{x} invisibly. \code{summary()} returns a one-row
-data.frame: \code{n_nodes}, \code{n_hyperedges}, \code{n_event_times}, \code{first_time},
-\code{last_time}, \code{n_memberships}, \code{mean_edge_size}, \code{median_edge_size}
-(distinct members per hyperedge), \code{mean_duration} (\code{NA} for a contact
-log), \code{format} and \code{time_unit}.
+Use \code{\link[=hg_get]{hg_get()}} with \code{what = "memberships"}, \code{what = "edges"} or
+\code{what = "nodes"} to retrieve the corresponding table. \code{summary()}
+returns a one-row summary of the hypergraph.
+
+The \code{print()} method returns \code{x} invisibly. The \code{summary()}
+method returns a one-row \code{data.frame} with the following columns:
+\describe{
+\item{\code{n_nodes}}{Number of nodes.}
+\item{\code{n_hyperedges}}{Number of hyperedges.}
+\item{\code{n_event_times}}{Number of event times.}
+\item{\code{first_time}, \code{last_time}}{First and last times.}
+\item{\code{n_memberships}}{Number of memberships.}
+\item{\code{mean_edge_size}, \code{median_edge_size}}{Mean and median numbers
+of distinct members per hyperedge.}
+\item{\code{mean_duration}}{Mean duration, or \code{NA} for a contact log.}
+\item{\code{format}}{Temporal hypergraph format.}
+\item{\code{time_unit}}{Time unit of the hypergraph.}
+}
 }
 \description{
-\code{hypergraph(type = "temporal")}, or for short \code{hypergraph_temporal()},
-builds a hypergraph whose hyperedges carry a time, the way a temporal
-network is defined from
-data in this ecosystem (Dynet's \code{dynet()}): one row per relation, with the
-columns that name its ends and its clock. Two input shapes are accepted.
-An \strong{edge list} names \code{from} and \code{to}, and every row is a hyperedge of
-size two, so an ordinary temporal network is the same object.
-\strong{Membership data} name a \code{node} and a \code{hyperedge}: every node sharing
-one value of \code{hyperedge} (a case, a citation block, a seminar) belongs to one
-hyperedge. Two clocks are understood, and the one you name selects the
-format:
-
-\describe{
-\item{interval}{\code{start} and \code{end}: the hyperedge is active on the closed
-interval between them. A missing \code{end} means it stays active through
-the end of observation.}
-\item{contact}{\code{time}: the hyperedge is an instantaneous event, as in a
-contact log -- a citation, a message, a meeting on one day. It is
-present at that instant only. The cumulative view in which every
-hyperedge stays once it has appeared (the point-aggregation model of
-Coupette et al. 2024) is a snapshot \code{mode}, not a property of the
-data: ask for it with \code{mode = "cumulative"} in \code{\link[=hg_snapshot]{hg_snapshot()}},
-\code{\link[=hg_growth]{hg_growth()}} and \code{\link[=hg_edges]{hg_edges()}}.}
+\code{hypergraph(type = "temporal")} and its shorthand
+\code{hypergraph_temporal()} construct a hypergraph in which hyperedges and
+their memberships are associated with time. Three input formats are
+supported:
+\itemize{
+\item \strong{Edge list:} Each row defines a pairwise relation using the columns
+specified by \code{from} and \code{to}. Each relation forms a hyperedge of size
+two, allowing ordinary temporal networks to be represented as temporal
+hypergraphs.
+\item \strong{Membership data:} Each row associates a node with a hyperedge using
+the columns specified by \code{node} and \code{hyperedge}. Nodes sharing the same
+hyperedge identifier belong to the same hyperedge.
+\item \strong{Sequence data:} Each session defines a hyperedge whose members are
+the states observed during that session.
 }
 
-A third shape is a \strong{sequence table}: one row per session and one column
-per position holding the state at that step (the wide format of tna and
-TraMineR), a list of character vectors, or a \code{tna} / \code{netobject} model
-built from one. It is recognised when no column is named, none is called
-like a relational or clock column (\code{from}, \code{time}, \code{actor} with \code{group}, ...;
-such a table raises \code{hypergraphs_bad_input} so its columns get declared), and
-every column is categorical. Each session is one hyperedge
-whose members are the states it contains, and a state's membership is a
-contact at its position, \code{1} to the session's length, on a \code{"step"}
-clock: the simple co-occurrence reading in which time is order.
+Relational data support two temporal formats, and the clock arguments
+given select the format:
 
-In any shape a membership may carry its own time, as when a log has one
-row per attendance rather than one time per group. The hyperedge then
-spans from its first to its last membership, each membership is present
-on its own spell only, and a snapshot keeps the memberships present in
-its window: \code{mode = "cumulative"} at step \code{t} is what each session had
-shown by \code{t}, and \code{window = 3} at \code{t} is what it showed on steps \code{t} to
-\code{t + 2}. When every membership carries its hyperedge's time, as a
-tribunal or a citation block does, nothing changes.
+\describe{
+\item{Interval}{The \code{start} and \code{end} columns define the closed interval
+during which a hyperedge is active. A missing \code{end} indicates that
+the hyperedge remains active through the end of the observation
+window.}
+\item{Contact}{The \code{time} column defines the instant at which a
+hyperedge occurs. A contact hyperedge is active only at that instant.
+To retain hyperedges after their first occurrence, use
+\code{mode = "cumulative"} in \code{\link[=hg_snapshot]{hg_snapshot()}}, \code{\link[=hg_growth]{hg_growth()}} or
+\code{\link[=hg_edges]{hg_edges()}}. Cumulative aggregation is a property of the snapshot
+rather than the underlying data.}
+}
 
-Column names give no role: the columns of a table are named in the call, and
-a name you give must exist as written. Times may be numeric, \code{Date}, \code{POSIXct}
-or character date-time strings. Numeric times are kept as they are and
-reported in \code{"step"} units; calendar input is converted to elapsed time
-since the earliest time in the data, in a unit chosen for the span
-(\code{"days"} beyond three days) or given as \code{time_unit}, and the unit and
-origin are stored in the object and shown by \code{print()}. Every time you
-pass later -- \code{at}, \code{start}, \code{end}, the observation bounds -- may be a
-date for a calendar hypergraph or a number on that clock, and every
-\code{time} column in a result is on that clock.
+Sequence data may be supplied as a wide table with one row per session
+and one column per state position, a list of character vectors, or a
+\code{tna} or \code{netobject} model constructed from such data. A table is
+automatically recognised as sequence data when no column roles are
+specified, all columns are categorical, and the column names do not
+suggest relational or temporal data, such as \code{from}, \code{time}, or the
+combination of \code{actor} and \code{group}. Tables with such names require
+explicit column specification; otherwise, a \code{hypergraphs_bad_input}
+error is raised.
 
-\code{observation_start} and \code{observation_end} declare the study window when it
-is known independently of the log, with Dynet's meaning: they bound the
-snapshot times and the measurement grid, and an open-ended hyperedge is
-active through \code{observation_end}, but the stored memberships are never
-rewritten and \code{hg_get()} returns the original spells. Without them
-the window is the span of the data.
+Each session forms a hyperedge containing the states observed in its
+sequence. Each state occurrence defines a contact membership at its
+corresponding position, from 1 to the length of the session. Time is
+therefore measured in \code{"step"} units and represents sequence order.
 
-A membership with a missing or empty node, hyperedge or time, or a
-missing weight, is dropped with a \code{hypergraphs_dropped_rows} warning that
-counts the rows of \code{data} it came from; a missing \code{end} is an open end,
-not a missing value. Time strings that cannot be read raise
-\code{hypergraphs_unparsed_time}.
+In all input formats, individual memberships may have their own temporal
+information. For example, an attendance log may record a different time
+for each participant rather than a single time for the entire group.
+In this case, the hyperedge spans the period from its earliest to its
+latest membership, while each membership is active only during its own
+interval or at its own contact time.
 
-Every other column that is constant within a hyperedge is kept as a
-hyperedge attribute in the edge metadata, where \code{plot()} can colour by it
-and where \code{\link[=pairwise_network]{pairwise_network()}} finds the source a citation block belongs to.
-Columns that vary within a hyperedge, such as the seat an arbitrator held,
-are not attributes of the hyperedge and are left out.
+Snapshots retain the memberships present within the specified temporal
+window, whatever the input shape. For sequence data, for example,
+\code{mode = "cumulative"} at step \code{t} includes all states observed in each
+session up to and including that step, and \code{window = 3} at step \code{t}
+includes states observed from \code{t} to \code{t + 2}. When every membership
+carries the time of its hyperedge, as in a tribunal or a citation
+block, the snapshots are the same as with hyperedge-level times.
+
+Column roles must be specified explicitly for relational data. Supplied
+column names must match the names in \code{data} exactly.
+
+Times may be supplied as numeric values, \code{Date} or \code{POSIXct} objects,
+or character strings representing dates or date-times. Numeric times
+are retained unchanged and expressed in \code{"step"} units. Calendar times
+are converted to elapsed time relative to the earliest time in the data.
+The unit is selected automatically according to the temporal span
+(\code{"days"} for spans exceeding three days), or specified through
+\code{time_unit}. Both the time unit and the origin are stored in the object
+and displayed by \code{print()}.
+
+Subsequent temporal arguments, including \code{at}, \code{start}, \code{end} and the
+observation bounds, may be specified as numeric values on the stored
+time scale or, for calendar-based hypergraphs, as dates. All \code{time}
+columns in returned results use the stored time scale.
+
+The observation window may be specified independently of the data using
+\code{observation_start} and \code{observation_end}. These bounds determine the
+range of snapshot times and the temporal measurement grid. Open-ended
+hyperedges remain active through \code{observation_end}. The observation
+bounds do not modify the stored memberships, and \code{\link[=hg_get]{hg_get()}} returns
+the original membership spells. By default, the observation window
+extends from the earliest to the latest time in the data.
+
+Memberships with missing or empty node identifiers, hyperedge
+identifiers or times, or with missing weights, are omitted. A
+\code{hypergraphs_dropped_rows} warning reports the number of affected input
+rows. Missing \code{end} values are permitted and indicate open-ended
+intervals. Temporal strings that cannot be parsed raise a
+\code{hypergraphs_unparsed_time} error.
+
+Additional columns whose values are constant within each hyperedge are
+retained as hyperedge attributes in the edge metadata. These attributes
+can be used to colour hyperedges in \code{plot()} or to identify the source
+of a citation block in \code{\link[=pairwise_network]{pairwise_network()}}. Columns whose values vary
+within a hyperedge are not retained.
 }
 \examples{
 seats <- data.frame(
@@ -192,9 +245,4 @@ calls <- hypergraph_temporal(contacts, from = "from", to = "to", time = "date")
 calls
 hg_snapshot(calls, at = as.Date("2024-01-05"))
 hg_snapshot(calls, at = as.Date("2024-01-05"), mode = "cumulative")
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 }

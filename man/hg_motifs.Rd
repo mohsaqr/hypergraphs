@@ -5,7 +5,7 @@
 \alias{hg_get.hypergraphs_motifs}
 \alias{print.hypergraphs_motifs}
 \alias{plot.hypergraphs_motifs}
-\title{Y, T and O motif census with a hypergraph configuration null}
+\title{Hypergraph motif counts and configuration model tests}
 \usage{
 hg_motifs(
   hg,
@@ -29,67 +29,88 @@ hg_motifs(
 \method{plot}{hypergraphs_motifs}(x, motif = c("Y", "T", "O"), ...)
 }
 \arguments{
-\item{hg}{A 3-uniform \code{net_hg} or a \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
+\item{hg}{A 3-uniform \code{net_hg} object or a \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}
+object.}
 
-\item{n}{Number of configuration-model draws. The paper uses 1000. For
-\code{print()}: the number of rows of the test table shown (default \code{10}).}
+\item{n}{Number of configuration model draws. The original analysis
+used 1000 draws. For \code{print()}, the number of rows of the test
+table to display (default \code{10}).}
 
-\item{seed}{\code{NULL} (default: the current random stream) or one whole
-number for the null draws; the caller's RNG state is restored on exit.
-A temporal input seeds snapshot \code{i} with \code{seed + i - 1}. Any other
-value raises \code{hypergraphs_bad_input}.}
+\item{seed}{A single whole number specifying the random seed for the
+null model draws, or \code{NULL} (default) to use the current random
+number stream. The caller's random number generator state is restored
+on exit. For temporal input, snapshot \code{i} uses \code{seed + i - 1} when
+a seed is supplied. Invalid values raise \code{hypergraphs_bad_input}.}
 
-\item{what}{For \code{hg_motifs()}, choose \code{"test"} (observed and null
-summaries, the default), \code{"counts"} (observed counts only) or
-\code{"draws"} (all null counts). On a fitted test, \code{\link[=hg_get]{hg_get()}} accepts
-\code{"test"} (default) or \code{"draws"}.}
+\item{what}{For \code{hg_motifs()}, the output to return: \code{"test"}
+(default) for observed counts and null model summaries, \code{"counts"}
+for observed counts only, or \code{"draws"} for all null model counts.
+For a fitted test, \code{\link[=hg_get]{hg_get()}} accepts \code{"test"} (default) or
+\code{"draws"}.}
 
-\item{alternative}{Direction of the empirical permutation test:
-\code{"two_sided"} (default), \code{"greater"} or \code{"less"}.}
+\item{alternative}{Alternative hypothesis for the empirical permutation
+test: \code{"two_sided"} (default), \code{"greater"} or \code{"less"}.}
 
-\item{start, end}{Bounds of the measured period, as numbers on the
-hypergraph's clock or dates for a calendar hypergraph. Default: the
-observation window.}
+\item{start, end}{Start and end of the measurement period, given as
+numbers on the hypergraph's time scale or as dates for a calendar
+hypergraph. Defaults to the observation period.}
 
-\item{step}{How often to measure, in the hypergraph's time unit. \code{NULL}
-(default) measures at every event time.}
+\item{step}{Interval between consecutive measurements, expressed in the
+hypergraph's time unit. The default, \code{NULL}, selects event times.}
 
-\item{window}{How much time each measurement covers. Defaults to \code{step}
-when a step is given (a partition of the period) and to \code{0} otherwise
-(a point sample); larger than \code{step} gives a rolling window; \code{"all"}
-measures the whole period as one window.}
+\item{window}{Width of each measurement window. Defaults to \code{step} when
+specified, partitioning the measurement period into consecutive windows,
+and to \code{0} otherwise, producing point-in-time snapshots. A width
+greater than \code{step} produces overlapping rolling windows. Use \code{"all"}
+to measure the entire period in a single window.}
 
-\item{at}{Instants to measure instead of a grid; may be a vector.}
+\item{at}{A single time value or a vector of time values specifying the
+measurement times instead of a measurement grid.}
 
-\item{snapshot_mode}{For temporal input, count memberships active in
+\item{snapshot_mode}{For temporal input, use memberships active within
 each window (\code{"active"}, default) or include earlier memberships
-(\code{"cumulative"}). Use \code{start}, \code{end}, \code{step}, \code{window} and \code{at} as in
-\code{\link[=hg_snapshots]{hg_snapshots()}}. Omit the time settings for a static hypergraph.}
+(\code{"cumulative"}). The arguments \code{start}, \code{end}, \code{step}, \code{window}
+and \code{at} are interpreted as in \code{\link[=hg_snapshots]{hg_snapshots()}}. Omit the time
+arguments for a static hypergraph.}
 
-\item{multiedges}{Keep distinct edge identities with identical member sets?
-\code{TRUE} matches a multi-hypergraph; \code{FALSE} collapses them to one edge and
-records their counts in \code{edge_multiplicity}.}
+\item{multiedges}{Logical. If \code{TRUE}, retain distinct hyperedges with
+identical member sets, as in a multi-hypergraph. If \code{FALSE}, collapse
+them into a single hyperedge and record their multiplicity in
+\code{edge_multiplicity}.}
 
 \item{x}{A \code{hypergraphs_motifs} test table.}
 
-\item{...}{For \code{\link[=hg_get]{hg_get()}}, leave empty. Unknown arguments raise
-\code{hypergraphs_bad_input}. Other methods on this page ignore extras.}
+\item{...}{Additional arguments. Must be empty for \code{\link[=hg_get]{hg_get()}};
+unknown arguments raise \code{hypergraphs_bad_input}. Ignored by the
+other methods documented on this page.}
 
 \item{motif}{Which motif's null distribution to draw: \code{"Y"} (default),
 \code{"T"} or \code{"O"}.}
 }
 \value{
-A tidy data frame. The test table has one row per motif:
-\code{motif}, \code{count} (observed), \code{expected} and \code{null_sd} (mean and
-standard deviation of the null counts), \code{z}, \code{p_value} (empirical),
-\code{delta} (relative abundance), \code{normalized_delta} (the motif profile used
-by HypergraphX), \code{n_null} (null draws) and \code{method}. Temporal input adds
-a leading \code{time} column, the snapshot time: a date for a calendar
-hypergraph, the number on its clock otherwise.
+A tidy data frame. The test table contains one row per motif
+with the following columns:
+\describe{
+\item{\code{motif}}{Motif type.}
+\item{\code{count}}{Observed motif count.}
+\item{\code{expected}}{Mean motif count under the null model.}
+\item{\code{null_sd}}{Standard deviation of the null model counts.}
+\item{\code{z}}{Standardised difference between the observed and
+expected counts.}
+\item{\code{p_value}}{Empirical permutation p-value.}
+\item{\code{delta}}{Relative motif abundance.}
+\item{\code{normalized_delta}}{Normalised relative abundance, as used
+in the HypergraphX motif profile.}
+\item{\code{n_null}}{Number of null model draws.}
+\item{\code{method}}{Test method.}
+}
+For temporal input, an additional leading column, \code{time}, gives the
+snapshot time as a date for a calendar hypergraph or as a numeric
+time value otherwise.
 
-For \code{hg_get()}, the test table (\code{what = "test"}) or every null
-count (\code{what = "draws"}, columns \code{run}, \code{motif}, \code{count}) as a plain
-data.frame.
+For \code{hg_get()}, a base data frame containing either the test
+table (\code{what = "test"}) or all null model counts (\code{what = "draws"}),
+with columns \code{run}, \code{motif} and \code{count} in the latter case.
 
 For \code{print()}, \code{x}, invisibly.
 
@@ -98,12 +119,16 @@ count as a histogram with the observed count as a vertical line and the
 z-score annotated (the paper's Figure 7).
 }
 \description{
-Counts the three possible induced four-node motifs in a simple 3-uniform
-hypergraph: Y contains two of the four possible triples, T contains three,
-and O contains all four. Repeated identical hyperedges are collapsed for
-the motif census, matching HypergraphX 1.5. The null repeatedly reshuffles
-pairs of equal-size hyperedges while preserving every node degree and edge
-cardinality before duplicate-edge collapse.
+Counts the Y, T and O induced four-node motifs in a simple 3-uniform
+hypergraph. Of the four possible three-node hyperedges on a set of
+four nodes, motif Y contains two, motif T contains three and motif O
+contains all four.
+}
+\details{
+Identical hyperedges are collapsed before counting motifs, consistent
+with HypergraphX 1.5. The configuration null model repeatedly
+reshuffles pairs of equal-sized hyperedges, preserving all node degrees
+and hyperedge sizes before duplicate hyperedges are collapsed.
 }
 \examples{
 dat <- data.frame(
@@ -111,9 +136,4 @@ dat <- data.frame(
 )
 h <- hypergraph_membership(dat, node = "member", hyperedge = "edge")
 hg_motifs(h, what = "counts")
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 }

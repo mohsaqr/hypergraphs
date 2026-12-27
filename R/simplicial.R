@@ -3,41 +3,53 @@
 # simplicial() and hg_qanalysis() wrap the Nestimate estimators and return
 # their objects unchanged; their tables are read here.
 
-#' Tables of a simplicial complex
+#' Extract tables from a simplicial complex
 #'
-#' @param x A `simplicial_complex` object from
-#'   [simplicial()].
-#' @param ... Not used; an unknown argument is refused with
+#' @param x A `simplicial_complex` object returned by [simplicial()].
+#' @param ... Unused. Unrecognized arguments raise an error of class
 #'   `hypergraphs_bad_input`.
-#' @param what `"simplices"` (default) for one row per simplex,
-#'   `"f_vector"` for the face counts by dimension, `"betti"` for the Betti
-#'   numbers by dimension, `"degree"` for the
-#'   simplicial degree of every node (the table of [hg_degree()]), or
-#'   `"validation"` for the tests of a window complex built with
-#'   `validate = TRUE`.
-#' @param dimension Integer or `NULL`. For `what = "simplices"`: keep only
-#'   simplices of this dimension (`0` vertices, `1` edges, `2` triangles).
-#'   For `what = "validation"`: keep only the sets of `dimension + 1` actions.
-#'   Given with another table it is refused with `hypergraphs_bad_input`.
-#' @param normalized Logical. Only for `what = "degree"`: divide each count
-#'   by its largest possible value. Default `FALSE`. Set to `TRUE` with
-#'   another table it is refused with `hypergraphs_bad_input`.
-#' @return A data.frame. For `what = "simplices"`, one row per simplex:
-#'   `simplex` (its number), `dimension`, `size`, `members` (the node names,
-#'   comma separated). For `what = "f_vector"`, one row per dimension:
-#'   `dimension`, `count`. For `what = "betti"`, one row per dimension:
-#'   `dimension`, `betti` (the number of connected parts, loops, voids, ...).
-#'   For `what = "degree"`, one row per node, most
-#'   connected first: `node`, `d0`, `d1`, ... and `total`. For
-#'   `what = "validation"`, one row per tested set of actions, by size, then
-#'   p-value, then `z`: `members` (the actions, comma separated), `size`,
-#'   `count` (windows with exactly these actions), `n_windows` (windows with
-#'   this many distinct actions), `expected` (the mean count under the null
-#'   model), `z` (the count minus `expected`, in null standard deviations),
-#'   `p_value`, `p_adj` (Benjamini-Hochberg over `n_tests` possible sets),
-#'   `n_tests`, `significant`.
-#' @param top Integer or `NULL`. Return only the first `top` rows, applied
-#'   after the `dimension` filter. Default `NULL` returns every row.
+#' @param what Character string specifying the table to return:
+#'   * `"simplices"` (default): individual simplices.
+#'   * `"f_vector"`: face counts by dimension.
+#'   * `"betti"`: Betti numbers by dimension.
+#'   * `"degree"`: simplicial degrees for each node, as returned by
+#'     [hg_degree()].
+#'   * `"validation"`: validation tests for a window complex constructed
+#'     with `validate = TRUE`.
+#' @param dimension Integer or `NULL`. For `what = "simplices"`, restricts
+#'   the results to simplices of the specified dimension (`0` for vertices,
+#'   `1` for edges, and `2` for triangles). For `what = "validation"`,
+#'   restricts the results to sets of `dimension + 1` actions. Specifying
+#'   a dimension for any other table raises an error of class
+#'   `hypergraphs_bad_input`.
+#' @param normalized Logical. For `what = "degree"`, whether to divide
+#'   each count by its maximum possible value. Defaults to `FALSE`.
+#'   Setting this argument to `TRUE` for any other table raises an error
+#'   of class `hypergraphs_bad_input`.
+#' @return A data frame whose rows and columns depend on `what`:
+#'   * `"simplices"`: one row per simplex, with columns `simplex`
+#'     (simplex identifier), `dimension`, `size`, and `members`
+#'     (comma-separated node names).
+#'   * `"f_vector"`: one row per dimension, with columns `dimension`
+#'     and `count`.
+#'   * `"betti"`: one row per dimension, with columns `dimension` and
+#'     `betti`. The Betti numbers count connected components, loops,
+#'     voids, and their higher-dimensional counterparts.
+#'   * `"degree"`: one row per node, sorted by decreasing connectivity,
+#'     with columns `node`, `d0`, `d1`, and so on, and `total`.
+#'   * `"validation"`: one row per tested set of actions, sorted by
+#'     size, p-value, and then `z`. The columns are `members`
+#'     (comma-separated action names), `size`, `count` (number of
+#'     windows containing exactly these actions), `n_windows` (number
+#'     of windows containing this many distinct actions), `expected`
+#'     (mean count under the null model), `z` (difference between the
+#'     observed and expected counts, expressed in null standard
+#'     deviations), `p_value`, `p_adj` (p-value adjusted using the
+#'     Benjamini-Hochberg procedure across `n_tests` possible sets),
+#'     `n_tests`, and `significant`.
+#' @param top Integer or `NULL`. Maximum number of rows to return, applied
+#'   after filtering by `dimension`. Defaults to `NULL`, which returns
+#'   all rows.
 #' @examples
 #' adj <- matrix(c(0, 1, 1, 0,
 #'                 1, 0, 1, 1,
@@ -111,18 +123,20 @@ hg_get.simplicial_complex <- function(x, what = c("simplices", "f_vector",
   .ho_top(out, top)
 }
 
-#' Tables of a q-analysis
+#' Extract tables from a q-analysis
 #'
-#' @param x A `q_analysis` object from [hg_qanalysis()].
-#' @param ... Not used; an unknown argument is refused with
+#' @param x A `q_analysis` object returned by [hg_qanalysis()].
+#' @param ... Unused. Unrecognized arguments raise an error of class
 #'   `hypergraphs_bad_input`.
-#' @param what `"q_levels"` (default) for the number of q-connected
-#'   components at each level, or `"nodes"` for each node's highest
-#'   q-level.
-#' @return A data.frame. For `what = "q_levels"`, one row per level: `q`,
-#'   `components`. For `what = "nodes"`, one row per node: `node`, `max_q`.
-#' @param top Integer or `NULL`. Return only the first `top` rows. Default
-#'   `NULL` returns every row.
+#' @param what Character string specifying the table to return:
+#'   `"q_levels"` (default) for the number of q-connected components
+#'   at each q-level, or `"nodes"` for the highest q-level associated
+#'   with each node.
+#' @return A data frame. For `what = "q_levels"`, returns one row per
+#'   q-level, with columns `q` and `components`. For `what = "nodes"`,
+#'   returns one row per node, with columns `node` and `max_q`.
+#' @param top Integer or `NULL`. Maximum number of rows to return.
+#'   Defaults to `NULL`, which returns all rows.
 #' @examples
 #' adj <- matrix(c(0, 1, 1, 0,
 #'                 1, 0, 1, 1,

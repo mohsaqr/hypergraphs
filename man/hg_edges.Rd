@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_edges.R
 \name{hg_edges}
 \alias{hg_edges}
-\title{Hyperedge-level measures, as a tidy table}
+\title{Hyperedge-level structural measures}
 \usage{
 hg_edges(
   hg,
@@ -19,72 +19,95 @@ hg_edges(
 )
 }
 \arguments{
-\item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}}, \code{\link[=knn_hypergraph]{knn_hypergraph()}}, any hypergraphs
-\code{net_hg}, or a \code{\link[=hypergraph_temporal]{hypergraph_temporal()}}.}
+\item{hg}{A \code{net_hg} object, including objects created by
+\code{\link[=text_hypergraph]{text_hypergraph()}} or \code{\link[=knn_hypergraph]{knn_hypergraph()}}, or a
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}} object.}
 
-\item{what}{\code{"edges"} (default) for one row per hyperedge,
-\code{"distribution"} for the empirical distribution of \code{measure} across
-hyperedges, or \code{"summary"} for its mean, standard deviation and
-quartiles.}
+\item{what}{The type of output: \code{"edges"} (the default) for individual
+hyperedge measures, \code{"distribution"} for the empirical distribution
+of the selected measure, or \code{"summary"} for descriptive statistics,
+including the mean, standard deviation and quartiles.}
 
-\item{measure}{Which column \code{what = "distribution"} and
-\code{what = "summary"} describe: \code{"size"} (default), \code{"weight"},
+\item{measure}{The measure to describe when \code{what = "distribution"} or
+\code{what = "summary"}. One of \code{"size"} (the default), \code{"weight"},
 \code{"n_incident_edges"} or \code{"n_neighbors"}.}
 
-\item{s}{Minimum number of shared vertices for another hyperedge to count
-as incident. The default \code{1} is ordinary incidence; larger values match
-the thresholds used by \code{\link[=hg_edge_centrality]{hg_edge_centrality()}}. Several values give one
-block of rows each, with an \code{s} column.}
+\item{s}{The minimum number of shared vertices required for two
+hyperedges to be considered incident. The default, \code{1}, corresponds
+to ordinary incidence. Larger values correspond to the intersection
+thresholds used by \code{\link[=hg_edge_centrality]{hg_edge_centrality()}}. If multiple values are
+supplied, results are returned separately for each threshold and
+include an \code{s} column.}
 
-\item{start, end}{Bounds of the measured period, as numbers on the
-hypergraph's clock or dates for a calendar hypergraph. Default: the
-observation window.}
+\item{start, end}{Start and end of the measurement period, given as
+numbers on the hypergraph's time scale or as dates for a calendar
+hypergraph. Defaults to the observation period.}
 
-\item{step}{How often to measure, in the hypergraph's time unit. \code{NULL}
-(default) measures at every event time.}
+\item{step}{Interval between consecutive measurements, expressed in the
+hypergraph's time unit. The default, \code{NULL}, selects event times.}
 
-\item{window}{How much time each measurement covers. Defaults to \code{step}
-when a step is given (a partition of the period) and to \code{0} otherwise
-(a point sample); larger than \code{step} gives a rolling window; \code{"all"}
-measures the whole period as one window.}
+\item{window}{Width of each measurement window. Defaults to \code{step} when
+specified, partitioning the measurement period into consecutive windows,
+and to \code{0} otherwise, producing point-in-time snapshots. A width
+greater than \code{step} produces overlapping rolling windows. Use \code{"all"}
+to measure the entire period in a single window.}
 
-\item{at}{Instants to measure instead of a grid; may be a vector.}
+\item{at}{A single time value or a vector of time values specifying the
+measurement times instead of a measurement grid.}
 
-\item{snapshot_mode}{For temporal input, count memberships active in
-each window (\code{"active"}, default) or include earlier memberships
-(\code{"cumulative"}). Use \code{start}, \code{end}, \code{step}, \code{window} and \code{at} as in
-\code{\link[=hg_snapshots]{hg_snapshots()}}. Omit the time settings for a static hypergraph.}
+\item{snapshot_mode}{For temporal hypergraphs, include only memberships
+active within each snapshot window (\code{"active"}, the default) or also
+include earlier memberships (\code{"cumulative"}). The arguments \code{start},
+\code{end}, \code{step}, \code{window} and \code{at} are interpreted as in \code{\link[=hg_snapshots]{hg_snapshots()}}.
+Omit the time arguments for static hypergraphs.}
 
-\item{multiedges}{Keep distinct edge identities with identical member sets?
-\code{TRUE} matches a multi-hypergraph; \code{FALSE} collapses them to one edge and
-records their counts in \code{edge_multiplicity}.}
+\item{multiedges}{Logical. If \code{TRUE}, retain distinct hyperedges with
+identical member sets, as in a multi-hypergraph. If \code{FALSE}, collapse
+them into a single hyperedge and record their multiplicity in
+\code{edge_multiplicity}.}
 }
 \value{
-With \code{what = "edges"}, a base data.frame with one row per
-hyperedge and columns \code{edge} (name), \code{size} (integer, vertices it
-contains), \code{weight} (numeric, its incidence weights summed),
-\code{n_incident_edges} (integer, other hyperedges sharing at least \code{s}
-vertices) and \code{n_neighbors} (integer, vertices adjacent to a member
-without being one). With \code{what = "distribution"}, a \code{hypergraphs_distribution}
-table with one row per distinct observed value of \code{measure}, ascending,
-with columns \code{value}, \code{n}, \code{proportion} and \code{ccdf} — the complementary
-cumulative distribution \eqn{P(X \ge value)}, so the first row's \code{ccdf}
-is always 1; its \code{plot()} plots the CCDF. With \code{what = "summary"}, one
-row with \code{n_edges}, \code{mean}, \code{sd}, \code{min}, \code{q25}, \code{median}, \code{q75} and
-\code{max}. Several \code{s} values add an \code{s} column; temporal input adds a
-leading \code{time} column, and the summary is then a \code{hypergraphs_series} whose
-\code{plot()} plots each statistic against time.
+The return value depends on \code{what}:
+\itemize{
+\item \code{"edges"}: A base \code{data.frame} with one row per hyperedge and the
+following columns:
+\itemize{
+\item \code{edge}: Hyperedge name.
+\item \code{size}: Number of vertices in the hyperedge (integer).
+\item \code{weight}: Sum of the hyperedge's incidence weights (numeric).
+\item \code{n_incident_edges}: Number of other hyperedges sharing at least
+\code{s} vertices with the hyperedge (integer).
+\item \code{n_neighbors}: Number of vertices adjacent to at least one member
+of the hyperedge, excluding the members themselves (integer).
+}
+\item \code{"distribution"}: A \code{hypergraphs_distribution} table with one row
+per distinct observed value of \code{measure}, sorted in ascending
+order. The columns are \code{value}, \code{n} (frequency), \code{proportion}
+(relative frequency) and \code{ccdf} (complementary cumulative
+distribution, \eqn{P(X \ge value)}). The first \code{ccdf} value is
+always 1. The \code{plot()} method displays the CCDF.
+\item \code{"summary"}: A one-row table with columns \code{n_edges}, \code{mean}, \code{sd},
+\code{min}, \code{q25}, \code{median}, \code{q75} and \code{max}.
+}
+
+When multiple values of \code{s} are supplied, the output includes an
+additional \code{s} column. For temporal hypergraphs, the output includes
+a leading \code{time} column identifying each snapshot. In this case,
+the summary is a \code{hypergraphs_series} object whose \code{plot()} method
+displays each statistic over time.
 }
 \description{
-One row per hyperedge. \code{hg_measures(what = "edges")} reports cardinality
-alone; this adds the incident weight, how many other hyperedges a
-hyperedge meets, and how large its vertex neighbourhood is — the
-hyperedge-side counterparts of degree and neighbourhood size, and the
-descriptive layer used to characterise higher-order structure (Coupette
-et al. 2024). A temporal hypergraph is evaluated snapshot by snapshot,
-with a leading \code{time} column, so the distribution of hyperedge sizes at
-several dates (the paper's Figure 4b) or the neighbourhood size of a
-tribunal over time (Figure 5c) come from one call.
+Compute structural measures for individual hyperedges or summarize their
+distributions across a hypergraph. Whereas \code{hg_measures(what = "edges")}
+reports only hyperedge cardinality, this function also computes the
+total incidence weight, the number of incident hyperedges and the size
+of the vertex neighbourhood. The latter two measures are the
+hyperedge-level counterparts of vertex degree and neighbourhood size.
+}
+\details{
+For temporal hypergraphs, measures are computed separately for each
+snapshot. This allows distributions and individual hyperedge measures
+to be examined over time.
 }
 \examples{
 hg <- text_hypergraph(c(a = "salt and soup", b = "soup and stars",
@@ -93,12 +116,8 @@ hg_edges(hg)
 hg_edges(hg, what = "distribution")
 hg_edges(hg, what = "summary", measure = "n_neighbors")
 }
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
-\emph{Philosophical Transactions of the Royal Society A}, 382(2270), 20230141.
-\doi{10.1098/rsta.2023.0141}
-}
 \seealso{
-\code{\link[=hg_measures]{hg_measures()}} for vertex-level measures, \code{\link[=hg_line_graph]{hg_line_graph()}} for
-the graph whose degrees \code{n_incident_edges} reports.
+\code{\link[=hg_measures]{hg_measures()}} for vertex-level measures and
+\code{\link[=hg_line_graph]{hg_line_graph()}} for the line graph whose vertex degrees correspond
+to \code{n_incident_edges}.
 }

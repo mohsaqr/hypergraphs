@@ -19,79 +19,99 @@ hg_growth(
 \method{plot}{hypergraphs_series}(x, columns = NULL, facets = TRUE, ...)
 }
 \arguments{
-\item{x}{For \code{hg_growth()}, a temporal hypergraph from
-\code{\link[=hypergraph_temporal]{hypergraph_temporal()}}. For \code{plot()}, the resulting
-\code{hypergraphs_series} table.}
+\item{x}{For \code{hg_growth()}, a temporal hypergraph created by
+\code{\link[=hypergraph_temporal]{hypergraph_temporal()}}. For \code{plot()}, the \code{hypergraphs_series} data
+frame returned by \code{hg_growth()}.}
 
-\item{start, end}{Bounds of the measured period, as numbers on the
-hypergraph's clock or dates for a calendar hypergraph. Default: the
-observation window.}
+\item{start, end}{Start and end of the measurement period, given as
+numbers on the hypergraph's time scale or as dates for a calendar
+hypergraph. Defaults to the observation period.}
 
-\item{step}{How often to measure, in the hypergraph's time unit. \code{NULL}
-(default) measures at every event time.}
+\item{step}{Interval between consecutive measurements, expressed in the
+hypergraph's time unit. The default, \code{NULL}, selects event times.}
 
-\item{window}{How much time each measurement covers. Defaults to \code{step}
-when a step is given (a partition of the period) and to \code{0} otherwise
-(a point sample); larger than \code{step} gives a rolling window; \code{"all"}
-measures the whole period as one window.}
+\item{window}{Width of each measurement window. Defaults to \code{step} when
+specified, partitioning the measurement period into consecutive windows,
+and to \code{0} otherwise, producing point-in-time snapshots. A width
+greater than \code{step} produces overlapping rolling windows. Use \code{"all"}
+to measure the entire period in a single window.}
 
-\item{at}{Instants to measure instead of a grid; may be a vector.}
+\item{at}{A single time value or a vector of time values specifying the
+measurement times instead of a measurement grid.}
 
-\item{mode}{Use \code{"active"} for memberships active in each window or
-\code{"cumulative"} to include earlier memberships. See \code{\link[=hg_snapshot]{hg_snapshot()}}.}
+\item{mode}{Use \code{"active"} to include memberships active within each
+window or \code{"cumulative"} to include earlier memberships as well.
+See \code{\link[=hg_snapshot]{hg_snapshot()}} for details.}
 
-\item{components}{Also report the connectivity of the measured hypergraph
-at each time: the number of connected components, the share of its nodes
-in the largest, and its diameter (longest shortest path between two
-nodes sharing a chain of hyperedges)? Default \code{FALSE}; the computation
-is a breadth-first search per node and time.}
+\item{components}{Logical. If \code{TRUE}, also compute the number of
+connected components, the proportion of nodes in the largest
+component, and the diameter (the longest shortest path between
+nodes connected through a chain of hyperedges). Defaults to \code{FALSE}.
+These computations require a breadth-first search from each node
+at each measurement time.}
 
-\item{columns}{Which numeric columns to draw; default all but \code{time}.}
+\item{columns}{Numeric columns to plot. By default, all numeric columns
+except \code{time} are plotted.}
 
-\item{facets}{Draw one panel per column (default \code{TRUE}, because node
-and hyperedge counts live on different scales) or all columns in one
-panel with a legend.}
+\item{facets}{Logical. If \code{TRUE} (the default), draw a separate panel
+for each column to accommodate differences in measurement scales.
+If \code{FALSE}, draw all selected columns in a single panel with a legend.}
 
-\item{...}{Unused; for S3 consistency.}
+\item{...}{Unused. Included for consistency with the S3 generic.}
 }
 \value{
-A base data.frame of class \code{hypergraphs_series}, one row per window,
-with \code{time} (the window start on the hypergraph's clock), \code{n_nodes},
-\code{n_edges}, \code{n_edges_distinct}, \code{n_memberships} (the rows of the
-membership table present, so a node recorded twice in one hyperedge,
-or a state at two positions of a sequence, counts twice; the same
-count \code{summary()} of the temporal hypergraph reports), and for
-\code{mode = "active"} also \code{n_nodes_cumulative}, \code{n_edges_cumulative} and
-\code{n_edges_distinct_cumulative}. With \code{components = TRUE}, further
-\code{n_components}, \code{largest_component} (share of active nodes) and
-\code{diameter}. \code{plot()} plots each count against time, on the calendar
-when the hypergraph has one.
+A base data frame of class \code{hypergraphs_series} with one row
+per time window and the following columns:
+\itemize{
+\item \code{time}: the start of the window on the hypergraph's time scale.
+\item \code{n_nodes}: the number of nodes.
+\item \code{n_edges}: the number of hyperedges, including multiplicities.
+\item \code{n_edges_distinct}: the number of distinct sets of members.
+\item \code{n_memberships}: the number of membership table rows present.
+Repeated memberships of a node in a hyperedge, or repeated
+occurrences of a state at different positions in a sequence,
+are counted separately, as in \code{summary()} for temporal hypergraphs.
+}
 
-For \code{plot}, a ggplot object.
+With \code{mode = "active"}, the result also contains
+\code{n_nodes_cumulative}, \code{n_edges_cumulative}, and
+\code{n_edges_distinct_cumulative}.
+
+With \code{components = TRUE}, the result additionally contains
+\code{n_components} (the number of connected components),
+\code{largest_component} (the proportion of active nodes in the largest
+component), and \code{diameter}.
+
+The \code{plot()} method displays the measurements over time, using
+calendar dates when the hypergraph has a calendar time scale.
+
+The \code{plot()} method returns a ggplot object.
 }
 \description{
-Counts, on a measurement grid, the nodes and hyperedges present in the
-temporal hypergraph: the descriptive time series of Coupette et al.
-(2024, Figures 4a and 5b). Hyperedges are counted twice, as they are
-(\code{n_edges}, the multi-hypergraph) and as distinct member sets
-(\code{n_edges_distinct}, the binary hypergraph), so the two representations of
-the paper's Table 2 can be read against each other over time.
+Measures the numbers of nodes and hyperedges in a temporal hypergraph
+over a grid of time windows. Hyperedges are counted both with
+multiplicity (\code{n_edges}) and as distinct sets of members
+(\code{n_edges_distinct}), allowing the growth of the multi-hypergraph and
+binary hypergraph representations to be compared.
 }
 \details{
-\code{mode = "active"} counts what each window measures -- an interval
-hyperedge active in it, a contact hyperedge occurring in it -- and adds
-the \verb{_cumulative} columns, the hyperedges begun by the end of the window,
-the static aggregate that a point-aggregation model would report.
-\code{mode = "cumulative"} reports only that growing view, and then counts a
-node from its own entry time when the constructor received a node table
-with a \code{start} column, otherwise from the first hyperedge that contains
-it.
+With \code{mode = "active"}, each window includes interval hyperedges that
+are active during the window and contact hyperedges that occur within
+it. Additional columns with the suffix \verb{_cumulative} describe the
+aggregate hypergraph formed by all hyperedges that have started by the
+end of the window.
 
-When each membership has its own time, as in an event log, a hyperedge
-holds at each time the members that have joined it by then, as in
-\code{\link[=hg_snapshot]{hg_snapshot()}}. The cumulative count of hyperedges never falls, but the
-cumulative count of distinct sets falls when a hyperedge in progress
-grows into a set that another hyperedge already holds.
+With \code{mode = "cumulative"}, only the cumulative hypergraph is measured.
+If the hypergraph was constructed with a node table containing a \code{start}
+column, nodes are counted from their recorded entry times. Otherwise,
+nodes are counted from their first occurrence in a hyperedge.
+
+When individual memberships have their own timestamps, as in an event
+log, each hyperedge contains only the members that have joined it by
+the measurement time, as in \code{\link[=hg_snapshot]{hg_snapshot()}}. Although the cumulative
+number of hyperedges cannot decrease, the cumulative number of
+distinct member sets can decrease if a growing hyperedge becomes
+identical to another hyperedge.
 }
 \examples{
 seats <- data.frame(
@@ -106,9 +126,4 @@ growth
 plot(growth)
 # a regular grid: every two steps, each window two steps wide
 hg_growth(thg, step = 2)
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 }

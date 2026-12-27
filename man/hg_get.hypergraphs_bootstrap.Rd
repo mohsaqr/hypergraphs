@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_inference.R
 \name{hg_get.hypergraphs_bootstrap}
 \alias{hg_get.hypergraphs_bootstrap}
-\title{Inference table of a memory-network bootstrap}
+\title{Extract a higher-order network bootstrap inference table}
 \usage{
 \method{hg_get}{hypergraphs_bootstrap}(
   x,
@@ -15,34 +15,41 @@
 )
 }
 \arguments{
-\item{x}{A \code{hypergraphs_bootstrap} object from \code{\link[=hg_bootstrap]{hg_bootstrap()}}.}
+\item{x}{A \code{hypergraphs_bootstrap} object returned by \code{\link[=hg_bootstrap]{hg_bootstrap()}}.}
 
-\item{what}{\code{"edges"}, the only table: one row per rule edge.}
+\item{what}{Character string specifying the table to return.
+The only supported value is \code{"edges"}, which returns one row per
+rule edge.}
 
-\item{...}{Must be empty: an argument this method does not take raises
-\code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Supplying an unsupported argument raises
+a \code{hypergraphs_bad_input} error.}
 
-\item{min_support}{Numeric in \verb{[0, 1]} or NULL. Keep only rule edges
-with at least this bootstrap support.}
+\item{min_support}{Numeric value between zero and one (inclusive)
+or \code{NULL}. Retain only rule edges whose bootstrap support is
+greater than or equal to this value. Use \code{NULL} to disable
+filtering by support.}
 
-\item{order_min}{Integer or NULL. Keep only rule edges of at least this
-order (e.g. \code{2} for the genuinely higher-order rules).}
+\item{order_min}{Integer or \code{NULL}. Retain only rule edges whose
+order is greater than or equal to this value. For example, use
+\code{2} to exclude first-order rules. Use \code{NULL} to disable
+filtering by order.}
 
-\item{sort_by}{\code{NULL} (order/from/to, default), \code{"count"},
-\code{"probability"}, or \code{"support"} - sort the table by that column,
-largest first (ties broken by from/to so the order is deterministic).}
+\item{sort_by}{Character string or \code{NULL}. One of \code{"count"},
+\code{"probability"} or \code{"support"} to sort in decreasing order of
+the specified column. Ties are resolved by \code{from} and \code{to} to
+ensure a deterministic row order. The default, \code{NULL}, sorts
+by \code{order}, \code{from} and \code{to}.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter and after \code{sort_by}, so \code{sort_by} and
-\code{top} compose. Default \code{NULL} returns every row.}
+\item{top}{Integer or \code{NULL}. Maximum number of rows to return after
+filtering and sorting. The default, \code{NULL}, returns all rows.}
 }
 \value{
-A data.frame, one row per rule edge: \code{from}, \code{to}, \code{order},
-\code{count}, \code{probability}, \code{ci_lower}, \code{ci_upper}, \code{support},
-\code{n_boot_used}.
+A data frame with one row per selected rule edge and columns
+\code{from}, \code{to}, \code{order}, \code{count}, \code{probability}, \code{ci_lower},
+\code{ci_upper}, \code{support} and \code{n_boot_used}.
 }
 \description{
-Inference table of a memory-network bootstrap
+Extract a higher-order network bootstrap inference table
 }
 \examples{
 seqs <- list(

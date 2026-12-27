@@ -2,32 +2,41 @@
 % Please edit documentation in R/memory_honem.R
 \name{hg_get.net_honem}
 \alias{hg_get.net_honem}
-\title{Tables of a higher-order network embedding}
+\title{Extract tables from a higher-order network embedding}
 \usage{
 \method{hg_get}{net_honem}(x, what = c("embeddings", "variance"), ..., top = NULL)
 }
 \arguments{
-\item{x}{A \code{net_honem} object from \code{\link[=honem]{honem()}}.}
+\item{x}{A \code{net_honem} object created by \code{\link[=honem]{honem()}}.}
 
-\item{what}{\code{"embeddings"} (default) for the node coordinates, or
-\code{"variance"} for the per-dimension singular values.}
+\item{what}{Character string specifying the table to return:
+\code{"embeddings"} (default) for node coordinates or \code{"variance"}
+for the singular values of the embedding dimensions.}
 
-\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unknown arguments cause a
+\code{hypergraphs_bad_input} error.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows.
-Default \code{NULL} returns every row.}
+\item{top}{Integer or \code{NULL}. Maximum number of rows to return.
+Defaults to \code{NULL}, which returns all rows.}
 }
 \value{
-A data.frame. For \code{what = "embeddings"}, one row per higher-order
-node: \code{node} followed by one column per embedding dimension (\code{dim1},
-\code{dim2}, ...). For \code{what = "variance"}, one row per dimension: \code{dimension},
-\code{singular_value}, \code{proportion} (that dimension's share of the total
-squared singular value; \code{0} for every dimension when all singular
-values are zero, as for a network without edges, whose embedding
-carries no variance).
+A data frame whose structure depends on \code{what}:
+\itemize{
+\item \code{"embeddings"}: one row per higher-order node, with column \code{node}
+followed by one coordinate column per embedding dimension (\code{dim1},
+\code{dim2}, ...).
+\item \code{"variance"}: one row per embedding dimension, with columns
+\code{dimension}, \code{singular_value} and \code{proportion}. The proportion is
+the squared singular value of the dimension divided by the sum of
+the squared singular values of the \code{dim} retained dimensions.
+The proportions therefore sum to 1 regardless of how much of the
+full spectrum is retained, unless all retained singular values
+are zero. In that case, as for a network without edges, all
+proportions are zero and the embedding contains no variance.
+}
 }
 \description{
-Tables of a higher-order network embedding
+Extract tables from a higher-order network embedding
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),

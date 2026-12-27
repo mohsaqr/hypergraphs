@@ -5,7 +5,7 @@
 \alias{print.hg_classification}
 \alias{summary.hg_classification}
 \alias{plot.hg_classification}
-\title{Read a classification result}
+\title{Extract and display classification results}
 \usage{
 \method{hg_get}{hg_classification}(
   x,
@@ -25,57 +25,69 @@
 \method{plot}{hg_classification}(x, y, ...)
 }
 \arguments{
-\item{x}{An \code{hg_classification}.}
+\item{x}{An \code{hg_classification} object.}
 
-\item{what}{\code{"predictions"} (default), the per-document table: \code{node},
-\code{label} (the true label, \code{NA} for an unlabelled document),
+\item{what}{Character string specifying the table to return:
+\itemize{
+\item \code{"predictions"} (default): one row per document, with columns
+\code{node}, \code{label} (the true label, or \code{NA} if unlabelled),
 \code{predicted}, \code{score}, \code{margin}, \code{split} (\code{"train"}, \code{"test"} or
-\code{"unlabelled"}) and
-\code{correct} (for the test documents); \code{"accuracy"}, one row: \code{n_test},
-\code{accuracy}, \code{balanced_accuracy} (the mean recall over the classes) and
-\code{chance} (one over the number of classes, the balanced accuracy of a
-random guess); \code{"classes"}, one row per class: \code{class}, \code{n_test},
-\code{correct}, \code{recall} (the share of the class's test documents predicted
-as the class) and \code{precision} (the share of the test documents
-predicted as the class that belong to it); \code{"confusion"}, one row per
-true and predicted class: \code{label}, \code{predicted}, \code{n}.}
+\code{"unlabelled"}) and \code{correct} (prediction correctness for test
+documents).
+\item \code{"accuracy"}: one row with columns \code{n_test}, \code{accuracy},
+\code{balanced_accuracy} (mean recall across classes) and \code{chance}
+(the reciprocal of the number of classes, representing the
+balanced accuracy of random guessing).
+\item \code{"classes"}: one row per class, with columns \code{class}, \code{n_test},
+\code{correct}, \code{recall} (the proportion of test documents belonging
+to the class that are correctly classified) and \code{precision}
+(the proportion of test documents predicted to belong to the
+class that actually belong to it).
+\item \code{"confusion"}: one row per combination of true and predicted
+classes, with columns \code{label}, \code{predicted} and \code{n}.
+}}
 
-\item{split}{For \code{"predictions"}: keep only the \code{"train"}, the \code{"test"}
-or the \code{"unlabelled"} documents, the last being those without a label,
-whose predictions are the classifier's output.}
+\item{split}{When \code{what = "predictions"}, restrict the results to
+\code{"train"}, \code{"test"} or \code{"unlabelled"} documents. Unlabelled
+documents have no known true label; their predicted labels are
+assigned by the classifier.}
 
-\item{correct}{For \code{"predictions"}: \code{TRUE} keeps the test documents
-predicted correctly, \code{FALSE} those predicted wrongly.}
+\item{correct}{When \code{what = "predictions"}, use \code{TRUE} to retain
+correctly classified test documents or \code{FALSE} to retain
+incorrectly classified test documents.}
 
-\item{node}{For \code{"predictions"}: keep only these documents, given as
-ids or as a table with a \code{node} column, such as a table \code{hg_get()}
-returned.}
+\item{node}{When \code{what = "predictions"}, retain only the specified
+documents. Supply document identifiers or a table containing a
+\code{node} column, such as a table returned by \code{hg_get()}.}
 
-\item{sort_by}{For \code{"predictions"}: \code{"margin"} or \code{"score"}, from the
-largest.}
+\item{sort_by}{When \code{what = "predictions"}, sort the results by
+\code{"margin"} or \code{"score"} in decreasing order.}
 
-\item{top}{For \code{"predictions"}: the first \code{top} rows of each true label,
-so \verb{split = "test", correct = TRUE, sort_by = "margin", top = 1} gives
-the most confident correct prediction of each class.}
+\item{top}{When \code{what = "predictions"}, retain the first \code{top} rows
+for each true label. For example, \verb{split = "test", correct = TRUE, sort_by = "margin", top = 1} selects the most confident correct
+prediction for each class.}
 
-\item{...}{For \code{\link[=hg_get]{hg_get()}}, leave empty. Unknown arguments raise
-\code{hypergraphs_bad_input}. Other methods on this page ignore extras.}
+\item{...}{Must be empty for \code{\link[=hg_get]{hg_get()}}. Unknown arguments raise a
+\code{hypergraphs_bad_input} error. The other methods documented on this
+page ignore additional arguments.}
 
 \item{object}{An \code{hg_classification}.}
 
 \item{y}{Unused.}
 }
 \value{
-A base \code{data.frame} as described under \code{what}. \code{print()} shows
-the held-out accuracy and the per-class table and returns \code{x}
-invisibly; \code{summary()} returns the per-class table; \code{plot()} returns a
-ggplot of the confusion table.
+\code{hg_get()} returns a base \code{data.frame} as specified by \code{what}.
+The \code{print()} method displays the held-out accuracy and per-class
+evaluation table and returns \code{x} invisibly. The \code{summary()} method
+returns the per-class table. The \code{plot()} method returns a ggplot
+of the confusion table.
 }
 \description{
-\code{hg_classify()} with \code{holdout} returns an \code{hg_classification}: one row
-per document with its true label, its predicted label, its split and
-whether a held-out prediction is correct. \code{hg_get()} reads the
-evaluation tables.
+Extract evaluation tables from an \code{hg_classification} object returned
+by \code{hg_classify()} when \code{holdout} is specified. The object contains
+one row per document, recording its true and predicted labels, its
+assignment to a data split, and whether its held-out prediction is
+correct.
 }
 \details{
 \code{plot()} plots the counts of true against predicted labels on
@@ -88,10 +100,4 @@ fit
 hg_get(fit, what = "classes")
 hg_get(fit, what = "confusion")
 hg_get(fit, split = "test", correct = FALSE)
-}
-\references{
-Brodersen, K. H., Ong, C. S., Stephan, K. E., & Buhmann, J. M. (2010).
-The balanced accuracy and its posterior distribution. \emph{Proceedings
-of the 20th International Conference on Pattern Recognition}, 3121-3124.
-\doi{10.1109/ICPR.2010.764}
 }

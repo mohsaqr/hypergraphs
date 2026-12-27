@@ -7,45 +7,43 @@
 hg_bottleneck(d1, d2, dimension = NULL, tol = .Machine$double.eps^0.5)
 }
 \arguments{
-\item{d1, d2}{\code{\link[=hg_homology]{hg_homology()}} results, or data.frames with columns
-\code{dimension}, \code{birth}, \code{death}. Anything else raises
-\code{hypergraphs_bad_input}.}
+\item{d1, d2}{Objects returned by \code{\link[=hg_homology]{hg_homology()}} or data frames with
+columns \code{dimension}, \code{birth}, and \code{death}. Other inputs raise a
+\code{hypergraphs_bad_input} error.}
 
-\item{dimension}{Integer vector of dimensions to compare. \code{NULL} compares
-every dimension present in either diagram.}
+\item{dimension}{Integer vector specifying the homology dimensions
+to compare. If \code{NULL}, all dimensions present in either diagram
+are compared.}
 
-\item{tol}{Tolerance of the binary search. Default
+\item{tol}{Binary search tolerance, relative to the largest finite
+birth or death value in either diagram. Defaults to
 \code{.Machine$double.eps^0.5}.}
 }
 \value{
-A named numeric vector, one distance per dimension, named
-\code{"dim_<k>"}.
+A named numeric vector containing one bottleneck distance per
+homology dimension. Each element is named \code{"dim_<k>"}, where \code{k}
+is the dimension.
 }
 \description{
-The largest displacement of the best matching between two persistence
-diagrams, where a point may also match the diagonal. Essential classes
-are matched only to essential classes; a dimension whose essential
-counts differ is \code{Inf} apart.
+Computes the bottleneck distance between two persistence diagrams.
+The distance is the minimum possible maximum displacement among all
+matchings between the diagrams, allowing points to be matched to the
+diagonal. Essential classes can be matched only to other essential
+classes. The distance is \code{Inf} in any dimension in which the diagrams
+contain different numbers of essential classes.
 }
 \details{
-An essential class is a row with \code{death = Inf} or \code{death = 0}, in an
-\code{\link[=hg_homology]{hg_homology()}} result and in a data.frame alike. \code{\link[=hg_wasserstein]{hg_wasserstein()}}
-reads a data.frame differently: there only \code{death = Inf} marks an
-essential class and \code{death = 0} is a finite death, so the two distances
-can disagree on a data.frame with rows that die at 0.
+A class is treated as essential if its death value is \code{Inf} or \code{0},
+regardless of whether the input is an object returned by \code{\link[=hg_homology]{hg_homology()}}
+or a data frame. In contrast, \code{\link[=hg_wasserstein]{hg_wasserstein()}} treats only
+\code{death = Inf} as essential in data frame inputs and interprets
+\code{death = 0} as a finite death. The two functions may therefore treat
+classes with zero death values differently when given data frames.
 }
 \examples{
 d1 <- data.frame(dimension = 0L, birth = 0, death = 2)
 d2 <- data.frame(dimension = 0L, birth = 0, death = 3)
 hg_bottleneck(d1, d2)
-}
-\references{
-Cohen-Steiner, D., Edelsbrunner, H., & Harer, J. (2007). Stability of
-persistence diagrams. \emph{Discrete & Computational Geometry}, 37,
-103--120. \doi{10.1007/s00454-006-1276-5}
-
-Edelsbrunner, H., & Harer, J. (2010). \emph{Computational Topology: An
-Introduction}. American Mathematical Society.
 }
 \seealso{
 \code{\link[=hg_wasserstein]{hg_wasserstein()}}

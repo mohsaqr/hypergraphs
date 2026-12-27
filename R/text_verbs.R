@@ -12,52 +12,65 @@
   invisible(hg)
 }
 
-#' Structural measures for a hypergraph
+#' Structural measures of a hypergraph
 #'
-#' Node, hyperedge and whole-hypergraph measures of a
-#' [net_hg][hypergraph_cliques], read from its incidence matrix. `what`
-#' selects the table.
+#' Computes structural measures of individual nodes, hyperedges and
+#' the entire hypergraph from the incidence matrix of a
+#' [net_hg][hypergraph_cliques] object. The `what` argument selects
+#' the type of measures to return.
 #'
-#' @param hg A [text_hypergraph()] (or any hypergraphs `net_hg`).
-#' @param what Which table: `"nodes"` (default; one row per node with
-#'   `hyperdegree`, `strength`, `max_edge_size` and `n_neighbors`, the
-#'   distinct nodes it shares a hyperedge with), `"edges"` (one row per
-#'   hyperedge with its `size`), `"overlap"` (one row per pair of hyperedges,
-#'   `edge_1` and `edge_2`, with `overlap`, `overlap_coefficient` and
-#'   `jaccard`), `"summary"` (one row per scalar `measure` with its `value`:
-#'   `n_nodes`, `n_hyperedges`, `density`, `avg_edge_size` and
-#'   `pairwise_participation`), `"distribution"` (the empirical distribution
-#'   of `measure`, as a `hypergraphs_distribution` table whose `plot()` shows
-#'   the complementary cumulative distribution), or `"components"` (one row
-#'   per connected component through shared hyperedges, with its `n_nodes`,
-#'   `n_edges`, `share` of nodes and `diameter`).
-#' @param measure For `what = "distribution"`: `"hyperdegree"` (default),
-#'   `"strength"`, `"n_neighbors"` (node measures) or `"size"` (hyperedge
-#'   cardinality).
+#' @param hg A hypergraph of class `net_hg`, such as one created by
+#'   [text_hypergraph()].
+#' @param what Character string specifying the table to return:
+#'   \describe{
+#'     \item{`"nodes"`}{Node measures (default). One row per node, with
+#'       columns `hyperdegree`, `strength`, `max_edge_size` and
+#'       `n_neighbors`. The latter is the number of distinct other nodes
+#'       that share at least one hyperedge with the node.}
+#'     \item{`"edges"`}{Hyperedge sizes. One row per hyperedge, with
+#'       column `size`.}
+#'     \item{`"overlap"`}{Pairwise hyperedge overlap. One row per
+#'       pair of hyperedges, identified by `edge_1` and `edge_2`, with
+#'       columns `overlap`, `overlap_coefficient` and `jaccard`.}
+#'     \item{`"summary"`}{Hypergraph-level measures. One row per measure,
+#'       with columns `measure` and `value`. The measures are `n_nodes`,
+#'       `n_hyperedges`, `density`, `avg_edge_size` and
+#'       `pairwise_participation`.}
+#'     \item{`"distribution"`}{Empirical distribution of the measure
+#'       specified by `measure`. Returns a table of class
+#'       `hypergraphs_distribution`, with one row per distinct value.
+#'       Its `plot()` method displays the complementary cumulative
+#'       distribution.}
+#'     \item{`"components"`}{Connected components defined by shared
+#'       hyperedges. One row per component, with columns `n_nodes`,
+#'       `n_edges`, `share` (proportion of all nodes in the component)
+#'       and `diameter`.}
+#'   }
+#' @param measure Character string specifying the measure to use when
+#'   `what = "distribution"`: `"hyperdegree"` (default), `"strength"`
+#'   or `"n_neighbors"` for node measures, or `"size"` for hyperedge
+#'   cardinality.
 #' @details
-#' Let \eqn{B = (b_{ij})} be the binary incidence matrix, with
-#' \eqn{b_{ij} = 1} when node \eqn{i} is in hyperedge \eqn{j}. The
-#' hyperdegree of a node is its row sum, and the size of a hyperedge is its
-#' column sum. The overlap of hyperedges \eqn{i} and \eqn{j} is the
-#' \eqn{(i, j)} entry of \eqn{B^\top B}; the overlap coefficient divides it
-#' by the smaller of the two sizes, and the Jaccard index by the size of
-#' their union.
+#' Let \eqn{B = (b_{ij})} be the binary incidence matrix, where
+#' \eqn{b_{ij} = 1} if node \eqn{i} belongs to hyperedge \eqn{j}, and
+#' zero otherwise. The hyperdegree of a node is the corresponding row
+#' sum of \eqn{B}, and the size of a hyperedge is the corresponding
+#' column sum.
 #'
-#' A hypergraph with no hyperedges gives zero measures and tables with no
-#' rows.
+#' The overlap between hyperedges \eqn{i} and \eqn{j} is the number of
+#' nodes they share, given by entry \eqn{(i, j)} of the matrix
+#' \eqn{B^\top B}. The overlap coefficient is the overlap divided by
+#' the size of the smaller hyperedge. The Jaccard index is the overlap
+#' divided by the size of the union of the two hyperedges.
 #'
-#' @return A base `data.frame`, one row per node, edge, edge pair, measure,
-#'   distinct value, or component according to `what`.
+#' For a hypergraph with no hyperedges, measures are zero and the
+#' corresponding empty tables contain no rows.
+#'
+#' @return A base `data.frame` with one row per node, hyperedge,
+#'   hyperedge pair, summary measure, distinct measure value or connected
+#'   component, depending on `what`.
 #' @seealso [hypergraph_cliques()], [hypergraph_membership()],
 #'   [pairwise_network()].
-#'
-#' @references
-#' Lee, G., Bu, F., Eliassi-Rad, T., & Shin, K. (2025). A survey on
-#' hypergraph mining: patterns, tools, and generators. \emph{ACM Computing
-#' Surveys}, 57(8), 203. \doi{10.1145/3719002}
-#'
-#' Do, M. T., Yoon, S., Hooi, B., & Shin, K. (2020). Structural patterns
-#' and generative models of real-world hypergraphs. arXiv:2006.07060.
 #'
 #' @examples
 #' hg <- text_hypergraph(c(
@@ -92,7 +105,8 @@ hg_measures <- function(hg, what = c("nodes", "edges", "overlap", "summary",
     return(.thg_sparse_measures(hg, what))
   }
   m <- .hg_measures_fit(hg, pairs = identical(what, "overlap"))
-  edges <- colnames(hg$incidence)
+  # a hypergraph without hyperedges still returns the table's columns
+  edges <- colnames(hg$incidence) %||% character(0)
   switch(what,
     nodes = data.frame(
       node = names(m$hyperdegree),
@@ -128,162 +142,164 @@ hg_measures <- function(hg, what = c("nodes", "edges", "overlap", "summary",
   )
 }
 
-#' Hypergraph eigenvector centralities
+#' Hypergraph centralities
 #'
-#' The hypergraph method of [hg_centrality()]. Computes one or more eigenvector-style centralities on a
-#' [net_hg][hypergraph_cliques]: *clique-motif* (CEC),
-#' *Z-eigenvector* (ZEC), and *H-eigenvector* (HEC). Each variant
-#' captures influence differently - CEC flattens group structure via
-#' clique expansion, while ZEC and HEC propagate through the
-#' higher-order groups directly.
+#' The hypergraph method of [hg_centrality()] computes one or more
+#' centrality measures for a [net_hg][hypergraph_cliques] object.
+#' Clique-motif eigenvector centrality (CEC) measures node importance
+#' through the pairwise clique expansion of the hypergraph, whereas
+#' Z-eigenvector centrality (ZEC) and H-eigenvector centrality (HEC)
+#' account for higher-order interactions directly.
 #'
-#' `type` also accepts `"pagerank"` (EDVW hypergraph PageRank),
-#' `"subhypergraph"` and `"katz"` (Katz centrality, which needs `alpha`);
-#' the result is one row per node.
-#' @param x A [text_hypergraph()] (or any hypergraphs `net_hg`).
-#' @param type Centralities to compute; any of `"clique"` (default), `"Z"`,
-#'   `"H"` (uniform hypergraphs only), `"pagerank"`, `"subhypergraph"`,
-#'   `"katz"`.
-#' @param sort_by Optional centrality name to sort by, descending (ties broken
-#'   by node name); default keeps node order.
-#' @param n Return only the first `n` rows after sorting (default all) --
-#'   e.g. `sort_by = "clique", n = 10` for the ten most central nodes.
-#' @param max_iter Maximum number of power-iteration steps of the `"Z"`
-#'   and `"H"` tensor centralities. Default `1000`. The `"clique"`
-#'   centrality is solved directly (the Perron vector of each connected
-#'   component) and does not iterate.
-#' @param tol Convergence tolerance of the `"Z"` and `"H"` iterations, on
-#'   the L1 change between successive iterates. Default `1e-8`. An
-#'   iteration that does not reach it within `max_iter` steps warns with
-#'   class `hypergraphs_no_converge`.
-#' @param normalize Logical. If `TRUE` (default), each returned
-#'   centrality vector is L2-normalized to unit norm. With `FALSE` the
-#'   vector of type `"clique"` is scaled to a maximum of 1, the scale of
-#'   `igraph::eigen_centrality()`. Does not
-#'   apply to `"pagerank"`, which always sums to 1, or
-#'   `"subhypergraph"`, which is returned on its natural log scale.
-#' @param damping Single numeric in (0, 1). PageRank damping factor
-#'   (probability of following the walk rather than teleporting).
-#'   Default `0.85`. Only used by `type = "pagerank"`.
-#' @param edge_weights NULL, a single positive number (recycled to every
-#'   hyperedge, e.g. `1` for unit weights), or a positive numeric vector,
-#'   one per hyperedge. Hyperedge weights of the EDVW random walk behind
-#'   `type = "pagerank"`; `NULL` defaults to the window counts for
-#'   hypergraphs built by [hypergraph_window()], else the Hayashi et al.
-#'   dispersion heuristic (unit weights on a binary incidence). Only used
-#'   by `type = "pagerank"`.
-#' @param alpha Attenuation factor of `type = "katz"`: a single number in
-#'   \eqn{(0, 1/\lambda_{max})}, where \eqn{\lambda_{max}} is the largest
-#'   eigenvalue of the hypergraph adjacency. There is no correct default;
-#'   `type = "katz"` without `alpha` raises `hypergraphs_bad_input`, and so
-#'   does an `alpha` at or above the bound (the message reports it).
+#' Other available measures include hypergraph PageRank, subhypergraph
+#' centrality, and Katz centrality.
+#'
+#' @param x A hypergraph of class `net_hg`, such as one created by
+#'   [text_hypergraph()].
+#' @param type Character vector specifying the centrality measures to compute.
+#'   Possible values are `"clique"` (default), `"Z"`, `"H"`, `"pagerank"`,
+#'   `"subhypergraph"`, and `"katz"`. The `"Z"` and `"H"` measures require
+#'   a uniform hypergraph.
+#' @param sort_by Optional name of a centrality measure by which to sort
+#'   the results in decreasing order, with ties broken by node name.
+#'   By default, the original node order is preserved.
+#' @param n Maximum number of rows to return after sorting. By default,
+#'   all rows are returned. For example, `sort_by = "clique", n = 10`
+#'   returns the ten nodes with the highest clique-motif centrality.
+#' @param max_iter Maximum number of power iterations for the `"Z"` and
+#'   `"H"` centralities. Defaults to `1000`. The `"clique"` centrality
+#'   is computed directly from the Perron vector of each connected
+#'   component and does not require iteration.
+#' @param tol Convergence tolerance for the `"Z"` and `"H"` iterations,
+#'   measured as the L1 distance between successive iterates.
+#'   Defaults to `1e-8`. If convergence is not reached within
+#'   `max_iter` iterations, a warning of class `hypergraphs_no_converge`
+#'   is issued.
+#' @param normalize Logical. If `TRUE` (default), each eigenvector
+#'   centrality vector is scaled to have unit L2 norm. If `FALSE`,
+#'   `"clique"` centrality is scaled to have a maximum of 1, as in
+#'   `igraph::eigen_centrality()`. This argument does not affect
+#'   `"pagerank"`, which always sums to 1, `"subhypergraph"`, which
+#'   is returned on its natural logarithmic scale, or `"katz"`,
+#'   which is returned on its original scale.
+#' @param damping Numeric scalar strictly between 0 and 1 specifying
+#'   the PageRank damping factor, i.e. the probability of following
+#'   the random walk rather than teleporting. Defaults to `0.85`.
+#'   Used only for `type = "pagerank"`.
+#' @param edge_weights `NULL`, a positive numeric scalar recycled across
+#'   all hyperedges, or a positive numeric vector with one element per
+#'   hyperedge. Specifies the hyperedge weights of the random walk used
+#'   to compute PageRank. A value of `1` assigns equal weight to all
+#'   hyperedges. If `NULL`, the weights are the window counts for
+#'   hypergraphs created by [hypergraph_window()], or are determined
+#'   by a dispersion-based heuristic otherwise. The heuristic assigns
+#'   unit weights when the incidence matrix is binary.
+#'   Used only for `type = "pagerank"`.
+#' @param alpha Numeric scalar specifying the attenuation factor for
+#'   `type = "katz"`. Must lie in \eqn{(0, 1/\lambda_{max})},
+#'   where \eqn{\lambda_{max}} is the largest eigenvalue of the
+#'   hypergraph adjacency matrix. There is no default. Omitting
+#'   `alpha` when requesting Katz centrality, or specifying a value
+#'   at or above the upper bound, raises `hypergraphs_bad_input`.
+#'   In the latter case, the error message reports the upper bound.
 #'
 #' @details
-#' **Clique-motif eigenvector centrality (CEC)**: forms the
-#' clique-expanded pairwise graph \eqn{W} where
-#' \eqn{W_{ij} = |\{e : i, j \in e\}|} and returns the leading
-#' eigenvector of \eqn{W}. With `normalize = FALSE` it equals
-#' `igraph::eigen_centrality()` on `pairwise_network(hg, weighted = FALSE)`
-#' output. Incidence magnitudes are ignored by CEC.
+#' **Clique-motif eigenvector centrality (CEC)** (`"clique"`)
+#' is the leading eigenvector of the weighted clique adjacency
+#' matrix \eqn{W}, whose entries are
+#' \eqn{W_{ij} = |\{e : i, j \in e\}|}, the number of hyperedges
+#' containing both nodes. Incidence magnitudes are ignored.
+#' With `normalize = FALSE`, the result agrees with
+#' `igraph::eigen_centrality()` applied to the graph returned by
+#' `pairwise_network(hg, weighted = FALSE)`.
 #'
-#' **Z-eigenvector centrality (ZEC)**: solves the linear
-#' eigen-equation on the hyperedge tensor,
-#' \deqn{\lambda\, x_i \;=\; \sum_{e \ni i}\; \prod_{j \in e,\; j \neq i} x_j,}
-#' via shifted power iteration.
+#' **Z-eigenvector centrality (ZEC)** (`"Z"`) is computed by shifted
+#' power iteration on the hyperedge tensor, solving
+#' \deqn{\lambda x_i = \sum_{e \ni i} \prod_{j \in e,\; j \neq i} x_j.}
 #'
-#' **H-eigenvector centrality (HEC)**: solves the power-k-1
-#' eigen-equation,
-#' \deqn{\lambda\, x_i^{k-1} \;=\; \sum_{e \ni i}\; \prod_{j \in e,\; j \neq i} x_j.}
+#' **H-eigenvector centrality (HEC)** (`"H"`) solves the equation
+#' \deqn{\lambda x_i^{k-1} = \sum_{e \ni i} \prod_{j \in e,\; j \neq i} x_j,}
+#' where \eqn{k} is the common hyperedge size.
 #'
-#' Z and H are defined for uniform hypergraphs only (Benson 2019): on mixed
-#' hyperedge sizes they raise `hypergraphs_nonuniform_hypergraph`. Use
-#' `"clique"` or `"pagerank"` there.
+#' ZEC and HEC are defined only for uniform hypergraphs, in which
+#' all hyperedges have the same size. Requesting either measure
+#' for a nonuniform hypergraph raises
+#' `hypergraphs_nonuniform_hypergraph`. Clique-motif centrality
+#' or PageRank can be used instead.
 #'
-#' The Z-eigenvector is not unique when the hypergraph has several components:
-#' different iterations can solve the equation with different vectors, so compare
-#' `"Z"` values within one connected hypergraph only.
+#' The Z-eigenvector need not be unique for a disconnected hypergraph.
+#' Different iterations may converge to different solutions of the
+#' eigen-equation. ZEC values should therefore be compared only within
+#' a connected hypergraph.
 #'
-#' **Hypergraph PageRank** (`"pagerank"`): the stationary distribution of
-#' the damped EDVW random walk of Chitra & Raphael (2019): from node
-#' \eqn{v}, pick a hyperedge \eqn{e \ni v} with probability proportional
-#' to its weight \eqn{w(e)}, then a node \eqn{u \in e} with probability
-#' proportional to its edge-dependent vertex weight \eqn{\gamma_e(u)}
-#' (the incidence cell, i.e. occurrence totals for
-#' [hypergraph_window()]); with probability \eqn{1 - damping} teleport
-#' uniformly. Their collapse theorem: with edge-*independent* vertex
-#' weights (a binary incidence) the walk is equivalent to PageRank on the
-#' weighted clique expansion with edge weights
-#' \eqn{\sum_{e \ni u,v} w(e)/\delta(e)} -- the hypergraph adds
-#' information beyond this reduction only if \eqn{\gamma} is edge-dependent;
-#' edge dependence alone is not sufficient. Nodes left in
-#' no hyperedge (possible after `min_weight`/`min_size` filtering)
-#' teleport from every step and receive only teleportation mass. The
-#' undamped stationary distribution of the same walk is the `pi` column
-#' reported by [hg_cluster()].
+#' **Hypergraph PageRank** (`"pagerank"`) is the stationary distribution
+#' of a damped random walk with edge-dependent vertex weights (EDVW).
+#' From a node \eqn{v}, the walk selects an incident hyperedge
+#' \eqn{e \ni v} with probability proportional to its weight
+#' \eqn{w(e)}, then selects a node \eqn{u \in e} with probability
+#' proportional to its edge-dependent vertex weight
+#' \eqn{\gamma_e(u)}. These vertex weights are the entries of the
+#' incidence matrix, corresponding to occurrence counts for
+#' hypergraphs created by [hypergraph_window()].
+#' With probability \eqn{1 - \mathrm{damping}}, the walk instead
+#' teleports to a uniformly selected node.
 #'
-#' **Subhypergraph centrality** (`"subhypergraph"`): the logarithm of the
-#' diagonal of the matrix exponential of the clique adjacency derived from
-#' binary incidence (so entries count shared hyperedges),
-#' \eqn{\log[\exp(W)]_{ii}}. It counts closed walks based at each node with a
-#' factorial penalty for length and matches the implementation used by
-#' HypergraphX 1.5 in the legal-hypergraphs analysis.
+#' With edge-independent vertex weights, as in a binary incidence
+#' matrix, the walk is equivalent to PageRank on the weighted clique
+#' expansion with edge weights
+#' \eqn{\sum_{e \ni u,v} w(e)/\delta(e)}.
+#' Edge-dependent vertex weights are necessary, but not sufficient,
+#' for the hypergraph walk to capture information beyond this
+#' pairwise representation.
 #'
-#' **Katz centrality** (`"katz"`): Katz's (1953) status index on the
-#' hypergraph adjacency of Estrada & Rodriguez-Velazquez (2006),
-#' \eqn{A_{ij}} = the number of hyperedges containing both \eqn{i} and
-#' \eqn{j} (the weighted clique expansion),
-#' \deqn{x = \sum_{k \ge 1} \alpha^k A^k \mathbf{1} = (I - \alpha A)^{-1}
-#' \alpha A \mathbf{1},\qquad 0 < \alpha < 1/\lambda_{max}(A),}
-#' the \eqn{\alpha}-discounted number of walks leaving each node (Battiston
-#' et al. 2020, Sec. III.B.3). Returned on this natural scale, not
-#' normalized; the alpha centrality of Bonacich & Lloyd (2001) with unit
-#' exogenous status, which also counts the length-0 walk, is `katz + 1`
-#' (tested against `igraph::alpha_centrality()` on the clique expansion).
-#' XGI's `katz_centrality()` is the same vector for its fixed
-#' \eqn{\alpha = 2^{-n}}, rescaled to sum to one (tested). It is the only
-#' type that also runs on a sparse incidence.
+#' Nodes that belong to no hyperedge, such as those remaining after
+#' filtering by `min_weight` or `min_size`, teleport at every step
+#' and receive only teleportation mass. The stationary distribution
+#' of the corresponding undamped walk is returned in the `pi`
+#' column of the result of [hg_cluster()].
 #'
-#' @return A base `data.frame`, one row per node (or the `n` requested rows),
-#'   with one column per requested centrality.
-#' @section Conditions: Raises `hypergraphs_bad_input` for a broken argument
-#'   contract, and `hypergraphs_sparse_unsupported` for a type other than
-#'   `"katz"` on a hypergraph stored as a sparse matrix. Warns with
-#'   `hypergraphs_no_converge` when an eigenvector iteration stops at
-#'   `max_iter`; the last iterate is returned.
-#' @seealso [hypergraph_cliques()], [pairwise_network()],
-#'   [hg_measures()].
+#' **Subhypergraph centrality** (`"subhypergraph"`) is the natural
+#' logarithm of the diagonal entries of the matrix exponential of
+#' the clique adjacency matrix \eqn{W},
+#' \eqn{\log[\exp(W)]_{ii}}.
+#' The adjacency matrix is constructed from binary incidence, so
+#' its entries count shared hyperedges. The measure accounts for
+#' closed walks starting and ending at each node, weighting walks
+#' by the reciprocal of the factorial of their length.
+#' This definition agrees with the HypergraphX 1.5 implementation
+#' used in the analysis of legal hypergraphs.
 #'
-#' @references
-#' Benson, A. R. (2019). Three hypergraph eigenvector centralities.
-#' \emph{SIAM Journal on Mathematics of Data Science} 1(2), 293-312.
-#' arXiv:1807.09644.
+#' **Katz centrality** (`"katz"`) measures the weighted number of
+#' walks originating at each node. It uses the hypergraph adjacency
+#' matrix \eqn{A}, where \eqn{A_{ij}} is the number of hyperedges
+#' containing both nodes \eqn{i} and \eqn{j}.
+#' Walks of length \eqn{k} are discounted by \eqn{\alpha^k}:
+#' \deqn{x = \sum_{k \ge 1} \alpha^k A^k \mathbf{1}
+#' = (I - \alpha A)^{-1} \alpha A \mathbf{1},
+#' \qquad 0 < \alpha < 1/\lambda_{max}(A).}
 #'
-#' Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-#' edge-dependent vertex weights. \emph{Proceedings of the 36th
-#' International Conference on Machine Learning}, PMLR 97, 1172-1181.
+#' Katz centrality is returned without normalization. Alpha centrality
+#' with unit exogenous status also includes walks of length zero and
+#' is therefore equal to `katz + 1`. This equivalence has been tested
+#' against `igraph::alpha_centrality()` applied to the clique expansion.
+#' With the fixed attenuation factor \eqn{\alpha = 2^{-n}},
+#' rescaling the vector to sum to 1 gives the result of XGI's
+#' `katz_centrality()`, as verified by testing.
+#' Katz centrality is the only supported measure for hypergraphs
+#' with sparse incidence matrices.
 #'
-#' Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-#' random walks, Laplacians, and clustering. \emph{Proceedings of CIKM
-#' 2020}, 495-504. \doi{10.1145/3340531.3412034}
+#' @return A base `data.frame` with one row per node, or up to `n` rows
+#'   if requested, and one column for each requested centrality measure.
 #'
-#' Estrada, E., & Rodriguez-Velazquez, J. A. (2005). Complex networks as
-#' hypergraphs. *arXiv preprint physics/0505137*.
+#' @section Conditions:
+#' Invalid arguments raise `hypergraphs_bad_input`. Requesting a
+#' centrality measure other than `"katz"` for a hypergraph stored
+#' as a sparse matrix raises `hypergraphs_sparse_unsupported`.
+#' If an eigenvector iteration fails to converge within `max_iter`
+#' iterations, a warning of class `hypergraphs_no_converge` is issued
+#' and the last iterate is returned.
 #'
-#' Estrada, E., & Rodriguez-Velazquez, J. A. (2006). Subgraph centrality
-#' and clustering in complex hyper-networks. \emph{Physica A}, 364,
-#' 581-594. \doi{10.1016/j.physa.2005.12.002}
-#'
-#' Katz, L. (1953). A new status index derived from sociometric analysis.
-#' \emph{Psychometrika}, 18(1), 39-43. \doi{10.1007/BF02289026}
-#'
-#' Bonacich, P., & Lloyd, P. (2001). Eigenvector-like measures of
-#' centrality for asymmetric relations. \emph{Social Networks}, 23(3),
-#' 191-201. \doi{10.1016/S0378-8733(01)00038-7}
-#'
-#' Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-#' Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-#' interactions: Structure and dynamics. \emph{Physics Reports}, 874,
-#' 1-92. \doi{10.1016/j.physrep.2020.05.004}
+#' @seealso [hypergraph_cliques()], [pairwise_network()], [hg_measures()].
 #'
 #' @examples
 #' hg <- text_hypergraph(c(
@@ -293,8 +309,8 @@ hg_measures <- function(hg, what = c("nodes", "edges", "overlap", "summary",
 #' ))
 #' hg_centrality(hg, type = "clique")
 #' hg_centrality(hg, type = c("clique", "katz"), alpha = 0.1)
-#' @param ... Must be empty: an argument that only the memory-network
-#'   method takes raises `hypergraphs_bad_input`.
+#' @param ... Must be empty. Supplying an argument supported only by
+#'   the memory-network method raises `hypergraphs_bad_input`.
 #' @export
 hg_centrality.net_hg <- function(x, type = "clique",
                                  sort_by = NULL, n = Inf,
@@ -353,107 +369,125 @@ hg_centrality.net_hg <- function(x, type = "clique",
   out
 }
 
-#' Spectral or symmetric-NMF clustering of hypergraph vertices
+#' Cluster hypergraph vertices
 #'
-#' Partitions the nodes of a hypergraph into `k` clusters with either of
-#' Hayashi et al.'s (2020) representative-digraph algorithms. `algorithm =
-#' "spectral"` (RDC-Spec) row-normalizes the `k` smallest Laplacian
-#' eigenvectors and applies k-means. `algorithm = "symnmf"` (RDC-Sym)
-#' computes a rank-`k` non-negative factorization `T ~= U U'` of the
-#' normalized similarity `T = I - L`, then assigns each vertex to the
-#' largest entry in its row of `U`, exactly as Algorithm 2 specifies.
-#' `T` is dense whatever the incidence, so on a sparse hypergraph it is
-#' built from the sparse Laplacian and factorised dense (8 n^2 bytes:
-#' 350 MB for 6,630 documents); beyond 15,000 nodes this raises
-#' `hypergraphs_sparse_too_large`.
-#' With `type = "random_walk"` and a weighted
-#' incidence (e.g. from [hypergraph_membership()] with `weight =`), the
-#' edge-dependent vertex weights genuinely change the partition - with
-#' edge-independent weights the walk collapses to a graph random walk
-#' (Chitra & Raphael 2019).
+#' Partitions the vertices of a hypergraph into `k` clusters using one of
+#' two representative-digraph clustering algorithms: spectral clustering
+#' (RDC-Spec) or symmetric non-negative matrix factorization (RDC-Sym).
 #'
-#' Both solvers are stochastic: `nstart` initializations are used and a
-#' `seed` fixes the result. Report stability across seeds for consequential
-#' results.
+#' With `algorithm = "spectral"`, the eigenvectors corresponding to the
+#' `k` smallest Laplacian eigenvalues are row-normalized and clustered
+#' using k-means. With `algorithm = "symnmf"`, the normalized similarity
+#' matrix `T = I - L` is approximated by a rank-`k` non-negative
+#' factorization `T ~= U U'`. Each vertex is assigned to the cluster
+#' corresponding to the largest entry in its row of `U`.
 #'
-#' The spectral embedding is defined only when the `k`-th and `(k + 1)`-th
-#' smallest Laplacian eigenvalues differ. When they coincide (to within
-#' `sqrt(.Machine$double.eps)`), any basis of the tied eigenspace is
-#' equally valid and the partition depends on the eigensolver, so
-#' `algorithm = "spectral"` warns with `hypergraphs_tied_spectrum` (not with
-#' `what = "eigenvalues"`, which returns no partition); inspect
-#' `what = "eigenvalues"` and choose a `k` followed by a gap (von Luxburg
-#' 2007).
+#' The similarity matrix `T` is dense even when the incidence matrix is
+#' sparse. For sparse hypergraphs, it is constructed from the sparse
+#' Laplacian and factorized as a dense matrix, requiring 8 n^2 bytes
+#' of storage (approximately 350 MB for 6,630 vertices). For sparse
+#' hypergraphs with more than 15,000 vertices, this method raises a
+#' `hypergraphs_sparse_too_large` error.
 #'
-#' `type = "random_walk"` (Hayashi et al. 2020) is the natural choice for
-#' tf-idf-weighted text hypergraphs. `what =` returns the cluster table,
-#' the embedding or the leading eigenvalues as a tidy data.frame.
-#' @param hg A [text_hypergraph()] (or any hypergraphs `net_hg`).
-#' @param k Number of clusters (explicit by design; there is no correct
-#'   default).
-#' @param type The Laplacian, as in [hg_laplacian()]: `"zhou"` (Zhou et al.
-#'   2007) or `"random_walk"` (Hayashi et al. 2020).
-#' @param n For `what = "eigenvalues"`, how many rows to keep, leading first
-#'   (default `Inf`, all of them). The spectrum carries one eigenvalue per
-#'   node, so a corpus of a few thousand documents returns a few thousand
-#'   rows, and only the leading ones carry the gap that decides how many
-#'   groups the structure supports. Ignored for the other values of `what`.
-#' @param algorithm Character. `"spectral"` (default; RDC-Spec) or
-#'   `"symnmf"` (RDC-Sym).
-#' @param edge_weights One positive number or one per hyperedge. With `NULL`
-#'   (default), [hg_laplacian()] uses window counts where available,
-#'   otherwise unit weights for `"zhou"` and dispersion-based weights
-#'   for `"random_walk"`. On a document hypergraph built with
-#'   `weight = "tfidf"`, use `"idf"` to give less weight to words
-#'   shared by many documents.
-#' @param seed Random seed passed to the selected solver; set it for a
-#'   reproducible partition.
-#' @param nstart Number of solver starts (default `25L`).
-#' @param max_iter Maximum multiplicative-update iterations for
+#' With `type = "random_walk"`, edge-dependent vertex weights, such as
+#' those supplied through the `weight` argument of
+#' [hypergraph_membership()], change the resulting partition.
+#' With edge-independent vertex weights, the hypergraph random walk
+#' reduces to a graph random walk. The random-walk Laplacian is
+#' particularly suitable for tf-idf-weighted text hypergraphs.
+#'
+#' Both algorithms are stochastic and use `nstart` initializations.
+#' Supply a `seed` for reproducible results. For consequential results,
+#' assess and report the stability of the partition across multiple
+#' random seeds.
+#'
+#' The spectral embedding is uniquely defined as a subspace only if
+#' the `k`-th and `(k + 1)`-th smallest Laplacian eigenvalues differ.
+#' If these eigenvalues coincide within `sqrt(.Machine$double.eps)`,
+#' the choice of eigenvectors is not unique and the resulting partition
+#' depends on the eigensolver. In this case,
+#' `algorithm = "spectral"` issues a `hypergraphs_tied_spectrum`
+#' warning. No such warning is issued when `what = "eigenvalues"`,
+#' because no partition is computed. Use the eigenvalues to identify
+#' a suitable value of `k` followed by a spectral gap.
+#'
+#' The `what` argument controls whether the function returns the
+#' cluster assignments, the spectral embedding, the Laplacian
+#' eigenvalues or, for symmetric NMF, the graded cluster memberships.
+#' All results are returned as tidy data frames.
+#'
+#' @param hg A hypergraph created by [text_hypergraph()], or another
+#'   hypergraphs `net_hg` object.
+#' @param k Number of clusters. Must be specified explicitly, as there
+#'   is no universally appropriate default.
+#' @param type Type of Laplacian, as in [hg_laplacian()]: `"zhou"` or
+#'   `"random_walk"`.
+#' @param n Maximum number of eigenvalues to return when
+#'   `what = "eigenvalues"`, starting with the smallest. Defaults to
+#'   `Inf`, which returns all available eigenvalues. The full spectrum
+#'   contains one eigenvalue per vertex, but the smallest eigenvalues
+#'   are typically sufficient to identify spectral gaps relevant to
+#'   clustering. Ignored for other values of `what`.
+#' @param algorithm Character string specifying the clustering algorithm:
+#'   `"spectral"` (default; RDC-Spec) or `"symnmf"` (RDC-Sym).
+#' @param edge_weights A positive number or a vector of positive numbers
+#'   with one value per hyperedge. If `NULL` (default),
+#'   [hg_laplacian()] uses window counts where available, and otherwise
+#'   uses unit weights for `"zhou"` or dispersion-based weights for
+#'   `"random_walk"`. For document hypergraphs created with
+#'   `weight = "tfidf"`, use `"idf"` to reduce the contribution of
+#'   words shared by many documents.
+#' @param seed Random seed passed to the selected solver. Specify a
+#'   value to obtain a reproducible partition.
+#' @param nstart Number of independent solver initializations.
+#'   Defaults to `25L`.
+#' @param max_iter Maximum number of multiplicative-update iterations
+#'   when `algorithm = "symnmf"`.
+#' @param tol Relative tolerance for the objective function when
 #'   `algorithm = "symnmf"`.
-#' @param tol Relative objective tolerance for `algorithm = "symnmf"`.
-#' @param parallel For `algorithm = "symnmf"`: run the `nstart` starts with
-#'   `parallel::mclapply()` (not on Windows, where they run serially).
-#'   Default `FALSE`. Every start's initial factor is drawn first, in order,
-#'   so the result equals the serial one. Supplying it (or `n_cores`) with
-#'   `algorithm = "spectral"` raises `hypergraphs_bad_input`.
-#' @param n_cores Cores when `parallel = TRUE` (default 2).
-#'
-#' @param what What to return: `"clusters"` (default) for the partition,
-#'   `"embedding"` for the partition plus the row-normalized spectral
-#'   embedding used by k-means (`dim1..dimk` -- plot these to map the
-#'   corpus) and the stationary weight `pi`, or `"eigenvalues"` for the
-#'   Laplacian spectrum (dense engines return all `n` values; the sparse
-#'   engine returns the smallest `min(k + 1, n - 1)` values it computed), or, with `algorithm = "symnmf"`, `"membership"` for the graded
-#'   membership of every node in every cluster: the node's row of the
-#'   non-negative factor, normalised to sum to one (Kuang, Ding & Park
-#'   2012).
-#' @return A base `data.frame`. For `what = "clusters"`: one row per node,
-#'   columns `node` and `cluster`. For `what = "embedding"`: `node`,
-#'   `cluster`, `pi`, `dim1..dimk`. For `what = "eigenvalues"`: one row
-#'   per eigenvalue, columns `index`, `value` (ascending) and `gap` (the
-#'   distance to the next eigenvalue -- large gaps indicate supported
-#'   cluster counts; `NA` on the last row). For `what = "membership"`: one
-#'   row per node and cluster, columns `node`, `cluster` and `membership`
-#'   (summing to one over a node's clusters); a node's largest membership
-#'   is its cluster in `what = "clusters"`.
-#' @references
-#' Kuang, D., Ding, C., & Park, H. (2012). Symmetric nonnegative matrix
-#' factorization for graph clustering. \emph{Proceedings of the 2012 SIAM
-#' International Conference on Data Mining}, 106-117.
-#' \doi{10.1137/1.9781611972825.10}
-#'
-#' Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-#' random walks, Laplacians, and clustering. \emph{CIKM 2020}, 495-504.
-#' \doi{10.1145/3340531.3412034}
-#'
-#' Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-#' edge-dependent vertex weights. \emph{ICML 2019}.
-#'
-#' von Luxburg, U. (2007). A tutorial on spectral clustering.
-#' \emph{Statistics and Computing}, 17(4), 395-416.
-#' \doi{10.1007/s11222-007-9033-z}
-#'
+#' @param parallel Logical. When `algorithm = "symnmf"`, run the
+#'   `nstart` initializations in parallel using `parallel::mclapply()`.
+#'   Defaults to `FALSE`. On Windows, the initializations are run
+#'   sequentially. Initial factors are generated in order before
+#'   execution, ensuring that parallel and sequential execution
+#'   produce the same result. Supplying `parallel` or `n_cores` when
+#'   `algorithm = "spectral"` raises a `hypergraphs_bad_input` error.
+#' @param n_cores Number of cores to use when `parallel = TRUE`.
+#'   Defaults to 2.
+#' @param what Character string specifying the result to return:
+#'   \describe{
+#'     \item{`"clusters"`}{The cluster assignment of each vertex
+#'       (default).}
+#'     \item{`"embedding"`}{The cluster assignments, the row-normalized
+#'       spectral embedding used by k-means (`dim1` through `dimk`),
+#'       and the stationary weight `pi`. The embedding coordinates
+#'       can be used to visualize the corpus.}
+#'     \item{`"eigenvalues"`}{The Laplacian eigenvalues in ascending
+#'       order. Dense eigensolvers compute all `n` eigenvalues, where
+#'       `n` is the number of vertices. The sparse eigensolver computes
+#'       the smallest `min(k + 1, n - 1)` eigenvalues.}
+#'     \item{`"membership"`}{Available only when
+#'       `algorithm = "symnmf"`. Returns the graded membership of
+#'       each vertex in every cluster, obtained by normalizing each
+#'       row of the non-negative factor to sum to one.}
+#'   }
+#' @return A base `data.frame` with columns depending on `what`:
+#'   \describe{
+#'     \item{`"clusters"`}{One row per vertex, with columns `node`
+#'       and `cluster`.}
+#'     \item{`"embedding"`}{One row per vertex, with columns `node`,
+#'       `cluster`, `pi`, and `dim1` through `dimk`.}
+#'     \item{`"eigenvalues"`}{One row per eigenvalue, with columns
+#'       `index`, `value` (in ascending order), and `gap`. The gap
+#'       is the difference between the current and next eigenvalue,
+#'       with `NA` in the last row. Large gaps indicate potential
+#'       cluster counts supported by the hypergraph structure.}
+#'     \item{`"membership"`}{One row per vertex and cluster, with
+#'       columns `node`, `cluster`, and `membership`. Membership
+#'       values sum to one across the clusters of each vertex.
+#'       The cluster with the largest membership corresponds to
+#'       the assignment returned by `what = "clusters"`.}
+#'   }
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots",
@@ -470,7 +504,7 @@ hg_cluster <- function(hg, k, type = c("zhou", "random_walk"),
                        what = c("clusters", "embedding", "eigenvalues",
                                 "membership"),
                        n = Inf, algorithm = c("spectral", "symnmf"),
-                       max_iter = 500L, tol = 1e-6, parallel = FALSE,
+                       max_iter = 5000L, tol = 1e-6, parallel = FALSE,
                        n_cores = 2L) {
   .thg_check_hg(hg)
   n <- .ho_check_count(n, "n", allow_inf = TRUE)
@@ -564,114 +598,152 @@ hg_cluster <- function(hg, k, type = c("zhou", "random_walk"),
   rep_len(as.numeric(edge_weights), hg$n_hyperedges)
 }
 
-#' Characteristic words (keywords) per cluster
+#' Characteristic words by cluster
 #'
-#' For a clustered hypergraph, ranks each cluster's hyperedges -- on a
-#' `nodes = "doc"` [text_hypergraph()], its words -- by one of four scores
-#' computed from the hypergraph, or by a score table supplied from another
-#' fit. This is the topic-description step that turns a partition from
-#' [hg_cluster()] into named topics.
+#' Identify the characteristic words of each cluster by ranking its
+#' hyperedges (words in a [text_hypergraph()] with `nodes = "doc"`).
+#' Words can be ranked using four scoring methods or scores supplied
+#' from an external model. This allows clusters obtained with
+#' [hg_cluster()] to be described in terms of their vocabulary.
 #'
-#' * `"mass"` (default): the summed incidence weight a cluster's documents
-#'   place on the word (tf-idf mass under `weight = "tfidf"`, counts under
-#'   `weight = "n"`). Works on any hypergraph.
-#' * `"frequency"`: the raw token count of the word in the cluster's
-#'   documents, whatever the incidence weighting.
-#' * `"ctfidf"`: class-based tf-idf (Grootendorst 2022), the topic
-#'   representation BERTopic uses: the cluster's L1-normalised term
-#'   frequency times `log(A / f_w + 1)`, where `f_w` is the word's corpus
-#'   count and `A` the average token count per cluster (truncated to an
-#'   integer, as in the reference implementation).
-#' * `"centrality"`: the word's centrality within the cluster's own word
-#'   hypergraph (words as nodes, the cluster's documents as hyperedges,
-#'   incidence = the stored weights), from [hg_centrality()] with
-#'   the measure named in `centrality`.
+#' The following scoring methods are available:
 #'
-#' `"frequency"`, `"ctfidf"` and `"centrality"` need the token-level layer
-#' of a bag-of-words document hypergraph (`construction = "bag"`,
-#' `nodes = "doc"`); other hypergraphs raise `hypergraphs_bad_input`.
+#' * `"mass"` (default): the sum of the incidence weights of a word
+#'   across the documents in the cluster. These weights are tf-idf
+#'   weights when `weight = "tfidf"` and token counts when
+#'   `weight = "n"`. Applicable to any hypergraph.
+#' * `"frequency"`: the total number of occurrences of a word in the
+#'   documents in the cluster, regardless of the incidence weighting.
+#' * `"ctfidf"`: class-based tf-idf, as used in BERTopic. The
+#'   L1-normalised term frequency within the cluster is multiplied by
+#'   `log(A / f_w + 1)`, where `f_w` is the frequency of the word in
+#'   the corpus and `A` is the average number of tokens per cluster,
+#'   truncated to an integer.
+#' * `"centrality"`: the centrality of a word in the word hypergraph
+#'   of the cluster, with words as nodes, documents as hyperedges,
+#'   and the original incidence weights. Centrality is computed by
+#'   [hg_centrality()] using the measure specified in `centrality`.
 #'
-#' **Sentence scope.** When `hg` is a `text_hypergraph(construction =
-#' "sentence")` of the documents, `clusters` still names documents, and the
-#' scores are computed over the cluster's *sentences*: two words are then
-#' related by sharing a sentence rather than a document. `"mass"` and
-#' `"frequency"` sum the in-sentence counts; `"centrality"` is the word's
-#' centrality among the cluster's sentence hyperedges.
+#' The `"frequency"`, `"ctfidf"` and `"centrality"` methods require
+#' token-level information, as stored in a bag-of-words document
+#' hypergraph (`construction = "bag"`, `nodes = "doc"`). Sentence
+#' hypergraphs are handled as described below. An error of class
+#' `hypergraphs_bad_input` is raised if the required information is
+#' unavailable.
 #'
-#' **External scores.** `scores` takes a data.frame with columns `node`,
-#' `word` and one numeric column (for instance word weights from a model
-#' fitted elsewhere). Its values are summed per cluster
-#' and reported as their own block, labelled by the numeric column's name.
+#' **Sentence scope.** When `hg` is a sentence hypergraph
+#' (`construction = "sentence"`), cluster membership is still
+#' specified at the document level, but scores are computed using
+#' the sentences of the documents in each cluster. Word associations
+#' are thus based on co-occurrence within sentences rather than
+#' documents. The `"mass"` and `"frequency"` methods sum counts
+#' within sentences, whereas `"centrality"` measures word centrality
+#' in a hypergraph whose hyperedges are the sentences in the cluster.
 #'
-#' @param hg The hypergraph the clustering was computed on, or the
+#' **External scores.** Scores obtained from another model can be
+#' supplied as a data frame containing the columns `node`, `word`
+#' and one numeric score column. Scores are summed for each word
+#' within each cluster and returned as a separate score type named
+#' after the numeric column.
+#'
+#' @param hg The hypergraph used to compute the clustering, or a
 #'   sentence hypergraph of the same documents (see Sentence scope).
-#' @param clusters The tidy table returned by [hg_cluster()] (columns
-#'   `node`, `cluster`), a named vector of cluster labels, or the name of a
-#'   column of the hypergraph's document table, so a group variable of the
-#'   corpus such as `"period"` gives its words directly.
-#' @param n Keywords per cluster (default `10`); `Inf` returns all.
-#' @param type Which score ranks the words: any of `"mass"`,
-#'   `"frequency"`, `"ctfidf"`, `"centrality"`. Several at once give one
-#'   block of rows per score. Default `"mass"`, or none when only
-#'   `scores` is wanted.
-#' @param sort_by `"score"` (default) ranks a cluster's words by the
-#'   selected score, the heavy vocabulary; `"share"` ranks them by the
-#'   fraction of the word's total score that falls in the cluster, the
-#'   distinctive vocabulary. Ties are broken by the other column, then
-#'   alphabetically.
-#' @param min_docs Keep only words that occur in at least this many of the
-#'   cluster's documents (default `1`). The support floor that stops
-#'   `sort_by = "share"` from surfacing words a cluster owns because they
-#'   occur once.
-#' @param centrality For `type = "centrality"`, the [hg_centrality()]
-#'   measure: `"pagerank"` (default; it reads the incidence weights and does
-#'   not tie on words present in every document, as the clique measure
-#'   does), `"clique"`, `"Z"` or `"H"`. `"Z"` and `"H"` need every
-#'   document-level word hypergraph to be uniform and otherwise raise
-#'   `hypergraphs_nonuniform_hypergraph`.
-#' @param scores An external score table (columns `node`, `word` and one
-#'   numeric column of finite values), summed per cluster and added as its
-#'   own block. Several rows for one document and word add their scores but
-#'   count as one document in `n_docs`.
-#' @param collapse If `TRUE`, return one row per type and cluster with the
-#'   words joined into a single comma-separated string -- a display table,
-#'   not tidy data. Default `FALSE`.
-#' @param x For `plot()` and `print()`: a table returned by `hg_keywords()`.
-#' @param value For `plot()`: which column the bars show, `"score"`
-#'   (default) or `"share"`; match it to `sort_by`.
-#' @param label For `plot()`: print each bar's value at its end
-#'   (default `TRUE`).
-#' @param ncol For `plot()`: panels per row; default one column per score
-#'   type, so clusters run down and types across. With a single type and
-#'   many clusters, pass e.g. `ncol = 4`.
-#' @param ... Unused; for S3 consistency.
-#' @return A base `data.frame` of class `hypergraphs_keywords`, one row per
-#'   type-cluster-keyword triple, columns `type`, `cluster`, `size` (the
-#'   cluster's documents), `rank`, `word`, `score` (the selected score),
-#'   `share` (`score` divided by the word's summed score over all
-#'   clusters) and `n_docs` (the cluster's documents containing the word),
-#'   ranked by `sort_by` within type and cluster; only words with a
-#'   positive score and at least `min_docs` documents appear, so a cluster
-#'   with no such word has no rows (and no row in the collapsed view), and
-#'   a table in which no cluster has one has zero rows and the same
-#'   columns. With
-#'   `collapse = TRUE`: one row per type and cluster, columns `type`,
-#'   `cluster`, `size` and `words`. The print method shows the collapsed
-#'   view, truncated to the console width; the returned table itself is
-#'   the long form. Raises `hypergraphs_bad_input` for unknown node names, a `type` that
-#'   needs the token layer on a hypergraph without one, a malformed
-#'   `scores` table, a bag-of-words `text_hypergraph(nodes = "word")`,
-#'   whose hyperedges are documents rather than words, or a
-#'   `text_hypergraph(construction = "knn")`, whose hyperedges are document
-#'   neighbourhoods.
+#' @param clusters Cluster membership specified as a table returned
+#'   by [hg_cluster()] (with columns `node` and `cluster`), a named
+#'   vector of cluster labels, or the name of a column in the
+#'   hypergraph's document table. The latter allows characteristic
+#'   words to be computed directly for groups defined by a document
+#'   variable, such as `"period"`.
+#' @param n Maximum number of keywords to return per cluster for each
+#'   score type. Defaults to `10`. Use `Inf` to return all eligible
+#'   words.
+#' @param type Character vector specifying the scoring methods:
+#'   `"mass"`, `"frequency"`, `"ctfidf"` or `"centrality"`. If several
+#'   methods are specified, results are returned separately for each.
+#'   Defaults to `"mass"`, or to no internal scoring method when only
+#'   external `scores` are requested.
+#' @param sort_by Ranking criterion. Use `"score"` (default) to
+#'   identify words with the highest scores within each cluster, or
+#'   `"share"` to identify words whose total score is concentrated
+#'   in that cluster. Ties are broken using the other criterion and
+#'   then alphabetical order.
+#' @param min_docs Minimum number of documents in a cluster in which
+#'   a word must occur to be included. Defaults to `1`. Increasing
+#'   this value when `sort_by = "share"` helps exclude rare words
+#'   that appear distinctive only because they occur once.
+#' @param centrality Centrality measure passed to [hg_centrality()]
+#'   when `type = "centrality"`: `"pagerank"` (default), `"clique"`,
+#'   `"Z"` or `"H"`. PageRank uses incidence weights and, unlike
+#'   clique centrality, does not assign tied scores to all words
+#'   occurring in every document. The `"Z"` and `"H"` measures require
+#'   the document-level word hypergraph of each cluster to be uniform;
+#'   otherwise, an error of class `hypergraphs_nonuniform_hypergraph`
+#'   is raised.
+#' @param scores A data frame of external word scores with columns
+#'   `node`, `word` and one numeric column containing finite values.
+#'   Scores are summed within each cluster and returned as a
+#'   separate score type. Multiple rows for the same document and
+#'   word contribute to the summed score but count as a single
+#'   document in `n_docs`.
+#' @param collapse Logical. If `TRUE`, return one row per score type
+#'   and cluster, with keywords combined into a comma-separated
+#'   string for display. If `FALSE` (default), return one row per
+#'   keyword within each score type and cluster.
+#' @param x For `plot()` and `print()`, a table returned by
+#'   `hg_keywords()`.
+#' @param value For `plot()`, the variable represented by bar lengths:
+#'   `"score"` (default) or `"share"`. Use the same variable as
+#'   specified in `sort_by`.
+#' @param label For `plot()`, logical indicating whether to display
+#'   the value at the end of each bar. Defaults to `TRUE`.
+#' @param ncol For `plot()`, the number of panels per row. By default,
+#'   there is one column per score type and one row per cluster.
+#'   When plotting a single score type for many clusters, several
+#'   panels can be arranged in each row using, for example, `ncol = 4`.
+#' @param ... Unused. Included for consistency with the S3 generics.
+#' @return A base `data.frame` of class `hypergraphs_keywords`, with
+#'   one row per score type, cluster and keyword, and the following
+#'   columns:
 #'
-#'   `plot()` returns a ggplot: one panel per cluster (rows) and score type
-#'   (columns), each with its own word axis, horizontal bars of `value` per
-#'   word, Okabe-Ito fill by type. It needs the long form and raises
-#'   `hypergraphs_bad_input` on a collapsed table.
-#' @references
-#' Grootendorst, M. (2022). BERTopic: Neural topic modeling with a
-#' class-based TF-IDF procedure. arXiv:2203.05794.
+#'   * `type`: score type.
+#'   * `cluster`: cluster label.
+#'   * `size`: number of documents in the cluster.
+#'   * `rank`: rank of the word within the score type and cluster,
+#'     according to `sort_by`.
+#'   * `word`: keyword.
+#'   * `score`: score of the word within the cluster.
+#'   * `share`: score of the word within the cluster divided by its
+#'     total score across all clusters.
+#'   * `n_docs`: number of documents in the cluster containing the
+#'     word.
+#'
+#'   Only words with a positive score that occur in at least
+#'   `min_docs` documents within the cluster are returned. Clusters
+#'   without eligible words have no rows in either the long or
+#'   collapsed result. If no cluster contains eligible words, an
+#'   empty data frame with the same columns is returned.
+#'
+#'   With `collapse = TRUE`, the result contains one row per score
+#'   type and cluster, with columns `type`, `cluster`, `size` and
+#'   `words`. The print method displays this collapsed representation,
+#'   truncated to the console width, without changing the underlying
+#'   long-format data.
+#'
+#'   An error of class `hypergraphs_bad_input` is raised for unknown
+#'   node names, scoring methods requiring unavailable token-level
+#'   information, malformed external score tables, bag-of-words
+#'   hypergraphs with `nodes = "word"` (whose hyperedges represent
+#'   documents rather than words), and hypergraphs with
+#'   `construction = "knn"` (whose hyperedges represent document
+#'   neighbourhoods).
+#'
+#'   `plot()` returns a ggplot object with horizontal bars representing
+#'   `value` for each keyword. By default, panels are arranged by
+#'   cluster in rows and score type in columns, with a separate word
+#'   axis for each panel. Bars are coloured by score type using the
+#'   Okabe-Ito palette. The method requires a long-format table and
+#'   raises an error of class `hypergraphs_bad_input` if given a
+#'   collapsed table.
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots",
@@ -1085,90 +1157,87 @@ plot.hypergraphs_keywords <- function(x, value = c("score", "share"),
 
 #' Network of topics
 #'
-#' Builds the topic-by-topic network of a document hypergraph, one node per
-#' topic and one undirected weighted edge per pair of related topics. The
-#' topics come either from a partition of the documents or from a
+#' Constructs a network of topics in a document hypergraph, with one node
+#' per topic and an undirected, weighted edge between each pair of related
+#' topics. Topics can be defined by a partition of the documents or by a
 #' mixed-membership topic model.
 #'
-#' For a partition (`clusters`), the network is the co-occurrence network of
-#' the bibliometric kind: the strength between two topics is the sum, over
-#' all words, of the product of the number of documents in each topic that
-#' contain the word (full counting, the aggregation bibnets uses for keyword
-#' co-occurrence).
+#' For a partition (`clusters`), edge weights measure word co-occurrence
+#' across topics. For each pair of topics, the weight is the sum over all
+#' words of the product of the number of documents in each topic containing
+#' that word. This is the full-counting method used by bibnets for keyword
+#' co-occurrence networks.
 #'
-#' For a topic model fitted by [hg_topics()] (`topics`), two topics are
-#' related when the same documents draw on both. Without `threshold`, the
-#' weight is the correlation of the two topics' shares over the documents,
-#' and the pairs with a correlation above `cutoff` are kept, the "simple"
-#' topic correlation of `stm::topicCorr()` (Roberts et al. 2019). With
-#' `threshold`, a topic counts as present in a document when its share is at
-#' least `threshold`, and the weight of a pair is the number of documents in
-#' which both are present (Abuhay et al. 2017; Cassi et al. 2017).
+#' For a topic model fitted with [hg_topics()] (`topics`), edge weights
+#' measure how strongly topics co-occur across documents. If `threshold`
+#' is `NULL`, the weight is the correlation between the two topics' shares
+#' across documents. Only pairs with a correlation greater than `cutoff`
+#' are retained, as in the simple correlation method of `stm::topicCorr()`.
+#' If `threshold` is supplied, a topic is considered present in a document
+#' when its share is at least `threshold`. The edge weight is then the
+#' number of documents in which both topics are present.
 #'
-#' A count network, from a partition or from a thresholded topic model, can
-#' be normalised by the similarity measures of bibnets' `normalize()`, with
-#' each topic's total on the diagonal (its documents with the word, or its
-#' documents with the topic present). With `D_i` the diagonal entry of topic
-#' i and `A_ij` the raw count: `"association"` is `A_ij / (D_i D_j)`,
-#' `"cosine"` is `A_ij / sqrt(D_i D_j)`, `"jaccard"` is
-#' `A_ij / (D_i + D_j - A_ij)`, `"inclusion"` is `A_ij / min(D_i, D_j)` and
-#' `"equivalence"` is `A_ij^2 / (D_i D_j)` (van Eck & Waltman 2009).
+#' For count networks obtained from a partition or a thresholded topic
+#' model, edge weights can be normalised using the similarity measures
+#' implemented in bibnets' `normalize()`. The diagonal contains the
+#' topic totals, based on document counts for words in a partition or
+#' document counts for topics in a thresholded model. Let `D_i` denote
+#' the diagonal entry for topic i and `A_ij` the raw count for topics
+#' i and j. The available measures are:
 #'
-#' The pairwise network of topics is the projection of the topic
-#' combinations that [hypergraph_membership()] builds from the same topic model,
-#' in which every document binds all the topics it contains at once.
+#' - `"association"`: `A_ij / (D_i D_j)`.
+#' - `"cosine"`: `A_ij / sqrt(D_i D_j)`.
+#' - `"jaccard"`: `A_ij / (D_i + D_j - A_ij)`.
+#' - `"inclusion"`: `A_ij / min(D_i, D_j)`.
+#' - `"equivalence"`: `A_ij^2 / (D_i D_j)`.
 #'
-#' @param hg The document hypergraph the topics were computed on.
-#' @param clusters A partition: the tidy table returned by [hg_cluster()]
-#'   (columns `node`, `cluster`), a named vector of cluster labels, or the
-#'   name of a column of the hypergraph's document table.
-#' @param topics A mixed-membership topic model of `hg` fitted by
-#'   [hg_topics()]. Give `clusters` or `topics`.
-#' @param threshold Topic model only: the share at which a topic counts as
-#'   present in a document, one number in (0, 1]. `NULL` (default) relates
-#'   topics by the correlation of their shares instead.
-#' @param cutoff Topic model without `threshold` only: the correlation a pair
-#'   must exceed to be kept (default `0.01`, as in `stm::topicCorr()`).
-#' @param similarity `"none"` (default, the raw count), `"association"`,
-#'   `"cosine"`, `"jaccard"`, `"inclusion"` or `"equivalence"`. Count
-#'   networks only.
-#' @param what `"edges"` (default) for the edge list, `"network"` for a
-#'   `cograph_network` built from it with [cograph::as_cograph()], whose
-#'   node table carries each topic's `size`.
-#' @return For `what = "edges"`: a base `data.frame`, one row per pair of
-#'   topics with a positive weight, columns `source`, `target`, `weight`,
-#'   pairs in the topics' natural order. For `what = "network"`: a
-#'   `cograph_network` with one node per topic (`label`, `name`, `size`),
-#'   a topic without any edge included, and one undirected weighted edge per
-#'   pair; `size` is the number of
-#'   documents of a cluster, the documents in which a topic is present, or
-#'   (without `threshold`) a topic's expected number of documents. Raises
-#'   `hypergraphs_bad_input` for unknown node names, for neither or both of
-#'   `clusters` and `topics`, for a topic model not fitted on `hg`, for an
-#'   invalid `threshold` or `cutoff`, and for a similarity measure on a
-#'   correlation network. A topic whose share is the same in every
-#'   document has no correlation with any other: it is kept without edges,
-#'   with a `hypergraphs_constant_topics` warning.
-#' @references
-#' van Eck, N. J., & Waltman, L. (2009). How to normalize cooccurrence
-#' data? An analysis of some well-known similarity measures. *Journal of
-#' the American Society for Information Science and Technology*, 60(8),
-#' 1635--1651.
+#' The pairwise topic network is a projection of the topic combinations
+#' constructed by [hypergraph_membership()] from the same topic model.
+#' In the latter representation, each document connects all the topics
+#' it contains through a single hyperedge.
 #'
-#' Roberts, M. E., Stewart, B. M., & Tingley, D. (2019). stm: An R package
-#' for structural topic models. \emph{Journal of Statistical Software},
-#' 91(2), 1-40. \doi{10.18637/jss.v091.i02}
+#' @param hg The document hypergraph from which the topics were obtained.
+#' @param clusters A partition of the documents, specified as the tidy
+#'   table returned by [hg_cluster()] (with columns `node` and `cluster`),
+#'   a named vector of cluster labels, or the name of a column in the
+#'   hypergraph's document table.
+#' @param topics A mixed-membership topic model fitted to `hg` with
+#'   [hg_topics()]. Supply exactly one of `clusters` and `topics`.
+#' @param threshold Numeric value in `(0, 1]` specifying the minimum topic
+#'   share required for a topic to be considered present in a document.
+#'   Applies only to topic models. If `NULL` (the default), topics are
+#'   related by the correlation of their shares across documents.
+#' @param cutoff Minimum correlation that a pair of topics must exceed
+#'   to be retained. Applies only to topic models when `threshold` is
+#'   `NULL`. Defaults to `0.01`, as in `stm::topicCorr()`.
+#' @param similarity Similarity measure for count networks: `"none"`
+#'   (the default, retaining raw counts), `"association"`, `"cosine"`,
+#'   `"jaccard"`, `"inclusion"` or `"equivalence"`.
+#' @param what Output format: `"edges"` (the default) returns an edge
+#'   list; `"network"` returns a `cograph_network` constructed with
+#'   [cograph::as_cograph()], with topic sizes stored in the `size` column
+#'   of the node table.
+#' @return If `what = "edges"`, a base `data.frame` with columns `source`,
+#'   `target` and `weight`, and one row per pair of topics with a positive
+#'   edge weight. Pairs are represented in the natural order of the topics.
 #'
-#' Abuhay, T. M., Kovalchuk, S. V., Bochenina, K., Kampis, G.,
-#' Krzhizhanovskaya, V. V., & Lees, M. H. (2017). Analysis of computational
-#' science papers from ICCS 2001-2016 using topic modeling and graph theory.
-#' \emph{Procedia Computer Science}, 108, 7-17.
-#' \doi{10.1016/j.procs.2017.05.183}
+#'   If `what = "network"`, a `cograph_network` with one node per topic
+#'   (node columns `label`, `name` and `size`) and one undirected, weighted
+#'   edge per connected pair of topics. Topics without edges are also
+#'   included. The `size` column contains the number of documents in each
+#'   cluster, the number of documents in which each topic is present, or,
+#'   for a topic model without `threshold`, the expected number of
+#'   documents per topic.
 #'
-#' Cassi, L., Lahatte, A., Rafols, I., Sautier, P., & de Turckheim, E.
-#' (2017). Improving fitness: Mapping research priorities against societal
-#' needs on obesity. \emph{Journal of Informetrics}, 11(4), 1095-1113.
-#' \doi{10.1016/j.joi.2017.09.010}
+#'   Raises a `hypergraphs_bad_input` error if node names are unknown,
+#'   neither or both of `clusters` and `topics` are supplied, the topic
+#'   model was not fitted to `hg`, `threshold` or `cutoff` is invalid, or
+#'   a similarity measure is requested for a correlation network.
+#'
+#'   When constructing a correlation network, topics whose shares are
+#'   constant across documents have undefined correlations with other
+#'   topics. They are retained as isolated nodes, and a
+#'   `hypergraphs_constant_topics` warning is issued.
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots",
@@ -1345,53 +1414,75 @@ hg_relations <- function(hg, clusters,
 
 #' Transductive label spreading on a hypergraph
 #'
-#' Semi-supervised classification of hypergraph nodes by the regularization
-#' framework of Zhou et al. (2007): given labels for a subset of nodes, the
-#' scores `F = (1 - xi) * (I - xi * S)^{-1} Y` spread the labels over the
-#' hypergraph, where `S = I - L` is the normalized similarity operator of
-#' the chosen Laplacian and `Y` is the label indicator matrix. Each node is
-#' assigned the class with the highest score. With documents as hyperedges
-#' over words, or words as hyperedges over documents, it classifies
-#' unlabeled nodes from a few labeled ones.
+#' Performs semi-supervised classification of hypergraph nodes by
+#' propagating known class labels through the hypergraph. Given labels
+#' for a subset of nodes, the regularized label-spreading method computes
+#' the class scores
+#' `F = (1 - xi) * (I - xi * S)^{-1} Y`,
+#' where `S = I - L` is the normalised similarity operator derived from
+#' the chosen Laplacian and `Y` is the label indicator matrix. Each node
+#' is assigned the class with the highest score.
 #'
-#' The result is one row per node with its given and predicted label.
-#' @param hg A [text_hypergraph()] (or any hypergraphs `net_hg`).
-#' @param labels The known labels: a named character vector (names are
-#'   node identifiers -- documents under `nodes = "doc"` -- values their
-#'   class labels), a tidy data.frame with a `node` column and a
-#'   `label`, `cluster` or `predicted` column, or the name of a column of
-#'   the hypergraph's document table, which a [text_hypergraph()] fills
-#'   with the input's other columns (`labels = "period"`).
-#' @param holdout `NULL` (default) uses every given label and returns the
-#'   predictions. A share in `(0, 1)` hides that share of the labels, drawn
-#'   within each class, predicts them from the rest, and returns an
-#'   [hg_classification][hg_get.hg_classification] that prints the held-out
-#'   accuracy and balanced accuracy.
-#' @param seed Seed of the held-out draw (default `1`); the caller's
-#'   random-number stream is restored.
-#' @param xi Numeric in `(0, 1)`. Spreading coefficient (default `0.99`);
-#'   larger values weight the hypergraph structure more relative to the
-#'   initial labels.
+#' In a text hypergraph, documents can be represented as hyperedges
+#' connecting words, or words as hyperedges connecting documents. In
+#' either representation, label spreading can classify unlabeled nodes
+#' using labels supplied for a small subset of nodes.
+#'
+#' The result contains one row per node, with its given and predicted
+#' class labels.
+#'
+#' @param hg A hypergraph created with [text_hypergraph()], or any
+#'   `net_hg` object from the hypergraphs package.
+#' @param labels Known class labels, specified in one of the following
+#'   forms:
+#'
+#'   - A named character vector whose names are node identifiers
+#'     (document identifiers when `nodes = "doc"`) and whose values
+#'     are class labels.
+#'   - A tidy `data.frame` with a `node` column and a `label`, `cluster`
+#'     or `predicted` column containing class labels.
+#'   - The name of a column in the hypergraph's document table.
+#'     [text_hypergraph()] populates this table with additional columns
+#'     from the input, allowing labels to be specified, for example,
+#'     as `labels = "period"`.
+#' @param holdout Proportion of known labels to withhold for evaluation.
+#'   If `NULL` (the default), all supplied labels are used and the
+#'   predictions are returned. A numeric value in `(0, 1)` withholds
+#'   that proportion of labels within each class and predicts them using
+#'   the remaining labels. The result is an
+#'   [hg_classification][hg_get.hg_classification] object whose printed
+#'   output includes held-out accuracy and balanced accuracy.
+#' @param seed Random seed for selecting held-out labels. Defaults to `1`.
+#'   The caller's random-number stream is restored after sampling.
+#' @param xi Numeric value in `(0, 1)` specifying the label-spreading
+#'   coefficient. Defaults to `0.99`. Larger values give greater weight
+#'   to the hypergraph structure relative to the initial labels.
 #' @inheritParams hg_laplacian
-#' @param normalization Decision rule for turning spread scores into
-#'   predictions: `"none"` (default, the raw Zhou 2007 argmax) or
-#'   `"class_mass"` (class-mass normalization, Zhu et al. 2003). Use
-#'   `"class_mass"` when the labeled seeds are class-imbalanced -- the raw
-#'   rule can collapse every prediction onto the majority class.
-#' @return A base `data.frame`, one row per node, with columns `node`,
-#'   `label` (the given label or `NA`), `predicted`, `score`, and `margin`.
-#'   With `holdout`, an `hg_classification`: the same table with `label`
-#'   holding the true label, `split` (`"train"` or `"test"`) and `correct`
-#'   for the held-out documents; read its evaluation with [hg_get()]
-#'   (`what = "accuracy"`, `"classes"`, `"confusion"`).
-#' @references
-#' Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
-#' Clustering, classification, and embedding. \emph{NeurIPS 19}.
-#' \doi{10.7551/mitpress/7503.003.0205}
+#' @param normalization Decision rule used to assign class labels from
+#'   the propagated scores:
 #'
-#' Zhu, X., Ghahramani, Z., & Lafferty, J. (2003). Semi-supervised learning
-#' using Gaussian fields and harmonic functions. \emph{ICML 20}.
+#'   - `"none"` (the default): assign each node the class with the
+#'     highest unadjusted score.
+#'   - `"class_mass"`: divide the scores for each class by their total
+#'     across all nodes before assigning the class with the highest
+#'     adjusted score.
 #'
+#'   The `"class_mass"` method assumes equal class priors and computes
+#'   class score totals over all nodes, rather than weighting classes
+#'   by their prior probabilities and computing totals over unlabeled
+#'   nodes only. This option is useful when the known labels are unevenly
+#'   distributed across classes, as the unadjusted decision rule may
+#'   otherwise assign every node to the majority class.
+#' @return A base `data.frame` with one row per node and columns `node`,
+#'   `label` (the given class label, or `NA` if unknown), `predicted`,
+#'   `score` and `margin`.
+#'
+#'   If `holdout` is supplied, an `hg_classification` object containing
+#'   the same table, with the true labels in `label` and additional
+#'   columns `split` (`"train"` or `"test"`) and `correct`, indicating
+#'   whether the predictions for held-out documents are correct.
+#'   Evaluation results can be retrieved with [hg_get()] using
+#'   `what = "accuracy"`, `"classes"` or `"confusion"`.
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots",

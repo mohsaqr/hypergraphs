@@ -9,7 +9,7 @@
 \arguments{
 \item{x}{A \code{\link[=text_hypergraph]{text_hypergraph()}} object.}
 
-\item{n}{Number of rows of the default table to print. Default \code{10}.}
+\item{n}{Number of rows to print from the default table. Defaults to \code{10}.}
 
 \item{...}{Unused.}
 }

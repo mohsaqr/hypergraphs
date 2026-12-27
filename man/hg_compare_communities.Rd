@@ -5,7 +5,7 @@
 \alias{print.hypergraphs_community_comparison}
 \alias{hg_get.hypergraphs_community_comparison}
 \alias{plot.hypergraphs_community_comparison}
-\title{Compare community structure across representations}
+\title{Compare community structure across network representations}
 \usage{
 hg_compare_communities(..., hg = NULL)
 
@@ -16,20 +16,22 @@ hg_compare_communities(..., hg = NULL)
 \method{plot}{hypergraphs_community_comparison}(x, what = c("sizes", "similarity"), ...)
 }
 \arguments{
-\item{...}{At least two \code{\link[=hg_communities]{hg_communities()}} fits on the same nodes, each
-with a unique name, or a single named list of fits. Choose the names
-as labels for the output tables. For example, \verb{mh = multi, bh = binary}
-labels two fits \code{mh} and \code{bh}. Leave \code{...} empty for \code{\link[=hg_get]{hg_get()}}.
-\code{print()} and \code{plot()} ignore extra arguments.}
+\item{...}{At least two uniquely named \code{\link[=hg_communities]{hg_communities()}} fits on the
+same nodes, or a single named list of such fits. The names are used
+as model labels in the output tables. For example,
+\verb{mh = multi, bh = binary} labels the two fits \code{mh} and \code{bh}.
+Must be empty for \code{\link[=hg_get]{hg_get()}}. The \code{print()} and \code{plot()} methods
+ignore additional arguments.}
 
-\item{hg}{Optional: the static \code{net_hg} the fits were computed on.
-When given, every medoid is scored with the measures of
-\code{\link[=hg_community_quality]{hg_community_quality()}} on the projection its own fit saved (for
-\code{type = "irmm"}, the final reweighted clique reduction), and the scores
-are available as \code{what = "quality"}. A fit run on a directed citation
-graph cannot be scored (the measures are defined on undirected graphs):
-its quality row is \code{NA} and a \code{hypergraphs_undefined_statistic} warning
-is raised.}
+\item{hg}{Optional static \code{net_hg} object on which the fits were
+computed. If supplied, \code{\link[=hg_community_quality]{hg_community_quality()}} is used to evaluate
+each medoid partition on the projection stored in its corresponding
+fit. For \code{type = "irmm"}, this is the final reweighted clique
+reduction. The resulting scores are available through
+\code{hg_get(what = "quality")}. Community quality measures are defined
+only for undirected graphs. A fit obtained from a directed citation
+graph therefore has \code{NA} quality scores and raises a
+\code{hypergraphs_undefined_statistic} warning.}
 
 \item{x}{A \code{hypergraphs_community_comparison} object.}
 
@@ -40,33 +42,51 @@ is raised.}
 \code{"sizes"} (default) or \code{"similarity"}.}
 }
 \value{
-A \code{hypergraphs_community_comparison} object. \code{hg_get()} returns
-its \code{"summary"} (default; one row per fit with \code{model}, \code{medoid_seed},
-\code{n_runs}, \code{n_communities}, \code{n_singletons}, \code{n_nontrivial}, \code{largest_size},
-\code{second_size} and \code{balance} = second / largest), \code{"similarity"} (one
-row per pair of
-fits with \code{model_a}, \code{model_b}, \code{n_nodes}, \code{ami}, \code{ari}, \code{nmi}, on
-the \code{n_nodes} nodes the two medoids share; with fewer than two shared
-nodes the three scores are \code{NA} and a \code{hypergraphs_undefined_statistic}
-warning is raised), \code{"sizes"} (one row per community of every medoid
-with \code{model}, \code{rank}, \code{n_nodes}) or, when \code{hg} was given, \code{"quality"}
-(one row per fit with the columns of \code{\link[=hg_community_quality]{hg_community_quality()}}).
-\code{plot()} plots the cluster-size distributions (\code{what = "sizes"}, the
-number of communities at least as large as each size, on logarithmic
-axes, one point per distinct size so a fit whose communities all have
-the same size is still drawn) or the similarity matrix (\code{what = "similarity"}, AMI below and
-ARI above the diagonal, values printed in the cells, on a diverging
-scale from -1 through 0 (white) to 1, since chance-corrected agreement
-can be negative; undefined cells are grey).
+A \code{hypergraphs_community_comparison} object. Use \code{\link[=hg_get]{hg_get()}}
+with the \code{what} argument to retrieve one of the following tables:
+\itemize{
+\item \code{"summary"} (default): one row per fit, with columns \code{model},
+\code{medoid_seed}, \code{n_runs}, \code{n_communities}, \code{n_singletons},
+\code{n_nontrivial}, \code{largest_size}, \code{second_size} and \code{balance}.
+Balance is the size of the second-largest community divided by
+the size of the largest community.
+\item \code{"similarity"}: one row per pair of fits, with columns \code{model_a},
+\code{model_b}, \code{n_nodes}, \code{ami}, \code{ari} and \code{nmi}. Similarity scores
+are computed on the nodes shared by both medoid partitions.
+The number of shared nodes is reported in \code{n_nodes}. If fewer
+than two nodes are shared, all three similarity scores are \code{NA}
+and a \code{hypergraphs_undefined_statistic} warning is raised.
+\item \code{"sizes"}: one row per community in each medoid partition, with
+columns \code{model}, \code{rank} and \code{n_nodes}.
+\item \code{"quality"}: one row per fit, with the columns returned by
+\code{\link[=hg_community_quality]{hg_community_quality()}}. Available only when \code{hg} is supplied.
+}
+
+The \code{plot()} method supports the following visualizations:
+\itemize{
+\item \code{what = "sizes"}: complementary cumulative community size
+distributions, showing the number of communities at least as
+large as a given size. Both axes are logarithmic. Each distinct
+community size is represented by a point, so fits whose
+communities are all of equal size remain visible.
+\item \code{what = "similarity"}: a pairwise similarity matrix with AMI
+below the diagonal and ARI above it. Values are displayed in
+the cells. The diverging colour scale ranges from -1 to 1,
+with white at zero, because chance-corrected agreement scores
+can be negative. Undefined values are shown in grey.
+}
 
 For \code{plot}, a ggplot object.
 }
 \description{
-Sets several \code{\link[=hg_communities]{hg_communities()}} fits of the same data side by side, as the
-paper does for its eight GFCC representations (Coupette et al. 2024,
-Figure 8): the cluster-size distribution of each AMI medoid, the pairwise
-AMI, ARI and NMI between medoids, and per-fit summaries (number of
-communities, singletons, the balance between the two largest clusters).
+Compares community detection results obtained from different
+representations of the same data, such as the eight GFCC representations.
+The comparison uses the AMI medoid of each \code{\link[=hg_communities]{hg_communities()}} fit and
+includes community size distributions, pairwise adjusted mutual
+information (AMI), adjusted Rand index (ARI) and normalized mutual
+information (NMI), as well as summaries of the number of communities,
+singleton communities and the relative sizes of the two largest
+communities.
 }
 \examples{
 dat <- data.frame(
@@ -82,9 +102,4 @@ if (requireNamespace("igraph", quietly = TRUE)) {
   hg_get(comparison)
   hg_get(comparison, what = "similarity")
 }
-}
-\references{
-Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-hypergraphs. \emph{Philosophical Transactions of the Royal Society A},
-382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 }

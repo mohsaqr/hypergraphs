@@ -27,168 +27,200 @@ text_hypergraph(
 )
 }
 \arguments{
-\item{x}{A character vector of documents, or a \code{data.frame} containing a
-text column.}
+\item{x}{A character vector of documents or a \code{data.frame} containing
+a text column.}
 
 \item{column}{Name of the text column when \code{x} is a \code{data.frame}.}
 
-\item{id}{Optional name of an ID column when \code{x} is a \code{data.frame}; its
-values (unique, non-missing) become the document identifiers. Defaults
-to the names of \code{x} when it is a named character vector, otherwise
-\code{"doc_1"}, \code{"doc_2"}, ...}
+\item{id}{Optional name of a document identifier column when \code{x} is a
+\code{data.frame}. Identifiers must be unique and non-missing. For a named
+character vector, the names are used by default. Otherwise, identifiers
+are generated as \code{"doc_1"}, \code{"doc_2"}, and so on.}
 
-\item{construction}{\code{"bag"} (default), \code{"window"}, \code{"sentence"} or
-\code{"knn"} -- see
-Details.}
+\item{construction}{Hypergraph construction method: \code{"bag"} (default),
+\code{"window"}, \code{"sentence"}, or \code{"knn"}. See Details.}
 
-\item{nodes}{Which entity is the vertex set for the bag construction:
-\code{"doc"} (default) or \code{"word"}. Ignored by \code{"window"} (vertices are
-words) and \code{"knn"} (vertices are documents).}
+\item{nodes}{Entities to use as vertices in the bag construction:
+\code{"doc"} (default) for documents or \code{"word"} for words. Ignored for
+the window and knn constructions, which use words and documents as
+vertices, respectively.}
 
-\item{weight}{Term weighting for the bag construction: \code{"n"} (raw count,
-default) or \code{"tfidf"}. The window construction always weights by
-window counts, the sentence construction by in-sentence counts, the
-knn construction by cosine similarity.}
+\item{weight}{Term weighting method for the bag construction:
+\code{"n"} (default) for raw counts or \code{"tfidf"} for smoothed
+term frequency-inverse document frequency. The window construction
+always uses window counts, the sentence construction uses word counts
+within sentences, and the knn construction uses cosine similarity.}
 
-\item{stop_words}{Optional character vector of words to drop after
-tokenization (compared after lowercasing when \code{lowercase = TRUE}); see
-\code{\link[=stop_words_en]{stop_words_en()}}. Not applicable to \code{"knn"}.}
+\item{stop_words}{Optional character vector of words to exclude after
+tokenization. Matching is performed on lowercased words when
+\code{lowercase = TRUE}. See \code{\link[=stop_words_en]{stop_words_en()}}. Not applicable to the knn
+construction.}
 
-\item{min_count}{Minimum total corpus count for a word to be kept
-(default \code{1L}, keep everything). Not applicable to \code{"knn"}.}
+\item{min_count}{Minimum number of occurrences of a word across the
+corpus for it to be retained. The default, \code{1L}, retains all observed
+words. Not applicable to the knn construction.}
 
-\item{max_words}{Keep at most this many words, the most frequent first
-(ties broken alphabetically). \code{Inf}, the default, keeps every word.
-Pruning the long tail is the usual way to make a large corpus tractable:
-the rare words carry little signal but dominate the vocabulary, and the
-incidence has one hyperedge per word.}
+\item{max_words}{Maximum number of words to retain, selected in
+decreasing order of corpus frequency, with ties broken alphabetically.
+The default, \code{Inf}, imposes no limit. Removing infrequent words can
+improve scalability for large corpora, particularly when each word
+defines a hyperedge, because rare words often contribute relatively
+little information while accounting for a large proportion of the
+vocabulary.}
 
-\item{coverage}{Keep the fewest most-frequent words whose combined corpus
-count reaches this share of all tokens, a number in \verb{(0, 1]}. \code{1}, the
-default, keeps every word; \code{0.99} keeps the words carrying 99\% of the
-tokens. Applied together with \code{max_words} and \code{min_count}, the strictest
-wins. Documents left with no tokens are dropped with a
+\item{coverage}{Proportion of corpus tokens to retain, specified as a
+number in \verb{(0, 1]}. Retains the smallest set of the most frequent
+words whose cumulative frequency reaches the specified proportion.
+The default, \code{1}, retains the entire vocabulary; \code{0.99} retains the
+words accounting for at least 99\% of all tokens. When combined with
+\code{max_words} and \code{min_count}, the most restrictive criteria apply.
+Documents containing no remaining tokens are dropped with a
 \code{hypergraphs_dropped_documents} warning.}
 
-\item{min_chars}{Minimum number of characters for a word to be kept
-(default \code{1L}, keep everything). Raise it to drop the single letters
-and short fragments that initials, enumerations and hyphenated
-line breaks leave behind. Not applicable to \code{"knn"}.}
+\item{min_chars}{Minimum number of characters in a word for it to be
+retained. The default, \code{1L}, imposes no additional length restriction.
+Larger values can remove isolated letters and short fragments arising
+from initials, enumerations, and hyphenated line breaks. Not applicable
+to the knn construction.}
 
-\item{lowercase}{Lowercase the text before tokenization (default \code{TRUE}).}
+\item{lowercase}{Logical. Whether to convert text to lowercase before
+tokenization. Defaults to \code{TRUE}.}
 
-\item{window}{Window size in tokens for \code{construction = "window"}
-(default \code{3L}).}
+\item{window}{Window size in tokens for the window construction.
+Defaults to \code{3L}.}
 
-\item{window_mode}{\code{"sliding"} (default) or \code{"tumbling"}, for
-\code{construction = "window"}.}
+\item{window_mode}{Windowing method for the window construction:
+\code{"sliding"} (default) or \code{"tumbling"}.}
 
-\item{k}{Number of nearest neighbors per hyperedge for
-\code{construction = "knn"} (default \code{10L}).}
+\item{k}{Number of nearest neighbors per hyperedge for the knn
+construction. Defaults to \code{10L}.}
 
-\item{embeddings}{Numeric matrix of document embeddings for
-\code{construction = "knn"}: one row per document, either rownames matching
-the document IDs or rows in document order. \code{NULL} (default) encodes
-the text with \code{sbert}.}
+\item{embeddings}{Numeric matrix of document embeddings for the knn
+construction, with one row per document. Row names must match the
+document identifiers, or rows must follow the order of the input
+documents. If \code{NULL} (default), document embeddings are computed
+using the \code{sbert} package.}
 
-\item{model}{Passed to \code{sbert::encode()} when embeddings are computed
-(\code{NULL} = sbert's default model).}
+\item{model}{Model argument passed to \code{sbert::encode()} when computing
+document embeddings. The default, \code{NULL}, uses the default model
+provided by \code{sbert}.}
 
-\item{sparse}{Store the incidence as a \code{Matrix::dgCMatrix} (bag and
-sentence constructions). Default \code{NULL} chooses: sparse when the
-document-by-word incidence would have a million cells or more, dense
-otherwise. Sparse hypergraphs scale to tens
-of thousands of documents; \code{\link[=hg_cluster]{hg_cluster()}}, \code{\link[=hg_classify]{hg_classify()}},
-\code{\link[=hg_pagerank]{hg_pagerank()}}, and \code{\link[=hg_measures]{hg_measures()}} use sparse operator paths that
-agree with the dense engines (tested), while tensor centralities and
-the null test currently require the dense representation.}
+\item{sparse}{Logical or \code{NULL}. Whether to store the incidence matrix
+as a sparse \code{Matrix::dgCMatrix} for the bag and sentence constructions.
+The default, \code{NULL}, selects a sparse representation when the
+document-by-word incidence matrix would contain at least one million
+cells and a dense representation otherwise. Sparse representations
+support corpora containing tens of thousands of documents.
+\code{\link[=hg_cluster]{hg_cluster()}}, \code{\link[=hg_classify]{hg_classify()}}, \code{\link[=hg_pagerank]{hg_pagerank()}}, and \code{\link[=hg_measures]{hg_measures()}}
+use sparse operators whose results have been verified against their
+dense counterparts. Tensor centrality measures and the null test
+currently require a dense representation.}
 
-\item{separator}{\code{NULL} (default) splits the text into words. A string
-such as \code{";"} reads the column as a delimited field of terms instead,
-such as the author keywords of a bibliographic export: each term is the
-whole phrase between separators ("higher education"), trimmed, and
-becomes one hyperedge, so a paper is bound to the keywords its authors
-gave it. This is the keyword incidence of co-word analysis (Callon et
-al. 1983) read as a hypergraph. \code{stop_words} then names whole terms to
-drop and \code{min_count} the fewest occurrences a term needs. Bag
-construction only.}
+\item{separator}{Optional term separator for the bag construction.
+The default, \code{NULL}, tokenizes text into individual words. A separator
+such as \code{";"} instead interprets the text as a delimited list of terms.
+Each trimmed term is treated as a single unit, including multiword
+phrases such as \code{"higher education"}. This is useful for constructing
+hypergraphs from author keywords in bibliographic data: each keyword
+defines a hyperedge connecting its associated documents when
+\code{nodes = "doc"}. This representation supports co-word analysis.
+When a separator is supplied, \code{stop_words} specifies whole terms to
+exclude and \code{min_count} specifies their minimum corpus frequency.}
 }
 \value{
-An object of class \code{c("text_hypergraph", "net_hg")} -- a
-\code{\link[=hypergraph_membership]{hypergraph_membership()}} hypergraph accepted by every hypergraphs
-hypergraph verb and by \code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_centrality]{hg_centrality()}},
-\code{\link[=hg_cluster]{hg_cluster()}}, and \code{\link[=hg_classify]{hg_classify()}} -- with a \code{text} field recording the
-corpus tables. Use \code{\link[=hg_get.text_hypergraph]{hg_get.text_hypergraph()}} for the tidy
-weight table, and its \code{what} argument for the document and vocabulary
+An object of class \code{c("text_hypergraph", "net_hg")}, constructed
+using \code{\link[=hypergraph_membership]{hypergraph_membership()}} and containing an additional \code{text}
+field that stores the corpus tables. The object is compatible with
+all hypergraph operations in the hypergraphs package, including
+\code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_centrality]{hg_centrality()}}, \code{\link[=hg_cluster]{hg_cluster()}}, and \code{\link[=hg_classify]{hg_classify()}}.
+Use \code{\link[=hg_get.text_hypergraph]{hg_get.text_hypergraph()}} to retrieve the tidy incidence weight
+table or its \code{what} argument to retrieve the document and vocabulary
 tables.
 }
 \description{
-Tokenizes a corpus (base R, deterministic) and builds a weighted
-hypergraph (a \code{\link[=hypergraph_membership]{hypergraph_membership()}} object with a text layer), in one of
-three constructions:
+Tokenizes a text corpus using deterministic base R operations and constructs
+a weighted hypergraph using \code{\link[=hypergraph_membership]{hypergraph_membership()}}, with an additional
+text layer containing information about the corpus.
 }
 \details{
+Four hypergraph constructions are available:
 \itemize{
-\item \code{construction = "bag"} (default): the document-word incidence. With
-\code{nodes = "doc"}, documents are vertices and each word is a hyperedge
-over the documents containing it (the orientation for document
-clustering and transductive classification, Hayashi et al. 2020); with
-\code{nodes = "word"} the orientation reverses (the HyperGAT
-sentence-as-hyperedge setup generalized to whole documents).
-\item \code{construction = "window"}: words are vertices and every token window is
-a hyperedge -- the sliding-window sequential construction of Ding et al.
-(2020, Sec. 3.2), extended with weights: each hyperedge is a distinct
-window content (the sorted set of words co-occurring in a window) and
-its incidence weight is the number of windows with that content.
-Windows never cross document boundaries. \code{window_mode = "sliding"}
-moves one token at a time (a document shorter than \code{window} forms one
-whole-document window); \code{"tumbling"} uses consecutive chunks, trailing
-partial chunk included. This is the text front end of
-\code{\link[=hypergraph_window]{hypergraph_window()}}: on token sequences with no repeated word inside
-a window, the two constructions produce the same incidence matrix
-(tested), with the hyperedges here named by their word content. They
-differ only at the edges of the definition -- a document shorter than
-\code{window}, a trailing partial chunk, or a word repeated inside one
-window, which a set-valued hyperedge collapses.
-\item \code{construction = "sentence"}: words are vertices and every sentence is
-a hyperedge -- HyperGAT's sentence-as-hyperedge construction (Ding et
-al. 2020, Sec. 3.2) over the whole corpus. Documents are split at
-\code{.}, \code{!}, \verb{?} and \verb{;}; each sentence with at least one surviving token
-is one hyperedge named \verb{<doc>#<sentence>}, and its incidence weight
-is the word's occurrence count in that sentence. Two words are then
-related when they share a sentence, not merely a document -- the
-scope \code{\link[=hg_keywords]{hg_keywords()}} uses for \code{type = "sentence_centrality"}.
-\item \code{construction = "knn"}: documents are vertices and each document plus
-its \code{k} nearest neighbors in an embedding space is one hyperedge,
-weighted by cosine similarity (see \code{\link[=knn_hypergraph]{knn_hypergraph()}}). Pass a
-precomputed \code{embeddings} matrix, or leave it \code{NULL} to encode the text
-with the \code{sbert} package (if installed; models download only on
-explicit user confirmation, per sbert's policy).
+\item \code{construction = "bag"} (default): constructs a hypergraph from
+document-word incidence. With \code{nodes = "doc"}, documents are vertices
+and each word defines a hyperedge connecting the documents in which
+it occurs. This orientation is suitable for document clustering and
+transductive classification. With \code{nodes = "word"}, words are vertices
+and each document defines a hyperedge connecting its constituent words.
+\item \code{construction = "window"}: words are vertices, and each distinct set
+of words occurring together in a token window defines a hyperedge.
+Hyperedges are identified by their sorted word sets and weighted by
+the number of windows with the same word set. Windows do not cross
+document boundaries. With \code{window_mode = "sliding"}, the window
+advances one token at a time; documents shorter than \code{window} form
+a single window. With \code{window_mode = "tumbling"}, documents are divided
+into consecutive, non-overlapping windows, including any final partial
+window. This construction provides a text interface to
+\code{\link[=hypergraph_window]{hypergraph_window()}}. The two constructions have been verified to
+produce identical incidence matrices for token sequences without
+repeated words within windows, except when handling documents shorter
+than the window size or trailing partial windows. Hyperedges in the
+text construction are named by their word content, and repeated
+occurrences of a word within a window are collapsed into a single
+membership.
+\item \code{construction = "sentence"}: words are vertices and sentences define
+hyperedges. Documents are split at \code{.}, \code{!}, \verb{?}, and \verb{;}. Each
+sentence containing at least one retained token defines a hyperedge
+named \verb{<doc>#<sentence>}. Incidence weights are the number of
+occurrences of each word in the sentence. This construction captures
+sentence-level rather than document-level word co-occurrence and is
+used by \code{\link[=hg_keywords]{hg_keywords()}} with \code{type = "sentence_centrality"}.
+\item \code{construction = "knn"}: documents are vertices, and each document
+together with its \code{k} nearest neighbors in an embedding space defines
+a hyperedge. Incidence weights are based on cosine similarity; see
+\code{\link[=knn_hypergraph]{knn_hypergraph()}}. Document embeddings may be supplied directly
+through \code{embeddings} or computed using the \code{sbert} package, if
+installed. Model downloads require explicit user confirmation.
 }
 
-Tokens are maximal runs of letters (with internal apostrophes); digits
-and punctuation are separators. \code{weight = "tfidf"} (bag construction
-only) uses the smoothed formula \code{tf * (log((1 + N) / (1 + df)) + 1)} with
-\code{tf} the raw count, \code{N} the number of documents, and \code{df} the word's
-document frequency -- the \code{smooth_idf} variant of Manning, Raghavan and
-Schutze (2008) as popularized by scikit-learn, which is never zero and so
-never silently disconnects a vertex. \code{stop_words} and \code{min_count}
-filtering happen before windowing, so removing a token closes the gap it
-leaves in the sequence.
+Tokens consist of maximal sequences of letters, including internal
+apostrophes. Digits and other punctuation act as token separators.
+
+For the bag construction, \code{weight = "tfidf"} uses the smoothed
+term frequency-inverse document frequency formula
+\code{tf * (log((1 + N) / (1 + df)) + 1)}, where \code{tf} is the raw term
+frequency, \code{N} is the number of documents, and \code{df} is the number of
+documents containing the word. The smoothed inverse document frequency
+is always positive, so observed incidences retain nonzero weights and
+vertices are not disconnected as a result of weighting.
+
+Filtering by \code{stop_words} and \code{min_count} takes place before constructing
+token windows. Removing a token therefore closes the gap it leaves in
+the token sequence.
 }
 \section{Conditions}{
- A data.frame column other than \code{column} and \code{id}
-that shares a name with a column of the document table (\code{doc}, and for
-the token-based constructions also \code{n_tokens} and \code{n_types}) is kept as
-metadata under \verb{input_<name>}, with a \code{hypergraphs_renamed_column}
-warning. Raises \code{hypergraphs_bad_input} for a broken argument contract,
-including bag-only arguments passed to other constructions and a
-clashing column whose \verb{input_<name>} is also taken, and a text that
-is not valid UTF-8 (re-encode it with \code{\link[=iconv]{iconv()}} first);
-\code{hypergraphs_empty_corpus} when no document survives tokenization and
-filtering; \code{hypergraphs_missing_embeddings} for \code{construction = "knn"}
-with neither \code{embeddings} nor the sbert package. Warns with
-\code{hypergraphs_dropped_documents} when some documents end up empty.
+
+Input \code{data.frame} columns other than those specified by \code{column} and
+\code{id} are retained as document metadata. If a column name conflicts with
+a reserved document table column (\code{doc} or, for token-based constructions,
+\code{n_tokens} and \code{n_types}), it is renamed to \verb{input_<name>} and a
+\code{hypergraphs_renamed_column} warning is issued.
+
+The following error conditions may be raised:
+\itemize{
+\item \code{hypergraphs_bad_input}: invalid arguments, including arguments
+specific to the bag construction supplied to other constructions,
+metadata column names for which the corresponding \verb{input_<name>}
+name is already in use, or text that is not valid UTF-8. Invalid text
+encoding can be converted using \code{\link[=iconv]{iconv()}}.
+\item \code{hypergraphs_empty_corpus}: no documents remain after tokenization
+and filtering.
+\item \code{hypergraphs_missing_embeddings}: the knn construction is requested
+without supplied embeddings and the \code{sbert} package is not installed.
+}
+
+A \code{hypergraphs_dropped_documents} warning is issued when some documents
+contain no tokens after tokenization and filtering and are removed
+from the corpus.
 }
 
 \examples{
@@ -210,21 +242,4 @@ emb <- matrix(c(1, 0,  0.9, 0.1,  0, 1,  0.1, 0.9),
               nrow = 4, byrow = TRUE,
               dimnames = list(names(corpus), NULL))
 text_hypergraph(corpus, construction = "knn", k = 1, embeddings = emb)
-}
-\references{
-Callon, M., Courtial, J.-P., Turner, W. A., & Bauin, S. (1983). From
-translations to problematic networks: An introduction to co-word
-analysis. \emph{Social Science Information}, 22(2), 191-235.
-\doi{10.1177/053901883022002003}
-
-Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
-Hypergraph attention networks for inductive text classification.
-\emph{EMNLP 2020}. \doi{10.18653/v1/2020.emnlp-main.399}
-
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. \emph{CIKM 2020}.
-\doi{10.1145/3340531.3412034}
-
-Manning, C. D., Raghavan, P., & Schutze, H. (2008). \emph{Introduction to
-Information Retrieval}. Cambridge University Press.
 }

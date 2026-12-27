@@ -2,20 +2,29 @@
 # provenance); bundled here so higher-order examples, inference, and
 # tutorials run on real coded sequences.
 
-#' Human-AI Vibe Coding Interaction Data (Long Format)
+#' Human-AI vibe coding interaction data in long format
 #'
-#' Coded turns from 429 human-AI pair programming sessions across 34
-#' projects. `human_long` holds 10,796 human turns in all 429 sessions.
-#' `ai_long` holds 8,551 AI turns in 428 of those sessions. The two tables
-#' share sessions and use different code vocabularies. Fit the sequences
-#' for each role separately. An independent-group permutation test on
-#' these two tables would ignore the pairing and compare different states.
+#' Coded interaction turns from 429 human-AI pair programming sessions
+#' across 34 projects. The `human_long` data frame contains 10,796 human
+#' turns from all 429 sessions. The `ai_long` data frame contains 8,551
+#' AI turns from 428 of these sessions.
 #'
-#' The same data feed all three structure families: the ordered codes are
-#' sequences for the memory family, a session is a natural hyperedge over
-#' the codes that co-occur in it ([hypergraph_membership()]), and a fitted
-#' memory network becomes a pathway complex for the simplicial family
-#' ([simplicial()] with `type = "pathway"`).
+#' The two data frames contain observations from shared sessions but use
+#' different interaction coding schemes. Sequence models should therefore
+#' be fitted separately for each role. An independent-group permutation
+#' test would be inappropriate because it would ignore the paired nature
+#' of the sessions and compare different sets of states.
+#'
+#' The data can be used to construct three types of higher-order
+#' structures:
+#'
+#' - Memory networks: The ordered interaction codes form sequences.
+#' - Hypergraphs: Each session defines a hyperedge connecting the
+#'   interaction codes that co-occur within it, using
+#'   [hypergraph_membership()].
+#' - Simplicial complexes: A fitted memory network can be used to
+#'   construct a pathway complex with [simplicial()] and
+#'   `type = "pathway"`.
 #'
 #' @format Data frames in long format with 9 columns:
 #' \describe{
@@ -50,15 +59,17 @@ NULL
 #' @rdname long-data
 "ai_long"
 
-#' ICSID arbitration tribunals, one row per seat
+#' ICSID arbitration tribunal membership
 #'
-#' The 742 cases registered at the International Centre for Settlement of
-#' Investment Disputes between 1974 and June 2023 for which the three
-#' tribunal members and the dates are known, as released by Coupette,
-#' Hartung and Katz (2024): one row per seat, so a case has three rows.
-#' Arbitrators sharing a case are the co-occurrence data of a temporal
-#' hypergraph whose hyperedges are tribunals active from constitution to
-#' conclusion; see [hypergraph_temporal()].
+#' Tribunal membership for 742 cases registered at the International Centre
+#' for Settlement of Investment Disputes (ICSID) between 1974 and June 2023
+#' for which all three tribunal members and the relevant dates are known.
+#' Each case is represented by three rows, one for each tribunal seat.
+#'
+#' The data can be used to construct a temporal hypergraph in which
+#' arbitrators are nodes and tribunals are hyperedges. Each tribunal is
+#' active from its constitution to the conclusion of the case.
+#' See [hypergraph_temporal()].
 #'
 #' @format A data frame with 2,226 rows and 10 columns:
 #' \describe{
@@ -78,9 +89,6 @@ NULL
 #'   (ICSID dataset). Zenodo. \doi{10.5281/zenodo.8081513}, via the
 #'   replication archive \doi{10.5281/zenodo.8081507}. Licence CC BY-NC 4.0.
 #'   Built by `data-raw/legal_hypergraphs.R`.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 #' @examples
 #' head(icsid_tribunals)
 #' tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
@@ -91,11 +99,13 @@ NULL
 
 #' Decisions of the German Federal Constitutional Court
 #'
-#' The 3,618 decisions in volumes 1 to 160 of the official collection of the
-#' German Federal Constitutional Court (BVerfGE), 1951 to 2022, as released
-#' by Coupette, Hartung and Katz (2024). The node table of the citation-block
-#' hypergraph in [gfcc_citations]: every decision is a node from its own
-#' date, whether or not it is ever cited.
+#' The 3,618 decisions published in volumes 1 to 160 of the official
+#' collection of the German Federal Constitutional Court (BVerfGE),
+#' covering the years 1951 to 2022.
+#'
+#' The data provide the node table for the citation-block hypergraph
+#' constructed from [gfcc_citations]. Each decision is included as a node
+#' from its decision date, regardless of whether it is ever cited.
 #'
 #' @format A data frame with 3,618 rows and 5 columns:
 #' \describe{
@@ -111,20 +121,19 @@ NULL
 #'   (GFCC dataset). Zenodo. \doi{10.5281/zenodo.8081511}, via the
 #'   replication archive \doi{10.5281/zenodo.8081507}. Licence CC BY-NC 4.0.
 #'   Built by `data-raw/legal_hypergraphs.R`.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 #' @examples
 #' head(gfcc_decisions)
 "gfcc_decisions"
 
 #' Citation blocks of the German Federal Constitutional Court
 #'
-#' Every citation between the decisions in [gfcc_decisions], grouped into
-#' citation blocks: an uninterrupted run of cited decisions inside one
-#' decision, the hyperedge of Coupette, Hartung and Katz (2024). One row per
-#' citation, dated by both decisions, so backward citations are the rows
-#' with `date_citing > date_cited`.
+#' Citations between the decisions in [gfcc_decisions], grouped into
+#' citation blocks. A citation block is an uninterrupted sequence of cited
+#' decisions within a single citing decision and represents a hyperedge.
+#'
+#' Each row represents one citation and includes the dates of both the
+#' citing and cited decisions. Backward citations can be identified by
+#' selecting rows for which `date_citing > date_cited`.
 #'
 #' @format A data frame with 77,284 rows and 5 columns:
 #' \describe{
@@ -138,9 +147,6 @@ NULL
 #'   (GFCC dataset). Zenodo. \doi{10.5281/zenodo.8081511}, via the
 #'   replication archive \doi{10.5281/zenodo.8081507}. Licence CC BY-NC 4.0.
 #'   Built by `data-raw/legal_hypergraphs.R`.
-#' @references Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal
-#'   hypergraphs. *Philosophical Transactions of the Royal Society A*,
-#'   382(2270), 20230141. \doi{10.1098/rsta.2023.0141}
 #' @examples
 #' head(gfcc_citations)
 #' blocks <- hypergraph_temporal(gfcc_citations, node = "cited",
@@ -149,37 +155,51 @@ NULL
 #' summary(blocks)
 "gfcc_citations"
 
-#' Simulated sequences with planted memory modules
+#' Simulated sequences with planted memory-dependent communities
 #'
-#' A process whose communities can only be seen with memory. Four groups of
-#' four actions sit on a ring and neighbouring groups share one action
-#' (`s1`, ..., `s4`); the other two actions of group \eqn{k} (`p<k>_1`,
-#' `p<k>_2`) are its own. A walk starts in a random group at a random action
-#' of it and each step moves to another action of the current group, chosen
-#' at random; on reaching a shared action the walk switches to the
-#' neighbouring group with probability 0.05. At a shared action a
-#' first-order network sees both groups equally, while a second-order state
-#' such as `"p1_1 -> s2"` knows it came from group 1. The planted group of
-#' every state is in [ring_communities].
+#' Simulated random walks from a process with four overlapping communities
+#' whose structure can only be distinguished by accounting for memory.
+#' The four communities are arranged in a ring. Each community contains
+#' four actions and shares one action with each of its two neighbouring
+#' communities. The shared actions are `s1`, ..., `s4`. The remaining two
+#' actions in community \eqn{k}, denoted by `p<k>_1` and `p<k>_2`, are
+#' unique to that community.
+#'
+#' Each walk starts in a randomly selected community at a randomly selected
+#' action within that community. At each step, the walk moves to another
+#' randomly selected action in the current community. When the walk reaches
+#' a shared action, it switches to the neighbouring community with
+#' probability 0.05.
+#'
+#' A first-order network represents both communities of a shared action
+#' equally and cannot distinguish between them. A second-order state,
+#' such as `"p1_1 -> s2"`, retains information about the preceding action
+#' and therefore identifies the community from which the walk arrived.
+#' The planted community memberships are provided in [ring_communities].
 #'
 #' @format A list of 200 character vectors, one walk each, 40 actions long,
 #'   over the 12 actions `s1`-`s4` and `p1_1`-`p4_2`.
 #' @source Simulated with seed 1 by `data-raw/ring_sequences.R`.
-#' @seealso [hg_communities()], which recovers the four groups from these
-#'   sequences.
+#' @seealso [hg_communities()] for recovering the four planted communities
+#'   from the simulated sequences.
 #' @examples
 #' length(ring_sequences)
 #' ring_hon <- hon(ring_sequences, max_order = 2L)
 #' ring_hon
 "ring_sequences"
 
-#' Planted communities of the ring sequences
+#' Planted communities of the simulated ring sequences
 #'
-#' The true community of every node a second-order network built from
-#' [ring_sequences] can hold. A node `"u -> v"` belongs to the one group
-#' holding both `u` and `v`; the first-order node of an action that is not
-#' shared (`"p1_1"`) belongs to that action's group. First-order nodes of
-#' the shared actions (`"s1"`, ...) have no single group and are not listed.
+#' The true community memberships of all nodes with an unambiguous
+#' community assignment in a second-order network constructed from
+#' [ring_sequences].
+#'
+#' A second-order node of the form `"u -> v"` belongs to the community
+#' containing both actions `u` and `v`. A first-order node representing
+#' an action unique to one community, such as `"p1_1"`, belongs to that
+#' community. First-order nodes representing shared actions, such as
+#' `"s1"`, do not have a unique community membership and are therefore
+#' excluded.
 #'
 #' @format A data frame with 56 rows (one per node) and 2 columns:
 #' \describe{
@@ -191,17 +211,27 @@ NULL
 #' ring_communities
 "ring_communities"
 
-#' Simulated forum posts whose topics follow second-order memory
+#' Simulated forum posts with second-order topic dependencies
 #'
-#' A corpus whose sequence of topics can only be described with memory.
-#' Thirty students each write twelve posts. Each post is about one of three
-#' topics, cooking, astronomy or gardening, and holds seven words drawn with
-#' replacement from the vocabulary of its topic and one everyday word
-#' (`night`, `today`, `week`, `friends`) shared by all topics. The first two
-#' topics of a student are drawn at random. After two different topics, the
-#' next topic is the third one with probability 0.8 and otherwise drawn at
-#' random; after a repeated topic, it is drawn at random. A first-order model
-#' of the topic sequence cannot represent this rule.
+#' A simulated corpus of forum posts in which topic sequences follow a
+#' second-order process. Each of 30 students writes 12 posts on one of
+#' three topics: cooking, astronomy or gardening.
+#'
+#' Each post contains seven words sampled with replacement from the
+#' vocabulary of its topic and one word from a common vocabulary shared
+#' by all three topics (`night`, `today`, `week`, `friends`).
+#'
+#' The topics of each student's first two posts are selected at random.
+#' Subsequent topics depend on the topics of the preceding two posts:
+#' \itemize{
+#'   \item If the preceding two topics differ, the remaining topic is
+#'     selected with probability 0.8. Otherwise, a topic is selected at
+#'     random.
+#'   \item If the preceding two topics are identical, a topic is selected
+#'     at random.
+#' }
+#' This dependence on the two preceding topics cannot be represented by
+#' a first-order model of the topic sequence.
 #'
 #' @format A data frame with 360 rows (one per post) and 5 columns:
 #' \describe{
@@ -213,8 +243,8 @@ NULL
 #'   \item{text}{Character. The text of the post, eight words.}
 #' }
 #' @source Simulated with seed 11 by `data-raw/forum_posts.R`.
-#' @seealso [hg_sequences()], which turns a clustering of these posts into
-#'   one sequence of topics per student.
+#' @seealso [hg_sequences()] for converting a clustering of the posts
+#'   into one topic sequence per student.
 #' @examples
 #' head(forum_posts)
 #' forum_hg <- text_hypergraph(forum_posts, column = "text", id = "post")

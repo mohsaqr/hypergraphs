@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_wrappers.R
 \name{mogen}
 \alias{mogen}
-\title{Multi-order generative model (MOGen) of sequences}
+\title{Fit a multi-order generative model (MOGen) to sequences}
 \usage{
 mogen(
   data,
@@ -18,50 +18,60 @@ mogen(
 )
 }
 \arguments{
-\item{data}{Sequences in any form described in \link{sequence-input}: a long
-event table (with \code{action}), a wide data.frame, a list of vectors, or a
-model object carrying its sequences.}
+\item{data}{Sequences in any format described in \link{sequence-input}:
+a long event table (with \code{action} specified), a wide data frame,
+a list of vectors, or a model object containing its sequences.}
 
-\item{max_order}{Integer. Highest Markov order tested. Default \code{5};
-capped at the longest sequence minus one, with a message.}
+\item{max_order}{Integer. Maximum Markov order tested. Defaults to
+\code{5}. If this exceeds the length of the longest sequence minus one,
+it is reduced to that limit and a message is issued.}
 
-\item{criterion}{\code{"aic"} (default), \code{"bic"} or \code{"lrt"} (likelihood-ratio
-test).}
+\item{criterion}{Model selection criterion: \code{"aic"} (default) for
+the Akaike information criterion, \code{"bic"} for the Bayesian
+information criterion, or \code{"lrt"} for the likelihood-ratio test.}
 
-\item{lrt_alpha}{Significance level of the likelihood-ratio test,
-strictly between 0 and 1. Default \code{0.01}.}
+\item{lrt_alpha}{Significance level for the likelihood-ratio test.
+Must be strictly between 0 and 1. Defaults to \code{0.01}.}
 
-\item{action}{For a long event table, name the column of observed states.
-Leave the column arguments \code{NULL} for wide tables, lists or models.}
+\item{action}{Name of the column containing the observed states in a
+long event table. Leave the column arguments at \code{NULL} when supplying
+a wide data frame, a list, or a model object.}
 
-\item{actor}{Column name or names identifying an actor. With \code{NULL},
-events are pooled across actors.}
+\item{actor}{Column name or names identifying actors. If \code{NULL}, the
+default, events are pooled across actors.}
 
-\item{time}{Column of timestamps, Unix times or positions. The default
-\code{NULL} keeps row order.}
+\item{time}{Name of the column containing timestamps, Unix times, or
+positions. If \code{NULL}, the default, the original row order is used.}
 
-\item{session}{Column name or names that separate sessions within each
-actor. The default \code{NULL} uses no session identifier.}
+\item{session}{Column name or names identifying sessions within each
+actor. If \code{NULL}, the default, no session identifier is used.}
 
-\item{time_threshold}{Start a sequence when a time gap exceeds this many
-seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
-splitting.}
+\item{time_threshold}{Maximum time gap, in seconds, between consecutive
+events in a sequence. A longer gap starts a new sequence.
+Defaults to \code{900} (15 minutes). Set to \code{FALSE} to disable splitting
+by time gaps.}
 
-\item{timezone}{Time zone for timestamps that lack one. The default is
-\code{"UTC"}.}
+\item{timezone}{Time zone to use for timestamps without time zone
+information. Defaults to \code{"UTC"}.}
 }
 \value{
-A \code{net_mogen} object (also a \code{cograph_network}). Read it with
-\code{\link[=hg_get]{hg_get()}}: the order-selection table (\code{what = "orders"}, the default),
-the fitted transitions of a layer (\code{"transitions"}), the path counts
-(\code{"paths"}, with \verb{k =}) and the pathways (\code{"pathways"}).
+A \code{net_mogen} object, which also inherits from
+\code{cograph_network}. Use \code{\link[=hg_get]{hg_get()}} to extract the order selection
+table (\code{what = "orders"}, the default), fitted transitions for a
+model layer (\code{what = "transitions"}), path counts (\code{what = "paths"},
+with \code{k} specified), or pathways (\code{what = "pathways"}).
 }
 \description{
-Fits Markov chains of every order from 0 to \code{max_order} as layers of one
-multi-order model (higher-order De Bruijn graphs) and selects the order
-that best balances fit and parsimony. This is the multi-order model of
-Scholtes (2017), pathpy's \code{MultiOrderModel}; the generative model of
-Gote et al. (2023) also adds start and end states, which this does not.
+Fits Markov chains of orders 0 through \code{max_order} as layers of
+a single multi-order model. The layers are represented by higher-order
+de Bruijn graphs. The optimal order is selected by balancing model
+fit against model complexity.
+}
+\details{
+The implementation follows the multi-order modelling approach used
+by pathpy's \code{MultiOrderModel}. Unlike the MOGen formulation with
+explicit start and end states, this implementation does not add
+such states to the model.
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
@@ -69,16 +79,6 @@ seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
 mg <- mogen(seqs, max_order = 2)
 hg_get(mg)
 hg_get(mg, what = "paths", k = 3)
-}
-\references{
-Scholtes, I. (2017). When is a network a network? Multi-order graphical
-model selection in pathways and temporal networks. \emph{Proceedings of
-KDD 2017}, 1037--1046. \doi{10.1145/3097983.3098145}
-
-Gote, C., Casiraghi, G., Schweitzer, F., & Scholtes, I. (2023). Predicting
-variable-length paths in networked systems using multi-order generative
-models. \emph{Applied Network Science}, 8, 68.
-\doi{10.1007/s41109-023-00596-x}
 }
 \seealso{
 \code{\link[=markov_order]{markov_order()}}, \code{\link[=memory]{memory()}}

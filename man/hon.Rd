@@ -2,14 +2,14 @@
 % Please edit documentation in R/memory_wrappers.R
 \name{hon}
 \alias{hon}
-\title{Higher-order network (HON) from sequences}
+\title{Construct a higher-order network (HON) from sequences}
 \usage{
 hon(
   data,
   max_order = 5L,
   min_freq = 1L,
   collapse_repeats = FALSE,
-  method = "hon+",
+  method = "hon",
   action = NULL,
   actor = NULL,
   time = NULL,
@@ -20,62 +20,73 @@ hon(
 )
 }
 \arguments{
-\item{data}{Sequences in any form described in \link{sequence-input}: a long
-event table (with \code{action}), a wide data.frame, a list of vectors, or a
-model object carrying its sequences.}
+\item{data}{Sequences in any format described in \link{sequence-input}:
+a long event table (with \code{action} specified), a wide data frame,
+a list of vectors, or a model object containing its sequences.}
 
-\item{max_order}{Integer. Highest order considered. Default \code{5}.}
+\item{max_order}{Integer. Maximum order considered. Defaults to \code{5}.}
 
-\item{min_freq}{Integer. Transitions observed fewer times are treated as
-zero. Default \code{1}.}
+\item{min_freq}{Integer. Minimum transition frequency. Transitions
+observed fewer than this many times are treated as having zero
+frequency. Defaults to \code{1}.}
 
-\item{collapse_repeats}{Logical. Collapse adjacent repeated states before
-extraction. Default \code{FALSE}.}
+\item{collapse_repeats}{Logical. Whether to collapse consecutive
+occurrences of the same state before extracting rules.
+Defaults to \code{FALSE}.}
 
-\item{method}{\code{"hon+"} (default, parameter-free BuildHON+) or \code{"hon"}
-(the original eager BuildHON).}
+\item{method}{Rule extraction algorithm: \code{"hon"} (default) for BuildHON
+or \code{"hon+"} for the lazy rule extraction used by BuildHON+.
+The two methods generally retain the same rules. When their results
+differ, \code{"hon+"} may omit rules retained by \code{"hon"}, and its results
+may depend on the order of the input sequences. \code{\link[=hg_bootstrap]{hg_bootstrap()}}
+and \code{\link[=hg_compare]{hg_compare()}} use the \code{"hon"} rules.}
 
-\item{action}{For a long event table, name the column of observed states.
-Leave the column arguments \code{NULL} for wide tables, lists or models.}
+\item{action}{Name of the column containing the observed states in a
+long event table. Leave the column arguments at \code{NULL} when supplying
+a wide data frame, a list, or a model object.}
 
-\item{actor}{Column name or names identifying an actor. With \code{NULL},
-events are pooled across actors.}
+\item{actor}{Column name or names identifying actors. If \code{NULL}, the
+default, events are pooled across actors.}
 
-\item{time}{Column of timestamps, Unix times or positions. The default
-\code{NULL} keeps row order.}
+\item{time}{Name of the column containing timestamps, Unix times, or
+positions. If \code{NULL}, the default, the original row order is used.}
 
-\item{session}{Column name or names that separate sessions within each
-actor. The default \code{NULL} uses no session identifier.}
+\item{session}{Column name or names identifying sessions within each
+actor. If \code{NULL}, the default, no session identifier is used.}
 
-\item{time_threshold}{Start a sequence when a time gap exceeds this many
-seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
-splitting.}
+\item{time_threshold}{Maximum time gap, in seconds, between consecutive
+events in a sequence. A longer gap starts a new sequence.
+Defaults to \code{900} (15 minutes). Set to \code{FALSE} to disable splitting
+by time gaps.}
 
-\item{timezone}{Time zone for timestamps that lack one. The default is
-\code{"UTC"}.}
+\item{timezone}{Time zone to use for timestamps without time zone
+information. Defaults to \code{"UTC"}.}
 
-\item{group}{\code{NULL} (default) for one network, or the grouping of the
-sequences for a group model: the name of a column of \code{data} (long or
-wide format), or a vector with one label per row of a data frame (per
-sequence of a wide frame, per event of a long table) or per element of
-a list. When \code{actor}, \code{session} or \code{time} defines sequences, all events
-in a sequence must have the same group. Give each separate session its
-own identifier to prevent transitions across session boundaries.
-A \code{netobject_group} is already grouped. A group model holds one
-network per group and the data of each group; it is the input of
-\code{\link[=hg_compare]{hg_compare()}} and can be passed to \code{\link[=hg_bootstrap]{hg_bootstrap()}} and \code{\link[=hg_get]{hg_get()}}.}
+\item{group}{Group membership of the sequences. Use \code{NULL} (default)
+to construct a single network. To construct a group model, specify
+a column name in \code{data} or a vector of group labels with one label
+per row of a data frame (sequence in wide format or event in long
+format), or per element of a list. When sequences are defined by
+\code{actor}, \code{session}, or \code{time}, all events within a sequence must
+belong to the same group. Assign a distinct identifier to each
+separate session to prevent transitions across session boundaries.
+A \code{netobject_group} object is already grouped. A group model
+contains a separate network and its associated data for each group.
+It is the input of \code{\link[=hg_compare]{hg_compare()}} and can be passed to
+\code{\link[=hg_bootstrap]{hg_bootstrap()}} and \code{\link[=hg_get]{hg_get()}}.}
 }
 \value{
-A \code{net_hon} object (also a \code{cograph_network}, so it plots
-directly). Read its tables with \code{\link[=hg_get]{hg_get()}}: the rules
-(\code{what = "rules"}, the default), the memory nodes (\code{"nodes"}) and the
-higher-order pathways (\code{"pathways"}).
+A \code{net_hon} object, which also inherits from \code{cograph_network}
+and can be plotted directly. Use \code{\link[=hg_get]{hg_get()}} to extract the rules
+(\code{what = "rules"}, the default), memory nodes (\code{what = "nodes"}),
+or higher-order pathways (\code{what = "pathways"}).
 }
 \description{
-Builds a higher-order network: a state is split into memory nodes
-(\code{"a -> b"}: state \code{b} reached from \code{a}) wherever the next-state
-distribution depends on where the sequence came from, as decided by the
-BuildHON / BuildHON+ rule extraction.
+Constructs a higher-order network in which states are represented by
+memory nodes when the distribution of the next state depends on the
+preceding states. For example, \code{"a -> b"} represents state \code{b} reached
+from state \code{a}. Higher-order dependencies are identified using the
+BuildHON or BuildHON+ rule extraction algorithm.
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),
@@ -91,16 +102,6 @@ events <- data.frame(
 )
 hg_get(hon(events, action = "what", actor = "who", time = "step",
            max_order = 2), what = "nodes")
-}
-\references{
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. \emph{Science Advances}, 2(5),
-e1600028. \doi{10.1126/sciadv.1600028}
-
-Saebi, M., Xu, J., Kaplan, L. M., Ribeiro, B., & Chawla, N. V. (2020).
-Efficient modeling of higher-order dependencies in networks: from
-algorithm to application for anomaly detection. \emph{EPJ Data Science},
-9, 15. \doi{10.1140/epjds/s13688-020-00233-y}
 }
 \seealso{
 \code{\link[=honem]{honem()}}, \code{\link[=hg_centrality]{hg_centrality()}}, \code{\link[=hg_communities]{hg_communities()}},

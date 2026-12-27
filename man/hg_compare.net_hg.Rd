@@ -21,98 +21,133 @@
 )
 }
 \arguments{
-\item{x}{A hypergraph (\code{net_hg}) whose hyperedges carry the attributes
-named by \code{group}, \code{cluster} and \code{unit}, such as a \code{\link[=hypergraph]{hypergraph()}} of a
-membership table whose further columns are constant within each
-hyperedge (see \code{\link[=hg_get]{hg_get()}} with \code{what = "edge_data"}).}
+\item{x}{A hypergraph (\code{net_hg}) with the hyperedge attributes specified
+by \code{group}, \code{cluster} and \code{unit}. Such attributes can be supplied to
+\code{\link[=hypergraph]{hypergraph()}} through additional columns of a membership table,
+provided that their values are constant within each hyperedge. They
+can be retrieved using \code{\link[=hg_get]{hg_get()}} with \code{what = "edge_data"}.}
 
-\item{group}{The hyperedge attribute that defines the groups.}
+\item{group}{Character string specifying the hyperedge attribute that
+defines the groups.}
 
-\item{groups}{The two groups to compare, as a character vector of length
-2; the first is the one the differences start from. May be omitted when
-\code{group} takes exactly two values.}
+\item{groups}{Character vector of length two specifying the groups to
+compare. Differences are calculated as the first group minus the
+second. May be omitted if \code{group} has exactly two distinct values.}
 
-\item{cluster}{\code{NULL} (default) or the hyperedge attribute of the
-independent clusters, such as a student.}
+\item{cluster}{Character string specifying the hyperedge attribute that
+identifies independent clusters, such as students. The default,
+\code{NULL}, specifies no clustering.}
 
-\item{unit}{\code{NULL} (default; each hyperedge) or the hyperedge attribute of
-the unit that carries one group label, such as a prompt holding several
-messages. The group must be constant within each unit, and each unit
-must lie in one cluster.}
+\item{unit}{Character string specifying the hyperedge attribute that
+identifies units sharing a group label, such as prompts containing
+several messages. If \code{NULL} (the default), each hyperedge is treated
+as a separate unit. Group labels must be constant within each unit,
+and each unit must belong to a single cluster.}
 
-\item{type}{Measures to compare: any of \code{"degree"}, \code{"clique"} and
-\code{"pagerank"}. Default all three.}
+\item{type}{Character vector specifying the centrality measures to
+compare. Any combination of \code{"degree"}, \code{"clique"} and \code{"pagerank"}.
+Defaults to all three measures.}
 
-\item{n_perm, n_boot}{Integers >= 2. Label permutations and bootstrap draws.
-Default \code{1000} each.}
+\item{n_perm, n_boot}{Number of label permutations and bootstrap samples,
+respectively. Both must be integers greater than or equal to two.
+Default to \code{1000} each.}
 
-\item{level}{Confidence level of the bootstrap intervals. Default \code{0.95}.}
+\item{level}{Confidence level for the bootstrap intervals. Defaults
+to \code{0.95}.}
 
-\item{alpha}{Significance level for the \code{significant} flag on the adjusted
-p-values. Default \code{0.05}.}
+\item{alpha}{Significance level applied to the adjusted p-values to
+determine the \code{significant} flag. Defaults to \code{0.05}.}
 
-\item{damping}{PageRank damping factor, as in \code{\link[=hg_centrality]{hg_centrality()}}. Default
-\code{0.85}.}
+\item{damping}{PageRank damping factor, as in \code{\link[=hg_centrality]{hg_centrality()}}.
+Defaults to \code{0.85}.}
 
-\item{seed}{\code{NULL} or one whole number. The caller's random stream is
-restored on exit.}
+\item{seed}{\code{NULL} or a single integer-valued number. The caller's
+random number generator state is restored on exit.}
 
-\item{...}{Must be empty: an argument that only the memory-network method
-takes raises \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Supplying an argument supported only by the
+memory-network method raises \code{hypergraphs_bad_input}.}
 }
 \value{
-An object of class \code{hypergraphs_hg_comparison} with \code{print},
-\code{summary} and \code{plot} methods. \code{\link[=hg_get]{hg_get()}} returns its table, one row per
-node and measure, with \code{node}, \code{measure}, the node's value in each group
-(two columns named after the groups), \code{diff} (first group minus
-second), \code{lower} and \code{upper} (bootstrap interval), \code{p_value}, \code{p_adj}
-(Benjamini-Hochberg), \code{significant} and \code{higher} (the group with the
-larger value, or \code{"equal"}).
+An object of class \code{hypergraphs_hg_comparison}, with \code{print},
+\code{summary} and \code{plot} methods. Use \code{\link[=hg_get]{hg_get()}} to retrieve the results
+as a table with one row per node and centrality measure and the
+following columns:
+\itemize{
+\item \code{node}: node identifier.
+\item \code{measure}: centrality measure.
+\item Two columns named after the groups, containing the node's
+centrality in each group.
+\item \code{diff}: centrality in the first group minus centrality in the
+second group.
+\item \code{lower}, \code{upper}: lower and upper bootstrap confidence limits.
+\item \code{p_value}: permutation p-value.
+\item \code{p_adj}: Benjamini-Hochberg-adjusted p-value.
+\item \code{significant}: whether the adjusted p-value is below \code{alpha}.
+\item \code{higher}: the name of the group with the higher centrality, or
+\code{"equal"} if both values are equal.
+}
 
-Raises \code{hypergraphs_bad_input} when an attribute is missing, \code{groups}
-does not name two groups of \code{group}, the group varies within a unit or
-a unit spans clusters. Hyperedges without a value of \code{group} are left
-out with the warning \code{hypergraphs_dropped_rows}.
+An error of class \code{hypergraphs_bad_input} is raised if a specified
+attribute is missing, \code{groups} does not identify two groups defined
+by \code{group}, group labels vary within a unit, or a unit spans multiple
+clusters. Hyperedges with missing group labels are excluded with
+the warning \code{hypergraphs_dropped_rows}.
 }
 \description{
-Tests whether the nodes of a hypergraph hold a different position in two
-groups of its hyperedges, such as the messages of high and low performers.
-The hyperedges of each group form a hypergraph of their own; a centrality
-is computed for every node in each, and the statistic is the difference,
-first group minus second. Its null distribution comes from permuting the
-group labels, and its interval from a bootstrap.
+Tests whether the centrality of each node differs between two groups of
+hyperedges, such as messages from high and low performers. The hyperedges
+in each group form a separate hypergraph in which node centralities are
+computed. The test statistic is the difference in centrality between
+the first and second groups. Permutation tests provide p-values, and
+bootstrapping provides confidence intervals.
 }
 \details{
-\strong{Measures.} \code{"degree"} is the share of the group's hyperedges that
-contain the node. \code{"clique"} is the clique-motif eigenvector centrality,
-scaled to unit length, and \code{"pagerank"} the EDVW hypergraph PageRank,
-summing to one, both as in \code{\link[=hg_centrality]{hg_centrality()}} (Benson 2019; Chitra and
-Raphael 2019). All three are normalised within a group, so a group with
-more hyperedges does not score higher for that reason; the unnormalised
-centralities of \code{\link[=hg_centrality]{hg_centrality()}} are not offered for that reason. A node
-that occurs in no hyperedge of a group scores 0 there.
+\strong{Measures.} Three centrality measures are available:
+\itemize{
+\item \code{"degree"}: the proportion of hyperedges in a group that contain
+the node.
+\item \code{"clique"}: clique-motif eigenvector centrality, scaled to unit length.
+\item \code{"pagerank"}: EDVW hypergraph PageRank, scaled to sum to one.
+}
 
-\strong{Nesting.} Hyperedges often nest in larger units: messages in prompts,
-prompts in students. \code{unit} names the attribute that carries one group
-label (by default the hyperedge itself) and \code{cluster} the attribute whose
-observations are not exchangeable with one another (a student). When the
-group varies within clusters, the labels of the units are shuffled among
-the units of the same cluster, a restricted permutation that keeps every
-cluster's composition (Good 2005, ch. 5); a cluster whose units all share
-one group contributes no variation. When the group is constant within
-every cluster, the clusters themselves carry the labels and are shuffled.
-Without \code{cluster} the units are shuffled freely. The p-value is
-\code{(1 + extreme) / (n_perm + 1)} (Phipson and Smyth 2010), and the
-p-values of all nodes and measures are adjusted together by the method of
-Benjamini and Hochberg (1995). The scheme is the permutation comparison of
-network centralities of van Borkulo et al. (2023) applied to hypergraphs.
+The clique and PageRank centralities are computed as in \code{\link[=hg_centrality]{hg_centrality()}}.
 
-\strong{Intervals.} The interval of each difference is a percentile interval
-from a cluster bootstrap: clusters (or units, without \code{cluster}) are drawn
-with replacement and keep all of their hyperedges (Davison and Hinkley
-1997, sec. 3.8). A draw that leaves one group without hyperedges has no
-difference. The warning \code{hypergraphs_undefined_statistic} reports
-how many draws were omitted. \code{n_boot_used} counts the retained draws.
+All three measures are normalised within each group so that differences
+in centrality do not simply reflect differences in the number of
+hyperedges. The unnormalised measures available in \code{\link[=hg_centrality]{hg_centrality()}}
+are therefore not supported. A node that does not occur in any
+hyperedge of a group receives a centrality value of zero in that group.
+
+\strong{Permutation tests.} The permutation procedure accounts for nested
+data structures, such as messages nested within prompts and prompts
+nested within students. The \code{unit} argument identifies the units to
+which group labels are assigned, and \code{cluster} identifies independent
+clusters.
+
+The permutation scheme depends on the grouping structure:
+\itemize{
+\item If group labels vary within clusters, unit labels are permuted within
+each cluster, preserving its group composition. Clusters containing
+units from only one group contribute no permutation variation.
+\item If group labels are constant within every cluster, group labels are
+permuted among clusters.
+\item If \code{cluster} is \code{NULL}, group labels are permuted freely among units.
+}
+
+The permutation p-value is calculated as
+\code{(1 + extreme) / (n_perm + 1)}, where \code{extreme} is the number of
+permuted statistics at least as extreme as the observed statistic.
+P-values for all nodes and measures are adjusted jointly using the
+Benjamini-Hochberg method. This procedure extends permutation-based
+comparisons of network centralities to hypergraphs.
+
+\strong{Confidence intervals.} Percentile confidence intervals are obtained
+by resampling clusters with replacement, or units if \code{cluster} is
+\code{NULL}. Each sampled cluster or unit retains all of its hyperedges.
+Bootstrap samples in which either group contains no hyperedges are
+omitted. The warning \code{hypergraphs_undefined_statistic} reports the
+number of omitted samples, and \code{n_boot_used} records the number of
+retained samples.
 }
 \examples{
 moves <- data.frame(
@@ -127,33 +162,6 @@ comparison <- hg_compare(messages, group = "level", cluster = "student",
                          n_perm = 99, n_boot = 99, seed = 1)
 comparison
 hg_get(comparison, measure = "degree")
-}
-\references{
-Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
-rate. \emph{Journal of the Royal Statistical Society B}, 57(1), 289-300.
-\doi{10.1111/j.2517-6161.1995.tb02031.x}
-
-Benson, A. R. (2019). Three hypergraph eigenvector centralities.
-\emph{SIAM Journal on Mathematics of Data Science} 1(2), 293-312.
-
-Chitra, U., & Raphael, B. J. (2019). Random walks on hypergraphs with
-edge-dependent vertex weights. \emph{Proceedings of the 36th
-International Conference on Machine Learning}, PMLR 97, 1172-1181.
-
-Davison, A. C., & Hinkley, D. V. (1997). \emph{Bootstrap Methods and
-their Application}. Cambridge University Press.
-
-Good, P. (2005). \emph{Permutation, Parametric and Bootstrap Tests of
-Hypotheses} (3rd ed.). Springer.
-
-Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
-zero. \emph{Statistical Applications in Genetics and Molecular Biology}
-9(1), Article 39. \doi{10.2202/1544-6115.1585}
-
-van Borkulo, C. D., van Bork, R., Boschloo, L., Kossakowski, J. J., Tio,
-P., Schoevers, R. A., Borsboom, D., & Waldorp, L. J. (2023). Comparing
-network structures on three aspects: A permutation test.
-\emph{Psychological Methods} 28(6), 1273-1285. \doi{10.1037/met0000476}
 }
 \seealso{
 \code{\link[=hg_centrality]{hg_centrality()}}, \code{\link[=hg_compare]{hg_compare()}}

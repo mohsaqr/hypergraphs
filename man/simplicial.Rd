@@ -5,8 +5,7 @@
 \alias{plot.hypergraphs_simplicial}
 \alias{hg_get.hypergraphs_simplicial}
 \alias{print.hypergraphs_simplicial}
-\title{Simplicial complex from a hypergraph, sequences, a network or a memory
-network}
+\title{Construct a simplicial complex}
 \usage{
 simplicial(
   x,
@@ -48,142 +47,196 @@ simplicial(
 \method{print}{hypergraphs_simplicial}(x, n = 10L, ...)
 }
 \arguments{
-\item{x}{A hypergraph from \code{\link[=hypergraph]{hypergraph()}} for \code{type = "hypergraph"};
-sequences for \code{type = "window"}, in any form described in
-\link{sequence-input}; a square weighted matrix, a network object carrying
-one (\code{netobject}, \code{tna}) or sequences for \code{type = "clique"}; a memory
-network (\code{\link[=hon]{hon()}}, \code{\link[=hypa]{hypa()}} on sequences or \code{\link[=mogen]{mogen()}}) or a \code{netobject}
-or \code{tna} with sequence data for \code{type = "pathway"}. Use
-a distance matrix, a \code{dist} object or points for \code{type = "vr"}. Supply
-points as a
-table or matrix with one row per point and one numeric column per
-coordinate (not square), or a data frame of numeric coordinates, whose
-one character column, if present, names the points. Points are turned
-into Euclidean distances. A square numeric matrix is read as distances.}
+\item{x}{Input data. The supported inputs depend on \code{type}:
+\itemize{
+\item \code{"hypergraph"}: a hypergraph constructed with \code{\link[=hypergraph]{hypergraph()}}.
+\item \code{"window"}: sequences in any of the formats described in
+\link{sequence-input}.
+\item \code{"clique"}: a square weighted matrix, a network object
+containing such a matrix (\code{netobject} or \code{tna}), or sequences.
+\item \code{"pathway"}: a memory network constructed with \code{\link[=hon]{hon()}},
+\code{\link[=hypa]{hypa()}} on sequences or \code{\link[=mogen]{mogen()}}, or a \code{netobject} or \code{tna}
+object containing sequence data.
+\item \code{"vr"} or \code{"rips"}: a distance matrix, a \code{dist} object or
+point coordinates.
+}
 
-\item{type}{For \code{simplicial()}, build a \code{"clique"} complex (default for
-networks and sequences), a \code{"hypergraph"} closure (default for a
-hypergraph), a \code{"window"} or \code{"pathway"} complex, or a Vietoris-Rips
-complex with \code{"vr"} or \code{"rips"}. Long event columns apply to \code{"window"}
-and to \code{"clique"} with sequences.
-For \code{plot()}, \code{"simplices"} (default) draws the maximal simplices.
-\code{"summary"} shows face counts, Betti numbers and simplicial degree.
-Only \code{"simplices"} accepts \code{dismantled} and \code{top}.}
+Supply point coordinates as a non-square table or matrix with
+one row per point and one numeric column per coordinate, or as
+a data frame of numeric coordinates. The data frame may contain
+one character column specifying the point names. Euclidean
+distances are calculated from the coordinates. A square numeric
+matrix is interpreted as a distance matrix.
 
-\item{threshold}{For \code{type = "clique"}: the smallest absolute edge
-weight kept (default \code{0}, every non-zero edge).}
+For the \code{plot()} method, a \code{simplicial_complex} object.}
 
-\item{max_dim}{Integer. Highest simplex dimension (a k-simplex has k + 1
-nodes). Default \code{10}.}
+\item{type}{Character string specifying the construction or
+plotting method.
 
-\item{max_pathways}{For \code{type = "pathway"}: keep at most this many
-pathways, ranked by count (HON) or ratio (HYPA). \code{NULL} keeps all.}
+For \code{simplicial()}:
+\itemize{
+\item \code{"clique"}: clique complex (default for networks and sequences).
+\item \code{"hypergraph"}: simplicial closure of a hypergraph (default
+for hypergraphs).
+\item \code{"window"}: window complex.
+\item \code{"pathway"}: pathway complex.
+\item \code{"vr"} or \code{"rips"}: Vietoris-Rips complex.
+}
 
-\item{anomaly}{For a HYPA pathway complex: \code{"all"} (default), \code{"over"}
-or \code{"under"}.}
+Arguments specifying columns in long-format event data apply
+to \code{"window"} and to \code{"clique"} when constructed from sequences.
 
-\item{max_scale}{For \code{type = "vr"}: the longest edge admitted. \code{NULL}
-uses the largest distance.}
+For \code{plot()}:
+\itemize{
+\item \code{"simplices"} (default): plot the maximal simplices.
+\item \code{"summary"}: plot face counts, Betti numbers and simplicial
+degrees.
+}
 
-\item{verify}{Logical. Check a clique complex on construction (see
-Details); for a hypergraph closure only the Euler-Poincare identity is
-checked. Default \code{TRUE}; set \code{FALSE} to skip the check on very large
+The \code{dismantled} and \code{top} arguments apply only to
+\code{type = "simplices"}.}
+
+\item{threshold}{For \code{type = "clique"}, the minimum absolute
+edge weight required to retain an edge. Defaults to \code{0},
+retaining all non-zero edges.}
+
+\item{max_dim}{Integer. Maximum simplex dimension, where a
+k-dimensional simplex contains k + 1 nodes. Defaults to \code{10}.}
+
+\item{max_pathways}{For \code{type = "pathway"}, the maximum number
+of pathways to retain, ranked by count for HON or by ratio
+for HYPA. If \code{NULL}, all pathways are retained.}
+
+\item{anomaly}{For a HYPA pathway complex, the types of
+pathways to retain: \code{"all"} (default), \code{"over"} or \code{"under"}.}
+
+\item{max_scale}{For \code{type = "vr"}, the maximum edge length.
+If \code{NULL}, the largest distance is used.}
+
+\item{verify}{Logical. Whether to check the resulting clique
+complex as described in Details. For a hypergraph complex,
+only the Euler-Poincare identity is checked. Defaults to
+\code{TRUE}. Set to \code{FALSE} to skip verification for very large
 complexes.}
 
-\item{direction}{For \code{type = "clique"} on a directed network: \code{"either"}
-(default, a pair is joined when the larger of its two weights reaches
-\code{threshold}) or \code{"both"} (when both weights do, as in \code{tna::cliques()}).}
+\item{direction}{For \code{type = "clique"} with a directed network,
+the rule for converting directed edges to undirected edges.
+With \code{"either"} (default), the larger of the two edge weights
+must reach \code{threshold}. With \code{"both"}, both edge weights must
+reach \code{threshold}, as in \code{tna::cliques()}.}
 
-\item{window}{For \code{type = "window"}: the number of consecutive actions in
-a window. Default \code{3}.}
+\item{window}{For \code{type = "window"}, the number of consecutive
+actions in each window. Defaults to \code{3}.}
 
-\item{min_count}{For \code{type = "window"}: the number of windows in which a
-set of actions must occur to become a simplex. Not used with
-\code{validate = TRUE}. For \code{type = "hypergraph"}: the number of hyperedges
-that must hold a set of nodes for it to become a simplex. Default \code{1}.}
+\item{min_count}{For \code{type = "window"}, the minimum number of
+windows in which a set of actions must occur to form a simplex.
+Ignored when \code{validate = TRUE}. For \code{type = "hypergraph"}, the
+minimum number of hyperedges containing exactly a given set of
+nodes for that set to form a simplex. Defaults to \code{1}.}
 
-\item{validate}{For \code{type = "window"}: \code{TRUE} keeps only the sets of
-actions that pass the statistical validation described in Details.
-Default \code{FALSE}.}
+\item{validate}{Logical. For \code{type = "window"}, whether to use
+statistical validation instead of a minimum count threshold.
+See Details. Defaults to \code{FALSE}.}
 
-\item{alpha}{For \code{validate = TRUE}: the false discovery rate. Default
-\code{0.05}.}
+\item{alpha}{For \code{validate = TRUE}, the false discovery rate.
+Defaults to \code{0.05}.}
 
-\item{null}{For \code{validate = TRUE}: \code{"swap"} (default) or
-\code{"hypergeometric"} (see Details).}
+\item{null}{For \code{validate = TRUE}, the null model used for
+statistical validation: \code{"swap"} (default) or
+\code{"hypergeometric"}. See Details.}
 
-\item{n_null}{For \code{null = "swap"}: the number of shuffled copies. The
-smallest possible p-value is \code{1 / (n_null + 1)}, and a set can pass on
-its own only if this is at most \code{alpha} divided by the number of
-possible sets of its size. \code{NULL} (default) takes the smallest number
-that meets this for every size, and at least 999. A number given here
-that does not meet it raises the warning \code{hypergraphs_low_resolution}
-with the number that would.}
+\item{n_null}{For \code{null = "swap"}, the number of randomized
+datasets. The smallest attainable p-value is
+\code{1 / (n_null + 1)}. For a set to be validated on its own,
+this value must not exceed \code{alpha} divided by the number of
+possible sets of the same size.
 
-\item{seed}{For \code{null = "swap"}: a seed for the shuffles, applied locally
-so the global random state is restored. \code{NULL} (default) uses the
-current random state.}
+If \code{NULL} (default), the smallest number of randomized
+datasets satisfying this requirement for every set size is
+used, with a minimum of 999. If the supplied value does not
+satisfy this requirement, the warning
+\code{hypergraphs_low_resolution} is issued, indicating the
+required value.}
 
-\item{action}{For a long event table, name the column of observed states.
-Leave the column arguments \code{NULL} for wide tables, lists or models.}
+\item{seed}{For \code{null = "swap"}, a random seed for the
+randomization. The seed is applied locally, and the global
+random state is restored afterwards. If \code{NULL} (default),
+the current random state is used.}
 
-\item{actor}{Column name or names identifying an actor. With \code{NULL},
-events are pooled across actors.}
+\item{action}{Name of the column containing the observed states in a
+long event table. Leave the column arguments at \code{NULL} when supplying
+a wide data frame, a list, or a model object.}
 
-\item{time}{Column of timestamps, Unix times or positions. The default
-\code{NULL} keeps row order.}
+\item{actor}{Column name or names identifying actors. If \code{NULL}, the
+default, events are pooled across actors.}
 
-\item{session}{Column name or names that separate sessions within each
-actor. The default \code{NULL} uses no session identifier.}
+\item{time}{Name of the column containing timestamps, Unix times, or
+positions. If \code{NULL}, the default, the original row order is used.}
 
-\item{time_threshold}{Start a sequence when a time gap exceeds this many
-seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
-splitting.}
+\item{session}{Column name or names identifying sessions within each
+actor. If \code{NULL}, the default, no session identifier is used.}
 
-\item{timezone}{Time zone for timestamps that lack one. The default is
-\code{"UTC"}.}
+\item{time_threshold}{Maximum time gap, in seconds, between consecutive
+events in a sequence. A longer gap starts a new sequence.
+Defaults to \code{900} (15 minutes). Set to \code{FALSE} to disable splitting
+by time gaps.}
 
-\item{...}{For \code{simplicial()}, extra arguments apply only to \code{type = "pathway"}
-on a \code{netobject} or \code{tna} containing sequences. Omit them for fitted
-models. For \code{\link[=hg_get]{hg_get()}}, see \code{\link[=hg_get.simplicial_complex]{hg_get.simplicial_complex()}}.
+\item{timezone}{Time zone to use for timestamps without time zone
+information. Defaults to \code{"UTC"}.}
 
-\strong{Pathway construction with \code{\link[Nestimate:build_simplicial]{Nestimate::build_simplicial()}}}
+\item{...}{Additional arguments. For \code{simplicial()}, these
+arguments apply only to \code{type = "pathway"} when \code{x} is a
+\code{netobject} or \code{tna} object containing sequences. Omit these
+arguments when supplying an already fitted memory network.
+For arguments to \code{\link[=hg_get]{hg_get()}}, see
+\code{\link[=hg_get.simplicial_complex]{hg_get.simplicial_complex()}}.
+
+\strong{Pathway construction}
+
 \describe{
-\item{\code{method}}{Fit \code{"hon"} (default), \code{"hypa"} or \code{"mogen"} before
-extracting paths.}
-\item{\code{max_order}}{Highest order to consider for HON or MOGen (default
-\code{5}).}
-\item{\code{min_freq}}{Minimum transition frequency for HON (default \code{1}).}
-\item{\code{collapse_repeats}}{Combine adjacent identical states before
-fitting HON (default \code{FALSE}).}
-\item{\code{order}}{HYPA path order (default \code{2}). Use \code{order} in place of
-the deprecated \code{k}.}
-\item{\code{p_adjust}}{Multiplicity correction for HYPA (default \code{"none"}).
-For custom \code{alpha} or \code{min_count}, fit \code{\link[=hypa]{hypa()}} first and supply the
-fit as \code{x}.}
-\item{\code{criterion}}{MOGen order selection by \code{"aic"} (default), \code{"bic"}
-or \code{"lrt"}.}
-\item{\code{lrt_alpha}}{Significance threshold for the MOGen
-likelihood-ratio test (default \code{0.01}).}
-\item{\code{dof}}{Count degrees of freedom from possible paths (\code{"paths"},
-default) or observed transitions (\code{"observed"}).}
+\item{\code{method}}{Memory network model to fit before extracting
+pathways: \code{"hon"} (default), \code{"hypa"} or \code{"mogen"}.}
+\item{\code{max_order}}{Maximum order considered when fitting
+HON or MOGen. Defaults to \code{5}.}
+\item{\code{min_freq}}{Minimum transition frequency for HON.
+Defaults to \code{1}.}
+\item{\code{collapse_repeats}}{Logical. Whether to combine
+consecutive identical states before fitting HON.
+Defaults to \code{FALSE}.}
+\item{\code{order}}{Path order for HYPA. Defaults to \code{2}.
+Use this argument instead of the deprecated \code{k}.}
+\item{\code{p_adjust}}{Multiple testing correction method for
+HYPA. Defaults to \code{"none"}. To specify custom values of
+\code{alpha} or \code{min_count}, fit the model with \code{\link[=hypa]{hypa()}} first
+and supply the fitted model as \code{x}.}
+\item{\code{criterion}}{Order selection criterion for MOGen:
+\code{"aic"} (default), \code{"bic"} or \code{"lrt"}.}
+\item{\code{lrt_alpha}}{Significance level for the MOGen
+likelihood-ratio test. Defaults to \code{0.01}.}
+\item{\code{dof}}{Method for calculating degrees of freedom:
+possible paths (\code{"paths"}, default) or observed
+transitions (\code{"observed"}).}
 }
 
 \strong{Plotting a complex}
+
 \describe{
-\item{\code{combined}}{With \code{type = "summary"}, arrange panels together
-(\code{TRUE}, default) or return separate ggplots (\code{FALSE}).}
-\item{\code{ncol}}{Columns for dismantled simplex panels (default
-automatic).}
-\item{\code{layout}}{Layout for simplex nodes (default \code{"circle"}).}
-\item{\code{node_size}}{Size of simplex nodes (default \code{22}, or \code{12} above
-12 nodes).}
-\item{\code{label_size}}{Node label size (default \code{5}, or \code{3.2} above 12
-nodes).}
-\item{\code{blob_colors}}{Fill colours for the displayed simplices.}
-\item{\code{title}}{Replace the title showing the number of maximal
-simplices drawn. See \code{\link[cograph:plot_simplicial]{cograph::plot_simplicial()}} for additional
-styling.}
+\item{\code{combined}}{Logical. With \code{type = "summary"}, whether
+to combine the panels into a single plot (\code{TRUE}, default)
+or return separate ggplot objects (\code{FALSE}).}
+\item{\code{ncol}}{Number of columns when plotting dismantled
+simplices. Determined automatically by default.}
+\item{\code{layout}}{Node layout for plotting simplices.
+Defaults to \code{"circle"}.}
+\item{\code{node_size}}{Node size in simplex plots. Defaults to
+\code{22}, or \code{12} when there are more than 12 nodes.}
+\item{\code{label_size}}{Node label size. Defaults to \code{5}, or
+\code{3.2} when there are more than 12 nodes.}
+\item{\code{blob_colors}}{Fill colours for the plotted simplices.}
+\item{\code{title}}{Custom plot title, replacing the default title
+indicating the number of maximal simplices displayed.
+See \code{\link[cograph:plot_simplicial]{cograph::plot_simplicial()}} for additional styling
+arguments.}
 }}
 
 \item{y}{Unused.}
@@ -197,100 +250,167 @@ order described under Value. \code{NULL} (default) plots all of them.}
 \item{n}{Number of rows of the default table to print. Default \code{10}.}
 }
 \value{
-A \code{simplicial_complex} object. Read it with \code{\link[=hg_get]{hg_get()}}: one row
-per simplex (\code{what = "simplices"}, the default), the face counts
-(\code{"f_vector"}), the per-node simplicial degree (\code{"degree"}) or, for a
-validated window complex, one row per tested set of actions
-(\code{"validation"}), and the Betti numbers (\code{"betti"}, with rational
-coefficients as in \code{\link[=hg_betti]{hg_betti()}}). \code{plot()} plots
-the maximal simplices, those no larger simplex contains, as regions
-around their nodes (\code{cograph::plot_simplicial()}; its arguments pass
-through \code{...}): the largest simplices first and, among simplices of
-one size, the largest validation z-score first for a validated window
-complex, the most frequent first for a window complex, the closest
-first for a Vietoris-Rips complex, and by node names otherwise. With \code{type = "summary"}, \code{plot()}
-plots the summary of the complex instead: the face counts by dimension,
-the Betti numbers, the simplicial degree of each node and its degree by
-dimension. Use \code{combined = FALSE} with \code{type = "summary"} to get the
-four ggplots separately without gridExtra. The combined summary
-requires gridExtra. For dismantled simplices, the return value is
-a gtable with gridExtra and a list of ggplots without it. For the
-\code{plot()} method, \code{x} is the complex.
+\code{simplicial()} returns a \code{simplicial_complex} object.
+Use \code{\link[=hg_get]{hg_get()}} to retrieve its components:
+\itemize{
+\item \code{"simplices"} (default): one row per simplex.
+\item \code{"f_vector"}: face counts by dimension.
+\item \code{"degree"}: simplicial degree of each node.
+\item \code{"validation"}: one row per tested set of actions, available
+for statistically validated window complexes.
+\item \code{"betti"}: Betti numbers calculated with rational
+coefficients, as in \code{\link[=hg_betti]{hg_betti()}}.
+}
+
+With \code{type = "simplices"}, the \code{plot()} method displays the
+maximal simplices, that is, simplices not contained in any
+larger simplex, as regions surrounding their nodes. Plotting
+is performed by \code{cograph::plot_simplicial()}, whose additional
+arguments can be supplied through \code{...}.
+
+Simplices are displayed in decreasing order of size. Within
+each size, their order depends on the construction method:
+\itemize{
+\item Validated window complexes: decreasing validation z-score.
+\item Other window complexes: decreasing frequency.
+\item Vietoris-Rips complexes: closest simplices first.
+\item Other complexes: by node names.
+}
+
+When plotting dismantled simplices, the return value is a
+gtable object if gridExtra is installed and a list of ggplot
+objects otherwise.
+
+With \code{type = "summary"}, the \code{plot()} method produces four
+panels showing the face counts by dimension, Betti numbers,
+simplicial degree of each node, and simplicial degree of each
+node by dimension. The combined plot requires gridExtra.
+Set \code{combined = FALSE} to return the four ggplot objects
+separately without requiring gridExtra.
 }
 \description{
-Builds a simplicial complex: the hyperedges of a hypergraph
-(\code{type = "hypergraph"}), the sets of actions that occur together in
-windows of consecutive actions (\code{type = "window"}), every clique of a
-thresholded weighted network (\code{type = "clique"}), every higher-order
-pathway of a memory network (\code{type = "pathway"}), or the Vietoris-Rips
-complex of a distance matrix (\code{type = "vr"}). Every face of every simplex
-is included.
+Constructs a simplicial complex from a hypergraph, sequences, a
+network, a memory network, distances or points. The construction
+method determines which sets of nodes form simplices. Every face of
+every simplex is included.
 }
 \details{
-\code{type = "window"} is a co-occurrence complex (Salnikov et al. 2018) whose
-unit of co-occurrence is a window of \code{window} consecutive actions in a
-sequence (Ding et al. 2020). The distinct actions of each window form a
-set; a set observed in at least \code{min_count} windows becomes a simplex,
-together with all its subsets. A window of \code{window} actions yields
-simplices of dimension at most \code{window - 1}.
+\strong{Window complex}
 
-\code{type = "hypergraph"}, the default for a hypergraph, is the simplicial
-closure of its hyperedges (Battiston et al. 2020): each distinct set of
-nodes held by a hyperedge becomes a simplex together with all its
-subsets, so the complex contains a set of nodes only when some hyperedge
-holds it. A clique complex of the pairwise network of the same
-hypergraph also fills in sets whose pairs all occur but which no
-hyperedge holds. The count of a set is the number of hyperedges holding
-exactly that set (for a \code{\link[=hypergraph_window]{hypergraph_window()}}, its number of windows),
-and a set is kept when its count reaches \code{min_count}. As for a window
-complex, the count of a simplex is the largest count of a kept set that
-contains it, and \code{\link[=hg_homology]{hg_homology()}} reads the count filtration of these
-values.
+With \code{type = "window"}, simplices represent the co-occurrence of
+actions within windows of consecutive actions in a sequence.
+Each window contains \code{window} consecutive actions and is represented
+by the set of its distinct actions. A set that occurs in at least
+\code{min_count} windows forms a simplex together with all its subsets.
+The maximum possible simplex dimension is \code{window - 1}.
 
-With \code{validate = TRUE} a window complex needs no count threshold. A set
-of actions becomes a simplex when it occurs in more windows than a null
-model predicts. With \code{null = "swap"} (default) the null is swap
-randomization (Gionis et al. 2007): the windows and their actions are
-shuffled by checkerboard swaps (Gotelli 2000) so that every window keeps
-its number of actions and every action its number of windows, and only
-which actions share a window changes. The p-value of a set is the share of
-\code{n_null} shuffled copies in which the set occurs at least as often as
-observed, counting the observed data (Phipson & Smyth 2010). With
-\code{null = "hypergeometric"} the null is the statistically validated
-hypergraph of Musciotto, Battiston & Mantegna (2021): a set of n actions
-is tested against the windows with exactly n distinct actions, each
-action falls into these windows independently of the others, and the
-p-value is exact (their Eq. 3). That null ignores that a window holds
-exactly n actions. It suits sparse co-occurrence, where most possible
-sets of actions are rare or absent and each is expected in less than one
-window, as with many actors who meet in small groups. On dense data, such
-as a few actions that all occur together often, it expects more
-co-occurrence than the windows can hold and validates little; when the
-median tested set of a size is expected in one window or more it raises
-the warning \code{hypergraphs_dense_cooccurrence}. For either
-null the p-values of the sets of each size are corrected with the
-Benjamini-Hochberg false discovery rate over all possible sets of that
-size, and a set is validated when its adjusted p-value is at most
-\code{alpha}. Every action remains a vertex. The tests are read with
-\code{hg_get(x, what = "validation")}.
+\strong{Hypergraph complex}
 
-\code{type = "clique"} builds the clique (flag) complex of a network: every
-clique of the thresholded network becomes a simplex (Giusti, Ghrist &
-Bassett 2016). A directed network is made undirected by \code{direction}: with
-\code{"either"} (default) a pair is joined when the larger of its two weights
-reaches \code{threshold}, and with \code{"both"} when both weights do. \code{"both"} gives
-the cliques of \code{tna::cliques()} with the same threshold (Tikka,
-Lopez-Pernas & Saqr 2025): the triangles of the complex are its cliques of
-size three, and so on. Given sequences instead of a network, the clique
-complex is built on their transition network: the relative transition
-probabilities that the tna family estimates from the same sequences.
+With \code{type = "hypergraph"} (the default for hypergraphs), the
+simplicial complex is the simplicial closure of the hypergraph.
+Each distinct set of nodes contained in a hyperedge forms a simplex
+together with all its subsets. Consequently, a set of nodes can
+form a simplex only if some hyperedge contains all its nodes.
+In contrast, a clique complex constructed from the corresponding
+pairwise network can also include sets whose pairs all occur
+together but which are not contained in any single hyperedge.
 
-A clique complex is checked on construction (\code{verify = TRUE}): its
-simplices must be exactly the cliques igraph enumerates on the same
-thresholded graph (when igraph is installed), and its Euler characteristic
-from the face counts must equal the alternating sum of its Betti numbers
-(the Euler-Poincare identity). A failed check raises the warning
-\code{hypergraphs_simplicial_unverified}; the complex is returned either way.
+The count of a set is the number of hyperedges containing exactly
+that set of nodes. For a hypergraph constructed with
+\code{\link[=hypergraph_window]{hypergraph_window()}}, this is the number of corresponding windows.
+Only sets with a count of at least \code{min_count} are retained.
+In both hypergraph and window complexes, the count assigned to a
+simplex is the largest count among the retained sets containing it.
+These counts define the filtration used by \code{\link[=hg_homology]{hg_homology()}}.
+
+\strong{Statistical validation of window complexes}
+
+With \code{validate = TRUE}, statistical validation replaces the
+minimum count threshold. A set of actions is retained if its
+observed co-occurrence frequency is significantly greater than
+expected under the specified null model.
+
+The following null models are available:
+\itemize{
+\item \code{"swap"} (default): randomizes the assignments of actions to
+windows using checkerboard swaps. Randomization preserves the
+number of distinct actions in each window and the number of
+windows containing each action, but changes which actions occur
+together. The p-value is the proportion of randomized datasets
+in which the set occurs at least as often as observed, including
+the observed dataset itself in the calculation. A total of
+\code{n_null} randomized datasets is generated.
+\item \code{"hypergeometric"}: uses a statistically validated hypergraph
+model. A set of n actions is tested using only windows containing
+exactly n distinct actions. The model assumes that each action
+occurs in these windows independently of the other actions and
+provides an exact p-value.
+}
+
+The hypergeometric model does not account for the constraint that
+each window contains exactly n distinct actions. It is suitable
+for sparse co-occurrence data, where most possible sets of actions
+are rare or absent and the expected count of each set is less than
+one, such as data on many actors meeting in small groups.
+For dense co-occurrence data, such as a small number of actions
+that frequently occur together, the model expects more
+co-occurrence than the windows can hold and validates few sets. If the median expected count
+of the tested sets of a given size is at least one, the warning
+\code{hypergraphs_dense_cooccurrence} is issued.
+
+For both null models, p-values are adjusted separately for each
+set size using the Benjamini-Hochberg procedure, with the number
+of all possible sets of that size used for the correction.
+A set is retained if its adjusted p-value is at most \code{alpha}.
+All faces of retained sets are included, and every action is
+retained as a vertex regardless of the validation results.
+Use \code{hg_get(x, what = "validation")} to retrieve the test results.
+
+\strong{Clique complex}
+
+With \code{type = "clique"}, every clique in the thresholded network
+forms a simplex. The resulting complex is also known as a flag
+complex.
+
+For directed networks, \code{direction} determines how the network is
+converted to an undirected network. With \code{direction = "either"}
+(default), two nodes are connected if the larger of their two
+edge weights reaches \code{threshold}. With \code{direction = "both"},
+both edge weights must reach the threshold.
+
+The latter rule produces the same cliques as \code{tna::cliques()}
+with the same threshold: cliques of size three correspond to
+triangles, cliques of size four to tetrahedra, and so on.
+
+When sequences are supplied instead of a network, the clique
+complex is constructed from their transition network, using the
+relative transition probabilities estimated by the tna family
+of functions.
+
+By default (\code{verify = TRUE}), the resulting clique complex is
+checked in two ways:
+\itemize{
+\item If igraph is installed, the simplices are compared with the
+cliques enumerated by igraph for the same thresholded network.
+\item The Euler characteristic calculated from the face counts is
+compared with the alternating sum of the Betti numbers
+(the Euler-Poincare identity).
+}
+
+If either check fails, the warning
+\code{hypergraphs_simplicial_unverified} is issued. The complex is
+returned regardless of the outcome of the checks.
+
+\strong{Pathway complex}
+
+With \code{type = "pathway"}, simplices are constructed from the
+higher-order pathways of a memory network.
+
+\strong{Vietoris-Rips complex}
+
+With \code{type = "vr"} (or \code{"rips"}), a Vietoris-Rips complex is
+constructed from a distance matrix. Alternatively, distances
+can be calculated from the coordinates of a set of points.
 }
 \examples{
 adj <- matrix(c(0, 1, 1, 0,
@@ -302,51 +422,6 @@ hg_get(sc)
 hg_get(sc, what = "f_vector")
 hg_get(sc, what = "simplices", dimension = 1)
 panels <- plot(sc, type = "summary", combined = FALSE)
-}
-\references{
-Hatcher, A. (2002). \emph{Algebraic Topology}. Cambridge University
-Press.
-
-Giusti, C., Ghrist, R., & Bassett, D. S. (2016). Two's company, three (or
-more) is a simplex. \emph{Journal of Computational Neuroscience}, 41,
-1-14. \doi{10.1007/s10827-016-0608-6}
-
-Tikka, S., Lopez-Pernas, S., & Saqr, M. (2025). tna: An R package for
-transition network analysis. \emph{Applied Psychological Measurement}, 49,
-326-328. \doi{10.1177/01466216251348840}
-
-Salnikov, V., Cassese, D., Lambiotte, R., & Jones, N. S. (2018).
-Co-occurrence simplicial complexes in mathematics: identifying the holes
-of knowledge. \emph{Applied Network Science}, 3, 37.
-\doi{10.1007/s41109-018-0074-3}
-
-Ding, K., Wang, J., Li, J., Li, D., & Liu, H. (2020). Be more with less:
-Hypergraph attention networks for inductive text classification.
-\emph{Proceedings of EMNLP 2020}, 4927-4936.
-\doi{10.18653/v1/2020.emnlp-main.399}
-
-Gionis, A., Mannila, H., Mielikainen, T., & Tsaparas, P. (2007).
-Assessing data mining results via swap randomization. \emph{ACM
-Transactions on Knowledge Discovery from Data}, 1(3), 14.
-\doi{10.1145/1297332.1297338}
-
-Gotelli, N. J. (2000). Null model analysis of species co-occurrence
-patterns. \emph{Ecology}, 81(9), 2606-2621.
-\doi{10.1890/0012-9658(2000)081[2606:NMAOSC]2.0.CO;2}
-
-Phipson, B., & Smyth, G. K. (2010). Permutation p-values should never be
-zero. \emph{Statistical Applications in Genetics and Molecular Biology},
-9(1), 39. \doi{10.2202/1544-6115.1585}
-
-Musciotto, F., Battiston, F., & Mantegna, R. N. (2021). Detecting
-informative higher-order interactions in statistically validated
-hypergraphs. \emph{Communications Physics}, 4, 218.
-\doi{10.1038/s42005-021-00710-4}
-
-Battiston, F., Cencetti, G., Iacopini, I., Latora, V., Lucas, M.,
-Patania, A., Young, J.-G., & Petri, G. (2020). Networks beyond pairwise
-interactions: Structure and dynamics. \emph{Physics Reports}, 874,
-1--92. \doi{10.1016/j.physrep.2020.05.004}
 }
 \seealso{
 \code{\link[=hg_betti]{hg_betti()}}, \code{\link[=hg_euler]{hg_euler()}}, \code{\link[=hg_qanalysis]{hg_qanalysis()}}, \code{\link[=hg_homology]{hg_homology()}}

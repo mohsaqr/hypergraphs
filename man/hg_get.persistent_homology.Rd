@@ -2,7 +2,7 @@
 % Please edit documentation in R/simplicial_homology.R
 \name{hg_get.persistent_homology}
 \alias{hg_get.persistent_homology}
-\title{Tables of a persistent homology result}
+\title{Extract tables from a persistent homology result}
 \usage{
 \method{hg_get}{persistent_homology}(
   x,
@@ -14,31 +14,38 @@
 )
 }
 \arguments{
-\item{x}{A \code{persistent_homology} object from
-\code{\link[=hg_homology]{hg_homology()}}.}
+\item{x}{A \code{persistent_homology} object returned by \code{\link[=hg_homology]{hg_homology()}}.}
 
-\item{what}{\code{"persistence"} (default) for the persistence diagram, or
-\code{"betti"} for the Betti curves across the filtration.}
+\item{what}{The table to extract: \code{"persistence"} (the default) for
+the persistence diagram, or \code{"betti"} for the Betti curves across
+the filtration.}
 
-\item{...}{Not used; an unknown argument is refused with
-\code{hypergraphs_bad_input}.}
+\item{...}{Unused. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
-\item{dimension}{Integer or \code{NULL}. Keep only this homological dimension.}
+\item{dimension}{Integer specifying the homological dimension to
+retain, or \code{NULL} to retain all dimensions.}
 
-\item{sort_by}{\code{NULL} (construction order, default) or \code{"persistence"} -
-longest-lived features first. Only for \code{what = "persistence"}.}
+\item{sort_by}{The order of features in the persistence diagram.
+The default, \code{NULL}, preserves the construction order.
+Use \code{"persistence"} to place the longest-lived features first.
+Only applicable when \code{what = "persistence"}.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter and after \code{sort_by}, so \code{sort_by} and
-\code{top} compose. Default \code{NULL} returns every row.}
+\item{top}{Integer specifying the maximum number of rows to return.
+Applied after filtering and sorting, so it can be combined with
+\code{sort_by} to select the longest-lived features. The default,
+\code{NULL}, returns all remaining rows.}
 }
 \value{
-A data.frame. For \code{what = "persistence"}, one row per feature:
-\code{dimension}, \code{birth}, \code{death}, \code{persistence}. For \code{what = "betti"}, one
-row per (threshold, dimension): \code{threshold}, \code{dimension}, \code{betti}.
+A data frame whose structure depends on \code{what}:
+\describe{
+\item{\code{"persistence"}}{One row per feature, with columns
+\code{dimension}, \code{birth}, \code{death}, and \code{persistence}.}
+\item{\code{"betti"}}{One row per filtration threshold and homological
+dimension, with columns \code{threshold}, \code{dimension}, and \code{betti}.}
+}
 }
 \description{
-Tables of a persistent homology result
+Extract tables from a persistent homology result
 }
 \examples{
 set.seed(1)

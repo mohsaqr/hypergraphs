@@ -2,29 +2,32 @@
 % Please edit documentation in R/agreement.R
 \name{hg_seeds}
 \alias{hg_seeds}
-\title{Seed labels from a clustering, for spreading or training}
+\title{Select labeled seed nodes from hypergraph clusters}
 \usage{
 hg_seeds(embedding, n = 5L)
 }
 \arguments{
-\item{embedding}{The data.frame from
-\code{hg_cluster(what = "embedding")}, with columns \code{node}, \code{cluster} and
-\code{pi}.}
+\item{embedding}{A data frame returned by
+\code{hg_cluster(what = "embedding")}, containing the columns \code{node},
+\code{cluster} and \code{pi}.}
 
-\item{n}{Seeds per cluster (default \code{5L}); clusters smaller than \code{n}
-contribute all their nodes.}
+\item{n}{The number of seed nodes to select per cluster (default \code{5L}).
+Clusters with fewer than \code{n} nodes contribute all their nodes.}
 }
 \value{
-A named character vector, the cluster label of each seed named
-by the seed node, in the form the \code{labels} argument of \code{\link[=hg_classify]{hg_classify()}}
-takes.
+A named character vector of cluster labels, with the names
+identifying the selected seed nodes. The vector can be passed
+directly to the \code{labels} argument of \code{\link[=hg_classify]{hg_classify()}}.
 }
 \description{
-The seeds of a cluster are its \code{n} nodes with the highest stationary
-probability \code{pi} under the hypergraph random walk (Zhou et al. 2007;
-Hayashi et al. 2020), the members the walk visits most often. Ties are
-broken alphabetically by node name. The seeds serve as the labeled
-examples that \code{\link[=hg_classify]{hg_classify()}} takes.
+Select the \code{n} nodes with the highest stationary probability (\code{pi})
+under the hypergraph random walk in each cluster. These are the nodes
+most frequently visited by the walk at stationarity. Ties are resolved
+alphabetically by node name.
+}
+\details{
+The selected nodes can be used as labeled examples for label
+propagation or classifier training with \code{\link[=hg_classify]{hg_classify()}}.
 }
 \examples{
 hg <- text_hypergraph(c(
@@ -35,13 +38,4 @@ hg <- text_hypergraph(c(
 ), stop_words = c("the", "with", "and", "a", "this", "at", "on", "all"))
 pool <- hg_cluster(hg, k = 2, seed = 1, what = "embedding")
 hg_seeds(pool, n = 1)
-}
-\references{
-Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
-Clustering, classification, and embedding. \emph{NeurIPS 19}.
-\doi{10.7551/mitpress/7503.003.0205}
-
-Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
-random walks, Laplacians, and clustering. \emph{CIKM 2020}, 495-504.
-\doi{10.1145/3340531.3412034}
 }

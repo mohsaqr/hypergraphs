@@ -42,212 +42,269 @@ group_hypergraph(
 )
 }
 \arguments{
-\item{data}{Data frame in long format, one row per node in a hyperedge or per
-edge; or a clustering of sequences -- a mixture Markov
-fit (\code{net_mmm}), a distance clustering (\code{net_clustering}), or the
-per-cluster networks built from either (\code{netobject_group}). See
-"Clustered sequences" below.}
+\item{data}{A data frame in long format, with one row per node-hyperedge
+membership or per pairwise edge; a fitted mixed-membership topic model;
+or a sequence clustering object. Supported clustering objects include
+mixture Markov models (\code{net_mmm}), distance-based clusterings
+(\code{net_clustering}) and the corresponding groups of networks
+(\code{netobject_group}). See the sections below.}
 
-\item{node}{Character. Name of the column whose values become the
-hypergraph's nodes (people, events, words, items).}
+\item{node}{Character. Name of the column containing the node identifiers,
+such as people, events, words or items.}
 
-\item{hyperedge}{Character. Name of the column whose shared values bind
-nodes into one hyperedge (sessions, trials, teams, citation blocks).
-Column names give no role: name \code{node} and \code{hyperedge}, or \code{from} and
-\code{to}; otherwise it raises \code{hypergraphs_bad_input}.}
+\item{hyperedge}{Character. Name of the column containing the hyperedge
+identifiers, such as sessions, trials, teams or citation blocks.
+Column roles are not inferred from column names. Specify either \code{node}
+and \code{hyperedge} or \code{from} and \code{to}; otherwise, a
+\code{hypergraphs_bad_input} error is raised.}
 
-\item{weight}{Character or \code{NULL}. If supplied, the column is summed per
-\verb{(node, hyperedge)} pair to produce a weighted incidence matrix. Default
-\code{NULL} produces a 0/1 binary incidence matrix.}
+\item{weight}{Character or \code{NULL}. Name of the column containing membership
+weights. Weights are summed for each node-hyperedge pair to construct a
+weighted incidence matrix. The default, \code{NULL}, constructs a binary
+incidence matrix with entries of zero or one.}
 
-\item{nodes}{Optional vector giving the complete node universe. This keeps
-nodes with no observed group memberships as zero-incidence rows, which is
-needed for representations such as citation hypergraphs where every
-decision is a node but some decisions are never cited.}
+\item{nodes}{Optional vector specifying the complete set of nodes.
+Nodes without observed memberships are retained as rows of zeros in
+the incidence matrix. This is needed, for example, in citation
+hypergraphs, where every decision is a node but some are never cited.}
 
-\item{sparse}{Logical. Store incidence as a sparse \code{Matrix}? Use this for
-large, sparse event data such as the full GFCC citation-block corpus.}
+\item{sparse}{Logical. Whether to store the incidence matrix as a sparse
+\code{Matrix} object. Sparse storage is recommended for large, sparse data
+sets, such as the full GFCC citation-block corpus.}
 
-\item{separator}{Split the \code{node} column on this string, one row per
-member, before building. Bibliographic exports ship a hyperedge's members
-as a single delimited cell -- EUR-Lex \code{citationcelex} and \code{eurovoc},
-Scopus and Web of Science reference and keyword fields -- so
-\code{separator = ";"} replaces the caller's own split, trim and
-drop-empties. Members empty after trimming are dropped, and a row left
-with no member contributes no hyperedge.}
+\item{separator}{Character string used to split entries in the \code{node}
+column into individual members before constructing the hypergraph.
+This is useful for bibliographic data in which multiple members are
+stored in a single delimited field, such as the EUR-Lex \code{citationcelex}
+and \code{eurovoc} fields or the reference and keyword fields of Scopus and
+Web of Science exports. For semicolon-delimited data, use
+\code{separator = ";"}. Whitespace is trimmed from the resulting members,
+empty members are discarded, and rows containing no remaining members
+contribute no hyperedge.}
 
-\item{from, to}{Column names of a pairwise edge list, as an alternative to
-\code{node} and \code{hyperedge}.}
+\item{from, to}{Character. Names of the columns containing the endpoints
+of a pairwise edge list, as an alternative to \code{node} and \code{hyperedge}.}
 
-\item{top}{A positive whole number keeps that many most frequent sets.
-A fraction in (0, 1), such as \code{0.95}, keeps the smallest ranked prefix
-whose combined counts cover at least that fraction of eligible
-transactions. Selection is within each value of \code{group}, or over all
-hyperedges without \code{group}; \code{Inf} keeps every eligible set. \code{top = 1}
-keeps one set. Eligibility is determined by \code{states}, \code{min_size} and
-\code{min_share} before selection; returned shares still use all transactions
-as their denominator. Ties are resolved by set name. For a
-data frame, giving \code{top}, \code{group} or \code{min_share} counts sets (see
-"Frequent sets within groups"), and with none of them every value of
-\code{hyperedge} becomes one hyperedge. Clustered sequences and topic models
-keep \code{8} by default.}
+\item{top}{Controls how many of the most frequent sets are retained.
+A positive whole number specifies the maximum number of sets to retain.
+A fraction in (0, 1) retains the smallest number of sets, ranked by
+decreasing frequency, whose cumulative counts account for at least
+that fraction of eligible transactions. For example, \code{top = 0.95}
+retains sets covering at least 95 percent of eligible transactions.
+Selection is performed separately within each value of \code{group}, or
+across all hyperedges if \code{group} is not specified. Use \code{Inf} to retain
+all eligible sets or \code{1} to retain only the most frequent set.
+Eligibility is determined by \code{states}, \code{min_size} and \code{min_share}
+before selection, but returned shares are calculated relative to all
+transactions. Ties are resolved by set name.
+For data frames, specifying \code{top}, \code{group} or \code{min_share} enables
+frequency-based counting of sets (see "Frequent sets within groups").
+If none is specified, each distinct value of \code{hyperedge} defines a
+separate hyperedge. For sequence clustering objects and topic models,
+the default is \code{8}.}
 
-\item{states}{For counted sets: the states to keep, such as the
-events of interest. Every other state is removed from each sequence's
-set before counting, and a sequence left with no state is not counted.
-\code{NULL} (default) keeps every state. For a topic model, the topics to
-keep.}
+\item{states}{For counted sets, the states to retain. All other states
+are removed from each set before counting, and sequences with no
+remaining states are excluded from the counts. The default, \code{NULL},
+retains all states. For topic models, specifies the topics to retain.}
 
-\item{threshold}{The value at which a node counts as a member of a
-hyperedge. For a topic model, the share at which a topic counts as
-present in a document, one number in (0, 1], and required. For a data
-frame, one positive number compared with the \code{weight} column, which it
-needs: a (node, hyperedge) pair whose summed \code{weight} is below
-\code{threshold} is dropped before the hypergraph is built, and with \code{group},
-\code{top} or \code{min_share} the sets are then counted from the pairs kept (a
-table of topic shares per document with \code{threshold = 0.2} gives the
-sets the topic model gives). Refused for clustered sequences.}
+\item{threshold}{Membership threshold. For topic models, a required
+single number in (0, 1] specifying the minimum topic share at which
+a topic is considered present in a document. For data frames, a
+positive number specifying the minimum summed weight required for a
+node-hyperedge pair to be retained. In this case, \code{weight} must also
+be specified. If \code{group}, \code{top} or \code{min_share} is specified, sets are
+counted after applying the threshold. For example, applying
+\code{threshold = 0.2} to a data frame of topic shares by document produces
+the same sets as applying the threshold to the corresponding topic
+model. Sequence clustering objects are refused.}
 
-\item{min_size}{For counted sets (\code{group}, \code{top}, \code{min_share} or a topic model): the smallest set
-counted (default \code{1}); \code{2} keeps only the sets of two or more. The share
-of a set is still taken over all sets of its group.}
+\item{min_size}{Minimum number of distinct members required for a set
+to be eligible for selection when counting sets, that is, when
+\code{group}, \code{top} or \code{min_share} is specified or when the input is a
+topic model. The default is \code{1}. Use \code{min_size = 2} to retain only
+sets containing at least two members. Shares are still calculated
+relative to all sets in the group.}
 
-\item{group}{The comparison variable: count frequent sets separately
-within each value of this column, which must be constant within each
-\code{hyperedge} (an outcome, a cluster, a year). Each value of \code{hyperedge}
-is then one set, the \code{node} values it holds, and the \code{top} most frequent
-sets within each value of \code{group} become hyperedges (see "Frequent sets
-within groups"). For a topic model, a column of the documents table of
-the fitted hypergraph.}
+\item{group}{Character. Name of the column used to group transactions
+when counting frequent sets, such as an outcome, cluster or year.
+The column must be constant within each value of \code{hyperedge}.
+Each hyperedge identifier defines a set of node values, and the most
+frequent sets are selected separately within each group according
+to \code{top}. See "Frequent sets within groups". For topic models,
+specifies a column in the fitted hypergraph's documents table.}
 
-\item{min_share}{For counted sets: the minimum support, the smallest share
-of a group's sets that a set must reach to be kept, one number in
-(0, 1]. Giving it counts sets like \code{top}; with no \code{top}, every set that
-reaches the share is kept (Agrawal & Srikant 1994). \code{NULL} (default)
-applies no minimum.}
+\item{min_share}{Minimum support for counted sets, expressed as a single
+number in (0, 1]. Only sets whose share within their group is at least
+this value are eligible for selection. Specifying \code{min_share} enables
+frequency-based counting, as does \code{top}. If \code{top} is not specified,
+all sets meeting the minimum support are retained. The default,
+\code{NULL}, applies no minimum support requirement.}
 }
 \value{
-A \code{net_hg}, as from \code{\link[=hypergraph_cliques]{hypergraph_cliques()}}. \code{\link[=hg_get]{hg_get()}} returns
-one row per hyperedge; \code{what = "edge_data"} returns the hyperedge
-attributes when \code{data} carries them (see Details), and for counted sets
-\code{what = "sets"} and \code{what = "state_counts"} return the counts.
+An object of class \code{net_hg}, as returned by
+\code{\link[=hypergraph_cliques]{hypergraph_cliques()}}. \code{\link[=hg_get]{hg_get()}} returns one row per hyperedge.
+Use \code{what = "edge_data"} to retrieve hyperedge attributes retained
+from \code{data} (see Details). For counted sets, use \code{what = "sets"} to
+retrieve set frequencies and \code{what = "state_counts"} to retrieve
+state frequencies.
 }
 \description{
-\code{hypergraph(type = "membership")}, or for short \code{hypergraph_membership()},
-builds a hypergraph from membership data, one row per member of a
-hyperedge. Every node sharing one value of \code{hyperedge} belongs to one
-hyperedge, so the authors of a paper, the members of a team or the
-decisions of a citation block are bound as a unit. An \strong{edge
-list} names \code{from} and \code{to}, and every row is a hyperedge of size two.
-An optional \code{weight} column produces a weighted incidence matrix.
+\code{hypergraph(type = "membership")}, or equivalently
+\code{hypergraph_membership()}, constructs a hypergraph from observed group
+memberships. The input contains one row per node belonging to a
+hyperedge. Nodes that share the same hyperedge identifier form a single
+hyperedge, representing, for example, the authors of a paper, the members
+of a team or the decisions in a citation block.
+
+Alternatively, the input can be a pairwise edge list specified by \code{from}
+and \code{to}, with each row representing a hyperedge of size two. An optional
+weight column allows the construction of a weighted incidence matrix.
 }
 \details{
-The bipartite representation preserves the full group structure without
-projecting to a pairwise network. A group of three members A, B, C
-produces a single 3-hyperedge containing all three, not three pairwise
-edges AB, AC, BC. This avoids information loss when group interactions are
-the primary unit of analysis (Perc et al. 2013).
+The bipartite representation preserves group memberships without
+projecting them onto a pairwise network. For example, a group containing
+nodes A, B and C is represented by a single hyperedge of size three,
+rather than by three pairwise edges AB, AC and BC. This preserves
+information about the original groups when group interactions are the
+primary unit of analysis.
 
-Unlike \code{\link[=hypergraph_cliques]{hypergraph_cliques()}} (which derives hyperedges from a network's
-clique structure), \code{hypergraph_membership()} takes group memberships
-directly. The two functions are complementary:
+Whereas \code{\link[=hypergraph_cliques]{hypergraph_cliques()}} constructs hyperedges from the clique
+structure of a network, \code{hypergraph_membership()} constructs hyperedges
+directly from observed memberships. The appropriate constructor depends
+on the available data:
 \itemize{
-\item \code{hypergraph_membership()} - when group membership is observed
-(sessions, transactions, co-authorships).
-\item \code{hypergraph_cliques()} - when only pairwise interactions are
-observed and triadic structure must be inferred from triangles.
+\item \code{hypergraph_membership()}: group memberships are observed directly,
+as in sessions, transactions or co-authorships.
+\item \code{hypergraph_cliques()}: only pairwise interactions are observed,
+and triadic structure must be inferred from triangles in the network.
 }
 
-Rows with \code{NA} in the node, hyperedge or weight column (and, for counted
-sets, the \code{group} column) are dropped with a \code{hypergraphs_dropped_rows}
-warning that counts them; when every row has one, \code{hypergraphs_bad_input}
-is raised. An argument that does not apply to the input (\code{weight},
-\code{nodes} or \code{sparse} when sets are counted; any column, weight or storage
-argument for a topic model or a clustering) raises
-\code{hypergraphs_bad_input} rather than being ignored.
+Rows containing \code{NA} in the node, hyperedge or weight column, or in the
+\code{group} column when counting sets, are discarded with a
+\code{hypergraphs_dropped_rows} warning reporting the number of discarded
+rows. If no rows remain, a \code{hypergraphs_bad_input} error is raised.
+
+Arguments that do not apply to the supplied input raise a
+\code{hypergraphs_bad_input} error rather than being silently ignored.
+These include \code{weight}, \code{nodes} and \code{sparse} when counting sets, and
+column specification, weight and storage arguments when the input is
+a topic model or a sequence clustering object.
 
 \code{group_hypergraph()} is another name for \code{hypergraph_membership()}:
 the same function, with the same arguments and result.
 }
 \note{
-Dense and sparse paths are tested for exact equality. The sparse
-path is additionally exercised by the full GFCC reproduction from the
-Legal Hypergraphs Zenodo archive (3,618 nodes, 46,165 hyperedges and
-77,187 nonzero incidences).
+The dense and sparse implementations are tested for exact equality.
+The sparse implementation is also tested using the full GFCC
+reproduction from the Legal Hypergraphs Zenodo archive, containing
+3,618 nodes, 46,165 hyperedges and 77,187 nonzero incidences.
 
-A dense incidence with more than \code{.Machine$integer.max} cells cannot be
-addressed by the flat cell index, and would exhaust memory well before
-that. It raises the classed error \code{hypergraphs_dense_too_large} rather than
-attempting the allocation; pass \code{sparse = TRUE} for data at that scale.
+A dense incidence matrix with more than \code{.Machine$integer.max} entries
+exceeds the range supported by the flat cell index. In practice,
+memory would be exhausted well before reaching this limit. Rather
+than attempting to allocate such a matrix, the constructor raises a
+\code{hypergraphs_dense_too_large} error. Use \code{sparse = TRUE} for data sets
+of this size.
 }
 \section{Frequent sets within groups}{
 
-With \code{group}, \code{top} or \code{min_share}, a data frame is read as transactions.
-Each value of \code{hyperedge} (a trial, a session, a basket) is one set, the
-distinct \code{node} values it holds, and the sets are counted within each value
-of \code{group}, which must be constant within a \code{hyperedge}. The \code{top} most
-frequent sets of each value of \code{group} become hyperedges, counted exactly as for clustered sequences below,
-and \code{hg_get(hg, what = "sets")} reads them with their \code{count} and \code{share}
-of the value's sets. Without \code{group}, the sets are counted over all
-hyperedges together, under one value named after \code{hyperedge}
-(\code{"All sessions"}).
-\code{plot(hg, group = )} plots the sets of one value, every node sized by the
-sets that contain it. \code{states} keeps only
-the listed \code{node} values, and \code{min_size} the sets of at least that many.
+If \code{group}, \code{top} or \code{min_share} is specified, the rows of a data frame
+are interpreted as transaction membership records. Each distinct value
+of \code{hyperedge}, such as a trial, session or basket, defines one
+transaction consisting of its distinct node values.
+
+Identical sets are counted separately within each value of \code{group},
+which must be constant within a transaction. The most frequent sets,
+selected according to \code{top}, become hyperedges. Sets are counted by
+exact membership, as described in "Clustered sequences".
+
+Use \code{hg_get(hg, what = "sets")} to retrieve the selected sets, including
+their frequencies (\code{count}) and proportions (\code{share}) within each group.
+If \code{group} is not specified, all transactions are counted together in
+a single group named after the \code{hyperedge} column, for example,
+\code{"All sessions"}.
+
+To plot the sets belonging to a particular group, specify that group
+using the \code{group} argument of \code{plot()}. Node sizes represent the number
+of sets containing each node. Use \code{states} to restrict the node values
+included in each set and \code{min_size} to exclude sets below a specified
+size.
 }
 
 \section{Topic combinations}{
 
-Given a mixed-membership topic model fitted by \code{\link[=hg_topics]{hg_topics()}}, every
-document is reduced to the set of topics whose share in it is at least
-\code{threshold}, the thresholded topic presence used to build topic
-co-occurrence networks (Abuhay et al. 2017; Cassi et al. 2017). A
-document on love, hate and romance gives the set of those three topics.
-The \code{top} most frequent sets become hyperedges, counted exactly as for
-clustered sequences below, with each document as one transaction, and the
-topics are the nodes. \code{top = Inf} keeps every set, and \code{min_size = 2}
-keeps only the sets that combine two or more topics. \code{group} names a column of the documents table of
-the fitted hypergraph, such as a publication year or an author, and the
-sets are then counted within each of its values; \code{NULL} (default) counts
-them over all documents. A document with no topic at the threshold is not
-counted. Read the sets with \code{hg_get(hg, what = "sets")}; \code{count} is the
-number of documents with exactly that set and \code{share} its proportion of
-the group's documents.
+For a mixed-membership topic model fitted by \code{\link[=hg_topics]{hg_topics()}}, each document
+is represented by the set of topics whose shares in that document are
+at least \code{threshold}. For example, a document in which the topics love,
+hate and romance all meet the threshold is represented by a set
+containing those three topics.
+
+Each document is treated as one transaction, and identical topic sets
+are counted as described in "Clustered sequences". The selected sets
+become hyperedges, with topics as nodes. Use \code{top = Inf} to retain all
+eligible sets and \code{min_size = 2} to retain only combinations of two or
+more topics.
+
+The \code{group} argument can specify a column in the fitted hypergraph's
+documents table, such as publication year or author. Sets are then
+counted separately within each value of that column. The default,
+\code{group = NULL}, counts sets across all documents. Documents in which
+no topic meets the threshold are excluded from the counts.
+
+Use \code{hg_get(hg, what = "sets")} to retrieve the selected topic sets.
+The \code{count} column gives the number of documents containing exactly
+that set, and \code{share} gives its proportion of the group's documents.
 }
 
 \section{Clustered sequences}{
 
-Given a clustering of sequences, every sequence of every group is reduced to
-the set of its distinct states (order and repetition dropped; \code{NA} and
-empty cells ignored), and the \code{top} most frequent sets of each group
-become hyperedges -- frequent-itemset support counting with each sequence
-as one transaction (Agrawal & Srikant 1994), restricted to the sets that
-occur exactly. Sets of equal count are ranked by their name (states
-sorted and joined by \code{" + "}). Groups are named \code{"Cluster 1"},
-\code{"Cluster 2"}, ... for a \code{net_mmm} or \code{net_clustering}, and by the list
-names of a \code{netobject_group}, so renamed groups carry through.
-Numeric model states are literal values. Integer-coded data are decoded
-only when their \code{labels} or \code{alphabet} attribute declares the encoding.
-The objects are read by their structure; the package that fitted them
-is not needed.
+For sequence clustering objects, each sequence is reduced to its set
+of distinct states, disregarding their order and repetition and
+ignoring \code{NA} values and empty cells. Each sequence is treated as one
+transaction. Within each group, sets are ranked by the number of
+sequences containing exactly the same set of states, and the \code{top}
+most frequent eligible sets become hyperedges. Counts therefore
+represent exact matches rather than occurrences as subsets of larger
+sets.
 
-The hyperedges are named \code{"<group>: <set>"} and carry \code{group}, \code{set} and
-\code{count} (sequences with exactly that set) as hyperedge attributes, so
-\code{plot()} colours and titles them by \code{count} in \code{"sequences"}, and
-\code{plot(hg, group = "Cluster 1")} plots one group's sets with each node
-sized by the sequences of that group containing the state. Read the
-tables with \code{hg_get(hg, what = "sets")} (one row per hyperedge:
-its group, set, size, count and share of the group's sequences) and
-\code{hg_get(hg, what = "state_counts")} (one row per group and
-state). A malformed clustering (no \verb{$data}, assignments that do not match
-it, unnamed networks) raises \code{hypergraphs_bad_input}.
+Ties in frequency are resolved by set name, formed by sorting the
+states and joining them with \code{" + "}. For \code{net_mmm} and
+\code{net_clustering} objects, groups are named \code{"Cluster 1"},
+\code{"Cluster 2"}, and so on. For \code{netobject_group} objects, the group
+names are taken from the list names, preserving any user-defined
+names.
 
-Every other column of \code{data} that is constant within a hyperedge (a
-session's date, a team's department) is kept as a hyperedge attribute in
-the result's \code{edge_data} table, one row per hyperedge, where
-\code{\link[=hg_subset]{hg_subset()}}'s \code{where} argument and \code{\link[=pairwise_network]{pairwise_network()}}'s \code{edge_source} can
-use it. Columns that vary within a hyperedge describe memberships, not
-hyperedges, and are left out.
+Numeric model states are treated as literal values. Integer-coded
+states are decoded only if their encoding is specified by a \code{labels}
+or \code{alphabet} attribute. Clustering objects are interpreted directly
+from their structure, without requiring the package used to fit them.
+
+Hyperedges are named \code{"<group>: <set>"} and have the attributes
+\code{group}, \code{set} and \code{count}, where \code{count} is the number of sequences
+containing exactly that set. \code{plot()} uses these counts for hyperedge
+colours and titles, with \code{"sequences"} as their unit.
+Use \code{plot(hg, group = "Cluster 1")} to display the sets of a particular
+group, with node sizes representing the number of sequences in that
+group containing each state.
+
+Use \code{hg_get(hg, what = "sets")} to retrieve a table with one row per
+hyperedge, containing its group, set, size, count and share of the
+group's sequences. Use \code{hg_get(hg, what = "state_counts")} to retrieve
+a table with one row per group and state.
+
+Malformed clustering objects, including objects without a \verb{$data}
+component, objects with assignments that do not match the data and
+groups of unnamed networks, raise a \code{hypergraphs_bad_input} error.
+
+All remaining columns of a membership data frame that are constant
+within each hyperedge are retained as hyperedge attributes. Examples
+include the date of a session or the department of a team. These
+attributes are stored in the \code{edge_data} table, with one row per
+hyperedge, and can be used by the \code{where} argument of \code{\link[=hg_subset]{hg_subset()}}
+and the \code{edge_source} argument of \code{\link[=pairwise_network]{pairwise_network()}}. Columns that
+vary within a hyperedge describe individual memberships rather than
+hyperedges and are not retained.
 }
 
 \examples{
@@ -276,29 +333,8 @@ hg_get(sets, what = "sets")
 plot(sets, group = "Cluster 1")
 
 }
-\references{
-Agrawal, R., & Srikant, R. (1994). Fast algorithms for mining association
-rules in large databases. In \emph{Proceedings of the 20th International
-Conference on Very Large Data Bases (VLDB)} (pp. 487-499). Morgan
-Kaufmann.
-
-Abuhay, T. M., Kovalchuk, S. V., Bochenina, K., Kampis, G.,
-Krzhizhanovskaya, V. V., & Lees, M. H. (2017). Analysis of computational
-science papers from ICCS 2001-2016 using topic modeling and graph theory.
-\emph{Procedia Computer Science}, 108, 7-17.
-\doi{10.1016/j.procs.2017.05.183}
-
-Cassi, L., Lahatte, A., Rafols, I., Sautier, P., & de Turckheim, E.
-(2017). Improving fitness: Mapping research priorities against societal
-needs on obesity. \emph{Journal of Informetrics}, 11(4), 1095-1113.
-\doi{10.1016/j.joi.2017.09.010}
-
-Perc, M., Gomez-Gardenes, J., Szolnoki, A., Floria, L. M., & Moreno, Y.
-(2013). Evolutionary dynamics of group interactions on structured
-populations: a review. \emph{Journal of the Royal Society Interface}
-10(80), 20120997. \doi{10.1098/rsif.2012.0997}
-}
 \seealso{
-\code{\link[=hypergraph_cliques]{hypergraph_cliques()}} for the clique-based constructor,
-\code{\link[=hypergraph_temporal]{hypergraph_temporal()}} for the same inputs with a clock.
+\code{\link[=hypergraph_cliques]{hypergraph_cliques()}} for constructing hypergraphs from
+network cliques; \code{\link[=hypergraph_temporal]{hypergraph_temporal()}} for constructing hypergraphs
+from the same types of input with temporal information.
 }

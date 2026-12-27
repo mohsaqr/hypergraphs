@@ -21,7 +21,7 @@
 \alias{summary.hypergraphs_comparison}
 \alias{summary.hypergraphs_simplicial}
 \alias{summary.net_hg_topics}
-\title{Summaries of results}
+\title{Summarise estimator results}
 \usage{
 \method{hg_get}{hypergraphs_summary}(x, what = names(x)[1L], ..., top = NULL)
 
@@ -69,23 +69,28 @@ table. \code{NULL} (default) returns every row.}
 \item{n}{For \code{print()}: number of rows of each table to show. Default
 \code{5}.}
 
-\item{object}{A result: from \code{\link[=hon]{hon()}}, \code{\link[=honem]{honem()}}, \code{\link[=mogen]{mogen()}},
-\code{\link[=markov_order]{markov_order()}}, \code{\link[=memory]{memory()}}, \code{\link[=hg_markov_stability]{hg_markov_stability()}}, \code{\link[=hypa]{hypa()}} on
-sequences, \code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=hg_compare]{hg_compare()}}, \code{\link[=hg_communities]{hg_communities()}},
+\item{object}{A result returned by \code{\link[=hon]{hon()}}, \code{\link[=honem]{honem()}}, \code{\link[=mogen]{mogen()}},
+\code{\link[=markov_order]{markov_order()}}, \code{\link[=memory]{memory()}}, \code{\link[=hg_markov_stability]{hg_markov_stability()}}, \code{\link[=hypa]{hypa()}} applied
+to sequences, \code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=hg_compare]{hg_compare()}}, \code{\link[=hg_communities]{hg_communities()}},
 \code{\link[=hg_compare_communities]{hg_compare_communities()}}, \code{\link[=hg_mmsbm]{hg_mmsbm()}}, \code{\link[=hg_motifs]{hg_motifs()}}, \code{\link[=simplicial]{simplicial()}},
 \code{\link[=hg_homology]{hg_homology()}}, \code{\link[=hg_landscape]{hg_landscape()}} or \code{\link[=hg_qanalysis]{hg_qanalysis()}}.}
 }
 \value{
-A \code{hypergraphs_summary} holding data frames, read with
-\code{\link[=hg_get]{hg_get()}}. Its print method shows the first rows of each.
+A \code{hypergraphs_summary} object containing data frames accessible
+through \code{\link[=hg_get]{hg_get()}}. Its print method displays the first rows of each
+table.
 }
 \description{
-\code{summary()} on a result collects every table of the result, named after
-the \code{what} values of \code{\link[=hg_get]{hg_get()}}. \code{hg_get(summary(x), what = "validation")}
-is the same data frame as \code{hg_get(x, what = "validation")}. Results with
-overall figures add them as further one-row or per-group tables. Tables
-that a particular result does not hold are left out. The result itself is
-not changed.
+Collects all available tables from a result into a single summary object.
+The tables are named using the corresponding \code{what} values of \code{\link[=hg_get]{hg_get()}}
+and can be retrieved in the same way as from the original result. For
+example, \code{hg_get(summary(x), what = "validation")} returns the same
+data frame as \code{hg_get(x, what = "validation")}.
+}
+\details{
+Overall statistics, where available, are included as additional tables
+with one row overall or one row per group. Tables that are not available
+for the supplied result are omitted. The original result is unchanged.
 }
 \examples{
 seqs <- list(c("a", "b", "c", "a", "b", "c"), c("x", "b", "d", "x", "b", "d"),

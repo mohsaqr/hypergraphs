@@ -1,26 +1,23 @@
-#' English function-word stop list
+#' English stop-word lists
 #'
-#' A fixed list of English function words for the `stop_words` argument of
-#' [text_hypergraph()] and [clean_text()]. `type = "minimal"` (the default)
-#' is a small list of articles, prepositions, conjunctions and auxiliaries,
-#' deliberately minimal and versioned with the package. `type = "snowball"`
-#' is the English stop list of the Snowball project (Porter 2001), 174 words
-#' that add the personal pronouns, the forms of "do" and the contractions
-#' ("i", "you", "don't", "i'm"), which chat messages and other informal text
-#' are full of. Corpus-specific boilerplate (e.g. "study", "results" in an
-#' abstract corpus) is added by the caller, as in
+#' Returns a predefined list of English function words for the `stop_words`
+#' argument of [text_hypergraph()] and [clean_text()].
+#'
+#' The minimal list (`type = "minimal"`) contains a small set of articles,
+#' prepositions, conjunctions and auxiliary verbs. It is deliberately
+#' kept small and versioned with the package. The Snowball English stop
+#' list (`type = "snowball"`) contains 174 words and also includes personal
+#' pronouns, forms of "do" and contractions such as "don't" and "i'm",
+#' which are common in conversations and other informal text.
+#'
+#' To remove additional corpus-specific words, such as "study" and
+#' "results" from a collection of abstracts, extend the list with
 #' `c(stop_words_en(), "study", "results")`.
 #'
-#' @param type `"minimal"` (default) or `"snowball"`.
+#' @param type Stop-word list to return: `"minimal"` (default) or
+#'   `"snowball"`.
 #' @return A sorted character vector of lowercase English function words.
-#'   Raises `hypergraphs_bad_input` for an unknown `type`.
-#' @references
-#' Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to
-#' Information Retrieval*. Cambridge University Press.
-#' \doi{10.1017/CBO9780511809071}
-#'
-#' Porter, M. F. (2001). Snowball: A language for stemming algorithms.
-#' \url{https://snowballstem.org/texts/introduction.html}
+#'   An unknown `type` raises `hypergraphs_bad_input`.
 #' @examples
 #' hg <- text_hypergraph(
 #'   c(a = "the salt and the soup", b = "the soup and the stars"),

@@ -2,25 +2,26 @@
 % Please edit documentation in R/memory_inference.R
 \name{plot.hypergraphs_bootstrap}
 \alias{plot.hypergraphs_bootstrap}
-\title{Plot a memory-network bootstrap}
+\title{Plot bootstrap results for a memory network}
 \usage{
 \method{plot}{hypergraphs_bootstrap}(x, top = 20L, ...)
 }
 \arguments{
 \item{x}{A \code{hypergraphs_bootstrap} object.}
 
-\item{top}{Integer. Number of edges to show (by descending count).
-Default \code{20}.}
+\item{top}{Integer. Number of edges to plot, selected in decreasing
+order of count. Defaults to \code{20}.}
 
-\item{...}{Additional arguments (ignored).}
+\item{...}{Additional arguments, ignored.}
 }
 \value{
-A ggplot object, invisibly.
+A \code{ggplot} object, returned invisibly.
 }
 \description{
-Forest plot of the rule-edge probabilities with their bootstrap
-percentile intervals, the most frequent edges first. Order is encoded
-by both colour (Okabe-Ito) and point shape.
+Draws a forest plot of rule-edge probabilities and their bootstrap
+percentile intervals, with the most frequent edges shown first.
+Rule order is indicated by both colour (using the Okabe-Ito palette)
+and point shape.
 }
 \examples{
 seqs <- list(

@@ -16,68 +16,100 @@ hg_classify(
 )
 }
 \arguments{
-\item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}} (or any hypergraphs \code{net_hg}).}
+\item{hg}{A hypergraph created with \code{\link[=text_hypergraph]{text_hypergraph()}}, or any
+\code{net_hg} object from the hypergraphs package.}
 
-\item{labels}{The known labels: a named character vector (names are
-node identifiers -- documents under \code{nodes = "doc"} -- values their
-class labels), a tidy data.frame with a \code{node} column and a
-\code{label}, \code{cluster} or \code{predicted} column, or the name of a column of
-the hypergraph's document table, which a \code{\link[=text_hypergraph]{text_hypergraph()}} fills
-with the input's other columns (\code{labels = "period"}).}
+\item{labels}{Known class labels, specified in one of the following
+forms:
+\itemize{
+\item A named character vector whose names are node identifiers
+(document identifiers when \code{nodes = "doc"}) and whose values
+are class labels.
+\item A tidy \code{data.frame} with a \code{node} column and a \code{label}, \code{cluster}
+or \code{predicted} column containing class labels.
+\item The name of a column in the hypergraph's document table.
+\code{\link[=text_hypergraph]{text_hypergraph()}} populates this table with additional columns
+from the input, allowing labels to be specified, for example,
+as \code{labels = "period"}.
+}}
 
-\item{xi}{Numeric in \verb{(0, 1)}. Spreading coefficient (default \code{0.99});
-larger values weight the hypergraph structure more relative to the
-initial labels.}
+\item{xi}{Numeric value in \verb{(0, 1)} specifying the label-spreading
+coefficient. Defaults to \code{0.99}. Larger values give greater weight
+to the hypergraph structure relative to the initial labels.}
 
-\item{type}{Character. \code{"zhou"} (default) for the Zhou et al. (2007)
-normalized Laplacian on the binary incidence pattern, or
-\code{"random_walk"} for the Hayashi et al. (2020) EDVW random-walk
-Laplacian on the weighted incidence.}
+\item{type}{Character string specifying the Laplacian formulation.
+Either \code{"zhou"} (default) for the normalized Laplacian based on binary
+incidence, or \code{"random_walk"} for the random-walk Laplacian based on
+edge-dependent vertex weights.}
 
-\item{normalization}{Decision rule for turning spread scores into
-predictions: \code{"none"} (default, the raw Zhou 2007 argmax) or
-\code{"class_mass"} (class-mass normalization, Zhu et al. 2003). Use
-\code{"class_mass"} when the labeled seeds are class-imbalanced -- the raw
-rule can collapse every prediction onto the majority class.}
+\item{normalization}{Decision rule used to assign class labels from
+the propagated scores:
+\itemize{
+\item \code{"none"} (the default): assign each node the class with the
+highest unadjusted score.
+\item \code{"class_mass"}: divide the scores for each class by their total
+across all nodes before assigning the class with the highest
+adjusted score.
+}
 
-\item{edge_weights}{A single positive number (recycled) or a numeric vector of positive hyperedge weights
-(length \code{hg$n_hyperedges}), or \code{NULL} for the default. Hypergraphs
-built by \code{\link[=hypergraph_window]{hypergraph_window()}} default to their window counts (for
-both types). Otherwise the default is type-specific: unit weights for
-\code{"zhou"}; for \code{"random_walk"} the Hayashi et al. heuristic - the
-population standard deviation of each hyperedge's (non-zero) vertex
-weights plus one - which reduces to unit weights on a binary
-incidence.}
+The \code{"class_mass"} method assumes equal class priors and computes
+class score totals over all nodes, rather than weighting classes
+by their prior probabilities and computing totals over unlabeled
+nodes only. This option is useful when the known labels are unevenly
+distributed across classes, as the unadjusted decision rule may
+otherwise assign every node to the majority class.}
 
-\item{holdout}{\code{NULL} (default) uses every given label and returns the
-predictions. A share in \verb{(0, 1)} hides that share of the labels, drawn
-within each class, predicts them from the rest, and returns an
-\link[=hg_get.hg_classification]{hg_classification} that prints the held-out
-accuracy and balanced accuracy.}
+\item{edge_weights}{A positive number (recycled across hyperedges), a
+numeric vector of positive hyperedge weights of length
+\code{hg$n_hyperedges}, or \code{NULL} (default). For hypergraphs constructed
+with \code{\link[=hypergraph_window]{hypergraph_window()}}, the window counts are used by default for
+both formulations. Otherwise, the default depends on \code{type}: for
+\code{"zhou"}, all weights are one; for \code{"random_walk"}, each weight is
+one plus the population standard deviation of the nonzero vertex
+weights within the corresponding hyperedge. For binary incidence,
+this also gives unit weights.}
 
-\item{seed}{Seed of the held-out draw (default \code{1}); the caller's
-random-number stream is restored.}
+\item{holdout}{Proportion of known labels to withhold for evaluation.
+If \code{NULL} (the default), all supplied labels are used and the
+predictions are returned. A numeric value in \verb{(0, 1)} withholds
+that proportion of labels within each class and predicts them using
+the remaining labels. The result is an
+\link[=hg_get.hg_classification]{hg_classification} object whose printed
+output includes held-out accuracy and balanced accuracy.}
+
+\item{seed}{Random seed for selecting held-out labels. Defaults to \code{1}.
+The caller's random-number stream is restored after sampling.}
 }
 \value{
-A base \code{data.frame}, one row per node, with columns \code{node},
-\code{label} (the given label or \code{NA}), \code{predicted}, \code{score}, and \code{margin}.
-With \code{holdout}, an \code{hg_classification}: the same table with \code{label}
-holding the true label, \code{split} (\code{"train"} or \code{"test"}) and \code{correct}
-for the held-out documents; read its evaluation with \code{\link[=hg_get]{hg_get()}}
-(\code{what = "accuracy"}, \code{"classes"}, \code{"confusion"}).
+A base \code{data.frame} with one row per node and columns \code{node},
+\code{label} (the given class label, or \code{NA} if unknown), \code{predicted},
+\code{score} and \code{margin}.
+
+If \code{holdout} is supplied, an \code{hg_classification} object containing
+the same table, with the true labels in \code{label} and additional
+columns \code{split} (\code{"train"} or \code{"test"}) and \code{correct}, indicating
+whether the predictions for held-out documents are correct.
+Evaluation results can be retrieved with \code{\link[=hg_get]{hg_get()}} using
+\code{what = "accuracy"}, \code{"classes"} or \code{"confusion"}.
 }
 \description{
-Semi-supervised classification of hypergraph nodes by the regularization
-framework of Zhou et al. (2007): given labels for a subset of nodes, the
-scores \verb{F = (1 - xi) * (I - xi * S)^\{-1\} Y} spread the labels over the
-hypergraph, where \code{S = I - L} is the normalized similarity operator of
-the chosen Laplacian and \code{Y} is the label indicator matrix. Each node is
-assigned the class with the highest score. With documents as hyperedges
-over words, or words as hyperedges over documents, it classifies
-unlabeled nodes from a few labeled ones.
+Performs semi-supervised classification of hypergraph nodes by
+propagating known class labels through the hypergraph. Given labels
+for a subset of nodes, the regularized label-spreading method computes
+the class scores
+\verb{F = (1 - xi) * (I - xi * S)^\{-1\} Y},
+where \code{S = I - L} is the normalised similarity operator derived from
+the chosen Laplacian and \code{Y} is the label indicator matrix. Each node
+is assigned the class with the highest score.
 }
 \details{
-The result is one row per node with its given and predicted label.
+In a text hypergraph, documents can be represented as hyperedges
+connecting words, or words as hyperedges connecting documents. In
+either representation, label spreading can classify unlabeled nodes
+using labels supplied for a small subset of nodes.
+
+The result contains one row per node, with its given and predicted
+class labels.
 }
 \examples{
 hg <- text_hypergraph(c(
@@ -87,12 +119,4 @@ hg <- text_hypergraph(c(
   space_2 = "astronomers aimed the telescope at the stars all night"
 ), stop_words = c("the", "with", "and", "a", "this", "at", "on", "all"))
 hg_classify(hg, labels = c(cooking_1 = "cooking", space_1 = "space"))
-}
-\references{
-Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
-Clustering, classification, and embedding. \emph{NeurIPS 19}.
-\doi{10.7551/mitpress/7503.003.0205}
-
-Zhu, X., Ghahramani, Z., & Lafferty, J. (2003). Semi-supervised learning
-using Gaussian fields and harmonic functions. \emph{ICML 20}.
 }

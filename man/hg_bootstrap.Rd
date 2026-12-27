@@ -23,86 +23,106 @@ hg_bootstrap(
 )
 }
 \arguments{
-\item{data}{Sequences in any form described in \link{sequence-input}: a long
-event table (with \code{action}), a wide data.frame (one sequence per row),
-a list of vectors, or a model object carrying its sequences. A group
-model from \code{\link[=hon]{hon()}} with \code{group} is resampled group by group with its
-own settings, and the result is a \code{hypergraphs_bootstrap_group} (one bootstrap
-per group; \code{summary()} and \code{\link[=hg_get]{hg_get()}} stack them with a \code{group}
-column). The estimation and long-format arguments are then the
-model's, and passing any of them raises \code{hypergraphs_bad_input}.}
+\item{data}{Sequence data in any of the forms described in
+\link{sequence-input}: a long-format event table (with \code{action}), a
+wide-format data frame with one sequence per row, a list of vectors,
+or a model object containing its sequences. If \code{data} is a grouped
+model fitted by \code{\link[=hon]{hon()}} using \code{group}, each group is resampled
+separately using its own model settings. The result is a
+\code{hypergraphs_bootstrap_group} object containing one bootstrap result
+per group. Its \code{summary()} and \code{\link[=hg_get]{hg_get()}} methods combine the
+results into a single table with a \code{group} column. The estimation
+and long-format input settings are inherited from the grouped model;
+supplying any of these arguments raises a \code{hypergraphs_bad_input}
+error.}
 
-\item{n_boot}{Integer >= 2. Bootstrap replicates. Default \code{500}.}
+\item{n_boot}{Integer greater than or equal to two. Number of
+bootstrap replicates. Defaults to \code{500}.}
 
-\item{level}{Confidence level in (0, 1). Default \code{0.95} (percentile
-interval).}
+\item{level}{Numeric value strictly between zero and one. Confidence
+level for the percentile confidence intervals. Defaults to \code{0.95}.}
 
-\item{max_order}{Integer. Highest order considered. Default \code{5}.}
+\item{max_order}{Integer. Maximum order considered. Defaults to \code{5}.}
 
-\item{min_freq}{Integer. Transitions observed fewer times are treated as
-zero. Default \code{1}.}
+\item{min_freq}{Integer. Minimum transition frequency. Transitions
+observed fewer than this many times are treated as having zero
+frequency. Defaults to \code{1}.}
 
-\item{collapse_repeats}{Logical. Collapse adjacent repeated states before
-extraction. Default \code{FALSE}.}
+\item{collapse_repeats}{Logical. Whether to collapse consecutive
+occurrences of the same state before extracting rules.
+Defaults to \code{FALSE}.}
 
-\item{action}{For a long event table, name the column of observed states.
-Leave the column arguments \code{NULL} for wide tables, lists or models.}
+\item{action}{Name of the column containing the observed states in a
+long event table. Leave the column arguments at \code{NULL} when supplying
+a wide data frame, a list, or a model object.}
 
-\item{actor}{Column name or names identifying an actor. With \code{NULL},
-events are pooled across actors.}
+\item{actor}{Column name or names identifying actors. If \code{NULL}, the
+default, events are pooled across actors.}
 
-\item{time}{Column of timestamps, Unix times or positions. The default
-\code{NULL} keeps row order.}
+\item{time}{Name of the column containing timestamps, Unix times, or
+positions. If \code{NULL}, the default, the original row order is used.}
 
-\item{parallel}{Logical. Use \code{parallel::mclapply} for the replicates
-(not on Windows). Results are identical to the serial run.}
+\item{parallel}{Logical. If \code{TRUE}, process bootstrap replicates
+using \code{parallel::mclapply()} (not available on Windows).
+Results are identical to those obtained by serial execution
+with the same random seed.}
 
-\item{n_cores}{Integer. Cores when \code{parallel = TRUE}.}
+\item{n_cores}{Integer. Number of cores to use when \code{parallel = TRUE}.}
 
-\item{seed}{Optional integer seed. The caller's random-number stream is
-restored on exit.}
+\item{seed}{Optional integer random seed. The caller's random-number
+stream is restored on exit.}
 
-\item{session}{Column name or names that separate sessions within each
-actor. The default \code{NULL} uses no session identifier.}
+\item{session}{Column name or names identifying sessions within each
+actor. If \code{NULL}, the default, no session identifier is used.}
 
-\item{time_threshold}{Start a sequence when a time gap exceeds this many
-seconds. The default is \code{900} (15 minutes). Use \code{FALSE} to disable gap
-splitting.}
+\item{time_threshold}{Maximum time gap, in seconds, between consecutive
+events in a sequence. A longer gap starts a new sequence.
+Defaults to \code{900} (15 minutes). Set to \code{FALSE} to disable splitting
+by time gaps.}
 
-\item{timezone}{Time zone for timestamps that lack one. The default is
-\code{"UTC"}.}
+\item{timezone}{Time zone to use for timestamps without time zone
+information. Defaults to \code{"UTC"}.}
 }
 \value{
-An object of class \code{hypergraphs_bootstrap} with \code{print},
-\code{summary} and \code{plot} methods. \code{\link[=hg_get]{hg_get()}} returns its inference table,
-one row per rule edge of the observed network, with \code{from}, \code{to},
-\code{order}, \code{count}, \code{probability}, \code{ci_lower}, \code{ci_upper}, \code{support} and
-\code{n_boot_used}; \verb{min_support =} filters it and \verb{order_min =} restricts
-it to higher orders.
+An object of class \code{hypergraphs_bootstrap}, with \code{print()},
+\code{summary()} and \code{plot()} methods. Its \code{\link[=hg_get]{hg_get()}} method returns
+an inference table with one row per rule edge in the observed
+network and columns \code{from}, \code{to}, \code{order}, \code{count}, \code{probability},
+\code{ci_lower}, \code{ci_upper}, \code{support} and \code{n_boot_used}. Use
+\code{min_support} to filter rule edges by bootstrap support and
+\code{order_min} to restrict the results to higher-order rules.
+For grouped models, an object of class
+\code{hypergraphs_bootstrap_group} is returned, as described under
+\code{data}.
 }
 \description{
-Nonparametric bootstrap over sequences for the rules of a higher-order
-network (see \code{\link[=hon]{hon()}}): sequences are resampled with replacement,
-and for every rule edge of the observed network the replicate
-distribution yields a percentile confidence interval for its
-conditional probability and a \emph{support} - the fraction of replicates in
-which the rule's context is extracted as a rule at all. Support close
-to 1 for a higher-order context means the order elevation is stable
-under resampling, not an artifact of the particular sample. A
-first-order context is a rule in every replicate that observes it, so its
-support falls below 1 only when some replicates draw no sequence that
-reaches it (the same replicates are missing from its \code{n_boot_used}).
+Perform a nonparametric bootstrap of the rules in a higher-order
+network (see \code{\link[=hon]{hon()}}) by resampling sequences with replacement.
+For each rule edge in the observed network, the bootstrap provides a
+percentile confidence interval for its conditional probability and
+a measure of rule support.
 }
 \details{
-Each sequence is a sampling unit. With \code{session} specified, the bootstrap
-resamples sessions separately, even when they share an actor. Intervals
-then assume independence across sessions.
+Support is the proportion of bootstrap replicates in which the
+corresponding context is extracted as a rule. For a higher-order
+context, support close to one indicates that its elevation to a
+higher order is stable under resampling rather than specific to the
+observed sample. A first-order context is extracted as a rule in
+every replicate in which it is observed. Its support is therefore
+less than one only if some replicates contain no sequence reaching
+that context. These replicates are also excluded from \code{n_boot_used}.
 
-Per-sequence observation counts are computed once; every replicate is a
-weighted aggregation of those counts followed by counts-based rule
-extraction (never a re-scan of the data). All randomness is drawn
-before any parallel work, so \code{parallel = TRUE} reproduces the serial
-result under the same \code{seed}.
+Sequences are the sampling units. When \code{session} is specified,
+individual sessions are resampled separately, even if they belong
+to the same actor. The confidence intervals then assume independence
+between sessions.
+
+Observation counts are computed once for each sequence. Each bootstrap
+replicate is obtained by aggregating these counts according to the
+resampling weights and extracting rules directly from the resulting
+counts, without scanning the original data again. All random draws
+are generated before parallel processing begins, so serial and
+parallel execution give identical results for the same random seed.
 }
 \examples{
 hg_seqs <- list(
@@ -115,14 +135,6 @@ bs <- hg_bootstrap(hg_seqs, n_boot = 50, max_order = 2, seed = 1)
 bs
 hg_get(bs, sort_by = "support", top = 6)
 
-}
-\references{
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. \emph{Science Advances} 2(5),
-e1600028. \doi{10.1126/sciadv.1600028}
-
-Efron, B., & Tibshirani, R. J. (1993). \emph{An Introduction to the
-Bootstrap}. Chapman & Hall.
 }
 \seealso{
 \link{sequence-input} for event tables and session boundaries.

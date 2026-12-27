@@ -4,27 +4,33 @@
 # unchanged (a net_markov_order, or a net_markov_order_group for a
 # netobject_group); their tables are read here.
 
-#' Tables of a grouped Markov order test
+#' Extract tables from a grouped Markov order test
 #'
 #' @description
-#' The per-group test tables stacked into one data.frame, with a `group`
-#' column naming the group each row came from. This is the supported way to
-#' read a `net_markov_order_group`; the print method shows each group in turn
-#' but a comparison across groups needs one table.
+#' Combines the test tables from all groups into a single data frame,
+#' with a `group` column identifying the group to which each row belongs.
+#' This is the supported method for extracting results from a
+#' `net_markov_order_group` object. Unlike the print method, which
+#' displays each group separately, it provides a single table suitable
+#' for comparisons across groups.
 #'
-#' @param x A `net_markov_order_group`, as returned by
-#'   [markov_order()] on a `netobject_group`.
-#' @param what `"orders"` (default) for one row per group and order, or
-#'   `"null"` for the permutation null draws, one row per group, order and
-#'   replicate.
-#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
-#' @param top Keep only the first `top` rows, applied last.
-#' @return A base `data.frame`. For `what = "orders"`, one row per group and
-#'   order, with `group` first and then the columns of
-#'   [hg_get.net_markov_order()]. For `what = "null"`, one row per
-#'   group, order and replicate with columns `group`, `order`, `replicate`,
-#'   `g2`. Returns a zero-row frame with those columns when the group is
-#'   empty.
+#' @param x A `net_markov_order_group` object returned by [markov_order()]
+#'   when applied to a `netobject_group` object.
+#' @param what Character string specifying the table to return.
+#'   `"orders"` (the default) returns one row per group and order.
+#'   `"null"` returns the permutation null draws, with one row per
+#'   group, order and replicate.
+#' @param ... Must be empty. Unrecognised arguments raise a
+#'   `hypergraphs_bad_input` error.
+#' @param top Number of rows to retain from the beginning of the
+#'   resulting table. Applied after all other processing.
+#' @return A base `data.frame`. For `what = "orders"`, the data frame
+#'   contains one row per group and order, with `group` as the first
+#'   column, followed by the columns described in
+#'   [hg_get.net_markov_order()]. For `what = "null"`, it contains one
+#'   row per group, order and replicate, with columns `group`, `order`,
+#'   `replicate` and `g2`. If the group is empty, a zero-row data frame
+#'   with the corresponding columns is returned.
 #' @examples
 #' seqs <- list(c("a", "b", "a", "c"), c("b", "a", "c", "a"))
 #' fit <- markov_order(seqs, max_order = 2L, n_perm = 20L, seed = 1L)
@@ -59,21 +65,27 @@ hg_get.net_markov_order_group <- function(x, what = c("orders", "null"),
   .ho_top(out, top)
 }
 
-#' Tables of a Markov order test
+#' Extract tables from a Markov order test
 #'
-#' @param x A `net_markov_order` object from [markov_order()].
-#' @param ... Leave empty. Unknown arguments raise `hypergraphs_bad_input`.
-#' @param what `"orders"` (default) for the per-order test table, or
-#'   `"null"` for the permutation null distribution behind it.
-#' @return A data.frame. For `what = "orders"`, one row per candidate order:
+#' @param x A `net_markov_order` object returned by [markov_order()].
+#' @param ... Must be empty. Unrecognised arguments raise a
+#'   `hypergraphs_bad_input` error.
+#' @param what Character string specifying the table to return.
+#'   `"orders"` (the default) returns the test results for each candidate
+#'   order. `"null"` returns the corresponding permutation null
+#'   distribution.
+#' @return A data frame. For `what = "orders"`, the data frame contains
+#'   one row per candidate order and the following columns:
 #'   `order`, `log_likelihood`, `aic`, `bic`, `df`, `g2` (the
-#'   likelihood-ratio statistic against the order below), `p_value` (its
-#'   permutation p-value), `p_asymptotic` (its chi-squared p-value) and
-#'   `significant`. For `what = "null"`, one row per
-#'   permutation replicate: `order`, `replicate`, `g2` (the replicate's
-#'   likelihood-ratio statistic under the null).
-#' @param top Integer or `NULL`. Return only the first `top` rows.
-#'   Default `NULL` returns every row.
+#'   likelihood-ratio statistic comparing the candidate order with the
+#'   preceding order), `p_value` (the permutation p-value),
+#'   `p_asymptotic` (the chi-squared p-value) and `significant`.
+#'   For `what = "null"`, the data frame contains one row per
+#'   permutation replicate and the columns `order`, `replicate` and
+#'   `g2` (the likelihood-ratio statistic for the replicate under the
+#'   null hypothesis).
+#' @param top Integer or `NULL`. Number of rows to retain from the
+#'   beginning of the table. Defaults to `NULL`, which retains all rows.
 #' @examples
 #' seqs <- list(c("a", "b", "a", "c", "a", "b"), c("b", "a", "c", "a", "b", "a"))
 #' fit <- markov_order(seqs, max_order = 2L, n_perm = 20L, seed = 1L)

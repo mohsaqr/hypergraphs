@@ -131,6 +131,32 @@ provide a descriptive check of their temporal composition. Similar means
 do not establish either thematic validity or the absence of temporal
 differences within the clusters.
 
+The clusters can be read as a hypergraph of their own. Each cluster is a
+hyperedge over its six highest-ranked words by class-based tf-idf
+(Grootendorst 2022), so a word ranked highly in several clusters lies in
+several hyperedges.
+
+```{r cluster-keywords}
+cluster_keywords <- hg_keywords(hg, clusters, type = "ctfidf", n = 6)
+keyword_sets <- hypergraph_membership(cluster_keywords, node = "word",
+                                      hyperedge = "cluster")
+keyword_sets
+```
+
+```{r cluster-keywords-values, include = FALSE}
+keyword_degree <- hg_measures(keyword_sets, what = "nodes")
+shared_keywords <- subset(keyword_degree, hyperdegree > 1)$node
+```
+
+```{r cluster-keywords-plot, fig.width = 8, fig.height = 6.5, fig.alt = "Four clusters plotted as hyperedges over their highest-ranked words"}
+plot(keyword_sets)
+```
+
+Each region encloses the words of one cluster. Of the
+`r keyword_sets$n_nodes` words, `r length(shared_keywords)` belong to more
+than one cluster, and they are plotted where the regions overlap. The
+words that belong to a single region separate the clusters.
+
 Cross-tabulate the four-cluster and three-cluster solutions to inspect
 which document groups remain together when the requested resolution changes.
 

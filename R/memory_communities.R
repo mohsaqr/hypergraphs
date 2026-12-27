@@ -406,98 +406,147 @@
 #' Memory-network communities with the map equation
 #'
 #' @description
-#' Finds modules in a higher-order network by minimising the map equation for
-#' memory networks (Rosvall et al. 2014; Edler, Bohlin & Rosvall 2017). The
-#' state nodes of the HON (`"a -> b"` is physical node `b` reached from `a`)
-#' are clustered, but each module's codebook is written over **physical**
-#' nodes: state nodes of one physical node that land in the same module share
-#' a codeword. This is not first-order Infomap run on the state graph, and a
-#' physical node whose state nodes fall in different modules belongs to all of
-#' them, so modules of physical nodes can overlap.
+#' Identifies communities (modules) in a higher-order network by
+#' minimising the map equation for memory networks.
 #'
-#' The same search is run on the first-order network obtained by projecting
-#' the memory network's link flow onto physical nodes, so the result says
-#' whether memory compresses the flow better than a first-order description.
+#' The method assigns higher-order state nodes to modules while encoding
+#' flow in terms of physical nodes. For example, the state node
+#' `"a -> b"` represents the physical node `b` reached from `a`.
+#' State nodes representing the same physical node share a codeword
+#' if they belong to the same module.
+#'
+#' Unlike ordinary first-order Infomap applied to the state-node
+#' network, this approach distinguishes between state nodes and
+#' physical nodes when encoding flow. A physical node may belong
+#' to several modules if its state nodes are assigned to different
+#' modules. The resulting communities of physical nodes may therefore
+#' overlap.
+#'
+#' A community search is also performed on a first-order network
+#' constructed by projecting the memory network's link flow onto its
+#' physical nodes. Comparing the resulting codelengths indicates
+#' whether a memory-network description provides a more compact
+#' representation of flow than a first-order description.
 #'
 #' @details
-#' \strong{Flow.} State node visit rates are the stationary distribution of
-#' the walk on the HON transition matrix \eqn{P_{\alpha\beta} =
-#' w_{\alpha\beta}/w_\alpha} (Edler et al. 2017, Eq. 8-9). With probability
-#' `teleportation` (\eqn{\tau}), and always from a state with no out-links,
-#' the walker restarts at the tail of a link drawn in proportion to its weight
-#' (teleportation to links; Lambiotte & Rosvall 2012). Teleportation is
-#' unrecorded: link flow is \eqn{f_{\alpha\beta} = \pi_\alpha
-#' P_{\alpha\beta}} renormalised to sum to one, and a state's flow is its link
-#' in-flow. This is Infomap's directed flow model; node flows and
-#' codelengths match the Python `infomap` package (2.15.1). `teleportation =
-#' 0` uses the plain stationary distribution and needs an irreducible chain.
+#' \strong{Flow.}
+#' State-node visit rates are obtained from the stationary distribution
+#' of a random walk on the higher-order network, with transition
+#' probabilities
+#' \eqn{P_{\alpha\beta} = w_{\alpha\beta}/w_\alpha},
+#' where \eqn{w_{\alpha\beta}} is the weight of the directed link from
+#' state node \eqn{\alpha} to state node \eqn{\beta}, and
+#' \eqn{w_\alpha} is the total outgoing link weight of state node
+#' \eqn{\alpha}.
 #'
-#' \strong{Codelength} (Edler et al. 2017, Eq. 24-26). With module enter flow
-#' \eqn{q^{in}_m}, exit flow \eqn{q^{out}_m}, and physical flow inside a
-#' module \eqn{\pi_{i \cap m} = \sum_{\beta_i \in m} \pi_{\beta_i}},
+#' With probability `teleportation` (\eqn{\tau}), or whenever the
+#' walker reaches a state node with no outgoing links, the walker
+#' restarts at the source of a link selected with probability
+#' proportional to its weight (teleportation to links).
+#'
+#' Teleportation is unrecorded: only transitions along network links
+#' contribute to the encoded flow. The link flows
+#' \eqn{f_{\alpha\beta} = \pi_\alpha P_{\alpha\beta}} are normalised
+#' to sum to one, and each state node's flow is given by the sum of
+#' its incoming link flows.
+#'
+#' This is the directed flow model used by Infomap. The resulting
+#' node flows and codelengths match those of the Python `infomap`
+#' package, version 2.15.1. Setting `teleportation = 0` uses the
+#' stationary distribution without teleportation and requires an
+#' irreducible Markov chain.
+#'
+#' \strong{Codelength.}
+#' Let \eqn{q^{in}_m} and \eqn{q^{out}_m} denote the rates of
+#' flow entering and leaving module \eqn{m}, respectively. The flow
+#' associated with physical node \eqn{i} within module \eqn{m} is
+#' \eqn{\pi_{i \cap m} = \sum_{\beta_i \in m} \pi_{\beta_i}},
+#' obtained by summing the flows of its state nodes assigned to
+#' that module.
+#'
+#' The map equation gives the codelength of a partition \eqn{M} as
 #' \deqn{L(M) = q^{in} H(Q) + \sum_m p_m H(P_m),}
-#' where \eqn{q^{in} = \sum_m q^{in}_m}, \eqn{H(Q)} is the entropy of the
-#' enter rates \eqn{q^{in}_m / q^{in}}, \eqn{p_m = q^{out}_m + \sum_i
-#' \pi_{i \cap m}}, and \eqn{H(P_m)} is the entropy of \eqn{\{q^{out}_m,
-#' \pi_{i \cap m}\}} normalised by \eqn{p_m}. The one-module codelength is
-#' the entropy of the physical-node flow.
+#' where \eqn{q^{in} = \sum_m q^{in}_m} is the total module
+#' entry rate and \eqn{H(Q)} is the entropy of the normalised
+#' module entry rates \eqn{q^{in}_m / q^{in}}.
 #'
-#' \strong{Search} (Edler et al. 2017, Algorithms 2-5): every state node
-#' starts in its own module; in random sequential order each node moves to
-#' the neighbouring or new module that most decreases \eqn{L}; modules are
-#' then aggregated into nodes and the moves repeat, until \eqn{L} stops
-#' decreasing (repeated node aggregation, the Louvain machinery). The result
-#' is fine-tuned by restarting the aggregation from single state nodes placed
-#' in their current modules. Coarse-tuning (Algorithm 6) is not implemented.
-#' `trials` independent runs are made from one seeded random stream and the
-#' shortest codelength is kept; `hg_get(x, what = "trials")` reports
-#' every run and its agreement (adjusted Rand index) with the kept one.
+#' For each module, \eqn{p_m = q^{out}_m + \sum_i \pi_{i \cap m}}
+#' is the rate of use of its codebook, and \eqn{H(P_m)} is the
+#' entropy of the exit and physical-node flows
+#' \eqn{\{q^{out}_m, \pi_{i \cap m}\}}, normalised by \eqn{p_m}.
+#' The codelength of a partition containing a single module is the
+#' entropy of the physical-node flow distribution.
 #'
-#' \strong{First-order comparison.} The link flow of the memory network is
-#' summed over state nodes into a physical-node network, \eqn{w_{ij} =
-#' \sum_{\alpha_i, \beta_j} f_{\alpha\beta}}, and searched with the same flow
-#' model and the same number of trials. Rosvall et al. (2014) compare memory
-#' and first-order maps of the same pathway data this way.
+#' \strong{Search.}
+#' Initially, each state node is assigned to its own module.
+#' State nodes are then visited sequentially in random order and
+#' moved to the neighbouring module or a new module that yields
+#' the greatest decrease in codelength.
 #'
-#' @param x A `net_hon` from [hon()].
-#' @param partition `NULL` (default) to search, or a given state-node
-#'   partition to evaluate without searching: a named vector (names = state
-#'   labels as in `hg_get(hon, what = "nodes")`) or a data.frame with
-#'   columns `node` and `community`.
-#' @param trials Number of independent search trials (default 10). Ignored
-#'   when `partition` is given, except for the first-order search.
-#' @param teleportation Teleportation probability \eqn{\tau \in [0, 1)}
-#'   (default 0.15, Infomap's default).
-#' @param seed One whole number, the seed for the random node orders
-#'   (default 1). The caller's random-number stream is restored on exit.
-#' @return A `hypergraphs_memory_communities` object. Read it with [hg_get()]:
-#'   `what = "states"` (one row per state node), `"physical"` (one row per
-#'   physical node x module), `"modules"`, `"trials"`, `"first_order"` and
-#'   `"codelength"`; see [hg_get.hypergraphs_memory_communities()].
+#' Modules are subsequently aggregated into nodes, and the procedure
+#' is repeated until the codelength no longer decreases. This
+#' multilevel search uses the node aggregation strategy of the
+#' Louvain algorithm.
+#'
+#' The partition is fine-tuned by restarting the aggregation
+#' procedure from individual state nodes while retaining their
+#' current module assignments. Coarse-tuning is not implemented.
+#'
+#' The search is repeated for `trials` independent runs using a
+#' single seeded random-number stream. The partition with the
+#' shortest codelength is retained. The results of all trials,
+#' including their agreement with the retained partition as
+#' measured by the adjusted Rand index, can be obtained with
+#' `hg_get(x, what = "trials")`.
+#'
+#' \strong{First-order comparison.}
+#' The memory network's link flows are aggregated by physical node
+#' to construct a weighted first-order network:
+#' \deqn{w_{ij} = \sum_{\alpha_i, \beta_j} f_{\alpha\beta}.}
+#' Here, the sum is over state nodes representing physical nodes
+#' \eqn{i} and \eqn{j}, respectively. The resulting network is
+#' analysed using the same flow model and number of search trials
+#' as the memory network.
+#'
+#' @param x A `net_hon` object returned by [hon()].
+#' @param partition `NULL` (the default) to search for a partition,
+#'   or an existing partition of state nodes to evaluate without
+#'   searching. Supply either a named vector of community assignments,
+#'   with state-node labels as names (as returned by
+#'   `hg_get(hon, what = "nodes")`), or a `data.frame` with columns
+#'   `node` and `community`.
+#' @param trials Number of independent community search trials.
+#'   Defaults to `10`. If `partition` is supplied, this argument
+#'   applies only to the first-order community search.
+#' @param teleportation Numeric teleportation probability
+#'   \eqn{\tau \in [0, 1)}. Defaults to `0.15`, the default
+#'   used by Infomap.
+#' @param seed A single whole number used to seed the random ordering
+#'   of nodes during the search. Defaults to `1`. The caller's
+#'   random-number stream is restored on exit.
+#' @return A `hypergraphs_memory_communities` object. Its components
+#'   can be extracted with [hg_get()] using the following values of
+#'   `what`:
+#'   \describe{
+#'     \item{`"states"`}{State-node assignments, with one row per
+#'       state node.}
+#'     \item{`"physical"`}{Physical-node assignments, with one row
+#'       per physical node and module combination.}
+#'     \item{`"modules"`}{Module-level results.}
+#'     \item{`"trials"`}{Results of the community search trials.}
+#'     \item{`"first_order"`}{Results for the projected first-order
+#'       network.}
+#'     \item{`"codelength"`}{Codelength results.}
+#'   }
+#'   See [hg_get.hypergraphs_memory_communities()] for details.
 #' @section Conditions:
-#' `hypergraphs_bad_input` for a non-`net_hon` input, invalid arguments, or a
-#' partition that does not cover every state; `hypergraphs_not_ergodic` when
-#' `teleportation = 0` and the walk has no unique stationary flow.
-#' @references
-#' Rosvall, M., Esquivel, A. V., Lancichinetti, A., West, J. D., & Lambiotte,
-#' R. (2014). Memory in network flows and its effects on spreading dynamics
-#' and community detection. \emph{Nature Communications}, 5, 4630.
-#' \doi{10.1038/ncomms5630}
+#' A `hypergraphs_bad_input` error is raised if `x` is not a
+#' `net_hon` object, an argument is invalid, or the supplied
+#' partition does not cover every state node.
 #'
-#' Edler, D., Bohlin, L., & Rosvall, M. (2017). Mapping higher-order network
-#' flows in memory and multilayer networks with Infomap. \emph{Algorithms},
-#' 10(4), 112. \doi{10.3390/a10040112}
-#'
-#' Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
-#' networks reveal community structure. \emph{Proceedings of the National
-#' Academy of Sciences}, 105(4), 1118-1123. \doi{10.1073/pnas.0706851105}
-#'
-#' Lambiotte, R., & Rosvall, M. (2012). Ranking and clustering of nodes in
-#' networks with smart teleportation. \emph{Physical Review E}, 85(5),
-#' 056107. \doi{10.1103/PhysRevE.85.056107}
-#'
-#' Hubert, L., & Arabie, P. (1985). Comparing partitions. \emph{Journal of
-#' Classification}, 2(1), 193-218. \doi{10.1007/BF01908075}
+#' A `hypergraphs_not_ergodic` error is raised if
+#' `teleportation = 0` and the random walk has no unique
+#' stationary flow.
 #' @examples
 #' seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
 #'              c("c", "h", "d", "c", "h", "d", "c"),
@@ -509,8 +558,8 @@
 #' summary(comm)
 #' hg_get(comm)
 #' hg_get(comm, what = "physical")
-#' @param ... Must be empty: an argument that only the hypergraph method
-#'   takes raises `hypergraphs_bad_input`.
+#' @param ... Must be empty. Supplying an argument specific to the
+#'   hypergraph method raises a `hypergraphs_bad_input` error.
 #' @export
 hg_communities.net_hon <- function(x, partition = NULL, trials = 10L,
                                    teleportation = 0.15, seed = 1L, ...) {
@@ -656,37 +705,44 @@ hg_communities.net_hon <- function(x, partition = NULL, trials = 10L,
   ), class = "hypergraphs_memory_communities")
 }
 
-#' Tidy tables of a memory-network community result
+#' Extract tables from a memory-network community result
 #'
 #' @param x A `hypergraphs_memory_communities` object.
-#' @param ... Must be empty: an argument this method does not take raises
-#'   `hypergraphs_bad_input`.
-#' @param what Which table:
+#' @param ... Must be empty. Unsupported arguments raise a
+#'   `hypergraphs_bad_input` condition.
+#' @param what Character string specifying the table to return:
 #'   \describe{
-#'     \item{`"states"` (default)}{one row per memory node: `node` (the
-#'       memory node, `"a -> b"`), `state` (the physical state it belongs
-#'       to, `b`), `community`, `flow`.}
-#'     \item{`"physical"`}{one row per state x community it appears in:
-#'       `state`, `community`, `flow` (\eqn{\pi_{i \cap m}}), `share` (of that
-#'       state's flow), `n_communities` (> 1 marks an overlapping state).}
-#'     \item{`"modules"`}{one row per community: `community`, `n_nodes`
-#'       (memory nodes), `n_states`, `flow`, `exit_flow`, `enter_flow`.}
-#'     \item{`"trials"`}{one row per search run: `run`, `codelength`,
-#'       `n_communities`, `ari_to_best` (adjusted Rand index with the kept
-#'       partition), `best`.}
-#'     \item{`"first_order"`}{one row per state: `state`, its `community`
-#'       in the best first-order partition, and its first-order `flow`.}
-#'     \item{`"codelength"`}{one row per model (`memory`, `first_order`):
-#'       `codelength`, `index_codelength`, `module_codelength`,
-#'       `one_level_codelength`, `savings_bits`, `savings_pct` (0 when the
-#'       one-module codelength is 0, as for a single state: there is
-#'       nothing to save), `n_communities`.}
+#'     \item{`"states"` (default)}{One row per memory node, with columns
+#'       `node` (the memory node, e.g. `"a -> b"`), `state` (its physical
+#'       state, e.g. `b`), `community`, and `flow`.}
+#'     \item{`"physical"`}{One row per physical state and community
+#'       combination, with columns `state`, `community`,
+#'       `flow` (\eqn{\pi_{i \cap m}}), `share` (the proportion of the
+#'       state's flow assigned to the community), and `n_communities`
+#'       (values greater than 1 indicate overlapping states).}
+#'     \item{`"modules"`}{One row per community, with columns `community`,
+#'       `n_nodes` (number of memory nodes), `n_states`, `flow`,
+#'       `exit_flow`, and `enter_flow`.}
+#'     \item{`"trials"`}{One row per search run, with columns `run`,
+#'       `codelength`, `n_communities`, `ari_to_best` (the adjusted Rand
+#'       index relative to the retained partition), and `best`.}
+#'     \item{`"first_order"`}{One row per physical state, with columns
+#'       `state`, `community` (its community in the best first-order
+#'       partition), and `flow` (its first-order flow).}
+#'     \item{`"codelength"`}{One row per model (`memory` and `first_order`),
+#'       with columns `codelength`, `index_codelength`,
+#'       `module_codelength`, `one_level_codelength`, `savings_bits`,
+#'       `savings_pct`, and `n_communities`. When the one-module
+#'       codelength is zero, as for a single state, `savings_pct` is
+#'       set to zero because no reduction is possible.}
 #'   }
-#' @param community Integer vector or `NULL`: keep only these communities
-#'   (tables `"states"`, `"physical"`, `"modules"`).
-#' @param overlapping Logical: for `what = "physical"`, keep only states
-#'   that appear in more than one community. Default `FALSE`.
-#' @return A base data.frame as described under `what`.
+#' @param community Integer vector of community identifiers to retain,
+#'   or `NULL` to retain all communities. Applies to `"states"`,
+#'   `"physical"`, and `"modules"`.
+#' @param overlapping Logical. If `TRUE`, retain only physical states
+#'   that belong to more than one community. Applies only when
+#'   `what = "physical"`. Defaults to `FALSE`.
+#' @return A base R data frame with the columns described under `what`.
 #' @examples
 #' seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
 #'              c("c", "h", "d", "c", "h", "d", "c"))
@@ -729,9 +785,9 @@ hg_get.hypergraphs_memory_communities <- function(
 #' Print a memory-network community result
 #'
 #' @param x A `hypergraphs_memory_communities` object.
-#' @param n Number of rows of the default table to print. Default `10`.
+#' @param n Number of rows of the default table to print. Defaults to `10`.
 #' @param ... Ignored.
-#' @return `x`, invisibly.
+#' @return The object `x`, invisibly.
 #' @examples
 #' seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
 #'              c("c", "h", "d", "c", "h", "d", "c"))
@@ -972,73 +1028,78 @@ summary.hypergraphs_memory_communities <- function(object, ...) .ho_summary(obje
 
 #' Plot memory-network communities
 #'
+#' Visualize communities at the level of physical states or memory nodes
+#' using one of three plot types:
 #' \describe{
-#'   \item{`type = "physical"` (default)}{every community as a pebble around
-#'     the states it holds, through [plot.net_hg()] on the community
-#'     hypergraph. A state shared by several communities lies inside each of
-#'     their pebbles. Every state is a circle whose area follows its flow,
-#'     with a triangle pointing at the state the walk most often moves to
-#'     next, and every community has a title box with its flow.}
-#'   \item{`type = "network"`}{the network of states as a transition network
-#'     analysis plot through [cograph::overlay_communities()]: every arrow is
-#'     a transition with its probability (transitions below 0.05 hidden),
-#'     every state a circle whose area follows its flow, coloured
-#'     (Okabe-Ito) by the community that holds most of its flow, and every
-#'     community a blob around its states, so a shared state lies in two
-#'     blobs.}
-#'   \item{`type = "states"`}{the network of memory nodes plotted in the same
-#'     way, laid out by the walk's transitions between them so that the nodes
-#'     of a community sit together. Memory nodes with no flow are left out
-#'     unless `show_zero_flow = TRUE`, and the title says how many. With more
-#'     than 20 nodes the probabilities are not printed on the arrows.}
+#'   \item{`type = "physical"` (default)}{Plots the community hypergraph
+#'     using [plot.net_hg()]. Each community is represented by a pebble
+#'     enclosing its physical states. States belonging to multiple
+#'     communities appear within each corresponding pebble. Circles
+#'     represent physical states, with areas proportional to their flow.
+#'     Each circle has a triangle pointing towards the most likely next
+#'     state. Community title boxes display the community flow.}
+#'   \item{`type = "network"`}{Plots the physical-state transition network
+#'     using [cograph::overlay_communities()]. Directed edges represent
+#'     transitions and are labelled with their probabilities. By default,
+#'     transitions with probabilities below 0.05 are omitted. Circle areas
+#'     are proportional to state flow, and colours from the Okabe-Ito
+#'     palette identify the community containing the largest share of each
+#'     state's flow. Coloured regions enclose the states of each community,
+#'     with overlapping regions indicating shared states.}
+#'   \item{`type = "states"`}{Plots the memory-node transition network
+#'     in the same manner. The layout is based on transitions between
+#'     memory nodes, placing nodes from the same community close together.
+#'     Memory nodes with zero flow are omitted unless
+#'     `show_zero_flow = TRUE`, and the plot title reports the number
+#'     omitted. Edge probability labels are suppressed when the network
+#'     contains more than 20 nodes.}
 #' }
-#' Memory nodes with no flow (reached only by random jumps, see
-#' [hg_communities()]) carry no flow of their states and are never plotted in
-#' the physical view. The tables returned by
-#' [hg_get.hypergraphs_memory_communities()] are unaffected.
+#'
+#' Memory nodes with zero flow are reached only through random jumps
+#' (see [hg_communities()]). They do not contribute to the flow of their
+#' physical states and are never shown in the physical view. Their
+#' omission from plots does not affect the tables returned by
+#' [hg_get.hypergraphs_memory_communities()].
 #'
 #' @param x A `hypergraphs_memory_communities` object.
-#' @param type `"physical"` (default), `"network"` or `"states"`.
-#' @param show_zero_flow Draw the memory nodes with no flow in the
-#'   `type = "states"` view? Default `FALSE`.
-#' @param ... Named drawing options override the defaults for the chosen view.
+#' @param type Character string specifying the plot type: `"physical"`
+#'   (default), `"network"`, or `"states"`.
+#' @param show_zero_flow Logical. If `TRUE`, include memory nodes with
+#'   zero flow when `type = "states"`. Defaults to `FALSE`.
+#' @param ... Named graphical arguments used to override the defaults
+#'   for the selected plot type.
 #'
-#'   **Physical states from [plot.net_hg()]**
+#'   **Physical view ([plot.net_hg()])**
 #'   \describe{
-#'     \item{`layout`}{Use `"bipartite"` (default), `"circle"`, `"spring"` or
-#'       `"fan"`.}
-#'     \item{`seed`}{Integer seed for the layout (default `1`).}
-#'     \item{`label_size`}{Node label size in millimetres. `NULL` chooses the
-#'       size automatically.}
-#'     \item{`arrow_style`}{Draw the next-state triangle inside (`"inside"`,
-#'       default) or outside (`"outside"`) the node.}
-#'     \item{`legend_title`}{Title for the colour key (default
-#'       `"Community"`).}
+#'     \item{`layout`}{Layout algorithm: `"bipartite"` (default),
+#'       `"circle"`, `"spring"`, or `"fan"`.}
+#'     \item{`seed`}{Integer random seed for the layout. Defaults to `1`.}
+#'     \item{`label_size`}{Node label size in millimetres. Use `NULL`
+#'       to select the size automatically.}
+#'     \item{`arrow_style`}{Position of the next-state triangle relative
+#'       to the node: `"inside"` (default) or `"outside"`.}
+#'     \item{`legend_title`}{Title of the colour legend. Defaults to
+#'       `"Community"`.}
 #'   }
 #'
-#'   **Network and state views from [cograph::overlay_communities()]**
+#'   **Network and memory-node views ([cograph::overlay_communities()])**
 #'   \describe{
-#'     \item{`layout`}{Replace the computed positions with a
-#'       [cograph::splot()] layout.}
-#'     \item{`threshold`}{Minimum edge weight to display (default `0.05`).}
-#'     \item{`edge_label_style`}{Show estimates (`"estimate"`) or omit edge
-#'       labels (`"none"`).}
-#'     \item{`blob_alpha`}{Opacity of the coloured community regions (default
-#'       `0.15`).}
+#'     \item{`layout`}{A [cograph::splot()] layout to use instead of the
+#'       computed node positions.}
+#'     \item{`threshold`}{Minimum edge weight to display. Defaults to
+#'       `0.05`.}
+#'     \item{`edge_label_style`}{Specify `"estimate"` to label edges with
+#'       transition probabilities or `"none"` to omit edge labels.}
+#'     \item{`blob_alpha`}{Opacity of the coloured community regions.
+#'       Defaults to `0.15`.}
 #'   }
-#' @return For `"physical"`, a ggplot object (print it to draw). For
-#'   `"network"` and `"states"`, `x`, invisibly (cograph plots with base
-#'   graphics).
+#' @return For `type = "physical"`, a ggplot object that can be printed
+#'   to display the plot. For `type = "network"` and `type = "states"`,
+#'   the object `x`, invisibly. These two views are drawn using base
+#'   graphics through cograph.
 #' @section Conditions:
-#' `hypergraphs_bad_input` from [plot.net_hg()] for arguments passed
-#' through `...` that it rejects.
-#' @references
-#' Saqr, M., López-Pernas, S., Törmänen, T., Kaliisa, R., Misiejuk, K., &
-#' Tikka, S. (2025). Transition network analysis: A novel framework for
-#' modeling, visualizing, and identifying the temporal patterns of learners
-#' and learning processes. \emph{Proceedings of the 15th International
-#' Learning Analytics and Knowledge Conference (LAK '25)}, 351-361.
-#' \doi{10.1145/3706468.3706513}
+#' A `hypergraphs_bad_input` condition is raised by [plot.net_hg()] if
+#' it rejects an argument supplied through `...`.
 #' @examples
 #' seqs <- list(c("a", "h", "b", "a", "h", "b", "a"),
 #'              c("c", "h", "d", "c", "h", "d", "c"))

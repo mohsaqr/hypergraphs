@@ -54,10 +54,15 @@
   first <- crossprod(lp$s, lp$s * multiplier)
   weighting <- as.numeric(B %*% multiplier)
   second <- crossprod(u, u * weighting)
-  numerator <- 0.5 * w * (first - second)
+  # both differences are sums over node pairs and cannot be negative; in
+  # floating point they cancel to a small negative number, which would give
+  # a negative affinity
+  numerator <- 0.5 * w * pmax(first - second, 0)
   u_sum <- colSums(u)
-  denominator <- 0.5 * (outer(u_sum, u_sum) - crossprod(u))
-  numerator / (denominator + w_prior)
+  denominator <- 0.5 * pmax(outer(u_sum, u_sum) - crossprod(u), 0)
+  updated <- numerator / (denominator + w_prior)
+  updated[numerator == 0] <- 0
+  updated
 }
 
 # EM / MAP update of u (Eq. 8 / A1, C absorbed into w as in model.py).
@@ -66,10 +71,13 @@
   multiplier <- A / lp$lambda
   first <- as.matrix(B %*% (lp$s * multiplier))
   weighting_sum <- as.numeric(B %*% multiplier)
-  numerator <- u * ((first - weighting_sum * u) %*% w)
-  denominator <- matrix(as.numeric(w %*% colSums(u)), nrow(u), ncol(u),
-                        byrow = TRUE) - u %*% w
-  numerator / (denominator + u_prior)
+  # as in the update of w: differences that cannot be negative are kept at 0
+  numerator <- u * (pmax(first - weighting_sum * u, 0) %*% w)
+  denominator <- pmax(matrix(as.numeric(w %*% colSums(u)), nrow(u), ncol(u),
+                             byrow = TRUE) - u %*% w, 0)
+  updated <- numerator / (denominator + u_prior)
+  updated[numerator == 0] <- 0
+  updated
 }
 
 # Random initialisation, as model.py `_init_w()` then `_init_u()`: w from
@@ -165,140 +173,186 @@
 
 .mmsbm_whole <- function(x) isTRUE(all.equal(x, round(x)))
 
-#' Mixed-membership communities of a hypergraph (Hy-MMSBM)
+#' Mixed-membership community detection in hypergraphs (Hy-MMSBM)
 #'
-#' Fits the hypergraph mixed-membership stochastic block model of Ruggeri et
-#' al. (2023), which gives every node a membership vector over `k`
-#' communities from a likelihood model of the whole hypergraph. The weight
-#' \eqn{A_e} of a hyperedge \eqn{e} is Poisson with mean
-#' \eqn{\lambda_e / \kappa_{|e|}}, where
+#' Fits a hypergraph mixed-membership stochastic block model (Hy-MMSBM).
+#' Each node is assigned a vector of memberships in `k` communities, estimated
+#' from a likelihood model of the entire hypergraph.
+#'
+#' The weight \eqn{A_e} of a hyperedge \eqn{e} follows a Poisson distribution
+#' with mean \eqn{\lambda_e / \kappa_{|e|}}, where
 #' \deqn{\lambda_e = \sum_{i < j \in e} u_i^\top w\, u_j,}
-#' \eqn{u} is the non-negative \eqn{N \times k} membership matrix, \eqn{w} the
-#' symmetric non-negative \eqn{k \times k} affinity between communities and
-#' \eqn{\kappa_n = \frac{n(n-1)}{2}\binom{N-2}{n-2}} normalises for the size
-#' \eqn{n} of the hyperedge. Summed over every possible hyperedge up to the
-#' largest size \eqn{D}, the normalisers give the constant
-#' \eqn{C = \sum_{n=2}^{D} 2 / (n(n-1)) = 2(1 - 1/D)} and the log-likelihood
-#' (Eq. 5, up to additive constants that do not depend on \eqn{u}, \eqn{w})
+#' \eqn{u} is the non-negative \eqn{N \times k} membership matrix, \eqn{w}
+#' is the symmetric, non-negative \eqn{k \times k} community affinity matrix,
+#' and \eqn{\kappa_n = \frac{n(n-1)}{2}\binom{N-2}{n-2}} normalises the
+#' contribution of a hyperedge of size \eqn{n}. Here, \eqn{N} is the number
+#' of nodes and \eqn{D} is the maximum hyperedge size.
+#'
+#' Summing over all possible hyperedges of sizes 2 through \eqn{D} gives
+#' the normalisation constant
+#' \eqn{C = \sum_{n=2}^{D} 2 / (n(n-1)) = 2(1 - 1/D)}.
+#' The resulting log-likelihood, up to additive constants independent of
+#' \eqn{u} and \eqn{w}, is
 #' \deqn{\mathcal{L} = -C \sum_{i<j} u_i^\top w\, u_j + \sum_e A_e \log \lambda_e.}
 #'
-#' The fit is the authors' expectation-maximisation (Eqs. 8-9, with the
-#' exponential priors of their Appendix A), ported from their reference code:
-#' in each step \eqn{w} is updated, then \eqn{u}; \eqn{C} is absorbed into
-#' \eqn{w} during the iterations and divided out at the end. Every quantity
-#' goes through \eqn{\lambda_e = (s_e^\top w s_e - \sum_{i\in e} u_i^\top w
-#' u_i)/2} with \eqn{s_e = \sum_{i \in e} u_i} and sparse products with the
-#' incidence matrix, so one step costs \eqn{O(\mathrm{nnz}\,k + E k^2)} and
-#' hyperedges of any size (a word used in every document) are handled
-#' exactly. EM finds a local optimum only: the fit is run from `nstart`
-#' random starts and the one with the highest \eqn{\mathcal{L}} is kept
-#' (Algorithm 1). The restarts table reports the log-likelihood, the
-#' iterations, the convergence flag of every start, and the adjusted Rand
-#' index of its hard partition with the kept one, so the stability of the
-#' solution is visible.
+#' The model is fitted by expectation-maximisation (EM), with optional
+#' exponential priors on the model parameters. The algorithm is ported from
+#' the original implementation. Each iteration updates \eqn{w} followed by
+#' \eqn{u}. The constant \eqn{C} is absorbed into \eqn{w} during fitting and
+#' divided out before returning the fitted parameters.
 #'
-#' Hyperedges of size one carry no pair and are outside the model (their
-#' \eqn{\lambda_e} is zero); they are left out and counted. `max_size`
-#' optionally leaves out larger hyperedges too, as the authors'
-#' `--max_hye_size`; the default `NULL` keeps them all. A node left with no
-#' hyperedge has \eqn{u_i = 0} after the first step and no membership (`NA`),
-#' with a `hypergraphs_isolated_nodes` warning. A node that does lie in fitted
-#' hyperedges can still have its memberships driven to zero (or to subnormal
-#' remnants) by the multiplicative EM updates; any row whose total is below
-#' the precision of the largest row is treated as having no membership
-#' (`NA`) and reported with a `hypergraphs_collapsed_membership` warning,
-#' rather than normalising remnants into spurious exact mixtures. This is a
-#' property of the model, not of the fit: \eqn{\lambda_e} sums over the
-#' pairs of a hyperedge, so in a hyperedge of three or more nodes the pairs
-#' that avoid node \eqn{i} can explain it on their own, and \eqn{u_i = 0}
-#' then costs the likelihood nothing while removing its share of the
-#' \eqn{-C\sum_{i<j}} term. Documents bound by word hyperedges, nearly all of
-#' size three or more, are the common case: on a 6,630-document legal
-#' corpus about a third of the documents collapse for `k = 3`, with or
-#' without stop words and with `max_size = 25`. For the topic mixture of
-#' every document of a corpus use [hg_topics()].
+#' The calculations use the identity
+#' \deqn{\lambda_e = (s_e^\top w s_e - \sum_{i\in e} u_i^\top w u_i)/2,}
+#' where \eqn{s_e = \sum_{i \in e} u_i}, together with sparse matrix products
+#' involving the incidence matrix. Each iteration therefore has computational
+#' complexity \eqn{O(\mathrm{nnz}\,k + E k^2)}, where \eqn{\mathrm{nnz}} is
+#' the number of non-zero incidence entries and \eqn{E} is the number of
+#' hyperedges. Hyperedges of any size are handled exactly, including those
+#' representing words that occur in every document.
 #'
-#' The membership of node \eqn{i} in community \eqn{k} is
-#' \eqn{u_{ik} / \sum_q u_{iq}}; the hard `community` is its largest entry.
-#' The size of \eqn{u_i} reflects how active the node is, its direction the
-#' communities it mixes; at the maximum of the likelihood many memberships
-#' sit at or near 0 and 1, and mixing is read from the nodes that do not.
-#' Communities are numbered by decreasing total membership. On a
-#' [text_hypergraph()] with documents as nodes, the communities are topics
-#' and the memberships the documents' topic shares.
+#' Because EM is only guaranteed to find a local optimum, the model is fitted
+#' from `nstart` random starting points. The fit with the highest
+#' log-likelihood is retained. The restarts table helps assess solution
+#' stability by reporting the log-likelihood, number of iterations,
+#' convergence status and adjusted Rand index of each start relative to
+#' the hard partition of the retained fit.
 #'
-#' @param hg A hypergraphs `net_hg` ([text_hypergraph()], [hypergraph_membership()],
-#'   [hypergraph_window()], ...).
-#' @param k Number of communities, a whole number between 1 and the number of
-#'   nodes.
-#' @param assortative If `TRUE`, `w` is diagonal (communities interact only
-#'   within themselves); default `FALSE`, the full affinity.
-#' @param nstart Number of random starts (default `10L`, the authors'
-#'   `--training_rounds`).
-#' @param max_iter Maximum EM steps per start (default `5000L`).
-#' @param tol Convergence tolerance (default `1e-5`), compared with the
-#'   change between two consecutive steps every `check_every` steps. A start
-#'   that hits `max_iter` first is reported as not converged; if the kept
-#'   start did not converge, a `hypergraphs_no_converge` warning is raised.
-#' @param check_every Steps between convergence checks (default `10L`, as
-#'   the authors').
-#' @param criterion What must stop changing: `"membership"` (default), the
-#'   largest absolute change of any membership; or `"parameters"`, the
-#'   authors' rule, the Frobenius change of `w` divided by `k` and of `u`
-#'   divided by the number of nodes. The likelihood is unchanged when `u` is
-#'   multiplied by \eqn{c} and `w` divided by \eqn{c^2}; with the default
-#'   `w_prior` and no `u_prior` the fit keeps drifting along that direction
-#'   (`w` shrinks, `u` grows) while the memberships and the log-likelihood
-#'   have settled, so `"parameters"` rarely fires there.
-#' @param w_prior,u_prior Rates of the exponential priors on `w` and `u`
-#'   (MAP estimation); `0` means none (maximum likelihood). The defaults
-#'   `w_prior = 1`, `u_prior = 0` are the authors' "half-Bayesian" setting
-#'   that fixes the scale of the parameters. As in the authors' code, the
-#'   `w` prior acts on \eqn{C w} (the parametrisation used during the
-#'   iterations).
-#' @param max_size `NULL` (default: every hyperedge) or the largest
-#'   hyperedge size kept; it is also the \eqn{D} in \eqn{C}. With `NULL`,
-#'   \eqn{D} is the largest size in the data.
-#' @param edge_weights `NULL` or positive hyperedge weights \eqn{A_e}, one
-#'   per hyperedge or one recycled. `NULL` uses the window counts of a
-#'   [hypergraph_window()] and 1 otherwise. The incidence is read as binary:
-#'   the stored cell weights (word counts, tf-idf) do not enter the model.
-#' @param seed `NULL` (default: the current random stream) or a whole number
-#'   for the random starts; the caller's stream is restored on exit.
-#' @param parallel Logical. Fit the `nstart` starts with
-#'   `parallel::mclapply()` (not on Windows, where they run serially).
-#'   Default `FALSE`. All starting values are drawn first, in order, from
-#'   one stream, so the result equals the serial one.
-#' @param n_cores Integer. Cores when `parallel = TRUE` (default 2).
-#' @return An object of class `net_hg_mmsbm`, a list read through
-#'   `hg_get(x, what = )`:
-#'   * `"membership"` (default): one row per node and community, columns
-#'     `node`, `community`, `membership` (sums to one over a node's rows) and
-#'     `membership_weight` (the fitted, unnormalised membership parameter
-#'     `u`);
-#'   * `"nodes"`: one row per node, `node`, `community` (the largest
-#'     membership) and `membership` (its value);
-#'   * `"affinity"`: one row per community pair with `from <= to`, columns
-#'     `from`, `to`, `affinity` (the fitted `w`);
-#'   * `"restarts"`: one row per start, `run`, `log_likelihood`,
-#'     `iterations`, `converged`, `best`, `ari_to_best` (adjusted Rand index
-#'     of the start's
-#'     hard partition with the kept one).
+#' Hyperedges of size one contain no node pairs and have
+#' \eqn{\lambda_e = 0}. They are therefore excluded from the model and
+#' counted separately. Larger hyperedges can optionally be excluded using
+#' `max_size`; by default, all hyperedges of size two or more are included.
 #'
-#'   `print()` gives the fit, `summary()` one row per community (`community`,
-#'   `size` hard-assigned nodes, `mass` total membership, `mean_membership`
-#'   of its assigned nodes, `w_within`), and `plot()` the memberships, the
-#'   affinity or the restarts. Raises `hypergraphs_bad_input` for a non-hypergraph,
-#'   an invalid argument or no hyperedge of size two or more.
-#' @references
-#' Ruggeri, N., Contisciani, M., Battiston, F., & De Bacco, C. (2023).
-#' Community detection in large hypergraphs. *Science Advances*, 9(28),
-#' eadg9159. \doi{10.1126/sciadv.adg9159}
+#' Nodes that belong to no retained hyperedge have \eqn{u_i = 0} after the
+#' first EM iteration. Their memberships are reported as `NA`, and a
+#' `hypergraphs_isolated_nodes` warning is issued.
 #'
-#' Hubert, L., & Arabie, P. (1985). Comparing partitions. *Journal of
-#' Classification*, 2, 193--218. \doi{10.1007/BF01908075}
-#' @seealso [hg_membership()] for soft membership read from a hard spectral
-#'   partition.
+#' Nodes belonging to retained hyperedges may also have their membership
+#' weights reduced to zero, or to subnormal values, by the multiplicative
+#' EM updates. If the sum of a row of \eqn{u} falls below the numerical
+#' precision of the largest row total, its memberships are reported as
+#' `NA` rather than normalising numerical remnants into apparently valid
+#' memberships. Such nodes are reported with a
+#' `hypergraphs_collapsed_membership` warning.
+#'
+#' Membership collapse is a property of the model rather than a failure
+#' of the fitting algorithm. Because \eqn{\lambda_e} is a sum over node
+#' pairs, a hyperedge containing three or more nodes can be explained
+#' entirely by pairs that exclude a particular node \eqn{i}. Setting
+#' \eqn{u_i = 0} can therefore leave the hyperedge's likelihood contribution
+#' unchanged while removing the node's contribution to the penalty term
+#' \eqn{-C \sum_{i<j} u_i^\top w\, u_j}.
+#'
+#' Membership collapse can be common in document hypergraphs, where word
+#' hyperedges are predominantly of size three or more. For example, in a
+#' legal corpus of 6,630 documents, approximately one third of the documents
+#' have collapsed memberships when fitted with `k = 3`, both with and
+#' without stop words and with `max_size = 25`. To estimate topic mixtures
+#' for every document in a corpus, use [hg_topics()] instead.
+#'
+#' The membership of node \eqn{i} in community \eqn{k} is calculated as
+#' \eqn{u_{ik} / \sum_q u_{iq}}. The hard community assignment is the
+#' community with the largest membership. The magnitude of \eqn{u_i}
+#' reflects the activity of the node, whereas its direction determines
+#' its relative community memberships. At a likelihood maximum, many
+#' membership values are close to or exactly zero or one; intermediate
+#' values indicate mixed membership.
+#'
+#' Communities are numbered in decreasing order of total membership.
+#' For a [text_hypergraph()] in which documents are nodes, communities
+#' represent topics and memberships represent document-level topic
+#' proportions.
+#'
+#' @param hg An object of class `net_hg`, as returned by
+#'   [text_hypergraph()], [hypergraph_membership()], [hypergraph_window()]
+#'   or another hypergraph constructor.
+#' @param k Number of communities. A whole number between 1 and the number
+#'   of nodes, inclusive.
+#' @param assortative Logical. If `TRUE`, restrict the affinity matrix `w`
+#'   to be diagonal, allowing only within-community interactions. If `FALSE`
+#'   (the default), estimate the full affinity matrix.
+#' @param nstart Number of random starts. Defaults to `10L`. Corresponds
+#'   to the `--training_rounds` option in the original implementation.
+#' @param max_iter Maximum number of EM iterations per start. Defaults to
+#'   `5000L`.
+#' @param tol Convergence tolerance. Defaults to `1e-5`. The change between
+#'   two consecutive iterations is evaluated against this tolerance every
+#'   `check_every` iterations. A start that reaches `max_iter` before
+#'   satisfying the convergence criterion is reported as not converged.
+#'   If the retained fit has not converged, a `hypergraphs_no_converge`
+#'   warning is issued.
+#' @param check_every Number of iterations between convergence checks.
+#'   Defaults to `10L`, as in the original implementation.
+#' @param criterion Convergence criterion. If `"membership"` (the default),
+#'   use the largest absolute change in any membership. If `"parameters"`,
+#'   use the Frobenius norm of the change in each parameter matrix, divided
+#'   by `k` for `w` and by the number of nodes for `u`.
+#'
+#'   The likelihood is invariant to multiplying `u` by a constant \eqn{c}
+#'   and dividing `w` by \eqn{c^2}. With the default `w_prior` and no
+#'   `u_prior`, the parameters keep drifting along this scaling
+#'   direction (`w` decreases and `u` increases), even after the memberships
+#'   and log-likelihood have stabilised. Consequently, the `"parameters"`
+#'   criterion is rarely satisfied under these settings.
+#' @param w_prior,u_prior Rates of the exponential priors on `w` and `u`,
+#'   respectively, for maximum a posteriori (MAP) estimation. A rate of
+#'   `0` disables the corresponding prior; setting both rates to `0`
+#'   gives maximum likelihood estimation. The defaults, `w_prior = 1`
+#'   and `u_prior = 0`, follow the half-Bayesian specification intended
+#'   to fix the scale of the parameters. The prior on `w` is applied to
+#'   \eqn{C w}, the parameterisation used during fitting.
+#' @param max_size Maximum size of the hyperedges to include in the model.
+#'   Corresponds to the `--max_hye_size` option in the original
+#'   implementation. This value also defines \eqn{D} in the normalisation
+#'   constant \eqn{C}. If `NULL` (the default), no upper size limit is
+#'   imposed and \eqn{D} is the largest hyperedge size in the data.
+#' @param edge_weights `NULL` or positive hyperedge weights \eqn{A_e}.
+#'   Supply one weight per hyperedge or a single weight to be recycled.
+#'   If `NULL`, use the window counts for a [hypergraph_window()] object
+#'   and unit weights otherwise. The incidence matrix is treated as
+#'   binary; stored incidence weights, such as word counts or tf-idf
+#'   values, are not used in the model.
+#' @param seed `NULL` (the default) to use the current random number
+#'   stream, or a whole number specifying the seed for the random starts.
+#'   When a seed is supplied, the caller's random number stream is restored
+#'   on exit.
+#' @param parallel Logical. If `TRUE`, fit the `nstart` random starts in
+#'   parallel using `parallel::mclapply()`. On Windows, the starts are
+#'   fitted serially. Defaults to `FALSE`. All starting values are
+#'   generated in order from a single random number stream before fitting,
+#'   so parallel and serial execution give the same result.
+#' @param n_cores Integer. Number of cores to use when `parallel = TRUE`.
+#'   Defaults to `2`.
+#' @return An object of class `net_hg_mmsbm`, stored as a list.
+#'   Tables can be extracted using [hg_get()] with the following values
+#'   of `what`:
+#'   * `"membership"` (default): one row per node and community, with
+#'     columns `node`, `community`, `membership` (normalised membership,
+#'     summing to one across communities for each node with defined
+#'     memberships) and `membership_weight` (the fitted, unnormalised
+#'     membership parameter \eqn{u}).
+#'   * `"nodes"`: one row per node, with columns `node`, `community`
+#'     (the community with the largest membership) and `membership`
+#'     (the corresponding membership value).
+#'   * `"affinity"`: one row per community pair with `from <= to`, with
+#'     columns `from`, `to` and `affinity` (the fitted affinity
+#'     parameter \eqn{w}).
+#'   * `"restarts"`: one row per random start, with columns `run`,
+#'     `log_likelihood`, `iterations`, `converged`, `best` and
+#'     `ari_to_best` (the adjusted Rand index comparing the hard
+#'     partition of that start with the retained partition).
+#'
+#'   The `print()` method displays the model fit. The `summary()` method
+#'   returns one row per community, with columns `community`, `size`
+#'   (number of hard-assigned nodes), `mass` (total membership),
+#'   `mean_membership` (mean membership among hard-assigned nodes) and
+#'   `w_within` (within-community affinity). The `plot()` method
+#'   visualises the memberships, community affinities or random starts.
+#'
+#'   A `hypergraphs_bad_input` error is raised if `hg` is not a
+#'   hypergraph, an argument is invalid, or no hyperedge of size two
+#'   or more remains.
+#' @seealso [hg_membership()] for soft memberships derived from a hard
+#'   spectral partition.
 #' @examples
 #' hg <- text_hypergraph(c(
 #'   cooking_1 = "simmer the soup with onions and carrots and salt",
@@ -494,12 +548,14 @@ hg_mmsbm <- function(hg, k, assortative = FALSE, nstart = 10L,
 }
 
 #' @rdname hg_mmsbm
-#' @param x A `net_hg_mmsbm` object.
-#' @param what Which table (see Value).
-#' @param top `NULL` (default, every row) or the number of first rows to
-#'   return.
-#' @param ... For [hg_get()], leave empty. Unknown arguments raise
-#'   `hypergraphs_bad_input`. Other methods on this page ignore extras.
+#' @param x An object of class `net_hg_mmsbm`.
+#' @param what Character string specifying the table to return.
+#'   See the Value section for available tables.
+#' @param top Number of rows to return, starting from the first row.
+#'   If `NULL` (the default), return all rows.
+#' @param ... Additional arguments. Must be empty for [hg_get()];
+#'   unrecognised arguments raise a `hypergraphs_bad_input` error.
+#'   Ignored by the other methods documented on this page.
 #' @export
 hg_get.net_hg_mmsbm <- function(x, what = c("membership", "nodes",
                                             "affinity", "restarts"), ...,
@@ -582,12 +638,17 @@ summary.net_hg_mmsbm <- function(object, ...) {
 }
 
 #' @rdname hg_mmsbm
-#' @param type For `plot()`: `"membership"` (default) stacks each node's
-#'   memberships in a bar, nodes grouped in panels by hard community;
-#'   `"affinity"` plots `w` as a labelled tile map; `"restarts"` the
-#'   log-likelihood of every start, shaped by convergence.
-#' @param labels For `plot(type = "membership")`: show node names on the axis
-#'   (default: when there are at most 40 nodes).
+#' @param type Character string specifying the type of plot:
+#'   * `"membership"` (default): a stacked bar chart of community
+#'     memberships for each node, with separate panels for the
+#'     hard-assigned communities.
+#'   * `"affinity"`: a labelled tile plot of the community affinity
+#'     matrix `w`.
+#'   * `"restarts"`: a plot of the log-likelihood of each random start,
+#'     with point shapes indicating convergence status.
+#' @param labels Logical. For `plot(type = "membership")`, whether to
+#'   display node names on the axis. By default, labels are displayed
+#'   when there are at most 40 nodes.
 #' @export
 plot.net_hg_mmsbm <- function(x, type = c("membership", "affinity",
                                           "restarts"),

@@ -2,7 +2,7 @@
 % Please edit documentation in R/hypergraph_compare.R
 \name{hg_get.hypergraphs_hg_comparison}
 \alias{hg_get.hypergraphs_hg_comparison}
-\title{Table of a hypergraph comparison}
+\title{Extract results from a hypergraph comparison}
 \usage{
 \method{hg_get}{hypergraphs_hg_comparison}(
   x,
@@ -15,33 +15,38 @@
 )
 }
 \arguments{
-\item{x}{A \code{hypergraphs_hg_comparison} from \code{\link[=hg_compare]{hg_compare()}} on a
-hypergraph.}
+\item{x}{An object of class \code{hypergraphs_hg_comparison}, returned by
+\code{\link[=hg_compare]{hg_compare()}} when applied to a hypergraph.}
 
-\item{what}{\code{NULL} or \code{"nodes"} (the only table): one row per node and
-measure.}
+\item{what}{\code{NULL} or \code{"nodes"}. Both return the node comparison table,
+with one row per node and centrality measure.}
 
-\item{...}{Must be empty: an argument this method does not take raises
+\item{...}{Must be empty. Unsupported arguments raise
 \code{hypergraphs_bad_input}.}
 
-\item{measure}{\code{NULL} (default, every measure) or the measures to keep.}
+\item{measure}{Character vector specifying the centrality measures to
+retain. If \code{NULL} (the default), all measures are retained.}
 
-\item{significant}{Logical. \code{TRUE} keeps the rows whose adjusted p-value
-falls below the object's \code{alpha}. Default \code{FALSE}.}
+\item{significant}{Logical. If \code{TRUE}, retain only rows with adjusted
+p-values below the significance level (\code{alpha}) of the comparison
+object. Defaults to \code{FALSE}.}
 
-\item{sort_by}{\code{NULL} (measure, then node; default), \code{"abs_diff"}
-(largest absolute difference first) or \code{"p_adj"} (smallest first),
-ties broken by measure and node.}
+\item{sort_by}{Specifies the sorting order. One of \code{NULL} (the default),
+which sorts by measure and then node; \code{"abs_diff"}, which sorts by
+decreasing absolute difference; or \code{"p_adj"}, which sorts by
+increasing adjusted p-value. Ties are resolved by measure and then
+node.}
 
-\item{top}{Integer or \code{NULL}. The first \code{top} rows, after the filters
-and \code{sort_by}.}
+\item{top}{Integer specifying the maximum number of rows to return
+after filtering and sorting. If \code{NULL}, all remaining rows are
+returned.}
 }
 \value{
-A data.frame, one row per node and measure; see
-\code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}} for the columns.
+A \code{data.frame} with one row per node and centrality measure.
+See \code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}} for a description of the columns.
 }
 \description{
-Table of a hypergraph comparison
+Extract results from a hypergraph comparison
 }
 \examples{
 moves <- data.frame(

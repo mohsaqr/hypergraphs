@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_path_dependence.R
 \name{hg_get.net_path_dependence}
 \alias{hg_get.net_path_dependence}
-\title{Per-context table of a path-dependence analysis}
+\title{Extract context-level statistics from a path-dependence analysis}
 \usage{
 \method{hg_get}{net_path_dependence}(
   x,
@@ -15,39 +15,54 @@
 )
 }
 \arguments{
-\item{x}{A \code{net_path_dependence} object from \code{\link[=memory]{memory()}}.}
+\item{x}{A \code{net_path_dependence} object returned by \code{\link[=memory]{memory()}}.}
 
-\item{what}{\code{"contexts"}, the only table.}
+\item{what}{Character string specifying the table to return.
+Currently, only \code{"contexts"} is supported.}
 
-\item{...}{Leave empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
-\item{min_count}{Integer or \code{NULL}. Keep only contexts observed at least
-this many times.}
+\item{min_count}{Integer specifying the minimum number of observations
+required to include a context, or \code{NULL} to impose no minimum.}
 
-\item{flips}{\code{NULL} (default, every context), \code{TRUE} for only the contexts
-whose most probable next state differs from the first-order prediction
-(\code{flips} is \code{TRUE}), or \code{FALSE} for only those where it agrees.}
+\item{flips}{Logical or \code{NULL}. If \code{TRUE}, retain only contexts for
+which the most probable next state differs from the first-order
+prediction. If \code{FALSE}, retain only contexts for which the
+predictions agree. The default, \code{NULL}, retains all contexts.}
 
-\item{sort_by}{\code{"kl"} (default) sorts by the order-k vs order-1
-divergence, largest first; \code{NULL} keeps the construction order.}
+\item{sort_by}{If \code{"kl"} (the default), sort contexts by decreasing
+Kullback-Leibler divergence between the order-k and first-order
+distributions. If \code{NULL}, retain the construction order.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter and after \code{sort_by}, so \code{sort_by} and
-\code{top} compose. Default \code{NULL} returns every row. An invalid
-\code{min_count}, \code{flips}, \code{sort_by} or \code{top} raises
+\item{top}{Integer specifying the maximum number of rows to return
+after filtering and sorting. The default, \code{NULL}, returns all rows.
+Invalid values of \code{min_count}, \code{flips}, \code{sort_by} or \code{top} raise
 \code{hypergraphs_bad_input}.}
 }
 \value{
-A data.frame, one row per context: \code{context}, \code{count} (times
-observed), \code{entropy_first_order} and \code{entropy_order_k} (entropy of the
-next state given the last state and given the whole context),
-\code{entropy_drop} (their difference), \code{kl} (Kullback-Leibler divergence of
-the order-k from the first-order distribution), \code{top_first_order} and
-\code{top_order_k} (the most probable next state under each), and \code{flips}
-(\code{TRUE} when the two differ).
+A \code{data.frame} with one row per context and the following
+columns:
+\describe{
+\item{\code{context}}{The sequence of states defining the context.}
+\item{\code{count}}{The number of times the context was observed.}
+\item{\code{entropy_first_order}}{The entropy of the next-state
+distribution conditional on the last state of the context.}
+\item{\code{entropy_order_k}}{The entropy of the next-state
+distribution conditional on the entire context.}
+\item{\code{entropy_drop}}{The difference between \code{entropy_first_order}
+and \code{entropy_order_k}.}
+\item{\code{kl}}{The Kullback-Leibler divergence of the order-k
+next-state distribution from the first-order distribution.}
+\item{\code{top_first_order}}{The most probable next state under
+the first-order distribution.}
+\item{\code{top_order_k}}{The most probable next state under
+the order-k distribution.}
+\item{\code{flips}}{Logical indicating whether \code{top_first_order}
+and \code{top_order_k} differ.}
+}
 }
 \description{
-Per-context table of a path-dependence analysis
+Extract context-level statistics from a path-dependence analysis
 }
 \examples{
 # one sequence per row

@@ -2,86 +2,103 @@
 % Please edit documentation in R/text_sequences.R
 \name{hg_sequences}
 \alias{hg_sequences}
-\title{Per-actor state sequences from a clustered corpus}
+\title{Construct actor-level state sequences from documents}
 \usage{
 hg_sequences(hg, clusters = NULL, actor, order_by, state = NULL, topics = NULL)
 }
 \arguments{
-\item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}} -- more generally, any \code{net_hg}
-carrying a documents table, the one reached with
-\code{hg_get(hg, what = "documents")}.}
+\item{hg}{A \code{\link[=text_hypergraph]{text_hypergraph()}} object, or any \code{net_hg} object with a
+documents table accessible through \code{hg_get(hg, what = "documents")}.}
 
-\item{clusters}{A partition of the documents, as returned by
-\code{\link[=hg_cluster]{hg_cluster()}}: a data.frame with one row per node, a \code{node} column
-holding document identifiers and a state column (\code{cluster} by default,
-or the column named by \code{state}). \code{NULL} (the default) takes the state
-from the documents table instead, in which case \code{state} is required.}
+\item{clusters}{A partition of the documents, such as that returned by
+\code{\link[=hg_cluster]{hg_cluster()}}: a \code{data.frame} with one row per node, a \code{node}
+column containing document identifiers and a state column. The state
+column is named \code{"cluster"} by default or specified by \code{state}.
+If \code{NULL} (the default), states are taken from the documents table
+unless \code{topics} is supplied. When using the documents table, \code{state}
+must be specified.}
 
-\item{actor}{Name of the documents-table column that groups the
-documents into sequences, such as an author, a participant, a course or
-a year. One sequence is returned per distinct value.}
+\item{actor}{Name of the column in the documents table that identifies
+sequences, such as an author, participant, course or year. One
+sequence is constructed for each distinct value.}
 
-\item{order_by}{Name of the documents-table column ordering the documents
-within an actor -- a turn number, an index, a date or a timestamp.
-Anything \code{order()} can sort is accepted, and the values are carried
-through to the \code{time} column unchanged.}
+\item{order_by}{Name of the column in the documents table that determines
+the order of documents within each sequence, such as a turn number,
+index, date or timestamp. Any values that \code{order()} can sort are
+accepted. The original values are retained in the \code{time} column.}
 
-\item{state}{Name of the column holding each document's state. With
-\code{clusters} supplied it names a column of \code{clusters} and defaults to
-\code{"cluster"}; with \code{clusters = NULL} it names a column of the documents
-table and has no default.}
+\item{state}{Name of the column containing document states. If
+\code{clusters} is supplied, this refers to a column of \code{clusters} and
+defaults to \code{"cluster"}. If states are taken from the documents
+table, this refers to a column of that table and has no default.}
 
 \item{topics}{A mixed-membership topic model of \code{hg} fitted by
-\code{\link[=hg_topics]{hg_topics()}}. Each document's state is then its main topic, the topic
-with its largest share (\code{hg_get(topics, what = "documents")}). Give
-\code{topics} instead of \code{clusters} and \code{state}. A model fitted on another
-corpus raises \code{hypergraphs_bad_input}.}
+\code{\link[=hg_topics]{hg_topics()}}. Each document is assigned its main topic, defined
+as the topic with the largest share in
+\code{hg_get(topics, what = "documents")}. Supply \code{topics} instead of
+\code{clusters} and \code{state}. A model fitted to a different corpus raises
+\code{hypergraphs_bad_input}.}
 }
 \value{
-A base \code{data.frame} with one row per document of \code{hg}, ordered by
-\code{actor} and then \code{time}, with columns
+A base \code{data.frame} with one row per document of \code{hg}, sorted
+by \code{actor} and then by \code{time}, with the following columns:
 \describe{
-\item{actor}{character. The value of the \code{actor} column; one sequence
-per distinct value.}
-\item{time}{The value of the \code{order_by} column, type unchanged, so a
-numeric turn stays numeric and a \code{Date} stays a \code{Date}.}
-\item{action}{character. The document's state -- its cluster label
-under \code{clusters}, or the \code{state} column of the documents table.}
+\item{actor}{Character. Sequence identifier obtained from the column
+specified by \code{actor}.}
+\item{time}{Value of the column specified by \code{order_by}, preserving
+its original type. For example, numeric values remain numeric
+and \code{Date} values remain dates.}
+\item{action}{Character. Document state obtained from the supplied
+partition, the main topic of the supplied topic model or the
+specified column of the documents table.}
 }
 }
 \description{
-Turns document-level topic assignments into the canonical long sequence
-table the memory family consumes. Each document of a \code{\link[=text_hypergraph]{text_hypergraph()}}
-carries whatever metadata came with the corpus (an author, a turn, a
-timestamp); \code{\link[=hg_cluster]{hg_cluster()}} gives each document a topic. \code{hg_sequences()}
-joins the two, orders the documents within each actor and returns one row
-per document as \code{actor} / \code{time} / \code{action} -- the long event table
-every memory-network verb reads through its \code{action} / \code{actor} / \code{time}
-arguments (\code{\link[=hon]{hon()}}, \code{\link[=mogen]{mogen()}}, \code{\link[=hypa]{hypa()}}, \code{\link[=markov_order]{markov_order()}},
-\code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=hg_compare]{hg_compare()}}, \code{\link[=hypergraph_window]{hypergraph_window()}}):
+Convert document-level state assignments into a long-format event table
+suitable for memory-network analysis. States can be obtained from a
+clustering, a mixed-membership topic model or an existing column of the
+documents table.
 }
 \details{
+\code{hg_sequences()} combines state assignments with document metadata,
+groups documents by actor and orders them within each group. The result
+contains one row per document and three columns: \code{actor}, \code{time} and
+\code{action}.
+
+The resulting table can be used directly with \code{\link[=hon]{hon()}}, \code{\link[=mogen]{mogen()}},
+\code{\link[=hypa]{hypa()}}, \code{\link[=markov_order]{markov_order()}}, \code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=hg_compare]{hg_compare()}} and
+\code{\link[=hypergraph_window]{hypergraph_window()}}. For example:
+
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{seqs <- hg_sequences(hg, topics, actor = "student", order_by = "turn")
 hon(seqs, action = "action", actor = "actor", time = "time")
 }\if{html}{\out{</div>}}
 
-Those three column names are fixed, which is what makes the second call
-the same every time. Name all three: column names give no role, and a call
-without \code{actor = "actor"} joins every actor's documents into one sequence.
+The output column names are fixed. When passing the table to these
+functions, specify the \code{action}, \code{actor} and \code{time} arguments explicitly.
+Column roles are not inferred from their names. Omitting
+\code{actor = "actor"} combines documents from all actors into a single
+sequence.
 
-This closes the one missing edge in the cross-family design:
-\code{hg_get(x, what = "pathways")} bridges the memory family to the others and \code{\link[=hypergraph_window]{hypergraph_window()}} bridges
-sequences to hypergraphs, but until now the text family dead-ended at
-clustering and the caller had to assemble the sequence table themselves.
+This function provides a direct way to use document states in
+memory-network analysis without manually constructing a sequence table.
+Pathway tables extracted with \code{hg_get(x, what = "pathways")} connect
+memory-network representations to other hypergraph representations,
+while \code{\link[=hypergraph_window]{hypergraph_window()}} constructs hypergraphs from sequences.
 }
 \section{Conditions}{
 
-A \code{hypergraphs_bad_input} error is raised when \code{hg} is not a hypergraph,
-when it carries no documents table, when \code{actor}, \code{order_by} or \code{state}
-does not name a column of the table it is looked up in, when \code{clusters}
-lacks a \code{node} column or assigns a document more than one state, when
-some document of \code{hg} has no row in \code{clusters}, or when the actor, time
-or state values contain \code{NA} (which would silently shorten a sequence).
+A \code{hypergraphs_bad_input} error is raised if:
+\itemize{
+\item \code{hg} is not a hypergraph or has no documents table.
+\item \code{actor}, \code{order_by} or \code{state} identifies a nonexistent column in
+the corresponding table.
+\item \code{clusters} has no \code{node} column or assigns more than one state to
+a document.
+\item Any document in \code{hg} has no corresponding row in \code{clusters}.
+\item Any actor, time or state value is \code{NA}. Missing values are rejected
+to prevent sequences from being silently shortened.
+\item \code{topics} was fitted to a different corpus.
+}
 }
 
 \examples{
@@ -114,18 +131,8 @@ hg_sequences(hg, actor = "student", order_by = "turn", state = "phase")
 seqs <- hg_sequences(hg, topics, actor = "student", order_by = "turn")
 hon(seqs, action = "action", actor = "actor", time = "time", max_order = 2L)
 }
-\references{
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. \emph{Science Advances}, 2(5),
-e1600028.
-
-Zhou, D., Huang, J., & Scholkopf, B. (2007). Learning with hypergraphs:
-clustering, classification, and embedding. \emph{Advances in Neural
-Information Processing Systems}, 19, 1601-1608.
-\doi{10.7551/mitpress/7503.003.0205}
-}
 \seealso{
-\code{\link[=hg_cluster]{hg_cluster()}} for the partition, \code{\link[=hon]{hon()}} and
-\code{\link[=hg_bootstrap]{hg_bootstrap()}} for what to do with the sequences,
-\code{\link[=hypergraph_window]{hypergraph_window()}} to read them back into a hypergraph.
+\code{\link[=hg_cluster]{hg_cluster()}} for obtaining document partitions, \code{\link[=hon]{hon()}} and
+\code{\link[=hg_bootstrap]{hg_bootstrap()}} for analysing state sequences, and
+\code{\link[=hypergraph_window]{hypergraph_window()}} for constructing hypergraphs from sequences.
 }

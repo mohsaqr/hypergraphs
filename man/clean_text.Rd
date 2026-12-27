@@ -2,7 +2,7 @@
 % Please edit documentation in R/text_clean.R
 \name{clean_text}
 \alias{clean_text}
-\title{Clean a corpus before building a text hypergraph}
+\title{Clean text before constructing a text hypergraph}
 \usage{
 clean_text(
   x,
@@ -22,93 +22,120 @@ clean_text(
 )
 }
 \arguments{
-\item{x}{A character vector, or a data.frame with a text column.}
+\item{x}{A character vector or a data frame containing a text column.}
 
-\item{column}{When \code{x} is a data.frame, the name of its text column.}
+\item{column}{The name of the text column when \code{x} is a data frame.}
 
-\item{html}{Decode HTML entities (\verb{&amp;}, \verb{&nbsp;}, \verb{&#8217;}, ...) and
-strip tags (default \code{TRUE}). A numeric entity that names no character
-(zero, a UTF-16 surrogate in U+D800-U+DFFF, or a value above
-U+10FFFF) becomes the replacement character U+FFFD, as the HTML
-standard decodes it.}
+\item{html}{Logical. Decode HTML entities (such as \verb{&amp;}, \verb{&nbsp;}
+and \verb{&#8217;}) and remove HTML tags. Defaults to \code{TRUE}.
+Numeric entities representing zero, UTF-16 surrogate code points
+(U+D800--U+DFFF) or values above U+10FFFF are replaced with the
+Unicode replacement character (U+FFFD), in accordance with HTML
+decoding rules.}
 
-\item{encoding}{Repair UTF-8-read-as-Latin-1 mojibake (the
-three-character garble of a curly apostrophe, the four-character garble
-of an emoji) and normalise typographic
-quotes, dashes and non-breaking spaces to their ASCII forms (default
-\code{TRUE}).}
+\item{encoding}{Logical. Repair garbled text (mojibake) caused by
+interpreting UTF-8 as Latin-1, such as three-character sequences
+representing curly apostrophes or four-character sequences
+representing emoji. Also normalise typographic quotation marks,
+dashes and non-breaking spaces to their ASCII equivalents.
+Defaults to \code{TRUE}.}
 
-\item{citations}{Remove bracketed reference numbers (\verb{[12]}, \verb{[3, 4]},
-\verb{[1-5]}), leading list markers (\code{1.}, \code{(3)}, \verb{a)}) and dotted section
-numbers (\verb{3.2.1}) (default \code{TRUE}).}
+\item{citations}{Logical. Remove bracketed reference numbers
+(such as \verb{[12]}, \verb{[3, 4]} and \verb{[1-5]}), leading list markers
+(such as \code{1.}, \code{(3)} and \verb{a)}) and dotted section numbers
+(such as \verb{3.2.1}). Defaults to \code{TRUE}.}
 
-\item{urls}{Remove URLs, \code{www.} addresses, \verb{doi:} strings and bare DOIs
-(default \code{TRUE}).}
+\item{urls}{Logical. Remove URLs, addresses beginning with \code{www.},
+DOI strings prefixed with \verb{doi:} and bare DOIs. Defaults to \code{TRUE}.}
 
-\item{copyright}{Remove a trailing copyright notice: everything from the
-last notice to the end when that tail is under \code{copyright_max}
-characters, plus "All rights reserved" (default \code{TRUE}). A notice starts
-at a copyright sign, or at \code{(c)} or the word \code{Copyright} followed by a
-year, a copyright sign or "the author(s)" (\verb{(c) 2021 Informa},
-\verb{Copyright: (c) 2020}, \verb{Copyright the authors}), so a list item
-"(c)" or a sentence about copyright is kept.}
+\item{copyright}{Logical. Remove trailing copyright notices and
+the phrase "All rights reserved". Defaults to \code{TRUE}.
+A notice is removed from its last occurrence to the end of the
+text if this portion is shorter than \code{copyright_max} characters.
+Notices begin with a copyright symbol, or with \code{(c)} or the word
+\code{Copyright} followed by a year, a copyright symbol or a reference
+to the author or authors. Examples include \verb{(c) 2021 Informa},
+\verb{Copyright: (c) 2020} and \verb{Copyright the authors}. This
+distinguishes copyright notices from list markers such as \code{(c)}
+and ordinary sentences discussing copyright.}
 
-\item{copyright_max}{Longest tail treated as a notice (default \code{300}).}
+\item{copyright_max}{Maximum length, in characters, of a trailing
+copyright notice. Defaults to \code{300}.}
 
-\item{boilerplate}{Remove publisher boilerplate wherever it occurs in a
-text, not only at the end (default \code{FALSE}): publisher names (IEEE,
-Elsevier, Springer, Wiley, Taylor & Francis, Informa, Emerald,
-Routledge, SAGE, MDPI, Frontiers, Oxford and Cambridge University
-Press, the American Chemical Society and its Division of Chemical
-Education), company suffixes (Inc, Ltd, LLC, B.V., GmbH) and the
-phrases of licence and rights notices ("all rights reserved", "under
-exclusive licence", "the author(s)", "published by", "open access",
-"Creative Commons", CC licence codes, "copyright"). Publishers change
-the wording of their notices over time, so a classifier trained on
-abstracts with boilerplate learns the publisher and the year.}
+\item{boilerplate}{Logical. Remove publisher boilerplate wherever it
+occurs in the text, rather than only at the end. Defaults to \code{FALSE}.
+This includes:
+\itemize{
+\item Publisher names: IEEE, Elsevier, Springer, Wiley, Taylor &
+Francis, Informa, Emerald, Routledge, SAGE, MDPI, Frontiers,
+Oxford and Cambridge University Press, the American Chemical
+Society and its Division of Chemical Education.
+\item Company suffixes: Inc, Ltd, LLC, B.V. and GmbH.
+\item Licensing and rights-related expressions, including "all rights
+reserved", "under exclusive licence", "the author(s)", "published
+by", "open access", "Creative Commons", CC licence codes and
+"copyright".
+}
 
-\item{numbers}{Remove bare numbers, percentages and years (default
-\code{TRUE}); a number joined to letters, such as \code{covid19}, \code{p53} or
-\code{covid-19}, is a word and is kept whole. Numbers never enter a text hypergraph's vocabulary anyway (the
-tokeniser keeps alphabetic tokens), so this matters for display and for
-\code{min_content}.}
+Publisher notices vary over time. Retaining them in abstracts
+causes a classifier to learn patterns associated with the publisher
+and publication year rather than the content of the documents.}
 
-\item{remove}{Extra patterns to remove (Perl regular expressions,
-case-insensitive), applied after the repairs and before the content
-floor: a database's placeholder for a missing abstract, a publisher's
-own boilerplate. Default \code{NULL}.}
+\item{numbers}{Logical. Remove standalone numbers, percentages and
+years. Defaults to \code{TRUE}. Numbers attached to letters, as in
+\code{covid19}, \code{p53} and \code{covid-19}, are retained as part of the word.
+Because the text hypergraph tokeniser retains alphabetic tokens,
+numbers do not enter its vocabulary. This option therefore affects
+the displayed text and the \code{min_content} calculation.}
 
-\item{stop_words}{Words to remove, case-insensitively at word boundaries
-(default \code{NULL}, none). Usually left to \code{\link[=text_hypergraph]{text_hypergraph()}}'s own
-\code{stop_words}; use it here when the cleaned text itself is shown.}
+\item{remove}{Additional case-insensitive Perl regular expressions
+specifying text to remove. Patterns are applied after text repairs
+and before the \code{min_content} check. Use this argument, for example,
+to remove database-specific placeholders for missing abstracts
+or publisher-specific boilerplate. Defaults to \code{NULL}.}
 
-\item{min_chars}{Minimum number of characters for a word to be kept
-(default \code{0L}, keep everything). Raise it to drop the single letters and
-short fragments left by initials, enumerations and hyphenated line
-breaks; \code{min_chars = 3} keeps words of three characters or more. A
-letter joined to digits is one word with them (\code{p53} has three
-characters); digits alone are a number, left to \code{numbers}.}
+\item{stop_words}{Words to remove using case-insensitive matching at
+word boundaries. Defaults to \code{NULL}, which removes no stop words.
+Stop-word removal is generally handled by the \code{stop_words} argument
+of \code{\link[=text_hypergraph]{text_hypergraph()}}. Use this argument when stop words should
+also be removed from the displayed cleaned text.}
 
-\item{min_content}{Minimum share of alphabetic characters among
-non-space characters, judged on the repaired text before numbers are
-removed (default \code{0}, keep everything). A reference list or a table
-fragment scores low; \code{0.5} is a sensible floor for abstracts.}
+\item{min_chars}{Minimum number of characters required to retain a
+word. Defaults to \code{0L}, imposing no minimum word length. Increasing
+this value removes isolated letters and short fragments left by
+initials, enumerations and hyphenated line breaks. For example,
+\code{min_chars = 3} retains words of at least three characters.
+Letters and attached digits are counted together (\code{p53} has three
+characters). Standalone numbers are handled by \code{numbers}.}
+
+\item{min_content}{Minimum proportion of alphabetic characters among
+non-space characters. The proportion is calculated after text
+repairs but before number removal. Defaults to \code{0}, imposing no
+minimum content threshold. Reference lists and table fragments
+typically have low proportions of alphabetic characters. A value
+of \code{0.5} is a reasonable threshold for abstracts.}
 }
 \value{
-\code{x} with the text cleaned: a character vector of the same length
-(names kept), or the same data.frame with \code{column} replaced. \code{NA} and
-low-content texts become \code{""}. Raises \code{hypergraphs_bad_input} for a
-malformed \code{x}, \code{column} or switch.
+An object of the same form as \code{x}, containing the cleaned
+text. For a character vector, its length and names are preserved.
+For a data frame, the specified text column is replaced.
+Missing values (\code{NA}) and texts below the \code{min_content} threshold
+are replaced with empty strings (\code{""}).
+Invalid values of \code{x}, \code{column} or the cleaning switches raise a
+\code{hypergraphs_bad_input} error.
 }
 \description{
-Repairs and strips the non-content a bibliographic or web export leaves in
-a text: HTML tags and entities, mojibake and typographic characters,
-bracketed citation numbers and list or section numbering, URLs and DOIs,
-trailing copyright notices, bare numbers, and optionally stop words. Each
-step is a switch. The result has the same length (or the same rows) as the
-input; a text that falls below \code{min_content} becomes the empty string,
-which \code{\link[=text_hypergraph]{text_hypergraph()}} then drops with a \code{hypergraphs_dropped_documents}
-warning, so nothing leaves the corpus silently.
+Repair encoding problems and remove unwanted material commonly found
+in bibliographic and web exports. Cleaning operations include removing
+HTML markup, citation numbers, list and section numbering, URLs,
+DOIs, copyright notices, numbers and, optionally, stop words.
+Individual operations can be enabled or disabled.
+}
+\details{
+The cleaned corpus retains the original number of elements or rows.
+Texts that do not meet the \code{min_content} threshold are replaced with
+empty strings. When passed to \code{\link[=text_hypergraph]{text_hypergraph()}}, these documents
+are dropped with a \code{hypergraphs_dropped_documents} warning.
 }
 \examples{
 messy <- c(
@@ -122,9 +149,4 @@ clean_text(messy)
 clean_text(messy, min_content = 0.5)
 clean_text(c("[No abstract available]", "A real abstract."),
            remove = "no abstract available")
-}
-\references{
-Manning, C. D., Raghavan, P., & Schütze, H. (2008). \emph{Introduction to
-Information Retrieval}. Cambridge University Press.
-\doi{10.1017/CBO9780511809071}
 }

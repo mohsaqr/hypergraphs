@@ -2,7 +2,7 @@
 % Please edit documentation in R/memory_groups.R
 \name{hg_compare.hypergraphs_memory_group}
 \alias{hg_compare.hypergraphs_memory_group}
-\title{Compare the rules of two groups of a memory network}
+\title{Compare higher-order rules between two groups}
 \usage{
 \method{hg_compare}{hypergraphs_memory_group}(
   x,
@@ -16,69 +16,76 @@
 )
 }
 \arguments{
-\item{x}{A group model from \code{\link[=hon]{hon()}} with \code{group}. The estimation settings
-(\code{max_order}, \code{min_freq}, \code{collapse_repeats}) and the data of each group
-are taken from it.}
+\item{x}{A grouped model created by \code{\link[=hon]{hon()}} with the \code{group} argument.
+The estimation settings (\code{max_order}, \code{min_freq}, \code{collapse_repeats})
+and the data for each group are obtained from this model.}
 
-\item{groups}{The two groups to compare, as a character vector of length
-2. May be omitted when the model has exactly two groups.}
+\item{groups}{Character vector of length two specifying the groups to
+compare. May be omitted if the model contains exactly two groups.}
 
-\item{n_perm}{Integer >= 2. Label permutations. Default \code{1000}.}
+\item{n_perm}{Integer of at least 2 specifying the number of label
+permutations. Defaults to \code{1000}.}
 
-\item{alpha}{Significance level for the \code{significant} flag on the
-adjusted p-values. Default \code{0.05}.}
+\item{alpha}{Significance level used to determine the \code{significant} flag
+from the adjusted p-values. Defaults to \code{0.05}.}
 
-\item{parallel}{Logical. Use \code{parallel::mclapply} for the replicates
-(not on Windows). Results are identical to the serial run.}
+\item{parallel}{Logical. If \code{TRUE}, process bootstrap replicates
+using \code{parallel::mclapply()} (not available on Windows).
+Results are identical to those obtained by serial execution
+with the same random seed.}
 
-\item{n_cores}{Integer. Cores when \code{parallel = TRUE}.}
+\item{n_cores}{Integer. Number of cores to use when \code{parallel = TRUE}.}
 
-\item{seed}{Optional integer seed. The caller's random-number stream is
-restored on exit.}
+\item{seed}{Optional integer random seed. The caller's random-number
+stream is restored on exit.}
 
-\item{...}{Must be empty: an argument that only the hypergraph method
-(\code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}}) takes raises \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Arguments specific to the hypergraph method
+(\code{\link[=hg_compare.net_hg]{hg_compare.net_hg()}}) cause a \code{hypergraphs_bad_input} error.}
 }
 \value{
-An object of class \code{hypergraphs_comparison} with \code{print},
-\code{summary} and \code{plot} methods. \code{\link[=hg_get]{hg_get()}} returns its rule table, one
-row per pooled rule, with \code{from}, \code{to}, \code{order}, \code{count}, the two
-groups' counts and probabilities (columns named after the groups),
-\code{diff} (probability difference, first minus second), \code{p_value}, \code{p_adj}
-(Benjamini-Hochberg), \code{significant} and \code{n_perm_used};
-\code{significant = TRUE} restricts it to the significant rules.
-\code{hg_get(x, what = "global")} returns the global test, whose \code{statistic}
-is the pooled-count-weighted mean absolute difference over the rules
-estimated in both groups.
+An object of class \code{hypergraphs_comparison}, with \code{print},
+\code{summary} and \code{plot} methods. \code{\link[=hg_get]{hg_get()}} returns a rule table with
+one row per pooled rule and columns \code{from}, \code{to}, \code{order}, \code{count},
+group-specific counts and probabilities (with column names derived
+from the group names), \code{diff} (the probability in the first group
+minus that in the second), \code{p_value}, \code{p_adj} (Benjamini-Hochberg
+adjusted p-value), \code{significant} and \code{n_perm_used}. Use
+\code{significant = TRUE} to return only significant rules.
+Calling \code{hg_get(comparison, what = "global")} on the comparison object
+returns the global test, whose \code{statistic} is the pooled-count-weighted
+mean absolute probability difference across rules estimated in both
+groups.
 }
 \description{
-Tests whether two groups of sequences differ in their higher-order rule
-probabilities. The rule set is extracted from the pooled data of the two
-groups; for every pooled rule the statistic is the absolute difference of
-the two groups' conditional probabilities, and its null distribution
-comes from permuting the group labels over sequences. Per-rule p-values
-are Benjamini-Hochberg adjusted; a global test aggregates the rule
-differences weighted by pooled counts.
+Tests whether the conditional probabilities of higher-order rules differ
+between two groups of sequences. Rules are extracted from the pooled data.
+For each rule, the test statistic is the absolute difference between the
+conditional probabilities in the two groups. The null distribution is
+obtained by permuting group labels across sequences. Rule-level p-values
+are adjusted using the Benjamini-Hochberg procedure. A global test combines
+the absolute differences, weighted by pooled rule counts.
 }
 \details{
-A rule whose context one group never observes has no difference (\code{diff}
-is \code{NA}) and is not counted as zero. The global statistic is the
-pooled-count-weighted mean absolute difference over the comparable
-rules, those whose context both groups observe; in a permutation, a
-comparable rule whose context one permuted group lacks is left out of
-that permutation's mean. When no rule is comparable (the groups share no
-context), the statistic and its p-value are \code{NA} and the warning
-\code{hypergraphs_undefined_statistic} is raised.
+If the context of a rule is not observed in one group, its probability
+difference (\code{diff}) is undefined (\code{NA}) rather than zero. The global
+statistic is the pooled-count-weighted mean absolute difference across
+comparable rules, defined as rules whose context is observed in both
+groups. In each permutation, comparable rules whose context is absent
+from either permuted group are excluded from the mean. If the groups
+share no contexts, the global statistic and its p-value are \code{NA}, and
+a \code{hypergraphs_undefined_statistic} warning is issued.
 
-The permutation assumes exchangeable sequences. If one person contributes
-several sessions, these sessions can move to different groups. Use one
-independent sequence per person for a person-level comparison.
+The permutation test assumes that sequences are exchangeable. If a person
+contributes multiple sessions, those sessions may be assigned to different
+groups during permutation. For a person-level comparison, use one
+independent sequence per person.
 
-Per-sequence counts are precomputed once and every permutation is a
-weighted aggregation; permutations are drawn before any parallel work, so
-\code{parallel = TRUE} reproduces the serial result under the same \code{seed}.
-Rules whose context is unobserved in a group under some permutation
-contribute only their valid permutations (\code{n_perm_used}).
+Counts are computed once for each sequence and combined by weighted
+aggregation in each permutation. Permutations are generated before
+parallel processing, so \code{parallel = TRUE} produces the same results
+as serial processing with the same \code{seed}. For each rule, only permutations
+in which its context is observed in both groups are used. The number of
+valid permutations is recorded in \code{n_perm_used}.
 }
 \examples{
 set.seed(1)
@@ -91,18 +98,6 @@ by_group <- hon(c(first_order, second_order),
 comparison <- hg_compare(by_group, n_perm = 99, seed = 1)
 comparison
 hg_get(comparison, sort_by = "p_adj", top = 6)
-}
-\references{
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. \emph{Science Advances} 2(5),
-e1600028. \doi{10.1126/sciadv.1600028}
-
-Good, P. (2005). \emph{Permutation, Parametric and Bootstrap Tests of
-Hypotheses} (3rd ed.). Springer.
-
-Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery
-rate. \emph{Journal of the Royal Statistical Society B}, 57(1), 289-300.
-\doi{10.1111/j.2517-6161.1995.tb02031.x}
 }
 \seealso{
 \code{\link[=hon]{hon()}}, \code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=markov_order]{markov_order()}}, \code{\link[=hg_compare]{hg_compare()}}

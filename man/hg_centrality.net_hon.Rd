@@ -20,87 +20,108 @@
 )
 }
 \arguments{
-\item{x}{A \code{net_hon} object from \code{\link[=hon]{hon()}}.}
+\item{x}{A \code{net_hon} object returned by \code{\link[=hon]{hon()}}.}
 
-\item{type}{Character vector, any subset of
-\code{c("pagerank", "betweenness", "closeness")}. Default computes all
-three.}
+\item{type}{Character vector specifying the centrality measures to
+compute. Any subset of \code{c("pagerank", "betweenness", "closeness")}.
+By default, all three measures are computed.}
 
-\item{project}{Logical. \code{TRUE} (default) returns one row per
-first-order state; \code{FALSE} returns one row per higher-order node
-with the ordinary directed-graph centralities of the higher-order
-topology (useful to see which \emph{contexts}, not states, dominate).}
+\item{project}{Logical. If \code{TRUE} (the default), return one row per
+first-order state. If \code{FALSE}, return one row per higher-order node,
+with centralities computed directly on the directed higher-order
+topology. The latter identifies central contexts rather than
+individual states.}
 
-\item{projection}{How a higher-order node's PageRank is distributed
-over the states of its path when \code{project = TRUE}: \code{"scaled"}
-(default, pathpy's default - each of the k states receives a k-th
-of the value, so the projected PageRank still sums to 1), \code{"last"}
-(all of it to the state actually occupied), \code{"first"}, or \code{"all"}
-(every state on the path receives the full value; the result no
-longer sums to 1). Ignored by \code{betweenness} and \code{closeness}, which
-are first-order by construction.}
+\item{projection}{Character string specifying how a higher-order
+node's PageRank is distributed among the states of its path when
+\code{project = TRUE}. Possible values are:
+\describe{
+\item{\code{"scaled"}}{Divide the PageRank equally among the states of
+the path. This is the default and preserves a total PageRank
+of one.}
+\item{\code{"last"}}{Assign the entire PageRank to the last state of
+the path, representing the currently occupied state.}
+\item{\code{"first"}}{Assign the entire PageRank to the first state
+of the path.}
+\item{\code{"all"}}{Assign the full PageRank to every state in the
+path. The projected values no longer sum to one.}
+}
+This argument is ignored for betweenness and closeness, whose
+projected values are defined directly on first-order states.}
 
-\item{damping}{PageRank damping factor in (0, 1). Default \code{0.85}.}
+\item{damping}{Numeric PageRank damping factor strictly between
+zero and one. Defaults to \code{0.85}.}
 
-\item{weighted}{Logical. \code{FALSE} (default, pathpy's convention) runs
-PageRank on the binary higher-order topology; \code{TRUE} uses the edge
-weights of \code{hon$matrix}.}
+\item{weighted}{Logical. If \code{FALSE} (the default), compute PageRank
+on the unweighted higher-order topology. If \code{TRUE}, use the edge
+weights in \code{hon$matrix}.}
 
-\item{max_iter}{Maximum PageRank iterations (default \code{1000}).}
+\item{max_iter}{Maximum number of PageRank iterations.
+Defaults to \code{1000}.}
 
-\item{tol}{Stop when the sum of absolute changes in PageRank falls
-below this positive tolerance (default \code{1e-12}).}
+\item{tol}{Positive convergence tolerance for PageRank. Iteration
+stops when the sum of absolute changes in PageRank falls below
+this value. Defaults to \code{1e-12}.}
 
-\item{max_paths}{Integer cap on the shortest paths enumerated for
-betweenness. Exceeding it raises a \code{hypergraphs_too_many_paths} error
-rather than silently truncating. Default \code{1e6}.}
+\item{max_paths}{Integer specifying the maximum number of shortest
+paths that may be enumerated when computing betweenness.
+If this limit is exceeded, a \code{hypergraphs_too_many_paths} error
+is raised rather than truncating the enumeration.
+Defaults to \code{1e6}.}
 
-\item{sort_by}{\code{NULL} (alphabetical by state or node, the default) or
-one of the requested \code{type}s - sort the table by that centrality,
-largest first, with ties broken by state/node so the order stays
-deterministic.}
+\item{sort_by}{\code{NULL} (the default) or one of the centrality measures
+specified in \code{type}. If \code{NULL}, rows are ordered alphabetically
+by state or node. Otherwise, rows are ordered by decreasing
+centrality, with ties broken alphabetically by state or node.}
 
-\item{top}{Integer or \code{NULL}. Return only the first \code{top} rows,
-applied after any filter and after \code{sort_by}, so \code{sort_by} and
-\code{top} compose. Default \code{NULL} returns every row.}
+\item{top}{Integer or \code{NULL}. Maximum number of rows to return.
+Applied after filtering and sorting, allowing the highest-ranked
+rows to be selected using \code{sort_by}. Defaults to \code{NULL}, which
+returns all rows.}
 
-\item{...}{Must be empty: an argument that only the hypergraph method
-takes raises \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Supplying an argument specific to the
+hypergraph method raises a \code{hypergraphs_bad_input} error.}
 }
 \value{
-A \code{data.frame}, one row per first-order state (or per
-higher-order node when \code{project = FALSE}), with the requested
-centralities as columns:
+A \code{data.frame} with one row per first-order state when
+\code{project = TRUE}, or one row per higher-order node when
+\code{project = FALSE}. The columns include the identifiers and
+the requested centrality measures:
 \describe{
 \item{state}{First-order state (when \code{project = TRUE}).}
 \item{node, order}{Higher-order node and its order (when
 \code{project = FALSE}).}
-\item{pagerank}{Projected PageRank of the higher-order topology.}
-\item{betweenness}{Share of first-order shortest paths (implied by
-the higher-order topology) passing through the state.}
-\item{closeness}{Harmonic closeness on the implied first-order
-distances: the sum of inverse distances \emph{into} the state.}
+\item{pagerank}{PageRank computed on the higher-order topology
+and, if requested, projected onto first-order states.}
+\item{betweenness}{Fraction of shortest paths passing through
+the state or node. For first-order states, shortest paths
+are determined by the higher-order topology.}
+\item{closeness}{Incoming harmonic closeness, defined as the
+sum of inverse distances to the state or node. For
+first-order states, distances are those implied by the
+higher-order topology.}
 }
-Rows are ordered by state (or by node) so the result is
-deterministic.
+Row ordering is deterministic and is controlled by \code{sort_by}.
 }
 \description{
-The memory-network method of \code{\link[=hg_centrality]{hg_centrality()}}. Computes centralities on the higher-order topology of a
-\code{\link[=hon]{hon()}} network and, by default, projects them back onto the
-first-order states, following Scholtes, Wider & Garas (2016). Because
-a higher-order node carries the memory of how a state was reached,
-these centralities can rank states differently from the same measures
-on the first-order transition network - and that difference is the
-evidence that memory matters for flow, not just for prediction.
+The memory-network method of \code{\link[=hg_centrality]{hg_centrality()}} computes centrality
+measures on the higher-order topology of a \code{\link[=hon]{hon()}} network and, by
+default, projects them onto its first-order states.
 }
 \details{
-Semantics match pathpy 2.2.0 (the reference implementation by the
-method's author), generalized from fixed-order to the variable-order
-networks \code{hon()} produces: a higher-order node's order is the
-number of states in the path it represents, and the first-order
-distance implied by a higher-order hop count adds that node's order
-minus one. With a uniform order the generalization reduces exactly to
-pathpy's formulas.
+Higher-order nodes encode the context in which a state was reached.
+Consequently, centralities computed on a higher-order network may rank
+states differently from those computed on the first-order transition
+network. Such differences indicate that memory affects the structure
+of flow as well as the prediction of transitions.
+
+The centrality measures follow the conventions of pathpy 2.2.0,
+generalised to the variable-order networks produced by \code{\link[=hon]{hon()}}.
+The order of a higher-order node is the number of states in the path
+it represents. A first-order distance is obtained from the corresponding
+higher-order hop count by adding the order of the starting node minus
+one. For networks of uniform order, this generalisation reduces to
+the original fixed-order formulas.
 }
 \examples{
 seqs <- c(
@@ -113,16 +134,6 @@ hg_centrality(hon)
 # Which contexts, rather than which states, carry the flow?
 hg_centrality(hon, type = "pagerank", project = FALSE)
 
-}
-\references{
-Scholtes, I., Wider, N., & Garas, A. (2016). Higher-order aggregate
-networks in the analysis of temporal networks: path structures and
-centralities. \emph{The European Physical Journal B} 89, 61.
-\doi{10.1140/epjb/e2016-60663-0}
-
-Xu, J., Wickramarathne, T. L., & Chawla, N. V. (2016). Representing
-higher-order dependencies in networks. \emph{Science Advances} 2(5),
-e1600028. \doi{10.1126/sciadv.1600028}
 }
 \seealso{
 \code{\link[=hon]{hon()}}, \code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=memory]{memory()}}

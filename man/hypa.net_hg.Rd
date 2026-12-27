@@ -2,130 +2,182 @@
 % Please edit documentation in R/hypergraph_hypa.R
 \name{hypa.net_hg}
 \alias{hypa.net_hg}
-\title{Hypergeometric anomaly detection for co-occurring node pairs}
+\title{Detect anomalous node co-occurrences in a hypergraph}
 \usage{
 \method{hypa}{net_hg}(x, min_count = 5L, alpha = 0.05, p_adjust = "none", top = NULL, ...)
 }
 \arguments{
-\item{x}{A \code{net_hg}, or a snapshot of a temporal one.}
+\item{x}{A \code{net_hg} object or a snapshot of a temporal hypergraph.}
 
-\item{min_count}{Single whole number \eqn{\ge 1} (default \code{5L}). A pair
-is over-represented only if it co-occurs at least \code{min_count} times and
-under-represented only if it is expected to co-occur at least
-\code{min_count} times. Pairs eligible for neither are not scored.}
+\item{min_count}{A single whole number greater than or equal to 1.
+Defaults to \code{5L}. A pair is eligible for over-representation only
+if its observed count is at least \code{min_count}, and for
+under-representation only if its expected count is at least
+\code{min_count}. Pairs that meet neither condition are not scored.}
 
-\item{alpha}{Significance threshold for the \code{anomaly} column, a single
-number in \verb{(0, 0.5)} (default \code{0.05}), applied to the adjusted
-p-values.}
+\item{alpha}{A single number strictly between 0 and 0.5. Defaults
+to \code{0.05}. The significance threshold applied to the adjusted
+p-values when assigning the \code{anomaly} classification.}
 
-\item{p_adjust}{Multiplicity correction, any \link[stats:p.adjust]{stats::p.adjust} method or
-\code{"none"} (default \code{"none"}, as in LaRock et al. 2020). Corrections
-are applied separately within each direction; see the limitation of
-strict upper-tail scores in Details.}
+\item{p_adjust}{A multiple-testing adjustment method supported by
+\code{\link[stats:p.adjust]{stats::p.adjust()}}. Defaults to \code{"none"} (no adjustment).
+Adjustments are applied separately for under-representation and
+over-representation. See Details for the limitations of adjusting
+strict upper-tail probabilities.}
 
-\item{top}{Optional number of rows to keep, the most significantly
-over-represented first. \code{NULL} (default) keeps every scored pair.}
+\item{top}{Optional number of rows to retain, starting with the most
+significantly over-represented pairs. Defaults to \code{NULL}, which
+retains all scored pairs.}
 
-\item{...}{Must be empty: an argument that only the sequence method
-takes (\code{order}, \code{action}, ...) raises \code{hypergraphs_bad_input}.}
+\item{...}{Must be empty. Arguments specific to the sequence method,
+such as \code{order} and \code{action}, raise an error of class
+\code{hypergraphs_bad_input}.}
 }
 \value{
-A base \code{data.frame}, one row per scored pair, most significantly
-over-represented first (by \code{p_adjusted_over}, ties broken by \code{ratio},
-then by name), with columns \code{from}, \code{to} (the pair, in the node order of
-the hypergraph), \code{observed} (co-occurrence count, \code{0} for a pair that
-never co-occurs), \code{expected} (the fitted \eqn{E_{ij}}), \code{ratio}
-(observed / expected), \code{p_under}, \code{p_over}, \code{p_adjusted_under},
-\code{p_adjusted_over} and \code{anomaly} (\code{"over"}, \code{"under"} or \code{"normal"}).
-The attribute \code{"hypa_fit"} records the fit of the null: \code{converged},
-\code{iterations}, \code{max_error} (largest absolute strength error) and
-\code{n_cooccurrences} (\eqn{m}).
+A base \code{data.frame} with one row per scored pair, ordered by
+increasing \code{p_adjusted_over}, with ties broken by \code{ratio} and then
+by node name. The columns are:
+\itemize{
+\item \code{from}, \code{to}: Node identifiers for the pair, in the node order
+of the hypergraph.
+\item \code{observed}: Observed co-occurrence count, or \code{0} for a pair that
+never co-occurs.
+\item \code{expected}: Expected co-occurrence count, \eqn{E_{ij}}, under
+the fitted null model.
+\item \code{ratio}: Ratio of the observed count to the expected count.
+\item \code{p_under}, \code{p_over}: Unadjusted lower-tail and strict upper-tail
+probabilities, respectively.
+\item \code{p_adjusted_under}, \code{p_adjusted_over}: Lower-tail and upper-tail
+probabilities after the specified multiple-testing adjustment.
+\item \code{anomaly}: Classification of the pair as \code{"over"}, \code{"under"},
+or \code{"normal"}.
+}
 
-Errors of class \code{hypergraphs_bad_input} are raised for an invalid
-argument, and of class \code{hypergraphs_empty_result} when no pair
-co-occurs or no pair reaches \code{min_count} in either sense. A warning of
-class \code{hypergraphs_no_converge} is raised when the null cannot be
-fitted to tolerance.
+The \code{"hypa_fit"} attribute contains information about the fitted
+null model: \code{converged} (whether the fit converged), \code{iterations}
+(the number of iterations), \code{max_error} (the largest absolute
+strength error), and \code{n_cooccurrences} (the total co-occurrence
+count, \eqn{m}).
+
+An error of class \code{hypergraphs_bad_input} is raised if an argument
+is invalid. An error of class \code{hypergraphs_empty_result} is raised
+if no pairs co-occur or if no pair meets either \code{min_count}
+threshold. A warning of class \code{hypergraphs_no_converge} is raised
+if the null model cannot be fitted to its tolerance.
 }
 \description{
-The hypergraph method of \code{\link[=hypa]{hypa()}}. Scores pairs of nodes against a
-hypergeometric null that keeps every node's co-occurrence strength and
-otherwise pairs the nodes at random. A pair that shares far more
-hyperedges than the null predicts is over-represented; a pair that shares
-far fewer, possibly none, is under-represented. This is the undirected
-counterpart of \code{\link[=hypa.default]{hypa.default()}}, which applies the same null to the paths
-of a higher-order network, and it reports the same columns so the two
-read alike.
+The hypergraph method of \code{\link[=hypa]{hypa()}} tests whether pairs of nodes co-occur
+more or less often than expected under a hypergeometric null model.
+The model preserves each node's co-occurrence strength while otherwise
+pairing nodes at random. Pairs that co-occur more often than expected
+are over-represented; those that co-occur less often, including pairs
+that never co-occur, are under-represented.
 }
 \details{
-The test is analytic, so it needs no resampling. That is what makes it
-usable where \code{\link[=hg_null_test]{hg_null_test()}} is not: \code{\link[=hg_null_test]{hg_null_test()}} answers whether the
-hypergraph as a whole carries more repetition than chance, by Monte Carlo,
-and returns one row; this returns one row per pair.
+This is the undirected counterpart of \code{\link[=hypa.default]{hypa.default()}}, which applies
+the same null model to paths in a higher-order network. Both methods
+return the same set of columns.
 
-\strong{Observed counts.} For nodes \eqn{i < j}, \eqn{c_{ij}} is the number of
-hyperedges that contain both (hyperedge weights are ignored; a repeated
-hyperedge counts each time). The total is \eqn{m = \sum_{i<j} c_{ij}} and
-the strength of node \eqn{i} is \eqn{s_i = \sum_{j \ne i} c_{ij}}, so
-\eqn{\sum_i s_i = 2m}.
+The test is analytical and requires no resampling. Unlike
+\code{\link[=hg_null_test]{hg_null_test()}}, which uses Monte Carlo simulations to test for excess
+repetition across the hypergraph as a whole and returns a single row,
+this method tests individual node pairs and returns one row per
+scored pair.
 
-\strong{Null model.} Every unordered pair of distinct nodes with positive
-strength is a possible cell, whether it co-occurs or not. The expected
-count is \eqn{E_{ij} = x_i x_j}, the product form of Chung and Lu (2002),
-with the fitness \eqn{x} fitted so that \eqn{\sum_{j \ne i} E_{ij} = s_i}
-for every node: the null preserves each node's observed strength, as the
-propensity fit of LaRock et al. (2020) preserves the in- and out-strengths
-of a De Bruijn graph. The fit is the damped fixed point
-\eqn{x_i \leftarrow \sqrt{x_i s_i / (X - x_i)}}, \eqn{X = \sum_k x_k},
-iterated until the largest strength error falls below \eqn{10^{-10} m} or
-10,000 sweeps have run. Each sweep costs \eqn{O(n)}; no
-\eqn{n \times n} matrix is formed. With three or more nodes the fit has a
-solution with positive fitness exactly when no node takes part in every
-co-occurring pair. In a star-like hypergraph, where one node is in every
-co-occurring pair, the fit cannot converge, and the result is returned
-with a warning of class \code{hypergraphs_no_converge}.
+\strong{Observed counts.} For a pair of nodes \eqn{i < j}, the observed
+count \eqn{c_{ij}} is the number of hyperedges containing both nodes.
+Hyperedge weights are ignored, and repeated hyperedges are counted
+separately. The total co-occurrence count is
+\eqn{m = \sum_{i<j} c_{ij}}, and the strength of node \eqn{i} is
+\eqn{s_i = \sum_{j \ne i} c_{ij}}, giving \eqn{\sum_i s_i = 2m}.
 
-\strong{Test.} The propensity of a pair is \eqn{\Xi_{ij} = m E_{ij}}, which
-sums to \eqn{m^2}. The observed count \eqn{f = c_{ij}} is referred to a
-\eqn{\mathrm{Hypergeometric}(N, K, n)} law with \eqn{N = m^2},
-\eqn{K = \mathrm{round}(\Xi_{ij})} and \eqn{n = m} draws, whose mean is
-\eqn{E_{ij}}. \code{p_under} is \eqn{P(X \le f)} and \code{p_over} is the strict
-upper tail \eqn{P(X > f) = 1 - } \code{p_under}, so a pair is over-represented
-when its HYPA score \eqn{P(X \le f)} exceeds \eqn{1 - \alpha}, the rule of
-LaRock et al. (2020). With small counts the strict upper tail rejects more
-often than \eqn{\alpha} under the null; \code{min_count} limits the problem.
+\strong{Null model.} All unordered pairs of distinct nodes with positive
+strength are included in the null model, whether or not they co-occur
+in the observed hypergraph. The expected count for a pair is
+\eqn{E_{ij} = x_i x_j}, where the fitness parameters \eqn{x} are
+fitted so that \eqn{\sum_{j \ne i} E_{ij} = s_i} for every node.
+The model therefore preserves the observed strength of each node,
+analogous to preserving the in-strengths and out-strengths of a
+De Bruijn graph in the sequence method.
 
-\strong{Scored pairs and classification.} A pair is scored when it could be
-classified: when it co-occurs at least \code{min_count} times (eligible for
-over-representation) or is expected to co-occur at least \code{min_count}
-times (eligible for under-representation, including pairs that never
-co-occur). There are at most \eqn{m /} \code{min_count} pairs of the second
-kind, because the expected counts sum to \eqn{m}. A scored pair is
-\code{"under"} when \code{expected >= min_count} and \code{p_adjusted_under < alpha},
-otherwise \code{"over"} when \code{observed >= min_count} and
-\code{p_adjusted_over < alpha}, otherwise \code{"normal"}. \code{min_count} selects the
-hypotheses by count, never by p-value, and the null is fitted on every
-pair whatever the floor, so raising the floor changes which pairs are
-tested but never the expected counts.
+The fitness parameters are estimated using the damped fixed-point
+iteration \eqn{x_i \leftarrow \sqrt{x_i s_i / (X - x_i)}}, where
+\eqn{X = \sum_k x_k}. Iteration stops when the largest absolute
+strength error falls below \eqn{10^{-10} m} or after 10,000 sweeps.
+Each sweep has complexity \eqn{O(n)} and does not require an
+\eqn{n \times n} matrix.
 
-\strong{Multiple testing.} LaRock et al. (2020) classify against \code{alpha}
-without correction, and so does the default \code{p_adjust = "none"}. Any
-\link[stats:p.adjust]{stats::p.adjust} method can be applied instead. The under- and
-over-representation p-values are then adjusted separately, and each
-family is every possible pair (\eqn{n(n-1)/2} for the \eqn{n} nodes with
-positive strength), as in the sequence method, which adjusts over every
-possible path. Only the scored pairs are computed; the others enter
-\code{\link[stats:p.adjust]{stats::p.adjust()}} through its \code{n} argument, which treats them as larger
-p-values. Adjusting within the scored pairs alone would under-correct,
-because a pair enters the scored set partly through its observed count.
-The strict upper-tail scores are not valid conservative p-values, so
-applying \code{"BH"} to them does not guarantee false discovery rate control.
+For three or more nodes with positive strength, a solution with
+positive fitness parameters exists if and only if no single node
+belongs to every co-occurring pair. For a star-like hypergraph in
+which one node belongs to every such pair, the fit cannot converge.
+The result is returned with a warning of class
+\code{hypergraphs_no_converge}.
 
-Time is handled by scoring a cumulative snapshot rather than by slicing
-into periods. Disjoint periods split a pair's evidence across cells while
-multiplying the number of tests, so both terms move the wrong way; a
-sequence of \code{hg_snapshot(hg, at = ..., mode = "cumulative")}
-accumulates evidence instead and shows when a pair becomes anomalous.
+\strong{Test.} The propensity of a pair is \eqn{\Xi_{ij} = m E_{ij}},
+and the propensities sum to \eqn{m^2}. The observed count
+\eqn{f = c_{ij}} is evaluated under a hypergeometric distribution
+with population size \eqn{N = m^2},
+\eqn{K = \mathrm{round}(\Xi_{ij})} successes in the population,
+and \eqn{n = m} draws. The distribution has mean \eqn{E_{ij}},
+up to rounding.
+
+The lower-tail probability, \code{p_under}, is \eqn{P(X \le f)}.
+The strict upper-tail probability, \code{p_over}, is \eqn{P(X > f)},
+or \code{1 - p_under}. Without multiplicity correction, the criterion
+for over-representation is equivalent to requiring the HYPA score
+\eqn{P(X \le f)} to exceed \eqn{1 - \alpha}.
+For small counts, the strict upper-tail test rejects more often
+than \eqn{\alpha} under the null model. The \code{min_count} argument
+limits this problem.
+
+\strong{Pair selection and classification.} A pair is scored if either
+its observed count or its expected count is at least \code{min_count}.
+The observed count determines eligibility for over-representation;
+the expected count determines eligibility for under-representation.
+Pairs that never co-occur can therefore be scored. Because the
+expected counts sum to \eqn{m}, at most \code{m / min_count} pairs meet
+the expected-count threshold.
+
+Each scored pair is classified as follows:
+\itemize{
+\item \code{"under"} if \code{expected >= min_count} and
+\code{p_adjusted_under < alpha}.
+\item \code{"over"} otherwise, if \code{observed >= min_count} and
+\code{p_adjusted_over < alpha}.
+\item \code{"normal"} otherwise.
+}
+
+Pair selection is based on counts, not p-values. The null model is
+fitted independently of \code{min_count}, using all possible pairs.
+Increasing \code{min_count} changes which pairs are tested but does not
+change their expected counts.
+
+\strong{Multiple testing.} By default, \code{p_adjust = "none"} compares the
+unadjusted tail probabilities directly with \code{alpha}. Any method
+supported by \code{\link[stats:p.adjust]{stats::p.adjust()}} can be used instead.
+
+Adjustments are applied separately to the under-representation and
+over-representation probabilities. Each family of hypotheses includes
+all \eqn{n(n-1)/2} possible pairs among the \eqn{n} nodes with
+positive strength, just as the sequence method includes all possible
+paths. Only the scored pairs are computed explicitly; the remaining
+pairs are accounted for through the \code{n} argument of
+\code{\link[stats:p.adjust]{stats::p.adjust()}}, which treats their p-values as larger than
+those supplied.
+
+Adjusting only for the scored pairs would provide insufficient
+correction because selection depends partly on the observed counts.
+The strict upper-tail probabilities are not conservative p-values,
+so using \code{p_adjust = "BH"} does not guarantee control of the false
+discovery rate.
+
+\strong{Temporal hypergraphs.} To examine anomalies over time, score
+successive cumulative snapshots obtained with
+\code{hg_snapshot(hg, at = ..., mode = "cumulative")}.
+Unlike disjoint time intervals, which divide the evidence for each
+pair across intervals and increase the number of tests, cumulative
+snapshots accumulate evidence and show when a pair becomes anomalous.
 }
 \examples{
 memberships <- data.frame(
@@ -135,17 +187,8 @@ memberships <- data.frame(
 hg <- hypergraph_membership(memberships, node = "actor", hyperedge = "group")
 hypa(hg, min_count = 2L)
 }
-\references{
-LaRock, T., Nanumyan, V., Scholtes, I., Casiraghi, G., Eliassi-Rad, T.,
-and Schweitzer, F. (2020). HYPA: Efficient detection of path anomalies in
-time series data on networks. \emph{Proceedings of the 2020 SIAM International
-Conference on Data Mining}, 460-468. \doi{10.1137/1.9781611976236.52}
-
-Chung, F., and Lu, L. (2002). Connected components in random graphs with
-given expected degree sequences. \emph{Annals of Combinatorics}, 6(2),
-125-145. \doi{10.1007/PL00012580}
-}
 \seealso{
-\code{\link[=hypa.default]{hypa.default()}} for the same null on the paths of sequences,
-\code{\link[=hg_null_test]{hg_null_test()}} for the Monte Carlo whole-hypergraph tests.
+\code{\link[=hypa.default]{hypa.default()}} for anomaly detection in sequence paths
+using the same null model, and \code{\link[=hg_null_test]{hg_null_test()}} for Monte Carlo
+tests of the hypergraph as a whole.
 }

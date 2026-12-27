@@ -17,7 +17,9 @@
 #' }
 #' @source Scopus export of COVID-19 education research, 2020--2024.
 #' @examples
-#' hg <- text_hypergraph(covid_abstracts, column = "abstract", id = "doc")
+#' # the first 60 abstracts keep the example short
+#' abstracts <- head(covid_abstracts, 60)
+#' hg <- text_hypergraph(abstracts, column = "abstract", id = "doc")
 #' hg
 "covid_abstracts"
 
@@ -41,7 +43,9 @@
 #' }
 #' @source Scopus export of COVID-19 education research, 2020--2024.
 #' @examples
-#' hg <- text_hypergraph(covid_sample, column = "abstract", id = "doc",
+#' # the first 200 abstracts keep the example short
+#' abstracts <- head(covid_sample, 200)
+#' hg <- text_hypergraph(abstracts, column = "abstract", id = "doc",
 #'                       stop_words = stop_words_en(), min_count = 5)
 #' hg
 "covid_sample"
@@ -101,8 +105,11 @@
 #' }
 #' @source Renamed by `data-raw/tutoring_events.R`.
 #' @examples
-#' step_sets <- hypergraph_membership(tutoring_events, node = "event",
-#'                               hyperedge = "trial", group = "outcome", top = 4)
+#' # the first 8,000 events keep the example short
+#' events <- head(tutoring_events, 8000)
+#' step_sets <- hypergraph_membership(events, node = "event",
+#'                                    hyperedge = "trial", group = "outcome",
+#'                                    top = 4)
 #' step_sets
 "tutoring_events"
 
@@ -158,7 +165,9 @@
 #' @source Simulated by `data-raw/tutor_events.R` from the event log of the
 #'   Levebee mathematics application (<https://www.levebee.com/>).
 #' @examples
-#' steps <- hypergraph(tutor_events, type = "membership", node = "event",
+#' # the first 8,000 events keep the example short
+#' events <- head(tutor_events, 8000)
+#' steps <- hypergraph(events, type = "membership", node = "event",
 #'                     hyperedge = "step", group = "vocabulary", top = 3)
 #' steps
 "tutor_events"

@@ -35,7 +35,9 @@ selecting rows for which \code{date_citing > date_cited}.
 }
 \examples{
 head(gfcc_citations)
-blocks <- hypergraph_temporal(gfcc_citations, node = "cited",
+# the first 5,000 citations keep the example short
+citations <- head(gfcc_citations, 5000)
+blocks <- hypergraph_temporal(citations, node = "cited",
                               hyperedge = "block", time = "date_citing",
                               nodes = gfcc_decisions, sparse = TRUE)
 summary(blocks)

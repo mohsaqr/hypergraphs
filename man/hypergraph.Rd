@@ -368,9 +368,10 @@ hypergraph(
 # ---- Unordered event sets ----
 # An event log can be converted into hyperedges representing the distinct
 # event types observed in each trial. The `top` argument retains the four
-# most frequent sets.
+# most frequent sets. The first 8,000 events keep the example short.
+events <- head(tutoring_events, 8000)
 trial_sets <- hypergraph(
-  tutoring_events,
+  events,
   action = "event",
   session = "trial",
   top = 4
@@ -380,14 +381,14 @@ hg_get(trial_sets, what = "sets")
 
 # ---- Window construction ----
 # Hyperedges from windows of three consecutive events within each trial.
-# Only sets occurring in at least 1,000 windows are retained.
+# Only sets occurring in at least 100 windows are retained.
 hypergraph(
-  tutoring_events,
+  events,
   action = "event",
   session = "trial",
   time = "position",
   window = 3,
-  min_weight = 1000
+  min_weight = 100
 )
 
 # A list of sequences can also be supplied directly. Each sequence

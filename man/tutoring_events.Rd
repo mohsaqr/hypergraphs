@@ -46,8 +46,11 @@ events are combined, and learner and skill identifiers are removed.
 The data are prepared by \code{data-raw/tutoring_events.R}.
 }
 \examples{
-step_sets <- hypergraph_membership(tutoring_events, node = "event",
-                              hyperedge = "trial", group = "outcome", top = 4)
+# the first 8,000 events keep the example short
+events <- head(tutoring_events, 8000)
+step_sets <- hypergraph_membership(events, node = "event",
+                                   hyperedge = "trial", group = "outcome",
+                                   top = 4)
 step_sets
 }
 \keyword{datasets}

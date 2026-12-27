@@ -149,17 +149,17 @@ articles:
 - title: Hypergraphs
   navbar: ~
   contents:
-  - hypergraphs
-  - hypergraph-constructions
+  - articles/hypergraphs
+  - articles/hypergraph-constructions
   - hypergraph-membership
 - title: Memory networks
   navbar: ~
   contents:
-  - memory-networks
+  - articles/memory-networks
 - title: Simplicial complexes
   navbar: ~
   contents:
-  - simplicial-complexes
+  - articles/simplicial-complexes
 - title: Text hypergraphs
   navbar: ~
   contents:

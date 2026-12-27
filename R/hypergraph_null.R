@@ -276,8 +276,9 @@
 #' @examples
 #' # do the same arbitrators sit together more often than tribunals of the
 #' # same sizes, drawn from arbitrators with the same number of cases, would?
-#' tribunals <- hypergraph(icsid_tribunals, node = "arbitrator",
-#'                         hyperedge = "case")
+#' # The first 300 tribunals and 49 draws keep the example short.
+#' seats <- head(icsid_tribunals, 900)
+#' tribunals <- hypergraph(seats, node = "arbitrator", hyperedge = "case")
 #' hg_null_test(tribunals, statistic = c("repeated_pairs", "repeated_edges"),
 #'              n = 49, seed = 1)
 #' @export

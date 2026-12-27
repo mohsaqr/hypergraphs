@@ -342,7 +342,9 @@
 #'   column giving the number of windows that share its member set.
 #'
 #' @examples
-#' hg <- hypergraph_window(human_long, action = "code",
+#' # the first 2,000 turns keep the example short
+#' turns <- head(human_long, 2000)
+#' hg <- hypergraph_window(turns, action = "code",
 #'                         actor = "session_id", time = "timestamp",
 #'                         window = 3L)
 #' hg

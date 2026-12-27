@@ -60,9 +60,11 @@ construct a pathway complex with \code{\link[=simplicial]{simplicial()}} and
 }
 }
 \examples{
-bs <- hg_bootstrap(human_long, action = "code", actor = "session_id",
-                    time = "timestamp", n_boot = 20, max_order = 2,
-                    seed = 1)
+# the first 2,000 turns and 20 resamples keep the example short
+turns <- head(human_long, 2000)
+bs <- hg_bootstrap(turns, action = "code", actor = "session_id",
+                   time = "timestamp", n_boot = 20, max_order = 2,
+                   seed = 1)
 hg_get(bs, order_min = 2, top = 6)
 
 }

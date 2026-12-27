@@ -30,7 +30,9 @@ articles of the \code{sbert} package.
 The dataset can be rebuilt using \code{data-raw/covid_abstracts.R}.
 }
 \examples{
-hg <- text_hypergraph(covid_abstracts, column = "abstract", id = "doc")
+# the first 60 abstracts keep the example short
+abstracts <- head(covid_abstracts, 60)
+hg <- text_hypergraph(abstracts, column = "abstract", id = "doc")
 hg
 }
 \keyword{datasets}

@@ -1,3 +1,17 @@
+# hypergraphs 0.9.1
+
+* The package installs one vignette, "Hypergraph analysis"
+  (`vignette("hypergraph-membership")`). It is the membership guide with a
+  general introduction and a new section that builds hypergraphs of the
+  same data from windows and from cliques. The other four vignettes are
+  articles on the package website, at the same addresses as before, and
+  the README links to them.
+* The examples that used a whole bundled dataset run on its first rows:
+  the examples of `hypergraph()`, `hypergraph_window()`, `hg_null_test()`
+  and of the datasets `tutoring_events`, `tutor_events`, `covid_sample`,
+  `covid_abstracts`, `gfcc_citations` and `human_long`. The run time of
+  all examples falls by about a third.
+
 # hypergraphs 0.9.0
 
 * `hg_backbone()` finds the backbone of a hypergraph by minimum description

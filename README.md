@@ -174,12 +174,16 @@ family.
 
 ## Documentation
 
-Start with `vignette("hypergraphs", package = "hypergraphs")`. Four more
-vignettes cover `hypergraph-constructions`, `hypergraph-membership`,
-`memory-networks` and `simplicial-complexes`. List the installed guides
-with `vignette(package = "hypergraphs")`.
+Start with `vignette("hypergraph-membership", package = "hypergraphs")`,
+which follows one hypergraph analysis from the data to its structure. The
+other guides are articles on the
+[package website](https://pak.dynasite.org/hypergraphs/): an
+[introduction to hypergraphs](https://pak.dynasite.org/hypergraphs/articles/hypergraphs.html), the
+[constructions of a hypergraph](https://pak.dynasite.org/hypergraphs/articles/hypergraph-constructions.html),
+[memory networks](https://pak.dynasite.org/hypergraphs/articles/memory-networks.html) and
+[simplicial complexes](https://pak.dynasite.org/hypergraphs/articles/simplicial-complexes.html).
 
-The [package website](https://pak.dynasite.org/hypergraphs/) also covers
+The website also covers
 [hypergraph analysis of a text corpus](https://pak.dynasite.org/hypergraphs/articles/text-hypergraphs.html), the
 [constructions of a text hypergraph](https://pak.dynasite.org/hypergraphs/articles/text-constructions.html),
 [topic structure](https://pak.dynasite.org/hypergraphs/articles/covid-topics.html) and

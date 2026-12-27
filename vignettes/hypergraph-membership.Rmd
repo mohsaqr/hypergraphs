@@ -29,7 +29,8 @@ groups.
 This tutorial builds the hypergraph of the steps of an AI-tutoring event log
 and analyses it in the order of a network analysis: description, plotting,
 the structure that exceeds chance, the importance of each state, the
-comparison of two groups of children, communities and the pairwise network.
+backbone, the comparison of two groups of children, communities and the
+pairwise network.
 
 ## Data
 
@@ -234,18 +235,81 @@ the number of states in each step, and exchanges states between steps by
 checkerboard swaps (Gotelli 2000). The mean Jaccard similarity of pairs of
 steps measures how much their sets of states overlap, and the number of
 repeated hyperedges counts the steps whose set already occurred in an
-earlier step. The test is run with 99 draws of the null.
+earlier step. The test is run with 19 draws of the null, which keeps the
+example short; an analysis would use several hundred.
 
 ```{r null}
 step_null <- hg_null_test(steps, statistic = c("avg_jaccard",
                                                "repeated_edges"),
-                          n = 99, seed = 2026)
+                          n = 19, seed = 2026)
 step_null
 ```
 
 Both statistics lie above every draw of the null. The steps repeat a few
 compositions far more often than random steps with the same states and
 sizes would.
+
+## The backbone of the steps
+
+Many steps hold the states of another step and a few more. The backbone of
+a hypergraph is a set of its hyperedges from which the remaining hyperedges
+are described with few bits (Kirkley et al. 2026). A hyperedge of the
+backbone is described on its own, by its size and its nodes. Each remaining
+hyperedge is described from one hyperedge of the backbone that shares nodes
+with it, by the nodes that the two share and the nodes that they do not
+share. This description is short when the overlap is large, and it is
+shortest when one hyperedge is nested in the other. The backbone that is
+kept gives the shortest total description found by a greedy search, and the
+method sets no threshold.
+
+The description length is computed on the distinct sets of states. The
+summary gives the number of distinct sets, the number of sets in the
+backbone, the length of the description with the backbone and the length
+when every set is described on its own, both in bits. The compression is
+the first length divided by the second.
+
+```{r backbone}
+step_backbone <- hg_backbone(steps)
+backbone_summary <- hg_get(step_backbone, what = "summary")
+backbone_summary
+```
+
+The table of roles has one row for each distinct set, named after the
+first step with that set. A set of the backbone is a parent. Every other
+set is a child, and the table gives the set it is described from, the
+number of states that the two share and the bits that this saves.
+
+```{r backbone-roles}
+backbone_roles <- hg_get(step_backbone, what = "roles", top = 5)
+backbone_roles
+```
+
+The first row is the step solved at once (`Attempt`, `Praise`, `Right`).
+It is described from a set that holds its three states and `Wrong`. The
+figure plots the sets of the backbone, each in its own panel.
+
+```{r backbone-plot, fig.width = 11, fig.height = 7}
+plot(step_backbone, dismantled = TRUE, ncol = 4)
+```
+
+The backbone holds large sets, because a small set takes few bits when it
+is described from a larger set that contains it. The number of steps with
+each set plays no part in this description. With `edge_weights = "count"`
+each distinct set is weighted by the number of steps that hold it, and the
+weight of a set is described together with its states. A large weight
+takes more bits in a child than in a parent, so a set that occurs often
+stays in the backbone. The argument `gamma` sets the size of this
+difference, and smaller values keep more of the frequent sets.
+
+```{r backbone-weighted}
+weighted_backbone <- hg_backbone(steps, edge_weights = "count")
+weighted_roles <- hg_get(weighted_backbone, what = "roles",
+                         sort_by = "weight", top = 8)
+weighted_roles
+```
+
+The seven most frequent sets are parents in the weighted backbone. The
+eighth is described from a set that holds its seven states and one more.
 
 ## Comparing groups of children
 
@@ -262,7 +326,7 @@ Hochberg (1995).
 
 ```{r compare}
 by_vocabulary <- hg_compare(steps, group = "vocabulary", cluster = "child",
-                            n_perm = 199, n_boot = 199, seed = 2026)
+                            n_perm = 99, n_boot = 99, seed = 2026)
 vocabulary_differences <- hg_get(by_vocabulary, significant = TRUE,
                                  sort_by = "abs_diff", top = 10)
 vocabulary_differences
@@ -508,6 +572,9 @@ persistence and simplification. *Discrete & Computational Geometry*, 28(4),
 
 Gotelli, N. J. (2000). Null model analysis of species co-occurrence
 patterns. *Ecology*, 81(9), 2606–2621.
+
+Kirkley, A., Felippe, H., Malizia, F., & Battiston, F. (2026). Hypergraph
+backboning. *arXiv*, 2606.00893.
 
 Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy, S., &
 Ravindran, B. (2020). Hypergraph clustering by iteratively reweighted

@@ -8,7 +8,7 @@
 # and NA would fall through `isTRUE()` and send the largest corpora down the
 # dense path.
 .thg_choose_sparse <- function(n_docs, n_vocab, construction) {
-  stopifnot(
+  .ho_require(
     "`n_docs` must be a single count" =
       length(n_docs) == 1L && is.finite(n_docs) && n_docs >= 0,
     "`n_vocab` must be a single count" =
@@ -352,7 +352,7 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
                             separator = NULL) {
   construction <- match.arg(construction)
   nodes <- match.arg(nodes)
-  stopifnot("`sparse` must be NULL, TRUE or FALSE" =
+  .ho_require("`sparse` must be NULL, TRUE or FALSE" =
               is.null(sparse) || isTRUE(sparse) || isFALSE(sparse))
   if (isTRUE(sparse) && !construction %in% c("bag", "sentence")) {
     stop(errorCondition(
@@ -362,7 +362,7 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
   }
   weight <- match.arg(weight)
   window_mode <- match.arg(window_mode)
-  stopifnot(
+  .ho_require(
     "`x` must be a character vector or a data.frame" =
       is.character(x) || is.data.frame(x),
     "`stop_words` must be NULL or a character vector" =
@@ -724,7 +724,7 @@ text_hypergraph <- function(x, column = NULL, id = NULL,
     embeddings <- sbert::encode(text, model = model)
     rownames(embeddings) <- doc_id
   } else {
-    stopifnot(
+    .ho_require(
       "`embeddings` must be a numeric matrix" =
         is.matrix(embeddings) && is.numeric(embeddings)
     )
@@ -824,22 +824,22 @@ print.text_hypergraph <- function(x, n = 10L, ...) {
   .ho_cat(head_line, "\n", sep = "")
   size <- as.integer(sub("size_", "", names(x$size_distribution)))
   sizes <- rep(size, x$size_distribution)
-  .ho_cat(sprintf(
-        "Hyperedges: %d (%s); %s\n",
-        x$n_hyperedges,
-        switch(x$text$construction,
-          bag = if (identical(x$text$nodes, "doc")) "words" else "documents",
-          window = "distinct windows",
-          sentence = "sentences",
-          knn = "kNN neighborhoods"
-        ),
-        if (min(sizes) == max(sizes)) {
-          sprintf("size %d", min(sizes))
-        } else {
-          sprintf("sizes %d-%d, median %g", min(sizes), max(sizes),
-                  stats::median(sizes))
-        }
-      ))
+  kind <- switch(x$text$construction,
+    bag = if (identical(x$text$nodes, "doc")) "words" else "documents",
+    window = "distinct windows",
+    sentence = "sentences",
+    knn = "kNN neighborhoods"
+  )
+  # a subset can leave no hyperedge, which has no size to report
+  .ho_cat(if (!length(sizes)) {
+    sprintf("Hyperedges: 0 (%s)\n", kind)
+  } else if (min(sizes) == max(sizes)) {
+    sprintf("Hyperedges: %d (%s); size %d\n", x$n_hyperedges, kind,
+            min(sizes))
+  } else {
+    sprintf("Hyperedges: %d (%s); sizes %d-%d, median %g\n", x$n_hyperedges,
+            kind, min(sizes), max(sizes), stats::median(sizes))
+  })
   .ho_print_table(x, n)
   invisible(x)
 }

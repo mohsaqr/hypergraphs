@@ -222,6 +222,7 @@ test_that("the hypergeometric null warns on dense co-occurrence only", {
 })
 
 test_that("a validated complex satisfies the Euler-Poincare identity", {
+  skip_on_cran()
   sc <- simplicial(.small_planted(), type = "window", window = 3L,
                    validate = TRUE, n_null = 499L, seed = 2)
   betti <- hg_betti(sc)
@@ -239,6 +240,7 @@ test_that("validation prints its summary and persists over its counts", {
 })
 
 test_that("validation rejects a count threshold and a missing table", {
+  skip_on_cran()
   seqs <- .planted_sequences()
   expect_error(simplicial(seqs, type = "window", validate = TRUE,
                           min_count = 5L),

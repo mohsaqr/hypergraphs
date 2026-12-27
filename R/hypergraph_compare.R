@@ -19,7 +19,10 @@
 #' - `"clique"`: clique-motif eigenvector centrality, scaled to unit length.
 #' - `"pagerank"`: EDVW hypergraph PageRank, scaled to sum to one.
 #'
-#' The clique and PageRank centralities are computed as in [hg_centrality()].
+#' The clique and PageRank centralities are those of [hg_centrality()].
+#' PageRank is iterated further here, to a tolerance of `1e-12`, so that two
+#' scores can be compared; its values agree with [hg_centrality()] to about
+#' seven decimal places.
 #'
 #' All three measures are normalized within each group so that differences
 #' in centrality do not simply reflect differences in the number of
@@ -101,13 +104,15 @@
 #'   - Two columns named after the groups, containing the node's
 #'     centrality in each group.
 #'   - `diff`: centrality in the first group minus centrality in the
-#'     second group.
+#'     second group. A difference within the precision of the two scores
+#'     is `0`: their rounding error, and for PageRank also the error that
+#'     its iteration leaves (about `1e-11` at the default damping).
 #'   - `lower`, `upper`: lower and upper bootstrap confidence limits.
 #'   - `p_value`: permutation p-value.
 #'   - `p_adj`: Benjamini-Hochberg-adjusted p-value.
 #'   - `significant`: whether the adjusted p-value is below `alpha`.
 #'   - `higher`: the name of the group with the higher centrality, or
-#'     `"equal"` if both values are equal.
+#'     `"equal"` if `diff` is `0`.
 #'
 #'   An error of class `hypergraphs_bad_input` is raised if a specified
 #'   attribute is missing, `groups` does not identify two groups defined
@@ -184,10 +189,17 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
   permuted <- vapply(seq_len(n_perm), \(r) {
     difference(.hg_cmp_shuffle(design))
   }, observed)
-  tolerance <- sqrt(.Machine$double.eps)
+  # one tolerance per measure, the precision its scores are computed to:
+  # a permuted difference that equals the observed one up to that precision
+  # is as extreme as it, and a difference within it is 0
+  scale <- vapply(seq_along(type), \(j) {
+    max(0, abs(value_1[, j]), abs(value_2[, j]))
+  }, numeric(1L))
+  tolerance <- matrix(.hg_cmp_precision(type, scale, length(nodes), damping),
+                      length(nodes), length(type), byrow = TRUE)
   # vapply and simplify2array drop the dimensions of a 1 by 1 score.
   dim(permuted) <- c(dim(observed), n_perm)
-  extreme <- rowSums(abs(permuted) >= c(abs(observed)) - tolerance, dims = 2L)
+  extreme <- rowSums(abs(permuted) >= c(abs(observed) - tolerance), dims = 2L)
   p_value <- (1 + extreme) / (n_perm + 1)
 
   draws <- lapply(seq_len(n_boot), \(r) .hg_cmp_resample(design))
@@ -209,10 +221,11 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
   }
   boot <- simplify2array(boot[used])
   dim(boot) <- c(dim(observed), sum(used))
-  # two values within the tolerance that calls them equal differ by 0, not
-  # by the rounding error of their subtraction (-1.1e-16), in the observed
-  # difference and in every draw its interval is read from
-  boot[abs(boot) < tolerance] <- 0
+  # two scores equal up to their precision differ by 0, not by the rounding
+  # error of their subtraction (-1.1e-16), in the observed difference and
+  # in every draw its interval is read from. The tolerance has one cell per
+  # node and measure and is recycled over the draws.
+  boot[abs(boot) < c(tolerance)] <- 0
   tail_prob <- (1 - level) / 2
   lower <- apply(boot, c(1L, 2L), stats::quantile, probs = tail_prob,
                  names = FALSE)
@@ -220,7 +233,7 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
                  names = FALSE)
 
   diff <- as.vector(observed)
-  diff[abs(diff) < tolerance] <- 0
+  diff[abs(diff) < c(tolerance)] <- 0
   table <- data.frame(
     node = rep(nodes, length(type)),
     measure = rep(type, each = length(nodes)),
@@ -231,7 +244,7 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
   names(table)[3:4] <- groups
   table$p_adj <- stats::p.adjust(table$p_value, method = "BH")
   table$significant <- table$p_adj < alpha
-  table$higher <- ifelse(abs(diff) < tolerance, "equal",
+  table$higher <- ifelse(diff == 0, "equal",
                          ifelse(diff > 0, groups[1L], groups[2L]))
 
   structure(list(
@@ -355,6 +368,22 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
 # The measures of every node in the hypergraph made of the hyperedges `idx`
 # (column indices, repeats allowed): a node x measure matrix, 0 for a node in
 # no hyperedge of `idx`.
+# The tolerance the PageRank scores of a comparison are iterated to.
+# hg_centrality() stops at 1e-8, which leaves a score within about 6e-8 of
+# its limit at the default damping. Two scores are told apart only beyond
+# the precision they are computed to, so the comparison iterates further.
+.hg_cmp_pagerank_tol <- 1e-12
+
+# The largest difference that the computation of two equal scores of one
+# measure can leave: rounding error, which grows with the number of nodes
+# and with the size of the scores, and for PageRank also the distance of
+# each score from its limit, at most tol * damping / (1 - damping).
+.hg_cmp_precision <- function(type, scale, n_nodes, damping) {
+  rounding <- 100 * n_nodes * .Machine$double.eps * scale
+  iteration <- 2 * .hg_cmp_pagerank_tol * damping / (1 - damping)
+  ifelse(type == "pagerank", pmax(rounding, iteration), rounding)
+}
+
 .hg_cmp_scores <- function(x, idx, nodes, type, damping) {
   incidence <- x$incidence[, idx, drop = FALSE]
   colnames(incidence) <- paste0("e", seq_along(idx))
@@ -372,7 +401,8 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
     part <- x
     part$edge_data <- NULL
     part <- .thg_rebuild(part, incidence[present, , drop = FALSE], idx)
-    cen <- .hg_centrality_fit(part, type = centralities, damping = damping)
+    cen <- .hg_centrality_fit(part, type = centralities, damping = damping,
+                              tol = .hg_cmp_pagerank_tol, max_iter = 10000L)
     out[match(cen$node, nodes), centralities] <- as.matrix(cen[centralities])
   }
   out

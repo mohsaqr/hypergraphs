@@ -54,9 +54,17 @@ that belong to no retained hyperedge. Ignored when \code{nodes} is supplied.}
 A \code{net_hg} object whose incidence matrix is the selected
 submatrix of the original incidence matrix. The result remains
 sparse if the original incidence matrix is sparse. Hyperedge
-metadata (\code{edge_data}), duplicate hyperedge multiplicities
-(\code{edge_multiplicity}), and window counts from \code{\link[=hypergraph_window]{hypergraph_window()}}
+metadata (\code{edge_data}), the multiplicities recorded by
+\code{\link[=hg_snapshot]{hg_snapshot()}}, and window counts from \code{\link[=hypergraph_window]{hypergraph_window()}}
 are subset accordingly.
+
+For a text hypergraph, the weight, document, sentence and vocabulary
+tables are subset as well. With the bag and sentence constructions
+their token counts (\code{n_tokens}, \code{n_types}, \code{count}, \code{doc_freq}) are
+taken again over the retained memberships, so they describe the
+subset. The window and nearest-neighbor constructions do not record
+the tokens of a document, and their tables keep the counts of the
+corpus as it was tokenized.
 
 When labels for removed nodes are subsequently supplied to
 \code{\link[=hg_classify]{hg_classify()}}, \code{\link[=hg_keywords]{hg_keywords()}}, or other functions that accept

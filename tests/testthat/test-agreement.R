@@ -73,6 +73,7 @@ test_that("hg_agreement raises classed errors on bad input", {
 })
 
 test_that("hg_stability(resample = 'seeds') keeps the two-seed solver check", {
+  skip_on_cran()
   hg <- toy_hg()
   out <- hg_stability(hg, k = 2, type = "random_walk", resample = "seeds")
   expect_s3_class(out, "data.frame")
@@ -86,6 +87,7 @@ test_that("hg_stability(resample = 'seeds') keeps the two-seed solver check", {
 })
 
 test_that("hg_stability validates its contract", {
+  skip_on_cran()
   hg <- toy_hg()
   expect_error(hg_stability(hg, k = 1), "at least 2")
   expect_error(hg_stability(hg, k = 2, resample = "seeds", seeds = c(1, 1)),
@@ -121,6 +123,7 @@ planted_hg <- function() {
 }
 
 test_that("subsampling stability recovers planted topics and the eigengap", {
+  skip_on_cran()
   hg <- planted_hg()
   # three planted topics of the same size: their symmetry ties the
   # spectrum at k = 2, 4, 5, which the stability check reports once
@@ -151,6 +154,7 @@ test_that("subsampling stability recovers planted topics and the eigengap", {
 })
 
 test_that("planted stability holds across seeds; unstructured text is less stable", {
+  skip_on_cran()
   hg <- planted_hg()
   across <- vapply(c(1L, 7L, 19L, 101L), \(s)
     quiet_kmeans(hg_stability(hg, k = 3, n_boot = 15, seed = s))$mean_jaccard,
@@ -173,6 +177,7 @@ test_that("planted stability holds across seeds; unstructured text is less stabl
 })
 
 test_that("hg_stability is reproducible under a seed and restores the caller's RNG", {
+  skip_on_cran()
   hg <- planted_hg()
   set.seed(123)
   before <- stats::runif(1)

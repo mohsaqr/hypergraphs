@@ -59,9 +59,13 @@ include earlier memberships (\code{"cumulative"}). The arguments \code{start},
 Omit the time arguments for static hypergraphs.}
 
 \item{multiedges}{Logical. If \code{TRUE}, retain distinct hyperedges with
-identical member sets, as in a multi-hypergraph. If \code{FALSE}, collapse
-them into a single hyperedge and record their multiplicity in
-\code{edge_multiplicity}.}
+identical member sets, as in a multi-hypergraph. If \code{FALSE}, combine
+them into a single hyperedge, named after the first of them. The
+number of hyperedges it replaces is the column \code{multiplicity} of
+\code{hg_get(snapshot, what = "edges")}. A hyperedge that is combined with
+no other keeps its membership weights; in a combined hyperedge the
+weight of a member is the mean of its weights in the hyperedges it
+replaces, so the snapshot of an unweighted hypergraph is unweighted.}
 }
 \value{
 A tidy data frame with columns \code{edge}, \code{s}, \code{measure} and

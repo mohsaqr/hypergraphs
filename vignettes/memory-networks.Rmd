@@ -51,7 +51,7 @@ approximate. The same child can also contribute several sessions.
 ```{r markov-order}
 order_test <- markov_order(tutor_events, action = "event", actor = "child",
                            session = "session", time = "order",
-                           max_order = 3, n_perm = 200, seed = 1)
+                           max_order = 3, n_perm = 99, seed = 1)
 order_test
 ```
 
@@ -60,7 +60,7 @@ plot(order_test)
 ```
 
 For these 1,769 sessions the test selects order 3, the highest order
-tried. Each p-value is 1/201, the smallest possible with 200 permutations.
+tried. Each p-value is 1/100, the smallest possible with 99 permutations.
 The AIC falls from 44,512 at order 1 to 38,052 at order 3. BIC favors
 order 2. Both criteria suggest that the immediately preceding event alone
 misses some of the structure in these paths.
@@ -234,7 +234,7 @@ by_child <- lapply(split(tutor_events, tutor_events$child), function(d) {
   unlist(lapply(sessions, function(x) c(x, NA_character_)), use.names = FALSE)
 })
 rule_intervals <- hg_bootstrap(by_child, max_order = 3, min_freq = 30,
-                               n_boot = 200, seed = 1)
+                               n_boot = 100, seed = 1)
 rule_intervals
 rules <- hg_get(rule_intervals)
 right <- subset(rules, from == "Attempt" & to == "Right")

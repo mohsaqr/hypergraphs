@@ -25,7 +25,7 @@
 #' @noRd
 .wh_parse_input <- function(data, action, actor, time) {
   if (!is.null(action)) {
-    stopifnot(
+    .ho_require(
       "`data` must be a data.frame when `action` is given" = is.data.frame(data),
       "`action` must name a column of `data`" =
         is.character(action) && length(action) == 1L && action %in% names(data),
@@ -47,7 +47,7 @@
     o <- if (is.null(time)) .ho_order(g) else .ho_order(g, data[[time]][keep])
     return(split(a[o], g[o]))
   }
-  stopifnot(
+  .ho_require(
     "`actor` requires `action`" = is.null(actor),
     "`time` requires `action`"  = is.null(time)
   )
@@ -194,7 +194,7 @@
   trajectories <- .wh_parse_input(sequences, action = NULL, actor = NULL,
                                   time = NULL)
   hits <- which(active, arr.ind = TRUE)
-  hits <- hits[order(hits[, "row"], hits[, "col"]), , drop = FALSE]
+  hits <- hits[.ho_order(hits[, "row"], hits[, "col"]), , drop = FALSE]
   row_codes <- split(codes[hits[, "col"]],
                      factor(hits[, "row"], levels = seq_len(nrow(data))))
   per <- lapply(trajectories, \(traj) {
@@ -495,6 +495,18 @@ hypergraph_window <- function(data, window = 3L, step = 1L,
   # s across all windows collapsed into hyperedge h
   occ_key <- key_by_win[as.character(long$win)]
   ki <- match(occ_key, keys_levels)
+  # The cell index is integer arithmetic: an incidence of more cells than
+  # the largest integer cannot be addressed, and would need 16 GB before it
+  # got that far. It is refused here instead of overflowing to NA.
+  if (as.double(n_states) * n_keys > .Machine$integer.max) {
+    stop(errorCondition(
+      sprintf(paste0(
+        "an incidence of %d states x %d distinct sets (%.3g cells) cannot ",
+        "be built; use a larger `step`, a smaller `window`, or fewer states"),
+        n_states, n_keys, as.double(n_states) * n_keys),
+      class = "hypergraphs_dense_too_large", call = NULL
+    ))
+  }
   counts <- tabulate((ki - 1L) * n_states + si, nbins = n_states * n_keys)
   incidence <- matrix(as.numeric(counts), n_states, n_keys,
                       dimnames = list(states_levels,

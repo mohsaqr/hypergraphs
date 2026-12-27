@@ -313,7 +313,7 @@ hypa.net_hg <- function(x, min_count = 5L, alpha = 0.05, p_adjust = "none",
 #'   is not reached.
 #' @noRd
 .hg_hypa_fit <- function(strength, tol = 1e-10, max_iter = 10000L) {
-  stopifnot(
+  .ho_require(
     "`strength` must hold at least two positive, finite values" =
       is.numeric(strength) && length(strength) >= 2L &&
       all(is.finite(strength)) && all(strength > 0)

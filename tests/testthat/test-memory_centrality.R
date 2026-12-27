@@ -28,6 +28,7 @@ test_that("directed 3-cycle matches the hand-computed centralities", {
 })
 
 test_that("a first-order network projects to itself", {
+  skip_on_cran()
   hon <- .hc_cycle()
   projected <- hg_centrality(hon, project = TRUE)
   raw <- hg_centrality(hon, project = FALSE)
@@ -99,6 +100,7 @@ test_that("centralities are invariant under state relabeling", {
 })
 
 test_that("results are non-negative, finite and deterministically ordered", {
+  skip_on_cran()
   set.seed(31)
   results <- lapply(1:8, function(i) {
     seqs <- replicate(10, sample(letters[1:5], sample(10:25, 1),

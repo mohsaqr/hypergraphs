@@ -199,6 +199,7 @@ test_that("sparse scale: thousands of documents classify in seconds", {
 }
 
 test_that("REGRESSION R11: sparse measures equal dense measures on every shape", {
+  skip_on_cran()
   for (nm in names(.measure_fixtures())) {
     m <- .measure_fixtures()[[nm]]
     dense <- hypergraphs:::.thg_from_incidence(m, list())
@@ -234,6 +235,7 @@ test_that("REGRESSION R11: the documented values on the audit fixture", {
 # ---- R25: sparse clustering honours the dense count contract ------------
 
 test_that("REGRESSION R25: sparse hg_cluster refuses invalid k and nstart", {
+  skip_on_cran()
   path <- data.frame(node = c("a", "b", "b", "c"),
                      edge = c("e1", "e1", "e2", "e2"))
   sparse <- hypergraph_membership(path, node = "node", hyperedge = "edge",
@@ -345,6 +347,7 @@ test_that("sparse SymNMF refuses a similarity too large to hold", {
 })
 
 test_that("hg_cluster runs SymNMF starts in parallel with the serial result", {
+  skip_on_cran()
   skip_on_os("windows")
   docs <- c(d1 = "solar wind energy night", d2 = "solar panels energy night",
             d3 = "coal plant emissions night", d4 = "coal gas emissions night",

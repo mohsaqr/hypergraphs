@@ -766,7 +766,7 @@ hg_get.hypergraphs_memory_communities <- function(
     community = NULL, overlapping = FALSE) {
   .ho_no_dots(..., .for = "hg_get() on a `hypergraphs_memory_communities`")
   what <- .ho_match_what(what)
-  stopifnot(
+  .ho_require(
     "`overlapping` must be TRUE or FALSE" =
       is.logical(overlapping) && length(overlapping) == 1L && !is.na(overlapping)
   )
@@ -1124,7 +1124,7 @@ plot.hypergraphs_memory_communities <- function(x,
                                               "states"),
                                      show_zero_flow = FALSE, ...) {
   type <- match.arg(type)
-  stopifnot("`show_zero_flow` must be TRUE or FALSE" =
+  .ho_require("`show_zero_flow` must be TRUE or FALSE" =
               is.logical(show_zero_flow) && length(show_zero_flow) == 1L &&
               !is.na(show_zero_flow))
   dots <- list(...)

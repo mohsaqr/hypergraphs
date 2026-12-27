@@ -899,7 +899,6 @@
 #' )
 #' hg <- hypergraph_membership(dat, node = "member", hyperedge = "event")
 #' plot(hg, color_by = "size", edge_labels = TRUE)
-#' plot(hg, detail = Inf, outline = "fill", alpha = 0.15)
 #' plot(hg, center = c("b", "c"))
 #' plot(hg, dismantled = TRUE)
 #' plot(hg, type = "incidence", edge_labels = TRUE)
@@ -910,23 +909,6 @@
 #' windows <- hypergraph_window(steps, window = 3, collapse = FALSE)
 #' plot(windows, type = "storyline", top = NULL)
 #'
-#' # tribunals in claims against Argentina, one column per tribunal by date
-#' tribunals <- hypergraph_membership(icsid_tribunals, node = "arbitrator",
-#'                               hyperedge = "case")
-#' argentina <- hg_subset(tribunals,
-#'                        where = list(respondent = "Argentine Republic"),
-#'                        component = "largest")
-#' plot(argentina, type = "incidence", color_by = "economic_sector",
-#'      sort_by = "constituted")
-#'
-#' # disconnected pieces are laid out separately and packed
-#' apart <- hypergraph_membership(
-#'   data.frame(member = c("a", "b", "c", "b", "c", "d", "x", "y", "z"),
-#'              event = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3", "e3")),
-#'   node = "member", hyperedge = "event"
-#' )
-#' plot(apart, color_by = "size")
-#'
 #' # circles sized by how often each node occurs, pointing where it goes next
 #' counts <- c(a = 40, b = 25, c = 12, d = 30, e = 5, f = 2)
 #' moves <- data.frame(from = c("a", "b", "c", "d", "d", "e"),
@@ -934,8 +916,6 @@
 #'                     weight = c(20, 9, 4, 8, 3, 1))
 #' plot(hg, node_sizes = counts, direction = moves,
 #'      size_title = "occurrences of the node")
-#' plot(hg, node_sizes = counts, direction = moves, transitions = moves,
-#'      arrow_style = "outside")
 #'
 #' # groups of events with their trial counts: named, the count colors the
 #' # pebbles and writes a title box per group; points sized by how many trials

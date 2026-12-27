@@ -149,7 +149,8 @@ hg_laplacian <- function(hg,
                                max_iter = 5000L,
                                tol = 1e-6,
                                parallel = FALSE,
-                               n_cores = 2L) {
+                               n_cores = 2L,
+                               spectrum_only = FALSE) {
   type <- match.arg(type)
   algorithm <- match.arg(algorithm)
   .hl_validate_hg(hg)
@@ -166,6 +167,8 @@ hg_laplacian <- function(hg,
   # eigen() returns decreasing order; take the k SMALLEST, increasing
   ord <- rev(seq_len(n))
   values <- .hl_zap_spectrum(eig$values[ord], n)
+  # the spectrum alone: no embedding, no partition and no random draw
+  if (spectrum_only) return(list(eigenvalues = values))
   if (algorithm == "spectral") {
     .hl_check_eigengap(values, k)
     U <- eig$vectors[, ord[seq_len(k)], drop = FALSE]

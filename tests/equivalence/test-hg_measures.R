@@ -65,7 +65,8 @@ test_that("the size distribution and the summary equal their definitions", {
   distribution <- data.frame(value = values, n = as.vector(counts), proportion = as.vector(counts) / length(sizes),
                              ccdf = vapply(values, \(v) mean(sizes >= v), numeric(1)))
   hg <- hypergraph_membership(memberships, node = "node", hyperedge = "edge")
-  expect_reference(hg_measures(hg, what = "distribution"), distribution,
+  expect_reference(hg_measures(hg, what = "distribution", measure = "size"),
+                   distribution,
                    reference = "independent: the hyperedge sizes, base R", covers = "hg_measures()",
                    quantity = "hyperedge size distribution", tolerance = 1e-12, key = "value")
   summary_table <- data.frame(

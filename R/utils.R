@@ -362,6 +362,9 @@
   else x[["palette_base"]]
 }
 
+# The one sort() left in the package: .order_keys() must deal the colors in
+# the order Nestimate deals them, so that a state has one color in the plots
+# of both packages, and Nestimate sorts in the session's collation.
 .order_keys <- function(keys) {
   keys <- unique(as.character(keys))
   numeric_keys <- length(keys) > 0L &&
@@ -903,7 +906,9 @@
 # more columns. A line within the console width is written unchanged.
 .ho_cat <- function(..., sep = " ") {
   text <- paste(c(...), collapse = sep)
-  width <- getOption("width", 80L)
+  whole <- isTRUE(.ho_state$whole_lines)
+  if (whole && is.null(.ho_state$header)) .ho_state$header <- text
+  width <- if (whole) Inf else getOption("width", 80L)
   lines <- strsplit(text, "\n", fixed = TRUE)[[1L]]
   wide <- nchar(lines, type = "width") > width
   lines[wide] <- vapply(lines[wide], .ho_wrap_line, character(1L),
@@ -912,20 +917,50 @@
       sep = "")
 }
 
+# What .ho_cat() does with a wide line. A summary reads the header of a
+# print method as one whole line (.ho_summary_header()), however long it is,
+# and takes it from `header`, the text of the first call made meanwhile.
+.ho_state <- new.env(parent = emptyenv())
+
 # One line broken to `width`. The break falls before the last opening
 # parenthesis when the rest then fits on one line, which keeps a
-# parenthesis whole; otherwise the line is filled greedily.
+# parenthesis whole; otherwise the line is filled greedily. Widths are
+# counted in columns of the console, where a wide character takes two.
 .ho_wrap_line <- function(line, width) {
+  shown <- function(x) nchar(x, type = "width")
   lead <- attr(regexpr("^ *", line), "match.length")
   open <- gregexpr(" (", line, fixed = TRUE)[[1L]]
-  open <- open[open > lead + 1L & open <= width + 1L]
-  cut <- if (length(open)) max(open) else 0L
-  if (cut > 0L && lead + 2L + nchar(line) - cut <= width) {
-    return(paste0(substr(line, 1L, cut - 1L), "\n", strrep(" ", lead + 2L),
-                  substr(line, cut + 1L, nchar(line))))
+  open <- open[open > lead + 1L]
+  # substring() takes no empty vector of positions
+  fits <- if (length(open)) {
+    shown(substring(line, 1L, open - 1L)) <= width &
+      lead + 2L + shown(substring(line, open + 1L)) <= width
   }
-  paste(strwrap(line, width = width + 1L, indent = lead, exdent = lead + 2L),
-        collapse = "\n")
+  if (any(fits)) {
+    cut <- max(open[fits])
+    return(paste0(substr(line, 1L, cut - 1L), "\n", strrep(" ", lead + 2L),
+                  substring(line, cut + 1L)))
+  }
+  filled <- strwrap(line, width = width + 1L, indent = lead,
+                    exdent = lead + 2L)
+  paste(unlist(lapply(filled, .ho_break_word, width = width,
+                      indent = lead + 2L)), collapse = "\n")
+}
+
+# strwrap() breaks at spaces only, so a single word wider than the console,
+# such as a long identifier, is left on a line that is too wide. That line
+# is cut after the last character that fits, and the rest of the word goes
+# on the lines that follow, indented.
+.ho_break_word <- function(line, width, indent) {
+  if (nchar(line, type = "width") <= width) return(line)
+  if (indent >= width) indent <- 0L
+  chars <- strsplit(line, "", fixed = TRUE)[[1L]]
+  n_fit <- max(1L, sum(cumsum(nchar(chars, type = "width")) <= width))
+  if (n_fit >= length(chars)) return(line)
+  first <- paste(chars[seq_len(n_fit)], collapse = "")
+  rest <- paste0(strrep(" ", indent),
+                 paste(chars[-seq_len(n_fit)], collapse = ""))
+  c(first, .ho_break_word(rest, width, indent))
 }
 
 .ho_sort <- function(x, ...) sort(x, ..., method = "radix")
@@ -933,14 +968,32 @@
 
 # A seed is NULL or one whole number in the integer range: set.seed() would
 # truncate 1.7 to 1 and take the first of several values without a word.
-.ho_check_seed <- function(seed) {
+# `runs` is the number of runs a call seeds one after the other, run r with
+# `seed + r - 1`: the last of them must lie in the integer range too.
+.ho_check_seed <- function(seed, runs = 1L) {
   if (!is.null(seed) &&
       !(is.numeric(seed) && !is.factor(seed) && length(seed) == 1L &&
           is.finite(seed) && abs(seed - round(seed)) < sqrt(.Machine$double.eps) &&
           abs(seed) <= .Machine$integer.max)) {
     .ho_bad_input("`seed` must be NULL or one whole number")
   }
+  if (!is.null(seed) &&
+      as.numeric(seed) + as.numeric(runs) - 1 > .Machine$integer.max) {
+    .ho_bad_input(sprintf(paste0(
+      "`seed` is too large for %d runs: run r is seeded with `seed + r - 1`, ",
+      "which must not pass %d, the largest integer"),
+      as.integer(runs), .Machine$integer.max))
+  }
   invisible(seed)
+}
+
+# The seed of run `r` of a call that seeds each run itself, `seed + r - 1`.
+# The sum is taken in double precision: integer addition past the integer
+# range gives NA with a warning, and set.seed() then stops with a message
+# that names no argument.
+.ho_run_seed <- function(seed, r) {
+  .ho_check_seed(seed, r)
+  as.integer(as.numeric(seed) + r - 1)
 }
 
 # The seed a call runs on: the one supplied or, with `seed = NULL`, a whole

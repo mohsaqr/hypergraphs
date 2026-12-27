@@ -111,6 +111,7 @@ test_that("REGRESSION A02: a single removable node keeps size and purity", {
 test_that("REGRESSION A02: a single outside-block candidate is the one drawn", {
   # pairs only inside block 1 (size 3); block 2 holds one node, V4, the only
   # candidate for the impurity replacement
+  skip_on_cran()
   P <- matrix(c(1, 0, 0, 0), 2, 2)
   for (seed in 1:15) {
     h <- random_hypergraph("sbm", P = P, block_sizes = c(3, 1), d = 3,

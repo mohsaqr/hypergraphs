@@ -927,7 +927,7 @@ hg_community_quality <- function(hg, partition,
 #' @return A length-one numeric codelength in bits.
 #' @noRd
 .hg_map_codelength <- function(projection, community, directed) {
-  stopifnot(
+  .ho_require(
     "`projection` must be a square numeric matrix" =
       is.matrix(projection) && is.numeric(projection) &&
       nrow(projection) == ncol(projection),

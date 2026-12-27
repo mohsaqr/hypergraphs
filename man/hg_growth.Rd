@@ -45,10 +45,12 @@ See \code{\link[=hg_snapshot]{hg_snapshot()}} for details.}
 
 \item{components}{Logical. If \code{TRUE}, also compute the number of
 connected components, the proportion of nodes in the largest
-component, and the diameter (the longest shortest path between
-nodes connected through a chain of hyperedges). Defaults to \code{FALSE}.
-These computations require a breadth-first search from each node
-at each measurement time.}
+component, and the diameter. Two nodes are in one component when a
+chain of hyperedges connects them, and the diameter is the longest
+shortest path between two nodes of one component, whichever
+component holds it. The components are taken over the nodes that
+\code{n_nodes} counts. Defaults to \code{FALSE}. These computations require a
+breadth-first search from each node at each measurement time.}
 
 \item{columns}{Numeric columns to plot. By default, all numeric columns
 except \code{time} are plotted.}
@@ -79,8 +81,8 @@ With \code{mode = "active"}, the result also contains
 
 With \code{components = TRUE}, the result additionally contains
 \code{n_components} (the number of connected components),
-\code{largest_component} (the proportion of active nodes in the largest
-component), and \code{diameter}.
+\code{largest_component} (the proportion of the \code{n_nodes} counted nodes
+that are in the largest component), and \code{diameter}.
 
 The \code{plot()} method displays the measurements over time, using
 calendar dates when the hypergraph has a calendar time scale.

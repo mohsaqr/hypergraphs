@@ -110,8 +110,8 @@
     data <- as.data.frame(data, stringsAsFactors = FALSE)
   }
   if (is.data.frame(data)) {
-    stopifnot("data.frame must have at least one column" = ncol(data) >= 1L)
-    stopifnot("data.frame must have at least one row" = nrow(data) >= 1L)
+    .ho_require("data.frame must have at least one column" = ncol(data) >= 1L)
+    .ho_require("data.frame must have at least one row" = nrow(data) >= 1L)
     trajectories <- lapply(seq_len(nrow(data)), function(i) {
       row_vals <- as.character(unlist(data[i, ], use.names = FALSE))
       # Strip trailing NAs

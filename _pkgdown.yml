@@ -62,6 +62,7 @@ reference:
   - hg_snapshot
   - hg_snapshots
   - hg_subset
+  - hg_backbone
   - random_hypergraph
 - subtitle: Measures and centralities
   contents:

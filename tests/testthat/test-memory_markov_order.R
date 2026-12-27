@@ -68,6 +68,7 @@ test_that("second-order data selects order >= 2", {
 })
 
 test_that("plot returns a ggplot (single panel)", {
+  skip_on_cran()
   seqs <- .sim_order_k(1L, n_seqs = 8L, len = 25L, seed = 7L)
   res <- markov_order(seqs, max_order = 2L, n_perm = 50L, seed = 1L)
   g <- plot(res, panel = "ic")
@@ -105,6 +106,7 @@ test_that("print runs without error", {
 }
 
 test_that("markov_order dispatches over netobject_group", {
+  skip_on_cran()
   combined <- .sim_grouped_wide(c(11L, 22L), n_seqs = 8L, len = 18L)
   seq_cols <- paste0("T", 1:18)
   grp_net  <- structure(

@@ -73,6 +73,7 @@ test_that("a fractional time grid finds the events recorded on it", {
 })
 
 test_that("zero-weight and repeated temporal memberships agree with the static hypergraph", {
+  skip_on_cran()
   d <- data.frame(n = c("a", "b", "c", "d"), e = c("x", "x", "y", "y"),
                   t = 1, w = c(1, 1, 0, 0))
   z <- hypergraph_temporal(d, node = "n", hyperedge = "e", time = "t",
@@ -116,6 +117,7 @@ test_that("missing distances and coordinates are refused", {
 })
 
 test_that("a window complex cut by max_dim says so", {
+  skip_on_cran()
   cut <- simplicial(list(c("a", "b", "c")), type = "window", max_dim = 1)
   expect_true(cut$truncated)
   expect_warning(hg_betti(cut))
@@ -154,6 +156,7 @@ test_that("a diagram with non-numeric values is refused by the landscape", {
 })
 
 test_that("one-direction HYPA tables are sorted by the adjusted tail", {
+  skip_on_cran()
   set.seed(3)
   x <- lapply(1:60, \(i) sample(letters[1:4], 15, TRUE,
                                prob = c(.5, .3, .15, .05)))
@@ -175,6 +178,7 @@ test_that("a bootstrap of six orders plots, and honem takes an unnamed matrix", 
 })
 
 test_that("AMI of two all-singleton labelings is 1", {
+  skip_on_cran()
   values <- vapply(c(14L, 18L, 19L, 22L, 309L), \(n) {
     p <- data.frame(node = sprintf("n%03d", seq_len(n)), label = seq_len(n))
     hg_agreement(p, p, method = "ami")$ami
@@ -394,6 +398,7 @@ test_that("wide sequences read the same from character and factor columns", {
 })
 
 test_that("a zero eigenvalue and an equal difference are exactly 0", {
+  skip_on_cran()
   hg <- hypergraph_membership(
     data.frame(node = c("a", "b", "c", "b", "c", "d", "d", "e"),
                hyperedge = c("e1", "e1", "e1", "e2", "e2", "e2", "e3", "e3")),
@@ -456,6 +461,7 @@ test_that("a distribution with one value plots without a message", {
 })
 
 test_that("print methods break a header wider than the console", {
+  skip_on_cran()
   written <- function(text, width) {
     old <- options(width = width)
     on.exit(options(old))
@@ -500,6 +506,7 @@ test_that("print methods break a header wider than the console", {
 test_that("a seed defaults to NULL, and NULL draws it from the session", {
   # the layout seed of plot() is the one fixed default: a figure that moves
   # between two calls is no use, and the stream is restored on exit
+  skip_on_cran()
   ns <- asNamespace("hypergraphs")
   visible <- grep("^[.]", ls(ns), invert = TRUE, value = TRUE)
   fns <- Filter(is.function, mget(visible, envir = ns))

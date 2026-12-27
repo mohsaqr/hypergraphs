@@ -53,14 +53,13 @@
 #' @return `NULL`, invisibly.
 #' @noRd
 .ho_print_table <- function(x, n = 10L, ..., zap = NULL) {
-  stopifnot("`n` must be a single whole number >= 1" =
-              is.numeric(n) && length(n) == 1L && is.finite(n) && n >= 1)
+  n <- .ho_check_count(n, "n", allow_inf = TRUE)
   table <- hg_get(x, ...)
   if (nrow(table) == 0L) {
     .ho_cat("(no rows)\n")
     return(invisible(NULL))
   }
-  shown <- utils::head(table, as.integer(n))
+  shown <- if (is.finite(n)) utils::head(table, n) else table
   zap <- intersect(zap, names(shown))
   shown[zap] <- lapply(shown[zap], zapsmall, digits = 6L)
   print(shown, row.names = FALSE)
@@ -572,10 +571,24 @@ print.hypergraphs_result <- function(x, n = 10L, ...) {
     utils::getS3method("print", cls, optional = TRUE)
   }))
   takes_n <- !is.null(method) && "n" %in% names(formals(method))
+  # the header is read as one line: the console is set to its widest for
+  # what base R prints, and .ho_cat() is told to break no line at all, so
+  # that a header beyond those 10,000 columns is kept whole too
   old <- options(width = 10000L)
-  on.exit(options(old), add = TRUE)
+  .ho_state$header <- NULL
+  .ho_state$whole_lines <- TRUE
+  on.exit({
+    options(old)
+    .ho_state$whole_lines <- FALSE
+    .ho_state$header <- NULL
+  }, add = TRUE)
   shown <- utils::capture.output(if (takes_n) print(x, n = 1L) else print(x))
-  shown[1L]
+  # A print method writes its header with its first .ho_cat() call. A line
+  # break inside that call comes from a label, and would end the header at
+  # the break: it is shown as a space.
+  written <- .ho_state$header
+  if (is.null(written) || !startsWith(written, shown[1L])) return(shown[1L])
+  gsub("[[:space:]]*[\r\n]+[[:space:]]*", " ", sub("\n$", "", written))
 }
 
 #' @rdname result-summary

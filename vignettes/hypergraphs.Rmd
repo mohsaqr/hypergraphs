@@ -284,8 +284,17 @@ clique_hg <- hypergraph(trial_network, max_size = 6, include_pairwise = FALSE)
 clique_hg
 ```
 
+The cliques of six event types are the largest. The figure shows them on
+their own, because the regions of all the cliques together cover one
+another.
+
+```{r project-back-largest}
+largest_cliques <- hg_subset(clique_hg, size = 6)
+largest_cliques
+```
+
 ```{r project-back-plot, fig.width = 9, fig.height = 8}
-plot(clique_hg)
+plot(largest_cliques)
 ```
 
 ```{r project-values, include = FALSE}
@@ -310,8 +319,7 @@ which `r n_found` are recovered among these cliques. A further
 A clique without an exact observed match can be contained in a larger
 observed set or can combine pairwise connections from different trials.
 Pairwise connectivity therefore does not establish that a clique occurred
-as a complete trial event set. The dense overlap of regions also limits the value
-of this plot as a display of individual cliques.
+as a complete trial event set.
 
 ## Node measures
 

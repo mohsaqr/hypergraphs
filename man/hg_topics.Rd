@@ -56,7 +56,8 @@ random starts (default \code{10}).}
 \item{seed}{A whole number that seeds the first start, or \code{NULL} (the
 default) to draw that number from the current random number stream, so
 that a session seeded with \code{set.seed()} gives the same fit each time.
-Start \code{r} uses \code{seed + r - 1}. With a seed supplied, the caller's
+Start \code{r} uses \code{seed + r - 1}, which must not pass the largest
+integer. With a seed supplied, the caller's
 random number stream is restored on exit. With \code{NULL} it moves on by
 one draw. The seed that was used is stored in the result.}
 

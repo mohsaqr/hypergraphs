@@ -1,6 +1,7 @@
 # hypergraph() hands every input to its constructor unchanged.
 
 test_that("a data frame of groups goes to hypergraph_membership()", {
+  skip_on_cran()
   meetings <- data.frame(person = c("a", "b", "c", "a", "b", "d"),
                          meeting = c("m1", "m1", "m1", "m2", "m2", "m2"))
   expect_identical(hypergraph(meetings, node = "person", hyperedge = "meeting"),
@@ -35,6 +36,7 @@ test_that("data with a clock go to hypergraph_temporal()", {
 })
 
 test_that("a network goes to hypergraph_cliques()", {
+  skip_on_cran()
   weights <- matrix(c(0, 1, 1, 1, 0, 1, 1, 1, 0), 3, 3,
                     dimnames = list(c("x", "y", "z"), c("x", "y", "z")))
   expect_identical(hypergraph(weights), hypergraph_cliques(weights))

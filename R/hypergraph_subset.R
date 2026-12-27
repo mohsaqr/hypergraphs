@@ -32,6 +32,12 @@
     ]
     rownames(hg$edge_data) <- NULL
   }
+  # the description lengths of a backbone belong to the backbone as it was
+  # found, so a subset of one is a plain hypergraph
+  if (inherits(hg, "net_hg_backbone")) {
+    hg$backbone <- NULL
+    class(hg) <- setdiff(class(hg), "net_hg_backbone")
+  }
   hg
 }
 
@@ -138,9 +144,17 @@
 #' @return A `net_hg` object whose incidence matrix is the selected
 #'   submatrix of the original incidence matrix. The result remains
 #'   sparse if the original incidence matrix is sparse. Hyperedge
-#'   metadata (`edge_data`), duplicate hyperedge multiplicities
-#'   (`edge_multiplicity`), and window counts from [hypergraph_window()]
+#'   metadata (`edge_data`), the multiplicities recorded by
+#'   [hg_snapshot()], and window counts from [hypergraph_window()]
 #'   are subset accordingly.
+#'
+#'   For a text hypergraph, the weight, document, sentence and vocabulary
+#'   tables are subset as well. With the bag and sentence constructions
+#'   their token counts (`n_tokens`, `n_types`, `count`, `doc_freq`) are
+#'   taken again over the retained memberships, so they describe the
+#'   subset. The window and nearest-neighbor constructions do not record
+#'   the tokens of a document, and their tables keep the counts of the
+#'   corpus as it was tokenized.
 #'
 #'   When labels for removed nodes are subsequently supplied to
 #'   [hg_classify()], [hg_keywords()], or other functions that accept
@@ -164,7 +178,7 @@ hg_subset <- function(hg, edges = NULL, nodes = NULL, where = NULL,
                       size = NULL, component = c("all", "largest"),
                       drop_isolated = TRUE) {
   .thg_check_hg(hg)
-  stopifnot(
+  .ho_require(
     "`drop_isolated` must be TRUE or FALSE" =
       is.logical(drop_isolated) && length(drop_isolated) == 1L &&
       !is.na(drop_isolated)
@@ -262,9 +276,12 @@ hg_subset <- function(hg, edges = NULL, nodes = NULL, where = NULL,
 }
 
 # The text layer of a subset text hypergraph: the weight table keeps the rows
-# whose node and hyperedge survive, the document, sentence and vocabulary
-# tables follow, and the vocabulary counts are recounted over the kept rows,
-# so the layer matches the incidence matrix again.
+# whose node and hyperedge survive, and the document, sentence and vocabulary
+# tables follow. Their counts are taken again over the kept rows wherever the
+# weight table records tokens (the bag and sentence constructions), so the
+# layer describes the incidence matrix it travels with. The window and
+# nearest-neighbor constructions record no tokens per document, and their
+# tables keep the counts of the corpus as it was tokenized.
 .thg_subset_text <- function(text, out) {
   columns <- switch(
     text$construction,
@@ -281,6 +298,7 @@ hg_subset <- function(hg, edges = NULL, nodes = NULL, where = NULL,
   if (is.data.frame(text$sentences)) {
     text$sentences <- text$sentences[text$sentences$edge %in%
                                        colnames(out$incidence), , drop = FALSE]
+    rownames(text$sentences) <- NULL
   }
   kept_docs <- if ("doc" %in% names(text$weights)) {
     unique(text$weights$doc)
@@ -294,19 +312,54 @@ hg_subset <- function(hg, edges = NULL, nodes = NULL, where = NULL,
   }
   if (is.data.frame(text$vocabulary) && nrow(text$vocabulary) > 0L &&
       "word" %in% names(text$weights)) {
-    vocabulary <- text$vocabulary[text$vocabulary$word %in%
-                                    text$weights$word, , drop = FALSE]
-    if (all(c("count", "doc") %in% names(text$weights))) {
-      vocabulary$count <- as.integer(tapply(text$weights$count,
-                                            text$weights$word,
-                                            sum)[vocabulary$word])
-      vocabulary$doc_freq <- as.integer(tapply(text$weights$doc,
-                                               text$weights$word,
-                                               \(d) length(unique(d)))[
-                                                 vocabulary$word])
-    }
-    rownames(vocabulary) <- NULL
-    text$vocabulary <- vocabulary
+    text$vocabulary <- text$vocabulary[text$vocabulary$word %in%
+                                         text$weights$word, , drop = FALSE]
+    rownames(text$vocabulary) <- NULL
+  }
+  .thg_recount_text(text)
+}
+
+# The token counts of a text layer, taken over its weight table: the tokens
+# and types of each document, the tokens of each sentence, and the count and
+# document frequency of each word. A bag records the count of a word in a
+# document, a sentence hypergraph the count of a word in a sentence of a
+# document. A text layer whose weights record neither is returned unchanged.
+.thg_recount_text <- function(text) {
+  weights <- text$weights
+  tokens <- if (all(c("doc", "word", "count") %in% names(weights))) {
+    weights[c("doc", "word", "count")]
+  } else if (is.data.frame(text$sentences) &&
+             all(c("edge", "word", "weight") %in% names(weights))) {
+    data.frame(
+      doc = text$sentences$doc[match(weights$edge, text$sentences$edge)],
+      word = weights$word, count = weights$weight, stringsAsFactors = FALSE
+    )
+  }
+  if (is.null(tokens)) return(text)
+  # a count of the rows of `by`, 0 where a key has no row
+  total <- function(value, by, keys, fun = sum) {
+    if (!length(value)) return(integer(length(keys)))
+    found <- tapply(value, by, fun)[as.character(keys)]
+    as.integer(ifelse(is.na(found), 0, found))
+  }
+  n_distinct <- function(v) length(unique(v))
+  if (is.data.frame(text$documents) &&
+      all(c("n_tokens", "n_types") %in% names(text$documents))) {
+    docs <- text$documents$doc
+    text$documents$n_tokens <- total(tokens$count, tokens$doc, docs)
+    text$documents$n_types <- total(tokens$word, tokens$doc, docs, n_distinct)
+  }
+  if (is.data.frame(text$sentences) &&
+      "n_tokens" %in% names(text$sentences)) {
+    text$sentences$n_tokens <- total(weights$weight, weights$edge,
+                                     text$sentences$edge)
+  }
+  if (is.data.frame(text$vocabulary) &&
+      all(c("count", "doc_freq") %in% names(text$vocabulary))) {
+    words <- text$vocabulary$word
+    text$vocabulary$count <- total(tokens$count, tokens$word, words)
+    text$vocabulary$doc_freq <- total(tokens$doc, tokens$word, words,
+                                      n_distinct)
   }
   text
 }

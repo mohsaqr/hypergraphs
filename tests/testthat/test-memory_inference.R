@@ -46,6 +46,7 @@ test_that("deterministic sequences give degenerate CIs and full support", {
 })
 
 test_that("planted second-order rules have high bootstrap support", {
+  skip_on_cran()
   bs <- hg_bootstrap(.hi_planted(), n_boot = 200, max_order = 3, seed = 2)
   ho <- hg_get(bs, order_min = 2)
   expect_identical(sort(ho$from), c("a -> b", "x -> b"))
@@ -55,6 +56,7 @@ test_that("planted second-order rules have high bootstrap support", {
 
 test_that("bootstrap CI covers a known conditional probability", {
   # iid states: P(next = 'b' | current = 'a') equals the marginal P('b')
+  skip_on_cran()
   p_b <- 0.6
   covered <- vapply(1:10, function(s) {
     set.seed(1000 + s)
@@ -80,6 +82,7 @@ test_that("observed probabilities match a hand count", {
 })
 
 test_that("parallel and serial bootstrap are identical under a seed", {
+  skip_on_cran()
   set.seed(10)
   seqs <- replicate(8, sample(c("a", "b", "c"), 15, replace = TRUE),
                     simplify = FALSE)
@@ -92,6 +95,7 @@ test_that("parallel and serial bootstrap are identical under a seed", {
 })
 
 test_that("a killed bootstrap or permutation worker is rerun, not dropped", {
+  skip_on_cran()
   skip_on_os("windows")
   set.seed(10)
   seqs <- replicate(8, sample(c("a", "b", "c"), 15, replace = TRUE),
@@ -142,6 +146,7 @@ test_that("long and list input give the same bootstrap", {
 }
 
 test_that("hg_compare detects a planted rule difference", {
+  skip_on_cran()
   x <- replicate(10, rep(c("a", "b", "c"), 5), simplify = FALSE)
   y <- replicate(10, rep(c("a", "b", "d"), 5), simplify = FALSE)
   cmp <- hg_compare(.pair(x, y, 2, c("early", "late")), n_perm = 199,
@@ -161,6 +166,7 @@ test_that("hg_compare detects a planted rule difference", {
 })
 
 test_that("hg_compare is calibrated under the null", {
+  skip_on_cran()
   rejections <- vapply(1:10, function(s) {
     set.seed(2000 + s)
     gen <- function() replicate(8, sample(c("a", "b", "c"), 15,
@@ -186,6 +192,7 @@ test_that("permutation p-values are valid (add-one) and BH-adjusted", {
 })
 
 test_that("methods: print, summary, plot, accessor filters", {
+  skip_on_cran()
   bs <- hg_bootstrap(.hi_planted(), n_boot = 50, max_order = 3, seed = 5)
   expect_invisible(print(bs))
   expect_output(print(bs), "Memory-network bootstrap")
@@ -244,6 +251,7 @@ test_that("accessor sort_by orders deterministically", {
 
 
 test_that("hon(group =) builds one network per group; hg_compare reads it", {
+  skip_on_cran()
   x <- replicate(6, rep(c("a", "b", "c"), 4), simplify = FALSE)
   y <- replicate(6, rep(c("a", "b", "d"), 4), simplify = FALSE)
   z <- replicate(6, rep(c("c", "b", "a"), 4), simplify = FALSE)
@@ -434,6 +442,7 @@ test_that("too few sequences raise a classed error", {
 })
 
 test_that("a model without its sequence data is refused, classed", {
+  skip_on_cran()
   fit <- hon(ring_sequences)
   fit$data <- NULL
   expect_error(hg_bootstrap(fit, n_boot = 5), class = "hypergraphs_bad_input")

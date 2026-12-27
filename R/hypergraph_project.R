@@ -54,10 +54,12 @@
 #' when they belong to a common hyperedge, and the weight of the edge is
 #' determined by `type`.
 #'
-#' With `type = "clique"`, each hyperedge of size \eqn{|e|} contributes to
-#' all \eqn{|e|(|e|-1)/2} unordered pairs of its members equally. When only
-#' membership is used, the weight of an edge is the number of hyperedges
-#' containing both nodes.
+#' With `type = "clique"`, each hyperedge of size \eqn{|e|} joins all
+#' \eqn{|e|(|e|-1)/2} unordered pairs of its members. The contribution of
+#' a hyperedge to a pair is the product of the two members' incidence
+#' weights. In an unweighted hypergraph, or with `weighted = FALSE`, every
+#' contribution is one, and the weight of an edge is the number of
+#' hyperedges containing both nodes.
 #'
 #' With `type = "association"`, the contribution of each hyperedge is
 #' divided by its size minus one. The weight of an edge between nodes
@@ -76,7 +78,9 @@
 #' counted to obtain edge weights (`duplicate_edges = "count"`) or
 #' collapsed to obtain a binary network (`duplicate_edges = "collapse"`).
 #' The network is undirected by default; set `directed = TRUE` to retain
-#' the direction from source to member.
+#' the direction from source to member. In the undirected network, two
+#' nodes that cite each other are joined by the sum of both counts with
+#' `"count"` and by a weight of one with `"collapse"`.
 #'
 #' The resulting network can be plotted with cograph. It can also be passed
 #' to [hypergraph()] to construct hyperedges from its cliques. Use
@@ -540,7 +544,8 @@ plot.net_hg_pairwise <- function(x, overlay = FALSE, top = 4L, ...) {
 
 # Source-to-member graph of a hypergraph with sources. Rows cite columns in
 # the directed matrix; the undirected matrix is its symmetrisation, so a
-# pair cited in both directions sums.
+# pair cited in both directions sums its counts. A collapsed network is
+# binary, so it is made binary again after the two directions are added.
 .thg_citation_projection <- function(hg, edge_source, duplicate_edges,
                                      directed, what) {
   sources <- .thg_resolve_edge_source(hg, edge_source)
@@ -566,7 +571,10 @@ plot.net_hg_pairwise <- function(x, overlay = FALSE, top = 4L, ...) {
   w <- Matrix::sparseMatrix(i = from, j = to, x = rep(1, length(from)),
                             dims = c(n, n), dimnames = list(all_nodes, all_nodes))
   if (identical(duplicate_edges, "collapse")) w <- (w != 0) * 1
-  if (!directed) w <- w + Matrix::t(w)
+  if (!directed) {
+    w <- w + Matrix::t(w)
+    if (identical(duplicate_edges, "collapse")) w <- (w != 0) * 1
+  }
   w <- Matrix::drop0(w)
   if (!methods::is(hg$incidence, "sparseMatrix")) w <- as.matrix(w)
   if (identical(what, "matrix")) return(w)

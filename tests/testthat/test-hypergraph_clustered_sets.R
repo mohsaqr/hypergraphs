@@ -122,6 +122,7 @@ test_that("invariant: counts never exceed group sizes, shares sum to at most 1",
 })
 
 test_that("plot(group =) draws one group's sets, sized and titled", {
+  skip_on_cran()
   hg <- hypergraph_membership(.cs_mmm())
   p <- plot(hg, group = "Cluster 1")
   expect_s3_class(p, "ggplot")

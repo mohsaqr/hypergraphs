@@ -178,6 +178,7 @@ test_that("the readers, print, summary and plot", {
 })
 
 test_that("SymNMF memberships are distributions whose maximum is the cluster", {
+  skip_on_cran()
   hg <- text_hypergraph(.tm_toy())
   membership <- hg_cluster(hg, k = 2, algorithm = "symnmf", seed = 1,
                            what = "membership")
@@ -236,6 +237,7 @@ test_that("hg_topic_quality() scores a topic model from its distributions", {
 })
 
 test_that("hg_topic_search() scores every k and marks the frontier", {
+  skip_on_cran()
   corpus <- c(
     a = "soup salt onion soup broth", b = "salt soup broth onion",
     c = "stars sky moon night", d = "sky stars night moon moon",
@@ -266,6 +268,7 @@ test_that("hg_topic_search() scores every k and marks the frontier", {
 })
 
 test_that("hg_topic_search() reruns a killed worker instead of dropping its k", {
+  skip_on_cran()
   skip_on_os("windows")
   corpus <- c(
     a = "soup salt onion soup broth", b = "salt soup broth onion",

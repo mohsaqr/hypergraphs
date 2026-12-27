@@ -306,6 +306,7 @@ test_that("REGRESSION A10: undefined statistics are NA with a classed warning", 
 })
 
 test_that("REGRESSION A10: degenerate hypergraphs never reach quantile()", {
+  skip_on_cran()
   base <- .null_hg(list(e1 = c("a", "b"), e2 = c("b", "c")))
   zero_edges <- hg_subset(base, edges = character(0), drop_isolated = FALSE)
   one_node <- .null_hg(list(e1 = "a"))

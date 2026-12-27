@@ -99,6 +99,7 @@ test_that("seed gives reproducible sampling at intermediate p", {
 })
 
 test_that("different seeds give (probably) different samples", {
+  skip_on_cran()
   adj <- .hg_two_triangles_adj()
   # 2 triangles independently sampled at p=0.5: 4 outcomes,
   # only a 1/4 chance of matching by accident.

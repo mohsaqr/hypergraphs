@@ -531,6 +531,7 @@ test_that("two-sided correction adjusts under and over separately", {
 })
 
 test_that("hypa(type =, order_by =) selects and orders anomalies as Nestimate's summary", {
+  skip_on_cran()
   set.seed(3)
   seqs <- lapply(1:60, function(i) sample(c("a", "b", "c", "d"), 12, replace = TRUE,
                                          prob = c(.4, .3, .2, .1)))
@@ -635,6 +636,7 @@ test_that("memoryless sequences give few anomalies across 20 seeds", {
 })
 
 test_that("hypa is invariant to relabelling the states", {
+  skip_on_cran()
   seqs <- .hypa_markov_seqs(3L)
   relabel <- c(a = "w", b = "x", c = "y", d = "z")
   renamed <- lapply(seqs, \(s) unname(relabel[s]))

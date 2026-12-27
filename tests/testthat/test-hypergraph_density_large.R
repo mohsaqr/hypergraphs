@@ -1,6 +1,7 @@
 # The density of a hypergraph whose vertex count times hyperedge count passes the integer limit.
 
 test_that("density is finite and exact when n * m passes the integer limit", {
+  skip_on_cran()
   n_edges <- 50000L
   # 50,000 hyperedges of size 1 or 2 over 50,001 vertices: n * m is about 2.5e9 > .Machine$integer.max
   sizes <- rep(c(1L, 2L), length.out = n_edges)

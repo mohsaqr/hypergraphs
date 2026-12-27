@@ -841,17 +841,39 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
   ), class = "net_hg")
 }
 
+# Hyperedges with the same member set combined into one, their number kept
+# in `edge_multiplicity`. A hyperedge that has no copy keeps its membership
+# weights. The weight of a member in a combined hyperedge is the mean of its
+# weights in the copies, so that an unweighted hypergraph stays unweighted
+# and the mean times the multiplicity gives back the total. The sum is taken
+# first and divided once: a mean of ones is then exactly one.
 .thg_collapse_duplicate_edges <- function(hg) {
-  if (hg$n_hyperedges < 2L) {
-    hg$edge_multiplicity <- rep.int(1L, hg$n_hyperedges)
-    return(hg)
-  }
   members <- .thg_edge_members(hg$incidence)
   signatures <- vapply(members, paste, collapse = "\r", character(1L))
   unique_sig <- unique(signatures)
+  copy_of <- match(signatures, unique_sig)
+  multiplicity <- tabulate(copy_of, length(unique_sig))
+  if (!any(multiplicity > 1L)) {
+    hg$edge_multiplicity <- as.integer(multiplicity)
+    return(hg)
+  }
   first <- match(unique_sig, signatures)
-  multiplicity <- tabulate(match(signatures, unique_sig), length(unique_sig))
-  incidence <- .thg_binary(hg$incidence[, first, drop = FALSE])
+  incidence <- hg$incidence[, first, drop = FALSE]
+  repeated <- which(multiplicity > 1L)
+  copies <- which(copy_of %in% repeated)
+  indicator <- Matrix::sparseMatrix(
+    i = seq_along(copies), j = match(copy_of[copies], repeated), x = 1,
+    dims = c(length(copies), length(repeated))
+  )
+  total <- hg$incidence[, copies, drop = FALSE] %*% indicator
+  if (.thg_is_sparse(hg)) {
+    total <- methods::as(methods::as(total, "CsparseMatrix"), "generalMatrix")
+    total@x <- total@x / rep(multiplicity[repeated], diff(total@p))
+    incidence[, repeated] <- total
+  } else {
+    incidence[, repeated] <- as.matrix(total) /
+      rep(multiplicity[repeated], each = nrow(incidence))
+  }
   keep <- seq_len(hg$n_hyperedges) %in% first
   hg <- .thg_rebuild(hg, incidence, keep)
   hg$edge_multiplicity <- as.integer(multiplicity)
@@ -925,7 +947,7 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
     times <- start
     window <- end - start
   } else if (!is.null(step)) {
-    times <- seq(start, end, by = step)
+    times <- .thg_seq(start, end, step)
     window <- as.numeric(window %||% step)
   } else {
     times <- x$times[x$times >= start & x$times <= end]
@@ -935,19 +957,48 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
   list(times = times, window = window, closed = whole)
 }
 
+# The grid times start, start + step, ... up to `end`, by the arithmetic of
+# seq(start, end, by = step). seq() itself returns `start` alone when the
+# period is shorter than 100 units of the floating-point resolution at its
+# size, which a few microseconds counted from 1970 are, and that left a
+# grid of one window.
+.thg_seq <- function(start, end, step) {
+  n <- (end - start) / step
+  if (n < 0) {
+    .thg_bad_input(sprintf("`end` (%s) is earlier than `start` (%s)",
+                           format(end), format(start)))
+  }
+  if (n > .Machine$integer.max) {
+    .thg_bad_input("`step` is too small for the measured period")
+  }
+  pmin(start + (0L:as.integer(n + 1e-10)) * step, end)
+}
+
 # Has a spell begun by the end of the window from `t`? A point (window 0) and
 # the closed whole-period window include their end; a positive window
 # [t, t + window) excludes it. The one boundary rule for hyperedges,
 # memberships and node entries alike, so growth counts and snapshots agree.
 .thg_begun <- function(start, t, window, closed = FALSE) {
   upper <- t + window
-  slack <- .thg_time_slack(upper)
+  slack <- .thg_time_slack(upper, start)
   if (window > 0 && !closed) start < upper - slack else start <= upper + slack
 }
 
-# A grid time is start + k * step in floating point, so 3 * 0.1 is not the
-# recorded 0.3. Times closer than this relative slack are the same time.
-.thg_time_slack <- function(t) 1e-12 * max(1, abs(t))
+# How far a recorded time may lie from the time `t` it is compared with and
+# still be that time. A grid time is start + k * step in floating point, so
+# 3 * 0.1 is not the recorded 0.3: the two differ by rounding error, which
+# is a few units of the floating-point resolution at their size (and at the
+# size of 1 for times nearer zero, which a grid starting below zero reaches
+# only approximately). Whole numbers carry no rounding error and are compared
+# exactly, so timestamps counted in milliseconds are never merged with their
+# neighbors. A slack proportional to the time alone reached a whole time
+# unit at 1e12.
+.thg_time_slack <- function(t, recorded) {
+  slack <- 4 * .Machine$double.eps * pmax(1, abs(t), abs(recorded))
+  whole <- t == round(t) & recorded == round(recorded)
+  slack[which(whole)] <- 0
+  slack
+}
 
 # Logical over the edge metadata: which hyperedges a window from `t`
 # measures. A point (window 0) is closed: an interval ending exactly at `t`
@@ -959,14 +1010,14 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
 .thg_spells_in_window <- function(start, end, t, window, mode, closed = FALSE) {
   begun <- .thg_begun(start, t, window, closed)
   if (identical(mode, "cumulative")) return(begun)
-  begun & (is.na(end) | end >= t - .thg_time_slack(t))
+  begun & (is.na(end) | end >= t - .thg_time_slack(t, end))
 }
 
 .thg_edges_in_window <- function(x, t, window, mode, closed = FALSE) {
   ed <- x$edge_data
   if (identical(x$format, "contact") && !identical(mode, "cumulative")) {
     return(.thg_begun(ed$start, t, window, closed) &
-             ed$start >= t - .thg_time_slack(t))
+             ed$start >= t - .thg_time_slack(t, ed$start))
   }
   .thg_spells_in_window(ed$start, ed$end, t, window, mode, closed)
 }
@@ -1072,9 +1123,13 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
 #' @param mode Character string specifying which hyperedges to include:
 #'   `"active"` (default) or `"cumulative"`. See Description.
 #' @param multiedges Logical. If `TRUE`, retain distinct hyperedges with
-#'   identical member sets, as in a multi-hypergraph. If `FALSE`, collapse
-#'   them into a single hyperedge and record their multiplicity in
-#'   `edge_multiplicity`.
+#'   identical member sets, as in a multi-hypergraph. If `FALSE`, combine
+#'   them into a single hyperedge, named after the first of them. The
+#'   number of hyperedges it replaces is the column `multiplicity` of
+#'   `hg_get(snapshot, what = "edges")`. A hyperedge that is combined with
+#'   no other keeps its membership weights; in a combined hyperedge the
+#'   weight of a member is the mean of its weights in the hyperedges it
+#'   replaces, so the snapshot of an unweighted hypergraph is unweighted.
 #' @return A static `net_hg` object compatible with all hypergraph
 #'   operations in the hypergraphs package. Its `params` component records
 #'   `at`, `window`, `temporal_mode`, and the hypergraph's time scale.

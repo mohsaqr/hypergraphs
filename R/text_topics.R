@@ -10,7 +10,7 @@
 .thg_topic_groups <- function(hg, clusters) {
   .thg_check_hg(hg)
   assignment <- .thg_resolve_labels(hg, clusters, arg = "clusters")
-  stopifnot(
+  .ho_require(
     "`clusters` must be a data.frame or a named vector" =
       !is.null(names(assignment))
   )
@@ -331,7 +331,7 @@ hg_topic_quality <- function(hg, clusters = NULL, words = NULL, n = 10L,
   exclusivity <- match.arg(exclusivity)
   sort_by <- match.arg(sort_by)
   n <- .ho_check_count(n, "n", allow_inf = TRUE)
-  stopifnot(
+  .ho_require(
     "`min_docs` must be a single number >= 1" =
       length(min_docs) == 1L && is.numeric(min_docs) && !is.na(min_docs) &&
         min_docs >= 1

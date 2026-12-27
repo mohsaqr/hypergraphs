@@ -202,7 +202,7 @@
         "`type = \"Z\"` and `\"H\"` need a uniform hypergraph; ",
         "hyperedge sizes here are %s. Use `type = \"clique\"` or ",
         "`\"pagerank\"`, or build the hypergraph with one hyperedge size."),
-        paste(sort(tensor_sizes), collapse = ", ")),
+        paste(.ho_sort(tensor_sizes), collapse = ", ")),
       class = "hypergraphs_nonuniform_hypergraph", call = NULL
     ))
   }

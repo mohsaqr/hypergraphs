@@ -254,6 +254,7 @@ test_that("an unaddressable dense incidence is refused, not attempted", {
 })
 
 test_that("hypergraph_membership(group =) counts each group's set within by", {
+  skip_on_cran()
   events <- data.frame(
     item = c("a", "b", "a", "b", "a", "c", "a", "b", "b", "c"),
     basket = c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5),
@@ -540,6 +541,7 @@ test_that("a set figure names its unit from the hyperedge column", {
 }
 
 test_that("one group's figure says how many transactions its sets cover", {
+  skip_on_cran()
   sets <- function(top) {
     hypergraph_membership(.bg_sessions(), node = "code", hyperedge = "session_id",
                      group = "course", min_size = 2, top = top)

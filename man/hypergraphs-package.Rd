@@ -36,8 +36,9 @@ its simplices. Constructor \code{\link[=simplicial]{simplicial()}}; measures \co
 subsets need not be hyperedges. The main constructor \code{\link[=hypergraph]{hypergraph()}}
 selects one of \code{\link[=hypergraph_membership]{hypergraph_membership()}}, \code{\link[=hypergraph_window]{hypergraph_window()}},
 \code{\link[=hypergraph_cliques]{hypergraph_cliques()}} and \code{\link[=hypergraph_temporal]{hypergraph_temporal()}} from its input;
-\code{\link[=knn_hypergraph]{knn_hypergraph()}}, \code{\link[=dual_hypergraph]{dual_hypergraph()}}, \code{\link[=random_hypergraph]{random_hypergraph()}} and
-\code{\link[=hg_subset]{hg_subset()}} build further hypergraphs. Descriptive measures
+\code{\link[=knn_hypergraph]{knn_hypergraph()}}, \code{\link[=dual_hypergraph]{dual_hypergraph()}}, \code{\link[=random_hypergraph]{random_hypergraph()}},
+\code{\link[=hg_subset]{hg_subset()}} and \code{\link[=hg_backbone]{hg_backbone()}} build further hypergraphs.
+Descriptive measures
 \code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_representations]{hg_representations()}}, \code{\link[=hg_edges]{hg_edges()}},
 \code{\link[=hg_line_graph]{hg_line_graph()}}, \code{\link[=hg_transitivity]{hg_transitivity()}}, \code{\link[=hg_assortativity]{hg_assortativity()}},
 \code{\link[=hg_degree_correlation]{hg_degree_correlation()}} and \code{\link[=hg_motifs]{hg_motifs()}}; group comparison
@@ -87,6 +88,25 @@ from a memory network, and \code{\link[=hypergraph_window]{hypergraph_window()}}
 the same sequences. \code{\link[=pairwise_network]{pairwise_network()}} projects a hypergraph to a
 pairwise network. \code{\link[=hg_sequences]{hg_sequences()}} turns a clustered corpus into
 sequences for the memory family.
+}
+
+\section{Random numbers}{
+
+
+A function that draws random numbers takes a \code{seed}. With a seed
+supplied, the function seeds itself and restores \code{.Random.seed} when it
+returns, so the random numbers of the session continue as if the
+function had not been called. With \code{seed = NULL}, most functions draw
+from the stream of the session, and \code{\link[=set.seed]{set.seed()}} before the call
+reproduces the result; the help page of each function states which
+applies.
+
+One state of the generator lies outside \code{.Random.seed}. The Box-Muller
+normal generator, selected with \code{RNGkind(normal.kind = "Box-Muller")},
+produces two values at a time and keeps the second, and \code{\link[=set.seed]{set.seed()}}
+discards it. After a call with a seed, the next normal deviate of the
+session can therefore differ under that generator. The default normal
+generator keeps no such value.
 }
 
 \seealso{

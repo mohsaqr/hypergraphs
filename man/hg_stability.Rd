@@ -97,7 +97,7 @@ including their cluster labels.
 An error of class \code{hypergraphs_bad_input} is raised if \code{fraction}
 is outside the open interval (0, 1), a subsample is too small to
 contain \code{k} clusters, \code{n_boot} is non-positive, \code{seeds} does not
-contain two distinct finite numbers, or \code{what = "clusters"} is
+contain two distinct whole numbers, or \code{what = "clusters"} is
 used with \code{resample = "seeds"}.
 }
 \description{
@@ -127,7 +127,8 @@ a stability of 0.75 or greater indicates a stable cluster.
 
 Subsamples are drawn once after calling \code{set.seed(seed)} and are
 reused for all values of \code{k}. The draws are identical to those from
-\code{fpc::clusterboot(bootmethod = "subset", subtuning = floor(fraction * n), seed = seed)}. The caller's random number stream is restored on exit.
+\code{fpc::clusterboot(bootmethod = "subset", subtuning = floor(fraction * n), seed = seed)}. See \code{seed} for the effect on the caller's random number
+stream. With \code{resample = "seeds"}, \code{seed} is not used.
 
 Subsampling may produce a disconnected hypergraph, for example, by
 leaving out a word that tied two groups of documents.

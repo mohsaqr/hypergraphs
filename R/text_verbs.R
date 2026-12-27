@@ -523,29 +523,24 @@ hg_cluster <- function(hg, k, type = c("zhou", "random_walk"),
       any(c("parallel", "n_cores") %in% names(match.call()))) {
     .thg_bad_input("`parallel` and `n_cores` apply to `algorithm = \"symnmf\"` only")
   }
-  fit_engine <- \() {
-    if (.thg_is_sparse(hg) && algorithm == "symnmf") {
-      .thg_sparse_symnmf(hg, k = k, type = type, edge_weights = edge_weights,
-                         nstart = nstart, seed = seed, max_iter = max_iter,
-                         tol = tol, parallel = parallel, n_cores = n_cores)
-    } else if (.thg_is_sparse(hg)) {
-      .thg_sparse_cluster(hg, k = k, type = type, edge_weights = edge_weights,
-                          nstart = nstart, seed = seed)
-    } else {
-      .hg_cluster_fit(hg, k = k, type = type, edge_weights = edge_weights,
-                      algorithm = algorithm, seed = seed, nstart = nstart,
-                      max_iter = max_iter, tol = tol, parallel = parallel,
-                      n_cores = n_cores)
-    }
-  }
-  fit <- if (identical(what, "eigenvalues")) {
-    # only the spectrum is returned, so a tie at k, which leaves the
-    # partition unidentified, does not concern this call
-    withCallingHandlers(fit_engine(), hypergraphs_tied_spectrum = \(w) {
-      invokeRestart("muffleWarning")
-    })
+  # for the eigenvalues the engine stops at the spectrum: no partition is
+  # computed, so nothing is drawn from the random number stream and a tie at
+  # k, which leaves the partition unidentified, raises no warning
+  spectrum_only <- identical(what, "eigenvalues")
+  fit <- if (.thg_is_sparse(hg) && algorithm == "symnmf") {
+    .thg_sparse_symnmf(hg, k = k, type = type, edge_weights = edge_weights,
+                       nstart = nstart, seed = seed, max_iter = max_iter,
+                       tol = tol, parallel = parallel, n_cores = n_cores,
+                       spectrum_only = spectrum_only)
+  } else if (.thg_is_sparse(hg)) {
+    .thg_sparse_cluster(hg, k = k, type = type, edge_weights = edge_weights,
+                        nstart = nstart, seed = seed,
+                        spectrum_only = spectrum_only)
   } else {
-    fit_engine()
+    .hg_cluster_fit(hg, k = k, type = type, edge_weights = edge_weights,
+                    algorithm = algorithm, seed = seed, nstart = nstart,
+                    max_iter = max_iter, tol = tol, parallel = parallel,
+                    n_cores = n_cores, spectrum_only = spectrum_only)
   }
   if (identical(what, "eigenvalues")) {
     values <- as.numeric(fit$eigenvalues)
@@ -780,14 +775,14 @@ hg_keywords <- function(hg, clusters, n = 10L, type = NULL,
   }
   centrality <- match.arg(centrality)
   n <- .ho_check_count(n, "n", allow_inf = TRUE)
-  stopifnot(
+  .ho_require(
     "`min_docs` must be a single number >= 1" =
       length(min_docs) == 1L && is.numeric(min_docs) && min_docs >= 1,
     "`collapse` must be TRUE or FALSE" =
       isTRUE(collapse) || isFALSE(collapse)
   )
   assignment <- .thg_resolve_labels(hg, clusters, arg = "clusters")
-  stopifnot(
+  .ho_require(
     "`clusters` must be a data.frame or a named vector" =
       !is.null(names(assignment))
   )
@@ -902,7 +897,7 @@ print.hypergraphs_keywords <- function(x, ...) {
 plot.hypergraphs_keywords <- function(x, value = c("score", "share"),
                                  label = TRUE, ncol = NULL, ...) {
   value <- match.arg(value)
-  stopifnot("`ncol` must be NULL or a single positive number" =
+  .ho_require("`ncol` must be NULL or a single positive number" =
               is.null(ncol) || (length(ncol) == 1L && is.numeric(ncol) &&
                                   ncol >= 1))
   if (!all(c("type", "cluster", "rank", "word", "score", "share") %in%
@@ -912,7 +907,7 @@ plot.hypergraphs_keywords <- function(x, value = c("score", "share"),
       class = "hypergraphs_bad_input", call = NULL
     ))
   }
-  stopifnot("`label` must be TRUE or FALSE" = isTRUE(label) || isFALSE(label))
+  .ho_require("`label` must be TRUE or FALSE" = isTRUE(label) || isFALSE(label))
   d <- .ho_plain(x)
   types <- unique(d$type)
   d$type <- factor(d$type, levels = types)
@@ -1278,7 +1273,7 @@ topic_network <- function(hg, clusters = NULL, topics = NULL, threshold = NULL,
     .thg_bad_input("`threshold` applies to a topic model (`topics`)")
   }
   assignment <- .thg_resolve_labels(hg, clusters, arg = "clusters")
-  stopifnot(
+  .ho_require(
     "`clusters` must be a data.frame or a named vector" =
       !is.null(names(assignment))
   )
@@ -1439,7 +1434,10 @@ hg_relations <- function(hg, clusters,
 #'
 #'   - A named character vector whose names are node identifiers
 #'     (document identifiers when `nodes = "doc"`) and whose values
-#'     are class labels.
+#'     are class labels. A name that is no node of the hypergraph raises
+#'     `hypergraphs_bad_input`.
+#'   - An unnamed vector with one label per node, in the order of the
+#'     nodes, with `NA` for a node whose label is unknown.
 #'   - A tidy `data.frame` with a `node` column and a `label`, `cluster`
 #'     or `predicted` column containing class labels.
 #'   - The name of a column in the hypergraph's document table.
@@ -1450,9 +1448,12 @@ hg_relations <- function(hg, clusters,
 #'   If `NULL` (the default), all supplied labels are used and the
 #'   predictions are returned. A numeric value in `(0, 1)` withholds
 #'   that proportion of labels within each class and predicts them using
-#'   the remaining labels. The result is an
-#'   [hg_classification][hg_get.hg_classification] object whose printed
-#'   output includes held-out accuracy and balanced accuracy.
+#'   the remaining labels. The number withheld in a class is
+#'   `round(holdout * n)` of its `n` labels, at least one and at most
+#'   `n - 1`, so in a small class the share withheld differs from
+#'   `holdout`; the printed output gives the share that was withheld. The
+#'   result is an [hg_classification][hg_get.hg_classification] object
+#'   whose printed output includes held-out accuracy and balanced accuracy.
 #' @param seed A whole number that seeds the selection of held-out
 #'   labels, or `NULL` (the default) to draw that number from the current
 #'   random number stream, so that a session seeded with `set.seed()`
@@ -1484,8 +1485,10 @@ hg_relations <- function(hg, clusters,
 #'
 #'   If `holdout` is supplied, an `hg_classification` object containing
 #'   the same table, with the true labels in `label` and additional
-#'   columns `split` (`"train"` or `"test"`) and `correct`, indicating
-#'   whether the predictions for held-out documents are correct.
+#'   columns `split` and `correct`. `split` is `"train"` for a label used
+#'   in the fit, `"test"` for a withheld label and `"unlabeled"` for a
+#'   node without a label. `correct` indicates whether the prediction for
+#'   a withheld label is right, and is `NA` in the other rows.
 #'   Evaluation results can be retrieved with [hg_get()] using
 #'   `what = "accuracy"`, `"classes"` or `"confusion"`.
 #' @examples
@@ -1506,17 +1509,8 @@ hg_classify <- function(hg, labels, xi = 0.99,
   normalization <- match.arg(normalization)
   labels <- .thg_resolve_labels(hg, labels)
   .thg_check_seed(seed)
-  # an unnamed vector is aligned with the nodes, as the engine reads it; the
-  # held-out split and the result table look a label up by the node's name
-  if (!is.null(holdout) && is.null(names(labels))) {
-    if (length(labels) != length(hg$nodes)) {
-      .thg_bad_input(sprintf(
-        "Unnamed `labels` must have length n_nodes (= %d), got %d.",
-        length(hg$nodes), length(labels)))
-    }
-    labels <- stats::setNames(labels, hg$nodes)
-  }
   split <- if (!is.null(holdout)) {
+    labels <- .thg_holdout_labels(labels, hg)
     .thg_holdout_split(labels, holdout, .ho_resolve_seed(seed))
   }
   known <- if (is.null(split)) labels else split$known
@@ -1534,6 +1528,25 @@ hg_classify <- function(hg, labels, xi = 0.99,
   if (is.null(split)) return(out)
   .thg_classification(out, labels, split$hidden, method = "hg_classify",
                       holdout = holdout)
+}
+
+# The labels a held-out evaluation is drawn from: the known label of each
+# node of the hypergraph, by the node's name. An unnamed vector is aligned
+# with the nodes, as the engine reads it, and its missing values are the
+# unlabeled nodes. Names are checked against the nodes here, before any label
+# is hidden: a label for no node is then refused whichever labels the split
+# hides, and a label for a document that was dropped takes no part in it.
+.thg_holdout_labels <- function(labels, hg) {
+  if (!is.null(names(labels))) {
+    return(.thg_known_assignment(labels, hg$nodes, hg, arg = "labels"))
+  }
+  if (length(labels) != length(hg$nodes)) {
+    .thg_bad_input(sprintf(
+      "Unnamed `labels` must have length n_nodes (= %d), got %d.",
+      length(hg$nodes), length(labels)))
+  }
+  labels <- stats::setNames(labels, hg$nodes)
+  labels[!is.na(labels)]
 }
 
 # Graded membership from the SymNMF factor: each node's row normalised to

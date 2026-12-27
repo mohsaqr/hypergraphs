@@ -151,10 +151,12 @@ hg_motifs <- function(hg, n = 1000L, seed = NULL,
     snaps <- hg_snapshots(hg, start = start, end = end, step = step,
                                   window = window, at = at, mode = snapshot_mode,
                                   multiedges = multiedges)
+    # every snapshot's seed is checked before the first null model is drawn
+    .ho_check_seed(seed, length(snaps))
     rows <- lapply(seq_along(snaps), function(i) {
       ans <- hg_motifs(
         snaps[[i]], n = n,
-        seed = if (is.null(seed)) NULL else as.integer(seed) + i - 1L,
+        seed = if (is.null(seed)) NULL else .ho_run_seed(seed, i),
         what = what, alternative = alternative
       )
       data.frame(time = .thg_snapshot_time(snaps, i), ans, row.names = NULL,

@@ -78,13 +78,15 @@ following columns:
 \item Two columns named after the groups, containing the node's
 centrality in each group.
 \item \code{diff}: centrality in the first group minus centrality in the
-second group.
+second group. A difference within the precision of the two scores
+is \code{0}: their rounding error, and for PageRank also the error that
+its iteration leaves (about \code{1e-11} at the default damping).
 \item \code{lower}, \code{upper}: lower and upper bootstrap confidence limits.
 \item \code{p_value}: permutation p-value.
 \item \code{p_adj}: Benjamini-Hochberg-adjusted p-value.
 \item \code{significant}: whether the adjusted p-value is below \code{alpha}.
 \item \code{higher}: the name of the group with the higher centrality, or
-\code{"equal"} if both values are equal.
+\code{"equal"} if \code{diff} is \code{0}.
 }
 
 An error of class \code{hypergraphs_bad_input} is raised if a specified
@@ -110,7 +112,10 @@ the node.
 \item \code{"pagerank"}: EDVW hypergraph PageRank, scaled to sum to one.
 }
 
-The clique and PageRank centralities are computed as in \code{\link[=hg_centrality]{hg_centrality()}}.
+The clique and PageRank centralities are those of \code{\link[=hg_centrality]{hg_centrality()}}.
+PageRank is iterated further here, to a tolerance of \code{1e-12}, so that two
+scores can be compared; its values agree with \code{\link[=hg_centrality]{hg_centrality()}} to about
+seven decimal places.
 
 All three measures are normalized within each group so that differences
 in centrality do not simply reflect differences in the number of

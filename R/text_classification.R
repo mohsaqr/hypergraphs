@@ -231,7 +231,7 @@ hg_get.hg_classification <- function(x, what = c("predictions", "accuracy",
 # The first `top` rows of each group, in the current order.
 .thg_top_by <- function(x, group, top) {
   if (is.null(top)) return(x)
-  stopifnot(
+  .ho_require(
     "`top` must be a single whole number >= 1" =
       is.numeric(top) && length(top) == 1L && is.finite(top) &&
       top == round(top) && top >= 1
@@ -271,10 +271,13 @@ hg_get.hg_classification <- function(x, what = c("predictions", "accuracy",
 #' @export
 print.hg_classification <- function(x, ...) {
   accuracy <- hg_get(x, what = "accuracy")
+  # the share that was held out: the split hides at least one label of each
+  # class, so it can differ from the share that was asked for
+  n_labeled <- sum(x$split %in% c("train", "test"))
   .ho_cat(sprintf(paste0("Classification (%s): %d documents, %d held out ",
                          "(%.0f%% of the labeled)\n"),
                   attr(x, "method"), nrow(x), accuracy$n_test,
-                  100 * attr(x, "holdout")))
+                  100 * accuracy$n_test / n_labeled))
   .ho_cat(sprintf(paste0("Held-out accuracy %.3f, balanced accuracy %.3f ",
                          "(chance %.3f)\n\n"),
                   accuracy$accuracy, accuracy$balanced_accuracy, accuracy$chance))

@@ -35,10 +35,12 @@
 #'   frame returned by `hg_growth()`.
 #' @param components Logical. If `TRUE`, also compute the number of
 #'   connected components, the proportion of nodes in the largest
-#'   component, and the diameter (the longest shortest path between
-#'   nodes connected through a chain of hyperedges). Defaults to `FALSE`.
-#'   These computations require a breadth-first search from each node
-#'   at each measurement time.
+#'   component, and the diameter. Two nodes are in one component when a
+#'   chain of hyperedges connects them, and the diameter is the longest
+#'   shortest path between two nodes of one component, whichever
+#'   component holds it. The components are taken over the nodes that
+#'   `n_nodes` counts. Defaults to `FALSE`. These computations require a
+#'   breadth-first search from each node at each measurement time.
 #' @return A base data frame of class `hypergraphs_series` with one row
 #'   per time window and the following columns:
 #'   - `time`: the start of the window on the hypergraph's time scale.
@@ -56,8 +58,8 @@
 #'
 #'   With `components = TRUE`, the result additionally contains
 #'   `n_components` (the number of connected components),
-#'   `largest_component` (the proportion of active nodes in the largest
-#'   component), and `diameter`.
+#'   `largest_component` (the proportion of the `n_nodes` counted nodes
+#'   that are in the largest component), and `diameter`.
 #'
 #'   The `plot()` method displays the measurements over time, using
 #'   calendar dates when the hypergraph has a calendar time scale.
@@ -81,10 +83,7 @@ hg_growth <- function(x, start = NULL, end = NULL, step = NULL, window = NULL,
                       components = FALSE) {
   .thg_check_temporal(x)
   mode <- .thg_check_mode(mode, "hg_growth")
-  stopifnot(
-    "`components` must be TRUE or FALSE" =
-      is.logical(components) && length(components) == 1L && !is.na(components)
-  )
+  .ho_check_flag(components, "components")
   grid <- .thg_grid(x, start, end, step, window, at)
   at <- grid$times
   ed <- x$edge_data
@@ -108,6 +107,22 @@ hg_growth <- function(x, start = NULL, end = NULL, step = NULL, window = NULL,
   # Counts at one time. With one time per hyperedge, the memberships present
   # are those of the active hyperedges; with membership times, a hyperedge
   # counts through the memberships present in the window.
+  # The nodes that `n_nodes` counts at one time, which the components are
+  # taken over: the members of the active hyperedges, or, cumulatively, the
+  # nodes that have entered. A node of the node table that is in no active
+  # hyperedge is not counted and is no component of its own.
+  counted <- function(t) {
+    if (identical(mode, "cumulative")) {
+      return(x$nodes[!is.na(node_start) &
+                       .thg_begun(node_start, t, grid$window, grid$closed)])
+    }
+    if (!membership_times) {
+      keep <- .thg_edges_in_window(x, t, grid$window, "active", grid$closed)
+      return(unique(mem$node[keep[edge_index]]))
+    }
+    unique(mem$node[.thg_memberships_in_window(x, t, grid$window, "active",
+                                               grid$closed)])
+  }
   count <- function(t, mode_here) {
     if (!membership_times) {
       keep <- .thg_edges_in_window(x, t, grid$window, mode_here, grid$closed)
@@ -158,7 +173,7 @@ hg_growth <- function(x, start = NULL, end = NULL, step = NULL, window = NULL,
   if (components) {
     connectivity <- t(vapply(at, function(t) {
       snap <- .thg_snapshot_at(x, t, grid$window, mode, TRUE, grid$closed)
-      .thg_connectivity(snap)
+      .thg_connectivity(snap, counted(t))
     }, numeric(3L)))
     counts$n_components <- as.integer(connectivity[, 1L])
     counts$largest_component <- connectivity[, 2L]
@@ -194,21 +209,30 @@ hg_growth <- function(x, start = NULL, end = NULL, step = NULL, window = NULL,
 }
 
 # Connected components of a static hypergraph through shared hyperedges:
-# their number, the share of nodes in the largest, and its diameter.
-.thg_connectivity <- function(hg) {
-  n <- hg$n_nodes
+# their number, the share of the nodes in the largest, and the diameter, the
+# longest shortest path between two nodes of one component. `population`
+# restricts the nodes to those a count is taken over. A component of s nodes
+# has a diameter of at most s - 1, so the components are taken from the
+# largest down and one that cannot hold a longer path is not searched.
+.thg_connectivity <- function(hg, population = NULL) {
+  incidence <- hg$incidence
+  if (!is.null(population)) {
+    incidence <- incidence[hg$nodes %in% population, , drop = FALSE]
+  }
+  n <- nrow(incidence)
   if (n == 0L) return(c(n_components = 0, largest = NA_real_, diameter = NA_real_))
-  b <- .thg_binary(hg$incidence)
+  b <- .thg_binary(incidence)
   adjacency <- Matrix::tcrossprod(b) > 0
   # Frontier expansion is many small matrix-vector products; below a few
   # thousand nodes a dense matrix is far cheaper than a sparse one.
   if (n <= 2000L) adjacency <- as.matrix(adjacency)
   membership <- .thg_components(adjacency)
   sizes <- tabulate(membership)
-  largest <- which.max(sizes)
-  inside <- which(membership == largest)
-  diameter <- if (length(inside) <= 1L) 0 else
-    .thg_diameter(adjacency[inside, inside, drop = FALSE])
+  diameter <- Reduce(function(longest, k) {
+    if (sizes[k] - 1L <= longest) return(longest)
+    inside <- which(membership == k)
+    max(longest, .thg_diameter(adjacency[inside, inside, drop = FALSE]))
+  }, .ho_order(-sizes), 0)
   c(n_components = length(sizes), largest = max(sizes) / n, diameter = diameter)
 }
 

@@ -347,8 +347,9 @@ print.net_hg <- function(x, n = 10L, ...) {
 #' @param x A `net_hg` object.
 #' @param ... Must be empty. Unknown arguments raise `hypergraphs_bad_input`.
 #' @param sort_by Character string specifying the column by which to sort
-#'   rows in decreasing order. Valid values are `"size"`, or `"weight"` where
-#'   that column exists, for `"edges"`, `"degree"` for `"nodes"`, and `"weight"` for `"memberships"`.
+#'   rows in decreasing order. Valid values are `"size"`, or `"weight"` and
+#'   `"multiplicity"` where those columns exist, for `"edges"`, `"degree"`
+#'   for `"nodes"`, and `"weight"` for `"memberships"`.
 #'   The default, `NULL`, preserves the construction order. The `"sets"`,
 #'   `"state_counts"` and `"edge_data"` tables have a fixed order.
 #' @param what Character string specifying the table to return:
@@ -365,7 +366,9 @@ print.net_hg <- function(x, n = 10L, ...) {
 #'     `members` (comma-separated member nodes). Hypergraphs constructed
 #'     with [hypergraph_window()] also have `weight`, the number of windows
 #'     with exactly that member set. The other constructors give no
-#'     `weight` column.
+#'     `weight` column. A snapshot taken by [hg_snapshot()] with
+#'     `multiedges = FALSE` also has `multiplicity`, the number of
+#'     hyperedges with that member set that were combined into the row.
 #'   * `"nodes"`: One row per node, with columns `node` and `degree`
 #'     (the number of hyperedges containing the node). Also includes
 #'     `block` for hypergraphs with planted blocks constructed with
@@ -495,8 +498,14 @@ hg_get.net_hg <- function(x, what = c("edges", "nodes", "memberships",
   # a hyperedge weight exists only where windows were counted; a hypergraph
   # of observed groups has none, and a column of NA would say nothing
   if (!is.null(x$window_counts)) out$weight <- as.numeric(x$window_counts)
+  # how many hyperedges with this member set a snapshot combined into one
+  if (length(x$edge_multiplicity) == x$n_hyperedges &&
+      !is.null(x$edge_multiplicity)) {
+    out$multiplicity <- as.integer(x$edge_multiplicity)
+  }
   if (!is.null(sort_by)) {
-    .hg_check_sort_by(sort_by, intersect(c("weight", "size"), names(out)))
+    .hg_check_sort_by(sort_by, intersect(c("weight", "size", "multiplicity"),
+                                         names(out)))
     out <- out[.ho_order(-out[[sort_by]], out$hyperedge), , drop = FALSE]
     rownames(out) <- NULL
   }

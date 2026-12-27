@@ -1,3 +1,121 @@
+# hypergraphs 0.9.0
+
+* `hg_backbone()` finds the backbone of a hypergraph by minimum description
+  length (Kirkley, Felippe, Malizia and Battiston 2026,
+  <doi:10.48550/arXiv.2606.00893>). The backbone is the set of hyperedges
+  from which the remaining hyperedges are described with the fewest bits,
+  each from one hyperedge of the backbone that it overlaps. The result is a
+  hypergraph of class `net_hg_backbone`, and it is analyzed and plotted as
+  any other hypergraph. `hg_get(x, what = "summary")` gives the two
+  description lengths and their ratio, and `hg_get(x, what = "roles")`
+  gives the role of every distinct hyperedge, the hyperedge a child is
+  described from and the bits saved. With `edge_weights` a hyperedge that
+  occurs often is kept in the backbone, under a geometric or a Poisson
+  prior on the weights. The search is the greedy search over pairs of
+  overlapping hyperedges of the method's authors, and equal savings are
+  taken in the order of the node names.
+
+# hypergraphs 0.8.2
+
+Results that change.
+
+* `hg_compare()` on a hypergraph sets a difference to 0 and labels it
+  `"equal"` when it lies within the numerical precision of the measure.
+  For the degree and the clique centrality the precision is the rounding
+  error of a value of that size, and for PageRank it is the error left by
+  the iteration. A fixed tolerance of `1.5e-8` was applied to every
+  measure, so that two degree shares of `1/10000` and `1/10001` were
+  reported as equal. PageRank is iterated to `1e-12` within the
+  comparison, and its values agree with those of `hg_centrality()` to
+  about seven decimals.
+* `hg_classify()` with `holdout` checks the labels before the split. A
+  label whose name is no node of the hypergraph raises
+  `hypergraphs_bad_input` on every seed. The check covered the training
+  part only, so the same call stopped on some seeds and ran on others.
+* A snapshot with `multiedges = FALSE` keeps the membership weights. A
+  hyperedge without a copy keeps its weights, and a hyperedge that
+  replaces several copies has the mean of their weights. Every weight was
+  set to 1. The number of hyperedges that a hyperedge replaces is the new
+  column `multiplicity` of `hg_get(snapshot, what = "edges")`.
+* The times of a temporal hypergraph are compared exactly when they are
+  whole numbers, and within four units of the floating-point resolution
+  otherwise. The tolerance was `1e-12` times the time, which is one time
+  unit at `1e12`, so that a snapshot at a timestamp in milliseconds also
+  held the hyperedges of the neighboring millisecond.
+* The grid of `hg_growth(step = )` covers a period that is short beside
+  the size of its times, such as three microseconds counted from 1970.
+  The grid held the first time only.
+* `hg_growth(components = TRUE)` takes the components over the nodes that
+  `n_nodes` counts, and `diameter` is the longest shortest path in any
+  component. A node in no active hyperedge was counted as a component of
+  its own, and the diameter was that of the largest component.
+* `hg_subset()` of a text hypergraph recounts the document, sentence and
+  vocabulary tables of the bag and sentence constructions from the
+  weights that remain. The tables kept the counts of the full corpus.
+* `pairwise_network(type = "citation", duplicate_edges = "collapse")`
+  gives two nodes that cite each other the weight 1 in the undirected
+  network. The weight was 2.
+* Spectral clustering of a sparse hypergraph into `n - 1` clusters gives
+  the warning `hypergraphs_tied_spectrum` when eigenvalue `k` equals
+  eigenvalue `k + 1`, as the dense computation does. The sparse solver
+  returns `n - 1` eigenvalues, and the last one is taken from the trace.
+* `hg_cluster(what = "eigenvalues")` returns after the eigenvalues are
+  computed. It draws no random number and gives no warning about the
+  partition.
+
+Arguments.
+
+* A `seed` whose consecutive seeds would pass the largest integer raises
+  `hypergraphs_bad_input` in `hg_topics()`, `hg_topic_search()`,
+  `hg_cluster(algorithm = "symnmf")` and `hg_motifs()` on a temporal
+  hypergraph. The call stopped with an error of base R.
+* `hg_stability(resample = "seeds")` takes two distinct whole numbers and
+  compares them exactly. The seeds `1e9` and `1e9 + 1` were refused as
+  equal.
+* `hypergraph_window()` raises `hypergraphs_dense_too_large` when the
+  dense incidence matrix would hold more cells than the largest integer.
+* The argument checks that stopped with a plain error raise
+  `hypergraphs_bad_input`. Their messages are unchanged.
+* `print(x, n = )` refuses an `n` that is no whole number.
+
+Printed output.
+
+* The width of a printed line is counted in display columns, so that a
+  header with wide characters stays within the console. A word longer
+  than the console is broken.
+* The header of `summary()` is whole when a label in it holds a line
+  break or the header is wider than 10,000 columns. A line break in a
+  label is shown as a space. The header ended at the break.
+* `print()` of the result of `hg_classify()` with `holdout` gives the
+  share of the labeled nodes that was held out. It gave the share that
+  was asked for.
+* `print()` of a text hypergraph without hyperedges prints
+  `Hyperedges: 0`. The call stopped with an error.
+
+Documentation.
+
+* `?hypergraphs` has a section on random numbers. A call with `seed`
+  restores the random number stream of the session, with one limit: the
+  spare value that the Box-Muller normal generator keeps is discarded.
+* The vignette on constructions states that a membership holds at the
+  time of its event, and reports the periods of the growth table as
+  24-hour periods counted from the first event.
+* The help of `hg_classify()` describes the size of the held-out part
+  and the values of `split`, and the help of `pairwise_network()` gives
+  the contribution of a weighted hyperedge to a pair.
+
+Check time.
+
+* The vignettes run their null model with 19 draws, their permutation
+  tests with 99 permutations and their bootstraps with 99 or 100
+  resamples. The clique figure of the overview shows the 26 cliques of
+  six nodes. The five vignettes take 47 s of processor time in place of
+  65 s.
+* The example of `plot()` on a hypergraph has seven figures in place of
+  eleven.
+* The 63 tests that take more than 0.1 s are skipped on CRAN, which
+  leaves 19 s of processor time in place of 36 s.
+
 # hypergraphs 0.8.1
 
 Speed. The results are identical unless stated.
@@ -42,7 +160,8 @@ Results that change.
   `hg_stability()`, `hg_classify()` and `hg_communities()` on a memory
   network. It was `1`. With `NULL` the seed is drawn from the random number
   stream of the session, so that `set.seed()` before the call reproduces
-  the result and two calls in a row differ. `seed = 1` gives the result of
+  the result and two calls in a row run on different seeds. `seed = 1`
+  gives the result of
   the earlier default. The layout seed of `plot()` on a hypergraph stays at
   `1`, which keeps a figure in place from one call to the next.
 * A document without a label has the `split` value `"unlabeled"` in the
@@ -347,7 +466,7 @@ Fixed.
   with an independent fit of the HYPA null written in the test (the de Bruijn
   support built from the sequences, Sinkhorn-Knopp scaling of
   s_out(v) s_in(w)); they agree to 1.4e-14 and 0. The rounding of Xi in every
-  sweep that Nestimate documents for the authors' Python code is declared as a
+  sweep that is documented for the authors' Python code is declared as a
   known difference (expected counts shift by up to 7.4e-4 on the test data).
   No outside program computes HYPA here (pathpy 2.2.0 has no HYPA module), so
   the checks of `hypa()`, `summary()` of its result, `hg_compare()` and

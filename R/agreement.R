@@ -179,7 +179,7 @@
 # be passed directly.
 .thg_labels_input <- function(labels) {
   if (!is.data.frame(labels)) return(labels)
-  stopifnot(
+  .ho_require(
     "a `labels` data.frame needs a `node` column and a `label`, `cluster`, `community` or `predicted` column" =
       "node" %in% names(labels) &&
         length(intersect(c("label", "cluster", "community", "predicted"),
@@ -405,7 +405,8 @@ hg_agreement <- function(x, y, what = c("summary", "table", "mapping"),
 #' Subsamples are drawn once after calling `set.seed(seed)` and are
 #' reused for all values of `k`. The draws are identical to those from
 #' `fpc::clusterboot(bootmethod = "subset", subtuning = floor(fraction * n),
-#' seed = seed)`. The caller's random number stream is restored on exit.
+#' seed = seed)`. See `seed` for the effect on the caller's random number
+#' stream. With `resample = "seeds"`, `seed` is not used.
 #'
 #' Subsampling may produce a disconnected hypergraph, for example, by
 #' leaving out a word that tied two groups of documents.
@@ -499,7 +500,7 @@ hg_agreement <- function(x, y, what = c("summary", "table", "mapping"),
 #'   An error of class `hypergraphs_bad_input` is raised if `fraction`
 #'   is outside the open interval (0, 1), a subsample is too small to
 #'   contain `k` clusters, `n_boot` is non-positive, `seeds` does not
-#'   contain two distinct finite numbers, or `what = "clusters"` is
+#'   contain two distinct whole numbers, or `what = "clusters"` is
 #'   used with `resample = "seeds"`.
 #' @examples
 #' hg <- text_hypergraph(head(covid_abstracts, 40), column = "abstract",
@@ -523,9 +524,12 @@ hg_stability <- function(hg, k, type = c("zhou", "random_walk"),
     .thg_bad_input("`k` must be a vector of whole-number cluster counts, each at least 2")
   }
   if (identical(resample, "seeds")) {
-    if (!(is.numeric(seeds) && length(seeds) == 2L && all(is.finite(seeds)) &&
-          !isTRUE(all.equal(seeds[[1]], seeds[[2]])))) {
-      .thg_bad_input("`seeds` must be two distinct finite seeds")
+    # compared exactly: all.equal() calls 1e9 and 1e9 + 1 equal
+    whole <- is.numeric(seeds) && length(seeds) == 2L &&
+      all(is.finite(seeds)) && all(seeds == round(seeds)) &&
+      all(abs(seeds) <= .Machine$integer.max)
+    if (!(whole && seeds[[1]] != seeds[[2]])) {
+      .thg_bad_input("`seeds` must be two distinct whole numbers")
     }
     if (identical(what, "clusters")) {
       .thg_bad_input(paste0("`what = \"clusters\"` needs `resample = ",

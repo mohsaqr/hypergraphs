@@ -127,6 +127,7 @@ test_that("pathways.net_mogen returns transitions at optimal order", {
 
 
 test_that("pathways.net_mogen order parameter overrides optimal", {
+  skip_on_cran()
   seqs <- .make_ho_seqs()
   mog <- mogen(seqs, max_order = 3)
 

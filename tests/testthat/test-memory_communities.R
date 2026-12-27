@@ -86,6 +86,7 @@
 # ---- codelength: hand-computed values from the paper ------------------------
 
 test_that("codelength reproduces Edler et al. (2017) Eq. 31 and Eq. 32", {
+  skip_on_cran()
   for (r in c(1, 0.5, 0.1)) {
     hon <- .cm_fake_hon(.cm_edler(r))
     one <- hg_communities(hon, partition = c(a = 1, b = 1, "b -> i" = 1,
@@ -158,6 +159,7 @@ test_that("first-order map equation matches Rosvall & Bergstrom (2008) by hand",
 # ---- flow and invariants ----------------------------------------------------
 
 test_that("flows are distributions and the one-module code is H(physical flow)", {
+  skip_on_cran()
   hon <- hon(.cm_sim_ring(n_seq = 60L, seed = 2L), max_order = 2L)
   fl <- hypergraphs:::.hcm_flow(unname(hon$weights), 0.15)
   expect_equal(sum(fl$flow), 1, tolerance = 1e-12)
@@ -173,6 +175,7 @@ test_that("flows are distributions and the one-module code is H(physical flow)",
 })
 
 test_that("relabelling modules or reordering states leaves the codelength", {
+  skip_on_cran()
   hon <- hon(.cm_sim_ring(n_seq = 60L, seed = 3L), max_order = 2L)
   fl <- hypergraphs:::.hcm_flow(unname(hon$weights), 0.15)
   states <- rownames(hon$weights)
@@ -193,6 +196,7 @@ test_that("relabelling modules or reordering states leaves the codelength", {
 # ---- search -----------------------------------------------------------------
 
 test_that("the search finds the brute-force optimum on a small memory network", {
+  skip_on_cran()
   hon <- hon(.cm_toy_seqs, max_order = 2L)
   states <- rownames(hon$weights)
   phys <- match(sub("^.* -> ", "", states), unique(sub("^.* -> ", "", states)))
@@ -208,6 +212,7 @@ test_that("the search finds the brute-force optimum on a small memory network", 
 })
 
 test_that("the bundled ring data are the planted-module simulation", {
+  skip_on_cran()
   expect_identical(ring_sequences, .cm_sim_ring(seed = 1L))
   # the bundled truth agrees with the rule it states, on every state it lists
   expect_identical(ring_communities$community,
@@ -258,6 +263,7 @@ test_that("overlap: shared physical nodes sit in two modules", {
 })
 
 test_that("trials are seeded, reproducible, and restore the caller's RNG", {
+  skip_on_cran()
   hon <- hon(.cm_toy_seqs, max_order = 2L)
   set.seed(42)
   before <- .Random.seed

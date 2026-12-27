@@ -24,6 +24,7 @@ test_that("within-window repeats count occurrences, not presence", {
 })
 
 test_that("window-count and occurrence conservation hold across random data", {
+  skip_on_cran()
   set.seed(303)
   results <- lapply(1:20, function(i) {
     n <- sample(4:30, 1)
@@ -241,6 +242,7 @@ test_that("downstream verbs consume windowed hypergraphs", {
 })
 
 test_that("works on the bundled human_long dataset (long format)", {
+  skip_on_cran()
   data("human_long", package = "hypergraphs")
   hg <- hypergraph_window(human_long, action = "code", actor = "session_id",
                           time = "timestamp", window = 3L)

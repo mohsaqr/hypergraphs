@@ -24,7 +24,10 @@ forms:
 \itemize{
 \item A named character vector whose names are node identifiers
 (document identifiers when \code{nodes = "doc"}) and whose values
-are class labels.
+are class labels. A name that is no node of the hypergraph raises
+\code{hypergraphs_bad_input}.
+\item An unnamed vector with one label per node, in the order of the
+nodes, with \code{NA} for a node whose label is unknown.
 \item A tidy \code{data.frame} with a \code{node} column and a \code{label}, \code{cluster}
 or \code{predicted} column containing class labels.
 \item The name of a column in the hypergraph's document table.
@@ -73,9 +76,12 @@ this also gives unit weights.}
 If \code{NULL} (the default), all supplied labels are used and the
 predictions are returned. A numeric value in \verb{(0, 1)} withholds
 that proportion of labels within each class and predicts them using
-the remaining labels. The result is an
-\link[=hg_get.hg_classification]{hg_classification} object whose printed
-output includes held-out accuracy and balanced accuracy.}
+the remaining labels. The number withheld in a class is
+\code{round(holdout * n)} of its \code{n} labels, at least one and at most
+\code{n - 1}, so in a small class the share withheld differs from
+\code{holdout}; the printed output gives the share that was withheld. The
+result is an \link[=hg_get.hg_classification]{hg_classification} object
+whose printed output includes held-out accuracy and balanced accuracy.}
 
 \item{seed}{A whole number that seeds the selection of held-out
 labels, or \code{NULL} (the default) to draw that number from the current
@@ -91,8 +97,10 @@ A base \code{data.frame} with one row per node and columns \code{node},
 
 If \code{holdout} is supplied, an \code{hg_classification} object containing
 the same table, with the true labels in \code{label} and additional
-columns \code{split} (\code{"train"} or \code{"test"}) and \code{correct}, indicating
-whether the predictions for held-out documents are correct.
+columns \code{split} and \code{correct}. \code{split} is \code{"train"} for a label used
+in the fit, \code{"test"} for a withheld label and \code{"unlabeled"} for a
+node without a label. \code{correct} indicates whether the prediction for
+a withheld label is right, and is \code{NA} in the other rows.
 Evaluation results can be retrieved with \code{\link[=hg_get]{hg_get()}} using
 \code{what = "accuracy"}, \code{"classes"} or \code{"confusion"}.
 }

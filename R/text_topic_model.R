@@ -146,7 +146,7 @@
 # potentials the previous one left, so the loops are sequential.
 .tm_hungarian <- function(cost) {
   n <- nrow(cost)
-  stopifnot("`cost` must be a square numeric matrix" =
+  .ho_require("`cost` must be a square numeric matrix" =
               is.matrix(cost) && is.numeric(cost) && ncol(cost) == n)
   u <- numeric(n + 1L)
   v <- numeric(n + 1L)
@@ -295,7 +295,8 @@
 #' @param seed A whole number that seeds the first start, or `NULL` (the
 #'   default) to draw that number from the current random number stream, so
 #'   that a session seeded with `set.seed()` gives the same fit each time.
-#'   Start `r` uses `seed + r - 1`. With a seed supplied, the caller's
+#'   Start `r` uses `seed + r - 1`, which must not pass the largest
+#'   integer. With a seed supplied, the caller's
 #'   random number stream is restored on exit. With `NULL` it moves on by
 #'   one draw. The seed that was used is stored in the result.
 #' @param parallel Logical. If `TRUE`, run the starts in parallel using
@@ -381,6 +382,8 @@ hg_topics <- function(hg, k, nstart = 10L, max_iter = 1000L, tol = 1e-5,
   if (!is.numeric(tol) || length(tol) != 1L || !is.finite(tol) || tol < 0) {
     .thg_bad_input("`tol` must be a single non-negative number")
   }
+  # every start's seed is checked here, before a worker is started
+  .ho_check_seed(seed, nstart)
   k <- as.integer(k)
   depth <- as.integer(min(depth, ncol(X)))
   # with `seed = NULL` the seed is drawn before the stream is saved, so the
@@ -400,7 +403,7 @@ hg_topics <- function(hg, k, nstart = 10L, max_iter = 1000L, tol = 1e-5,
   }, add = TRUE)
   # every start seeds itself, so the parallel run reproduces the serial one
   one_start <- \(r) {
-    set.seed(as.integer(seed) + r - 1L)
+    set.seed(.ho_run_seed(seed, r))
     start <- .tm_start(X, k)
     .tm_fit(X, start$Wt, start$Htt, as.integer(max_iter), tol)
   }

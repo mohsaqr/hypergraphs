@@ -141,7 +141,7 @@ hg_sequences <- function(hg, clusters = NULL, actor, order_by, state = NULL,
     clusters <- hg_get(topics, what = "documents")
     state <- "topic"
   }
-  stopifnot(
+  .ho_require(
     "`actor` must be a single column name" =
       is.character(actor) && length(actor) == 1L && !is.na(actor),
     "`order_by` must be a single column name" =
@@ -192,7 +192,7 @@ hg_sequences <- function(hg, clusters = NULL, actor, order_by, state = NULL,
     stringsAsFactors = FALSE
   )
   rownames(out) <- NULL
-  stopifnot(
+  .ho_require(
     "internal: `hg_sequences()` must return one row per document" =
       nrow(out) == nrow(docs)
   )

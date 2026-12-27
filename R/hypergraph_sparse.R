@@ -213,7 +213,30 @@
 # Sparse spectral clustering: top-k eigenpairs of S (= bottom-k of L)
 # through RSpectra's function interface, then the same row-normalized
 # k-means as the dense engine.
-.thg_sparse_cluster <- function(hg, k, type, edge_weights, nstart, seed) {
+# The Laplacian eigenvalues a sparse fit reports, in increasing order, with
+# their eigenvectors: the k + 1 smallest, from the k + 1 largest of the
+# similarity S = I - L. The solver returns at most n - 1 of the n, so for
+# k = n - 1 the last one is what the trace of S leaves over, taken from one
+# product per unit vector. Without it the tie between eigenvalues k and
+# k + 1 could not be seen there, and the dense engine would warn of a tied
+# spectrum where this one stayed silent.
+.thg_sparse_spectrum <- function(sim, k, n) {
+  eig <- RSpectra::eigs_sym(
+    \(x, args) sim$smult(x), k = min(k + 1L, n - 1L), which = "LA", n = n
+  )
+  similarity <- eig$values
+  if (length(similarity) == n - 1L && length(similarity) < k + 1L) {
+    trace <- sum(vapply(seq_len(n), \(i) {
+      sim$smult(replace(numeric(n), i, 1))[[i]]
+    }, numeric(1L)))
+    similarity <- c(similarity, trace - sum(similarity))
+  }
+  list(values = .hl_zap_spectrum(1 - similarity, n), vectors = eig$vectors,
+       n_converged = length(eig$values))
+}
+
+.thg_sparse_cluster <- function(hg, k, type, edge_weights, nstart, seed,
+                                spectrum_only = FALSE) {
   # The dense engine's count contract, through the same validators as
   # .hg_cluster_fit(): a whole `k` in [2, n_nodes - 1] (.hl_check_k(),
   # hypergraph_laplacian.R) and a whole `nstart` >= 1, checked before the
@@ -222,18 +245,17 @@
   k <- .hl_check_k(k, n)
   nstart <- .ho_check_count(nstart, "nstart")
   sim <- .thg_similarity_operator(hg, type, edge_weights)
-  k_ask <- min(k + 1L, n - 1L)
-  eig <- RSpectra::eigs_sym(
-    \(x, args) sim$smult(x), k = k_ask, which = "LA", n = n
-  )
-  if (length(eig$values) < k) {
+  eig <- .thg_sparse_spectrum(sim, k, n)
+  if (eig$n_converged < k) {
     stop(errorCondition(
       "partial eigendecomposition did not converge; try the dense engine",
       class = "hypergraphs_no_converge", call = NULL
     ))
   }
   # increasing: smallest of L
-  lap_values <- .hl_zap_spectrum(1 - eig$values, n)
+  lap_values <- eig$values
+  # the spectrum alone: no embedding, no partition and no random draw
+  if (spectrum_only) return(list(eigenvalues = lap_values))
   .hl_check_eigengap(lap_values, k)
   U <- eig$vectors[, seq_len(k), drop = FALSE]
   row_norm <- sqrt(rowSums(U^2))
@@ -290,12 +312,18 @@
 .thg_sparse_symnmf <- function(hg, k, type, edge_weights, nstart, seed,
                                max_iter, tol, parallel = FALSE,
                                n_cores = 2L,
-                               max_nodes = .THG_SYMNMF_MAX_NODES) {
+                               max_nodes = .THG_SYMNMF_MAX_NODES,
+                               spectrum_only = FALSE) {
   n <- hg$n_nodes
   k <- .hl_check_k(k, n)
   nstart <- .ho_check_count(nstart, "nstart")
   max_iter <- .ho_check_count(max_iter, "max_iter")
   tol <- .hg_check_tol(tol)
+  # the spectrum alone needs neither the dense similarity nor a factor
+  if (spectrum_only) {
+    sim <- .thg_similarity_operator(hg, type, edge_weights)
+    return(list(eigenvalues = .thg_sparse_spectrum(sim, k, n)$values))
+  }
   if (n > max_nodes) {
     stop(errorCondition(
       sprintf(paste0("SymNMF factorises a dense %d x %d similarity (%.1f GB); ",
@@ -317,10 +345,7 @@
                     n_cores = n_cores)
   rm(similarity)
   sim <- .thg_similarity_operator(hg, type, edge_weights)
-  eig <- RSpectra::eigs_sym(
-    \(x, args) sim$smult(x), k = min(k + 1L, n - 1L), which = "LA", n = n
-  )
-  lap_values <- .hl_zap_spectrum(1 - eig$values, n)
+  lap_values <- .thg_sparse_spectrum(sim, k, n)$values
   U <- fit$factor
   assignment <- max.col(U, ties.method = "first")
   relabel <- match(assignment, unique(assignment))

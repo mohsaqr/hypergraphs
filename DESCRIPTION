@@ -1,6 +1,6 @@
 Package: hypergraphs
 Title: Higher-Order Network Analysis
-Version: 0.8.1
+Version: 0.9.0
 Authors@R: c(
     person("Mohammed", "Saqr", email = "saqr@saqr.me", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-5881-3109"))
@@ -10,10 +10,10 @@ Description: Build and analyze higher-order networks, in which a relation
     node. Covers the three structure families of the higher-order network
     literature reviewed by Battiston et al. (2020)
     <doi:10.1016/j.physrep.2020.05.004>, together with text hypergraphs,
-    which represent a corpus as a hypergraph. The tables of every result are
-    read with one accessor, and every function that takes sequences accepts
-    long, wide, list or model input. Memory networks from categorical
-    sequences: higher-order networks with rule extraction Xu,
+    which represent a corpus as a hypergraph. The tables of every result
+    object are read with one accessor, and every function that takes
+    sequences accepts long, wide, list or model input. Memory networks from
+    categorical sequences: higher-order networks with rule extraction Xu,
     Wickramarathne, and Chawla (2016) <doi:10.1126/sciadv.1600028>,
     higher-order network embedding Saebi et al. (2020)
     <doi:10.1089/big.2019.0169>, hypergeometric path anomaly detection
@@ -38,8 +38,9 @@ Description: Build and analyze higher-order networks, in which a relation
     projections to weighted graphs and s-line graphs; random hypergraphs;
     temporal snapshots; hyperedge betweenness and closeness; community
     detection with Infomap ensembles and the quality of partitions; motifs
-    of three hyperedges; and null models by degree-preserving swaps and the
-    configuration model. Text hypergraphs: a corpus becomes a weighted
+    of three hyperedges; the minimum description length backbone of Kirkley
+    et al. (2026) <doi:10.48550/arXiv.2606.00893>; and null models by
+    degree-preserving swaps and the configuration model. Text hypergraphs: a corpus becomes a weighted
     document-word hypergraph in either orientation (bag of words with
     smoothed term frequency-inverse document frequency (tf-idf) weights,
     token windows, sentences, or embedding nearest neighbors), analyzed by

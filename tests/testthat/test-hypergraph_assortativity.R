@@ -106,6 +106,7 @@ test_that("broken contracts raise classed errors", {
 
 
 test_that("A07: near-regular large degrees keep a defined coefficient", {
+  skip_on_cran()
   n <- 10000L
   d <- data.frame(
     node = c(rep(c("a", "b", "c"), n), "a", "b"),

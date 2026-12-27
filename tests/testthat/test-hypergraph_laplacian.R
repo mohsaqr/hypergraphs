@@ -186,6 +186,7 @@ test_that("summary.net_hg_cluster returns tidy shares", {
 })
 
 test_that("plot.net_hg_cluster panels are ggplots", {
+  skip_on_cran()
   cl <- .hg_cluster_fit(.hl_planted(), k = 2, seed = 1)
   spectrum_plot <- plot(cl, what = "spectrum")
   expect_s3_class(spectrum_plot, "ggplot")
@@ -385,6 +386,7 @@ test_that("A04: walks, PageRank and downstream fits ignore empty hyperedges", {
 })
 
 test_that("A05: hg_laplacian on a sparse hypergraph equals the dense one", {
+  skip_on_cran()
   long <- data.frame(
     node = c("a", "b", "b", "c", "c", "d", "a", "d"),
     hyperedge = c("X", "X", "Y", "Y", "Z", "Z", "W", "W"),
@@ -449,6 +451,7 @@ test_that("dense-only engines refuse sparse input with a classed condition", {
 })
 
 test_that("A16: the embedding plot builds for more than nine clusters", {
+  skip_on_cran()
   hg <- random_hypergraph("uniform", n = 12, m = 30, k = 3, seed = 1)
   lapply(c(2L, 9L, 10L), \(k) {
     fit <- .hg_cluster_fit(hg, k = k, seed = 1)

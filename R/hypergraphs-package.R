@@ -29,8 +29,9 @@
 #'     subsets need not be hyperedges. The main constructor [hypergraph()]
 #'     selects one of [hypergraph_membership()], [hypergraph_window()],
 #'     [hypergraph_cliques()] and [hypergraph_temporal()] from its input;
-#'     [knn_hypergraph()], [dual_hypergraph()], [random_hypergraph()] and
-#'     [hg_subset()] build further hypergraphs. Descriptive measures
+#'     [knn_hypergraph()], [dual_hypergraph()], [random_hypergraph()],
+#'     [hg_subset()] and [hg_backbone()] build further hypergraphs.
+#'     Descriptive measures
 #'     [hg_measures()], [hg_representations()], [hg_edges()],
 #'     [hg_line_graph()], [hg_transitivity()], [hg_assortativity()],
 #'     [hg_degree_correlation()] and [hg_motifs()]; group comparison
@@ -76,6 +77,23 @@
 #' the same sequences. [pairwise_network()] projects a hypergraph to a
 #' pairwise network. [hg_sequences()] turns a clustered corpus into
 #' sequences for the memory family.
+#'
+#' @section Random numbers:
+#'
+#' A function that draws random numbers takes a `seed`. With a seed
+#' supplied, the function seeds itself and restores `.Random.seed` when it
+#' returns, so the random numbers of the session continue as if the
+#' function had not been called. With `seed = NULL`, most functions draw
+#' from the stream of the session, and [set.seed()] before the call
+#' reproduces the result; the help page of each function states which
+#' applies.
+#'
+#' One state of the generator lies outside `.Random.seed`. The Box-Muller
+#' normal generator, selected with `RNGkind(normal.kind = "Box-Muller")`,
+#' produces two values at a time and keeps the second, and [set.seed()]
+#' discards it. After a call with a seed, the next normal deviate of the
+#' session can therefore differ under that generator. The default normal
+#' generator keeps no such value.
 #'
 #' @keywords internal
 #' @importFrom cograph splot

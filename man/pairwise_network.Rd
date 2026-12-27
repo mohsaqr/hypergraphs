@@ -67,10 +67,12 @@ when they belong to a common hyperedge, and the weight of the edge is
 determined by \code{type}.
 }
 \details{
-With \code{type = "clique"}, each hyperedge of size \eqn{|e|} contributes to
-all \eqn{|e|(|e|-1)/2} unordered pairs of its members equally. When only
-membership is used, the weight of an edge is the number of hyperedges
-containing both nodes.
+With \code{type = "clique"}, each hyperedge of size \eqn{|e|} joins all
+\eqn{|e|(|e|-1)/2} unordered pairs of its members. The contribution of
+a hyperedge to a pair is the product of the two members' incidence
+weights. In an unweighted hypergraph, or with \code{weighted = FALSE}, every
+contribution is one, and the weight of an edge is the number of
+hyperedges containing both nodes.
 
 With \code{type = "association"}, the contribution of each hyperedge is
 divided by its size minus one. The weight of an edge between nodes
@@ -89,7 +91,9 @@ blocks into an ordinary citation network. Repeated edges are either
 counted to obtain edge weights (\code{duplicate_edges = "count"}) or
 collapsed to obtain a binary network (\code{duplicate_edges = "collapse"}).
 The network is undirected by default; set \code{directed = TRUE} to retain
-the direction from source to member.
+the direction from source to member. In the undirected network, two
+nodes that cite each other are joined by the sum of both counts with
+\code{"count"} and by a weight of one with \code{"collapse"}.
 
 The resulting network can be plotted with cograph. It can also be passed
 to \code{\link[=hypergraph]{hypergraph()}} to construct hyperedges from its cliques. Use

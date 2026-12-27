@@ -64,6 +64,7 @@ test_that("dual rejects non-hypergraphs with a classed error", {
 }
 
 test_that("REGRESSION R08: the dual keeps isolated vertices and empty edges", {
+  skip_on_cran()
   for (nm in names(.dual_fixtures())) {
     m <- .dual_fixtures()[[nm]]
     for (sparse in c(FALSE, TRUE)) {

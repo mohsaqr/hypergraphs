@@ -310,7 +310,7 @@ hg_bootstrap <- function(data, n_boot = 500L, level = 0.95,
       timezone = args$timezone))
     return(structure(fits, class = c("hypergraphs_bootstrap_group", "list")))
   }
-  stopifnot(
+  .ho_require(
     "`level` must be a single number in (0, 1)" =
       is.numeric(level) && length(level) == 1L && is.finite(level) &&
       level > 0 && level < 1
@@ -410,7 +410,7 @@ hg_bootstrap <- function(data, n_boot = 500L, level = 0.95,
                        parallel = FALSE, n_cores = 2L, seed = NULL,
                        session = NULL, time_threshold = 900,
                        timezone = "UTC") {
-  stopifnot(
+  .ho_require(
     "`alpha` must be a single number in (0, 1)" =
       is.numeric(alpha) && length(alpha) == 1L && is.finite(alpha) &&
       alpha > 0 && alpha < 1,

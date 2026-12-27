@@ -6,6 +6,30 @@
   stop(errorCondition(message, class = "hypergraphs_bad_input", call = NULL))
 }
 
+# stopifnot() for the arguments of a function. Each condition is named by
+# the message to give when it fails; the conditions are evaluated in turn in
+# the caller's frame, and the first that is not TRUE throughout is raised as
+# `hypergraphs_bad_input`. stopifnot() itself is kept for the invariants of
+# the package's own code, whose failure is a defect and no fault of the input.
+.ho_require <- function(...) {
+  checks <- as.list(substitute(list(...)))[-1L]
+  frame <- parent.frame()
+  failed <- Position(function(check) {
+    ok <- eval(check, frame)
+    !(is.logical(ok) && !anyNA(ok) && all(ok))
+  }, checks)
+  if (!is.na(failed)) .ho_input_error(names(checks)[[failed]])
+  invisible(NULL)
+}
+
+# A single TRUE or FALSE.
+.ho_check_flag <- function(x, arg) {
+  if (!(is.logical(x) && length(x) == 1L && !is.na(x))) {
+    .ho_input_error(sprintf("`%s` must be TRUE or FALSE", arg))
+  }
+  x
+}
+
 # A single whole-number count in [min, max]. `allow_inf = TRUE` admits +Inf
 # (an unlimited row count such as `n = Inf`), which is returned unchanged;
 # every finite value is returned as an integer. Fractions, NA, -Inf, vectors

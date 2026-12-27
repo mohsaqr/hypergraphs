@@ -8,6 +8,8 @@
                        tol = 1e-6, epsilon = 1e-12, parallel = FALSE,
                        n_cores = 2L) {
   n <- nrow(S)
+  # start r is seeded with seed + r - 1: the last one is checked first
+  .ho_check_seed(seed, nstart)
   objective <- function(F) sum((S - tcrossprod(F))^2)
   # Every start's initial factor is drawn first, in start order (from its
   # own seed, or one after the other from the caller's stream); the updates
@@ -17,7 +19,7 @@
   # seeded starts hand the caller's stream back on exit
   if (!is.null(seed)) .ho_local_seed(NULL)
   initial <- lapply(seq_len(nstart), \(restart) {
-    if (!is.null(seed)) set.seed(as.integer(seed) + restart - 1L)
+    if (!is.null(seed)) set.seed(.ho_run_seed(seed, restart))
     matrix(stats::runif(n * k, 0.5, 1.5) * scale, nrow = n)
   })
   fits <- .ho_apply(seq_len(nstart), \(restart) {

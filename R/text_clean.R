@@ -135,7 +135,7 @@ clean_text <- function(x, column = NULL, html = TRUE, encoding = TRUE,
       class = "hypergraphs_bad_input", call = NULL
     ))
   }
-  stopifnot(
+  .ho_require(
     "`copyright_max` must be a single positive number" =
       length(copyright_max) == 1L && is.numeric(copyright_max) &&
       copyright_max >= 1,

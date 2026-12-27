@@ -26,8 +26,9 @@ constructor.}
 \item{...}{Must be empty. Unknown arguments raise \code{hypergraphs_bad_input}.}
 
 \item{sort_by}{Character string specifying the column by which to sort
-rows in decreasing order. Valid values are \code{"size"}, or \code{"weight"} where
-that column exists, for \code{"edges"}, \code{"degree"} for \code{"nodes"}, and \code{"weight"} for \code{"memberships"}.
+rows in decreasing order. Valid values are \code{"size"}, or \code{"weight"} and
+\code{"multiplicity"} where those columns exist, for \code{"edges"}, \code{"degree"}
+for \code{"nodes"}, and \code{"weight"} for \code{"memberships"}.
 The default, \code{NULL}, preserves the construction order. The \code{"sets"},
 \code{"state_counts"} and \code{"edge_data"} tables have a fixed order.}
 
@@ -43,7 +44,9 @@ A \code{data.frame} whose rows and columns depend on \code{what}:
 \code{members} (comma-separated member nodes). Hypergraphs constructed
 with \code{\link[=hypergraph_window]{hypergraph_window()}} also have \code{weight}, the number of windows
 with exactly that member set. The other constructors give no
-\code{weight} column.
+\code{weight} column. A snapshot taken by \code{\link[=hg_snapshot]{hg_snapshot()}} with
+\code{multiedges = FALSE} also has \code{multiplicity}, the number of
+hyperedges with that member set that were combined into the row.
 \item \code{"nodes"}: One row per node, with columns \code{node} and \code{degree}
 (the number of hyperedges containing the node). Also includes
 \code{block} for hypergraphs with planted blocks constructed with

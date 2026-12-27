@@ -449,7 +449,7 @@ hg_centrality.net_hon <- function(x,
                                   top = NULL, ...) {
   .ho_no_dots(..., .for = "a memory network")
   hon <- x
-  stopifnot(
+  .ho_require(
     "`x` must be a net_hon object from hon()" =
       inherits(hon, "net_hon"),
     "`project` must be TRUE or FALSE" =

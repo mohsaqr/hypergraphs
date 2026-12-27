@@ -160,6 +160,7 @@ test_that("stop_words_en is a clean, deterministic function-word list", {
 })
 
 test_that("sparse storage is chosen automatically above a million cells", {
+  skip_on_cran()
   small <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"))
   expect_false(inherits(small$incidence, "dgCMatrix"))
   small_sparse <- text_hypergraph(c(a = "salt and soup", b = "soup and stars"),
@@ -356,6 +357,7 @@ test_that("covid_sample holds 1,000 distinct abstracts", {
 # ---- audit regressions (2026-10-06) -----------------------------------------
 
 test_that("metadata named like a document-table column is kept renamed (TXT-04)", {
+  skip_on_cran()
   text <- c("apple pear", "star moon")
   for (column in c("doc", "n_tokens", "n_types")) {
     x <- data.frame(text = text)

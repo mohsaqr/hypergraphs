@@ -307,6 +307,7 @@ test_that("`scores` aggregates a hand-built external table as its own block", {
 })
 
 test_that("several `type`s stack into one table and plot", {
+  skip_on_cran()
   hg <- .kw_fixture()
   one <- lapply(c("frequency", "ctfidf", "centrality"),
                 \(t) hg_keywords(hg, .kw_clusters, n = 3, type = t))
@@ -335,6 +336,7 @@ test_that("several `type`s stack into one table and plot", {
 })
 
 test_that("sort_by = 'share' and min_docs rank and filter as documented", {
+  skip_on_cran()
   hg <- .kw_fixture(weight = "n")
   by_score <- hg_keywords(hg, .kw_clusters, n = Inf)
   by_share <- hg_keywords(hg, .kw_clusters, n = Inf, sort_by = "share")

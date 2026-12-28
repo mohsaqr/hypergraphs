@@ -7,6 +7,8 @@
   hypergraphs](https://pak.dynasite.org/hypergraphs/articles/hypergraph-constructions.md):
 - [Hypergraph
   analysis](https://pak.dynasite.org/hypergraphs/articles/hypergraph-membership.md):
+- [Temporal
+  hypergraphs](https://pak.dynasite.org/hypergraphs/articles/temporal-hypergraphs.md):
 
 ### Memory networks
 

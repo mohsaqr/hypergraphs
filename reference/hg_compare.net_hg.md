@@ -89,7 +89,9 @@ hg_compare(
 
   PageRank damping factor, as in
   [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md).
-  Defaults to `0.85`.
+  At most `0.9998` when PageRank is compared: closer to 1 its scores are
+  not computed precisely enough to tell two groups apart. Defaults to
+  `0.85`.
 
 - seed:
 

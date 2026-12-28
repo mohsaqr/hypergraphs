@@ -35,18 +35,13 @@ working through mathematics skills with an AI tutor. In each problem
 step a child attempts an answer, the platform marks it right or wrong,
 and the tutor responds: it praises a right answer, and after a wrong one
 it gives a hint, asks a question, gives an order, disproves the answer
-or reassures the child, and may offer to skip the step. The step ends
-with a right answer or when the child quits. Each row is one event, and
-the columns `vocabulary` and `age` describe the child.
+or reassures the child, and may offer to skip the step. A step usually
+ends with a right answer or when the child quits. Each row is one event,
+and the columns `vocabulary` and `age` describe the child.
 
 ``` r
 
 library(hypergraphs)
-#> Registered S3 methods overwritten by 'Nestimate':
-#>   method            from       
-#>   plot.net_mlvar    idiographic
-#>   print.net_mlvar   idiographic
-#>   summary.net_mlvar idiographic
 head(tutor_events)
 #>   child session    step order   event                time vocabulary age
 #> 1     1    1-01 1-01-01     1 Attempt 2025-09-30 14:09:40        low   7
@@ -142,10 +137,10 @@ step_sizes
 #> 7     9   11 0.001496599 0.001496599
 ```
 
-The 5,230 steps of size three are steps solved at the first attempt
-(`Attempt`, `Right`, `Praise`). The larger steps hold at least one wrong
-answer and the tutor’s response to it. The figure plots the share of
-steps of each size or larger, on a log scale.
+The 5,230 steps of size three hold `Attempt`, `Right` and `Praise` and
+no wrong answer. The larger steps hold at least one wrong answer and the
+tutor’s response to it. The figure plots the share of steps of each size
+or larger, on a log scale.
 
 ``` r
 
@@ -250,9 +245,9 @@ frequent_steps
 #> 8    99 0.01346939
 ```
 
-The first set is the step solved at once. The next four are steps with a
-wrong answer that end rightly after a hint or an order, with or without
-a question. The sixth and eighth sets hold `Quit`: the tutor offers to
+The first set is the step without a wrong answer. The next four hold a
+wrong answer and a right one, with a hint or an order, with or without a
+question. The sixth and eighth sets hold `Quit`: the tutor offers to
 skip the step, reassures the child, and the child leaves without a right
 answer.
 
@@ -271,7 +266,7 @@ plot(step_sets)
 The dismantled view plots each set in its own panel, with the states of
 the set on a circle and the set drawn as a region around them. The
 panels run in order of the number of steps with the set, from the step
-solved at once to the steps a child quits.
+without a wrong answer to the steps a child quits.
 
 ``` r
 
@@ -521,10 +516,12 @@ hyperedges are described with few bits (Kirkley et al. 2026). A
 hyperedge of the backbone is described on its own, by its size and its
 nodes. Each remaining hyperedge is described from one hyperedge of the
 backbone that shares nodes with it, by the nodes that the two share and
-the nodes that they do not share. This description is short when the
-overlap is large, and it is shortest when one hyperedge is nested in the
-other. The backbone that is kept gives the shortest total description
-found by a greedy search, and the method sets no threshold.
+the nodes that they do not share. This description is short when the two
+hyperedges share most of their nodes and the hyperedge of the backbone
+holds few of the nodes of the hypergraph. The backbone that is kept
+gives the shortest total description found by a greedy search, which is
+not always the shortest one that exists, and the method sets no
+threshold.
 
 The description length is computed on the distinct sets of states. The
 summary gives the number of distinct sets, the number of sets in the
@@ -558,9 +555,10 @@ backbone_roles
 #> 5   1-07-03    7      1  child 128-08-04       6  7.714246 3.459432
 ```
 
-The first row is the step solved at once (`Attempt`, `Praise`, `Right`).
-It is described from a set that holds its three states and `Wrong`. The
-figure plots the sets of the backbone, each in its own panel.
+The first row is the step without a wrong answer (`Attempt`, `Praise`,
+`Right`). It is described from a set that holds its three states and
+`Wrong`. The figure plots the sets of the backbone, each in its own
+panel.
 
 ``` r
 
@@ -753,10 +751,10 @@ state_communities
 ```
 
 The 11 states form 2 communities. One holds `Attempt`, `Praise`,
-`Right`, the states of a step solved at the first attempt. The other
-holds the wrong answer and the states that follow it. Infomap on the
-pairwise network (Rosvall and Bergstrom 2008) finds 1 community for the
-same states, because almost every pair of states shares a step.
+`Right`, the states of a step without a wrong answer. The other holds
+the wrong answer and the states that follow it. Infomap on the pairwise
+network (Rosvall and Bergstrom 2008) finds 1 community for the same
+states, because almost every pair of states shares a step.
 
 The figure plots the eight most frequent sets of states as regions and
 marks each state by its community. The sets come from the table of
@@ -777,7 +775,8 @@ plot(frequent_sets, node_groups = state_communities)
 ![](hypergraph-membership_files/figure-html/communities-plot-1.png)
 
 The smallest region holds the first community alone. Every other region
-adds states of the second community to it.
+holds states of both communities. The two regions with `Quit` hold
+`Attempt` without `Right` and `Praise`.
 
 ## The pairwise network
 
@@ -937,8 +936,8 @@ state_degree
 
 `Attempt`, `Hint`, `Question` and `Wrong` have the highest simplicial
 degree, and `Right` and `Praise` the lowest, although they lead the
-eigenvector and PageRank rankings. The 5,230 steps solved at the first
-attempt all hold the same three states, which make one simplex however
+eigenvector and PageRank rankings. The 5,230 steps without a wrong
+answer all hold the same three states, which make one simplex however
 often they occur. A wrong answer, a hint and a question occur in many
 different sets of states, the sets of the steps that go wrong.
 

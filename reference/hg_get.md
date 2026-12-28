@@ -282,6 +282,11 @@ Where multiple tables are available, the first is returned by default.
   `"weights"`, `"documents"`, `"vocabulary"`, `"sentences"`; see
   [`hg_get.text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.text_hypergraph.md).
 
+- `net_hg_backbone`
+  ([`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)):
+
+  The tables of the hypergraph it is, and `"roles"` and `"summary"`.
+
 - `net_temporal_hypergraph`:
 
   `"memberships"`, `"edges"`, `"nodes"`.

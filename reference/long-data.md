@@ -88,7 +88,7 @@ structures:
 ## Examples
 
 ``` r
-# the first 2,000 turns and 20 resamples keep the example short
+# the first 2,000 rows and 20 resamples keep the example short
 turns <- head(human_long, 2000)
 bs <- hg_bootstrap(turns, action = "code", actor = "session_id",
                    time = "timestamp", n_boot = 20, max_order = 2,

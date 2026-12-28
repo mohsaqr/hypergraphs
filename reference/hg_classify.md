@@ -104,8 +104,9 @@ hg_classify(
   labels within each class and predicts them using the remaining labels.
   The number withheld in a class is `round(holdout * n)` of its `n`
   labels, at least one and at most `n - 1`, so in a small class the
-  share withheld differs from `holdout`; the printed output gives the
-  share that was withheld. The result is an
+  share withheld differs from `holdout`, and a class with one label
+  keeps it; the printed output gives the share that was withheld. The
+  result is an
   [hg_classification](https://pak.dynasite.org/hypergraphs/reference/hg_get.hg_classification.md)
   object whose printed output includes held-out accuracy and balanced
   accuracy.

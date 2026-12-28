@@ -11,10 +11,11 @@ articles:
   articles/legal-hypergraphs: legal-hypergraphs.html
   articles/memory-networks: memory-networks.html
   articles/simplicial-complexes: simplicial-complexes.html
+  articles/temporal-hypergraphs: temporal-hypergraphs.html
   articles/text-constructions: text-constructions.html
   articles/text-hypergraphs: text-hypergraphs.html
   articles/topic-mixtures: topic-mixtures.html
-last_built: 2026-12-27T22:48Z
+last_built: 2026-12-28T13:11Z
 urls:
   reference: https://pak.dynasite.org/hypergraphs/reference
   article: https://pak.dynasite.org/hypergraphs/articles

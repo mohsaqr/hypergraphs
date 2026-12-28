@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,6 +22,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/hypergraphs.html">Hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Hypergraph analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/temporal-hypergraphs.html">Temporal hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
     <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
@@ -52,6 +53,39 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.2" id="hypergraphs-092">hypergraphs 0.9.2<a class="anchor" aria-label="anchor" href="#hypergraphs-092"></a></h2>
+<p>Results that change.</p>
+<ul><li>The backbone returned by <code><a href="../reference/hg_backbone.html">hg_backbone()</a></code> is a sub-hypergraph of its input. Each of its hyperedges is the first hyperedge of the input with those members, with its membership weights unchanged. The weights of hyperedges with the same members were averaged before, so the incidence matrix of the backbone of a text hypergraph differed from its table of weights. The parents, the roles and the description lengths are as before.</li>
+<li>The multiplicity of a hyperedge of the backbone, and its window count, is the sum over the hyperedges of the input with its members. A snapshot built with <code>multiedges = FALSE</code> lost its multiplicities in the backbone, and windows kept one by one (<code>collapse = FALSE</code>) kept the count of the first copy.</li>
+<li>
+<code><a href="../reference/hg_compare.html">hg_compare()</a></code> on a hypergraph takes the precision of a degree share from the share itself. It was taken from the largest share of any node, so a small difference in the degree of a rare node could be set to 0 in a hypergraph with thousands of nodes.</li>
+<li>A seed a rounding error below a whole number, such as <code>-1e-9</code>, gave the first two runs of <code><a href="../reference/hg_topics.html">hg_topics()</a></code>, <code>hg_cluster(algorithm = "symnmf")</code> and <code><a href="../reference/hg_motifs.html">hg_motifs()</a></code> the same seed. The seed is rounded.</li>
+</ul><p>Fixes.</p>
+<ul><li>
+<code><a href="../reference/hg_backbone.html">hg_backbone()</a></code> refuses a weight above the largest integer, and a sum of the weights of hyperedges with the same members above it. Under the Poisson prior a mean weight above ten billion gave a description length that was wrong by many orders of magnitude.</li>
+<li>
+<code><a href="../reference/hg_backbone.html">hg_backbone()</a></code> raises <code>hypergraphs_bad_input</code> for a <code>prior</code> of length zero or of several values, which raised an error without a class.</li>
+<li>
+<code><a href="../reference/hg_get.html">hg_get()</a></code> on a backbone reads <code>"roles"</code> and <code>"summary"</code> when <code>what</code> is a named value; a named <code>"summary"</code> returned the table of roles.</li>
+<li>
+<code>hg_subset(component = "largest")</code> on a connected backbone returns a plain hypergraph, as every other subset of a backbone does.</li>
+<li>The help page of <code><a href="../reference/hg_backbone.html">hg_backbone()</a></code> said that a nested hyperedge always saves bits and gave the largest excess over the shortest description as 5 and 7 percent. A hyperedge nested in one that holds most of the nodes saves nothing, and single small cases were up to 11 percent longer than the shortest description. The page states both.</li>
+<li>
+<code>hg_compare(type = "pagerank")</code> refuses a <code>damping</code> above <code>0.9998</code>. Closer to 1 the precision of the scores passed every difference between two groups, and all nodes were reported as equal.</li>
+<li>A time grid whose <code>start</code>, <code>end</code> and <code>step</code> are whole numbers of integer type no longer overflows to <code>NA</code> when a grid time passes the largest integer.</li>
+<li>
+<code>hypergraph_window(collapse = FALSE)</code> raises <code>hypergraphs_dense_too_large</code> for an incidence matrix of more cells than can be addressed, as the collapsed construction does.</li>
+<li>
+<code>hg_topic_search(parallel = TRUE)</code> raises <code>hypergraphs_bad_input</code> for a seed too large for its starts, in place of <code>hypergraphs_parallel_failed</code>.</li>
+<li>
+<code>hg_subset(drop_isolated = FALSE)</code> on a text hypergraph keeps the row of a document whose words were all removed, with 0 tokens.</li>
+<li>
+<code><a href="../reference/hg_get.html">hg_get()</a></code> on a hypergraph refuses <code>sort_by</code> for <code>"sets"</code>, <code>"state_counts"</code> and <code>"edge_data"</code>, which have one order. It was ignored.</li>
+<li>A printed line that holds a character two columns wide just past the console width is printed as it is. Breaking it did not end.</li>
+<li>The vignette no longer shows the startup message of a dependency, and it leaves out the text on the communities when <code>igraph</code> is not installed. Its statements on the steps of the event log follow the sets of states and not the order of the events.</li>
+<li>The examples of <code>tutor_events</code> and <code>gfcc_citations</code> end with a whole step and a whole citation block.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.1" id="hypergraphs-091">hypergraphs 0.9.1<a class="anchor" aria-label="anchor" href="#hypergraphs-091"></a></h2>
 <ul><li>The package installs one vignette, “Hypergraph analysis” (<code><a href="../articles/hypergraph-membership.html">vignette("hypergraph-membership")</a></code>). It is the membership guide with a general introduction and a new section that builds hypergraphs of the same data from windows and from cliques. The other four vignettes are articles on the package website, at the same addresses as before, and the README links to them.</li>
 <li>The examples that used a whole bundled dataset run on its first rows: the examples of <code><a href="../reference/hypergraph.html">hypergraph()</a></code>, <code><a href="../reference/hypergraph_window.html">hypergraph_window()</a></code>, <code><a href="../reference/hg_null_test.html">hg_null_test()</a></code> and of the datasets <code>tutoring_events</code>, <code>tutor_events</code>, <code>covid_sample</code>, <code>covid_abstracts</code>, <code>gfcc_citations</code> and <code>human_long</code>. The run time of all examples falls by about a third.</li>
@@ -59,7 +93,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="hypergraphs-090">hypergraphs 0.9.0<a class="anchor" aria-label="anchor" href="#hypergraphs-090"></a></h2>
 <ul><li>
-<code><a href="../reference/hg_backbone.html">hg_backbone()</a></code> finds the backbone of a hypergraph by minimum description length (Kirkley, Felippe, Malizia and Battiston 2026, <a href="doi:10.48550/arXiv.2606.00893" class="uri">doi:10.48550/arXiv.2606.00893</a>). The backbone is the set of hyperedges from which the remaining hyperedges are described with the fewest bits, each from one hyperedge of the backbone that it overlaps. The result is a hypergraph of class <code>net_hg_backbone</code>, and it is analyzed and plotted as any other hypergraph. <code>hg_get(x, what = "summary")</code> gives the two description lengths and their ratio, and <code>hg_get(x, what = "roles")</code> gives the role of every distinct hyperedge, the hyperedge a child is described from and the bits saved. With <code>edge_weights</code> a hyperedge that occurs often is kept in the backbone, under a geometric or a Poisson prior on the weights. The search is the greedy search over pairs of overlapping hyperedges of the method’s authors, and equal savings are taken in the order of the node names.</li>
+<code><a href="../reference/hg_backbone.html">hg_backbone()</a></code> finds the backbone of a hypergraph by minimum description length (Kirkley, Felippe, Malizia and Battiston 2026, <a href="doi:10.48550/arXiv.2606.00893" class="uri">doi:10.48550/arXiv.2606.00893</a>). The backbone is the set of hyperedges from which the remaining hyperedges are described with few bits, each from one hyperedge of the backbone that it overlaps. The result is a hypergraph of class <code>net_hg_backbone</code>, and it is analyzed and plotted as any other hypergraph. <code>hg_get(x, what = "summary")</code> gives the two description lengths and their ratio, and <code>hg_get(x, what = "roles")</code> gives the role of every distinct hyperedge, the hyperedge a child is described from and the bits saved. With <code>edge_weights</code> a hyperedge that occurs often is kept in the backbone, under a geometric or a Poisson prior on the weights. The search is the greedy search over pairs of overlapping hyperedges of the method’s authors, and equal savings are taken in the order of the node names.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.2" id="hypergraphs-082">hypergraphs 0.8.2<a class="anchor" aria-label="anchor" href="#hypergraphs-082"></a></h2>

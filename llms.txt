@@ -59,7 +59,7 @@ or use the optional `sbert` package to compute sentence embeddings.
 | [`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md) | Exchange of the roles of nodes and hyperedges | Berge (1989) |
 | [`random_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/random_hypergraph.md) | Uniform, regular, G(n, p) and stochastic block random hypergraphs | Marchette (2021) |
 | [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md) | Sub-hypergraph by hyperedges, nodes, hyperedge attributes, size or component | Coupette, Hartung & Katz (2024) |
-| [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md) | Backbone by minimum description length: the hyperedges from which the others are described with the fewest bits, with or without hyperedge weights | Kirkley et al. (2026) |
+| [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md) | Backbone by minimum description length: the hyperedges from which the others are described with few bits, with or without hyperedge weights | Kirkley et al. (2026) |
 | [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md), [`hg_edges()`](https://pak.dynasite.org/hypergraphs/reference/hg_edges.md) | Node, hyperedge and overlap measures, and hyperedge distributions | Lee et al. (2025); Do et al. (2020); Coupette, Hartung & Katz (2024) |
 | [`hg_representations()`](https://pak.dynasite.org/hypergraphs/reference/hg_representations.md) | Graph and hypergraph representations of the same data, compared by size | Coupette, Hartung & Katz (2024) |
 | [`hg_transitivity()`](https://pak.dynasite.org/hypergraphs/reference/hg_transitivity.md), [`hg_assortativity()`](https://pak.dynasite.org/hypergraphs/reference/hg_assortativity.md), [`hg_degree_correlation()`](https://pak.dynasite.org/hypergraphs/reference/hg_degree_correlation.md) | Clustering coefficients, degree assortativity and degree correlation | Klimm, Deane & Reinert (2021); Chodrow (2020); Lotito et al. (2023) |
@@ -786,6 +786,8 @@ verbs.
   hypergraphs](https://pak.dynasite.org/hypergraphs/articles/hypergraph-constructions.md):
 - [Hypergraph
   analysis](https://pak.dynasite.org/hypergraphs/articles/hypergraph-membership.md):
+- [Temporal
+  hypergraphs](https://pak.dynasite.org/hypergraphs/articles/temporal-hypergraphs.md):
 
 ### Memory networks
 

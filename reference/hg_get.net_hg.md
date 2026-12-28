@@ -44,7 +44,8 @@ hg_get(
   `"multiplicity"` where those columns exist, for `"edges"`, `"degree"`
   for `"nodes"`, and `"weight"` for `"memberships"`. The default,
   `NULL`, preserves the construction order. The `"sets"`,
-  `"state_counts"` and `"edge_data"` tables have a fixed order.
+  `"state_counts"` and `"edge_data"` tables have a fixed order, and
+  `sort_by` is refused for them.
 
 - top:
 

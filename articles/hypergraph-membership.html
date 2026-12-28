@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,7 @@
 <li><a class="dropdown-item" href="../articles/hypergraphs.html">Hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-constructions.html">Constructing hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/hypergraph-membership.html">Hypergraph analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/temporal-hypergraphs.html">Temporal hypergraphs</a></li>
     <li><a class="dropdown-item" href="../articles/memory-networks.html">Memory networks</a></li>
     <li><a class="dropdown-item" href="../articles/simplicial-complexes.html">Simplicial complexes</a></li>
     <li><a class="dropdown-item" href="../articles/covid-topics.html">Topic structure of the COVID-19 education literature as a document-word hypergraph</a></li>
@@ -111,16 +112,11 @@ each problem step a child attempts an answer, the platform marks it
 right or wrong, and the tutor responds: it praises a right answer, and
 after a wrong one it gives a hint, asks a question, gives an order,
 disproves the answer or reassures the child, and may offer to skip the
-step. The step ends with a right answer or when the child quits. Each
-row is one event, and the columns <code>vocabulary</code> and
+step. A step usually ends with a right answer or when the child quits.
+Each row is one event, and the columns <code>vocabulary</code> and
 <code>age</code> describe the child.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/mohsaqr/hypergraphs" class="external-link">hypergraphs</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; Registered S3 methods overwritten by 'Nestimate':</span></span>
-<span><span class="co">#&gt;   method            from       </span></span>
-<span><span class="co">#&gt;   plot.net_mlvar    idiographic</span></span>
-<span><span class="co">#&gt;   print.net_mlvar   idiographic</span></span>
-<span><span class="co">#&gt;   summary.net_mlvar idiographic</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tutor_events</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   child session    step order   event                time vocabulary age</span></span>
 <span><span class="co">#&gt; 1     1    1-01 1-01-01     1 Attempt 2025-09-30 14:09:40        low   7</span></span>
@@ -202,8 +198,8 @@ states in a step.</p>
 <span><span class="co">#&gt; 5     7  275 0.037414966 0.061360544</span></span>
 <span><span class="co">#&gt; 6     8  165 0.022448980 0.023945578</span></span>
 <span><span class="co">#&gt; 7     9   11 0.001496599 0.001496599</span></span></code></pre></div>
-<p>The 5,230 steps of size three are steps solved at the first attempt
-(<code>Attempt</code>, <code>Right</code>, <code>Praise</code>). The
+<p>The 5,230 steps of size three hold <code>Attempt</code>,
+<code>Right</code> and <code>Praise</code> and no wrong answer. The
 larger steps hold at least one wrong answer and the tutor’s response to
 it. The figure plots the share of steps of each size or larger, on a log
 scale.</p>
@@ -290,11 +286,11 @@ divided by the number of steps.</p>
 <span><span class="co">#&gt; 6   114 0.01551020</span></span>
 <span><span class="co">#&gt; 7   108 0.01469388</span></span>
 <span><span class="co">#&gt; 8    99 0.01346939</span></span></code></pre></div>
-<p>The first set is the step solved at once. The next four are steps
-with a wrong answer that end rightly after a hint or an order, with or
-without a question. The sixth and eighth sets hold <code>Quit</code>:
-the tutor offers to skip the step, reassures the child, and the child
-leaves without a right answer.</p>
+<p>The first set is the step without a wrong answer. The next four hold
+a wrong answer and a right one, with a hint or an order, with or without
+a question. The sixth and eighth sets hold <code>Quit</code>: the tutor
+offers to skip the step, reassures the child, and the child leaves
+without a right answer.</p>
 <p>The figure plots the eight sets as hyperedges. Each set is a region
 drawn around its states and colored by the number of steps with that
 set, and each state is a dot sized by the number of steps in which it
@@ -305,7 +301,7 @@ occurs.</p>
 <p>The dismantled view plots each set in its own panel, with the states
 of the set on a circle and the set drawn as a region around them. The
 panels run in order of the number of steps with the set, from the step
-solved at once to the steps a child quits.</p>
+without a wrong answer to the steps a child quits.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">step_sets</span>, dismantled <span class="op">=</span> <span class="cn">TRUE</span>, ncol <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/sets-dismantled-1.png" class="r-plt" alt="" width="100%"></p>
@@ -534,10 +530,12 @@ remaining hyperedges are described with few bits (Kirkley et al. 2026).
 A hyperedge of the backbone is described on its own, by its size and its
 nodes. Each remaining hyperedge is described from one hyperedge of the
 backbone that shares nodes with it, by the nodes that the two share and
-the nodes that they do not share. This description is short when the
-overlap is large, and it is shortest when one hyperedge is nested in the
-other. The backbone that is kept gives the shortest total description
-found by a greedy search, and the method sets no threshold.</p>
+the nodes that they do not share. This description is short when the two
+hyperedges share most of their nodes and the hyperedge of the backbone
+holds few of the nodes of the hypergraph. The backbone that is kept
+gives the shortest total description found by a greedy search, which is
+not always the shortest one that exists, and the method sets no
+threshold.</p>
 <p>The description length is computed on the distinct sets of states.
 The summary gives the number of distinct sets, the number of sets in the
 backbone, the length of the description with the backbone and the length
@@ -562,10 +560,10 @@ number of states that the two share and the bits that this saves.</p>
 <span><span class="co">#&gt; 3   1-02-02    8      1  child 101-04-05       7  7.614710 2.558967</span></span>
 <span><span class="co">#&gt; 4   1-02-04    6      1 parent      &lt;NA&gt;      NA 11.659104 0.000000</span></span>
 <span><span class="co">#&gt; 5   1-07-03    7      1  child 128-08-04       6  7.714246 3.459432</span></span></code></pre></div>
-<p>The first row is the step solved at once (<code>Attempt</code>,
-<code>Praise</code>, <code>Right</code>). It is described from a set
-that holds its three states and <code>Wrong</code>. The figure plots the
-sets of the backbone, each in its own panel.</p>
+<p>The first row is the step without a wrong answer
+(<code>Attempt</code>, <code>Praise</code>, <code>Right</code>). It is
+described from a set that holds its three states and <code>Wrong</code>.
+The figure plots the sets of the backbone, each in its own panel.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">step_backbone</span>, dismantled <span class="op">=</span> <span class="cn">TRUE</span>, ncol <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/backbone-plot-1.png" class="r-plt" alt="" width="100%"></p>
@@ -725,8 +723,8 @@ runs. This section uses the optional <code>igraph</code> package.</p>
 <span><span class="co">#&gt;  SkipOffer         2</span></span>
 <span><span class="co">#&gt; ... 1 more row</span></span></code></pre></div>
 <p>The 11 states form 2 communities. One holds <code>Attempt</code>,
-<code>Praise</code>, <code>Right</code>, the states of a step solved at
-the first attempt. The other holds the wrong answer and the states that
+<code>Praise</code>, <code>Right</code>, the states of a step without a
+wrong answer. The other holds the wrong answer and the states that
 follow it. Infomap on the pairwise network (Rosvall and Bergstrom 2008)
 finds 1 community for the same states, because almost every pair of
 states shares a step.</p>
@@ -741,7 +739,9 @@ frequent steps, with each set split back into its states.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">frequent_sets</span>, node_groups <span class="op">=</span> <span class="va">state_communities</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/communities-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The smallest region holds the first community alone. Every other
-region adds states of the second community to it.</p>
+region holds states of both communities. The two regions with
+<code>Quit</code> hold <code>Attempt</code> without <code>Right</code>
+and <code>Praise</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="the-pairwise-network">The pairwise network<a class="anchor" aria-label="anchor" href="#the-pairwise-network"></a>
@@ -875,8 +875,8 @@ held by at least 20 steps removes them.</p>
 <p><code>Attempt</code>, <code>Hint</code>, <code>Question</code> and
 <code>Wrong</code> have the highest simplicial degree, and
 <code>Right</code> and <code>Praise</code> the lowest, although they
-lead the eigenvector and PageRank rankings. The 5,230 steps solved at
-the first attempt all hold the same three states, which make one simplex
+lead the eigenvector and PageRank rankings. The 5,230 steps without a
+wrong answer all hold the same three states, which make one simplex
 however often they occur. A wrong answer, a hint and a question occur in
 many different sets of states, the sets of the steps that go wrong.</p>
 </div>

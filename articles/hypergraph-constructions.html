@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -266,10 +266,12 @@ many times.</p>
 <span><span class="co">#&gt;         h4    3   Attempt, Praise, Wrong   1562</span></span>
 <span><span class="co">#&gt;         h5    3 Attempt, Question, Wrong   2517</span></span></code></pre></div>
 <p>The figure plots the five sets held by at least 1,000 windows. Every
-one holds <code>Attempt</code>. The most frequent is the step solved at
-the first attempt, held by 20,026 windows. The other four hold a wrong
-answer, three of them with the tutor’s hint, order or question. The four
-states that belong to no frequent set are plotted apart.</p>
+one holds <code>Attempt</code>. The most frequent is the set of
+<code>Attempt</code>, <code>Right</code> and <code>Praise</code>, the
+events of a step solved at the first attempt, and 20,026 windows hold
+it. The other four hold a wrong answer, three of them with the tutor’s
+hint, order or question. The four states that belong to no frequent set
+are plotted apart.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">frequent_windows</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-constructions_files/figure-html/window-plot-1.png" class="r-plt" alt="" width="100%"></p>
@@ -289,7 +291,7 @@ event is then a membership that holds at the time of the event, and the
 interval of a step runs from its first event to its last. A step whose
 events share one timestamp has an interval of length zero. A step with
 events at two times has its first states at the first time and its later
-states at the second, and no state in between: at an instant, or in a
+states at the second, and no state in between. At an instant, or in a
 window of time, the step is counted with the states whose events fall
 there.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -341,7 +343,7 @@ hypergraph built with <code>hyperedge = "session"</code> would make each
 sitting one hyperedge, active from its first event to its last.</p>
 <p>The growth of the hypergraph counts the hyperedges active in each
 period. With a step and a window of one day, each row covers 24 hours
-counted from the first event of the log, at 15:12:53, and gives the
+counted from the first event of the log, at 15:12:53. Each row gives the
 steps with an event in those 24 hours, the distinct sets among them and
 the running totals.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">

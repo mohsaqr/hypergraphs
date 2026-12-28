@@ -25,9 +25,9 @@ the spreading calculation. This is a transductive protocol, in which
 test-document features are available during construction. The sparse
 implementation solves one regularized linear system per class using
 conjugate gradients. The following calls illustrate the Zhou fit for a
-connected corpus. Name `docs` by document ID and `train_labels` by the
-IDs of labeled training documents. The full harness in
-`benchmarks/harness.R` also handles disconnected components.
+connected corpus. The calls name `docs` by document ID and
+`train_labels` by the IDs of labeled training documents. The full
+harness in `benchmarks/harness.R` also handles disconnected components.
 
 ``` r
 
@@ -148,10 +148,10 @@ knitr::kable(published, digits = 4)
 | ohsumed | fastText               |   0.5770 | 0.0049 | Ding et al. 2020, Table 2 |
 | mr      | fastText               |   0.7514 | 0.0020 | Ding et al. 2020, Table 2 |
 
-On 20NG, local Zhou label spreading has accuracy 0.8477, compared with
-the quoted values 0.8643 for transductive TextGCN and 0.8662 for
-HyperGAT. On MR, the corresponding values are 0.7684, 0.7674, and
-0.7832. Read the remaining datasets from the table. These results
+On 20NG, class-mass-normalized Zhou label spreading has accuracy 0.8477,
+compared with the quoted values 0.8643 for transductive TextGCN and
+0.8662 for HyperGAT. On MR, the corresponding values are 0.7684, 0.7674,
+and 0.7832. The table reports the remaining datasets. These results
 provide numerical context for a simple baseline; their different
 preprocessing, training, and evaluation protocols preclude attributing
 the differences to architecture alone.
@@ -199,9 +199,9 @@ knitr::kable(lowlabel, digits = 4)
 
 On MR, the recorded 1% condition uses 72 labels and gives accuracies
 0.5675 for spreading and 0.5541 for the centroid. At 20%, the seed count
-is 1,422 and the accuracies are 0.6984 and 0.6677. Inspect the table for
+is 1,422 and the accuracies are 0.6984 and 0.6677. The table contains
 the R8 and Ohsumed comparisons. Five draws provide only a limited
-description of sensitivity to label selection; they do not establish
+description of sensitivity to label selection. They do not establish
 performance under other sampling mechanisms.
 
 ## Unsupervised clustering against UMAP and HDBSCAN
@@ -213,7 +213,7 @@ decomposition and UMAP, followed by HDBSCAN or eight-cluster k-means.
 The specified cluster count matches R8’s eight reference classes, which
 is information used in the comparison design.
 
-Evaluate the resulting partitions using adjusted Rand index (ARI),
+The resulting partitions are evaluated using adjusted Rand index (ARI),
 adjusted mutual information (AMI), and normalized mutual information
 (NMI). The first two include a chance adjustment. All three measure
 agreement with the reference labels, rather than intrinsic semantic

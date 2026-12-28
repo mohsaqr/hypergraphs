@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,18 +82,18 @@
     
 <p>A simplicial complex is a set of simplices closed under taking
 subsets. A simplex of k + 1 nodes has dimension k, so a node is a
-0-simplex, a pair a 1-simplex and a triangle a 2-simplex, and every
-subset of a simplex is a simplex of the complex. The closure gives a
-complex a shape that a network lacks. A complex can hold components,
-loops that no triangle fills and voids that no tetrahedron fills, and
-the numbers of these holes in each dimension are its Betti numbers
-(Hatcher 2002). A hypergraph keeps each set of nodes as it was observed,
-and a simplicial complex adds every subset of each set, which suits
-relations whose subsets hold whenever the whole set holds (Giusti et
-al. 2016; Battiston et al. 2020).</p>
+0-simplex, a pair a 1-simplex and a triangle a 2-simplex. Every subset
+of a simplex is a simplex of the complex. The closure gives a complex a
+shape that a network lacks. A complex can hold components, loops that no
+triangle fills and voids that no tetrahedron fills, and the numbers of
+these holes in each dimension are its Betti numbers (Hatcher 2002). A
+hypergraph keeps each set of nodes as it was observed, and a simplicial
+complex adds every subset of each set, which suits relations whose
+subsets hold whenever the whole set holds (Giusti et al. 2016; Battiston
+et al. 2020).</p>
 <p>This document builds complexes from the sets of states observed in
 the data. The simplicial closure of a hypergraph fills every set of
-nodes held by a hyperedge, and the window complex of a set of sequences
+nodes held by a hyperedge. The window complex of a set of sequences
 fills every set of states that occur together within a window of
 consecutive events. Each simplex of these complexes is a set that
 occurred, or a subset of one.</p>
@@ -148,8 +148,8 @@ least that many steps hold exactly.</p>
 <span><span class="co">#&gt;       10         1    2 Attempt, Order</span></span>
 <span><span class="co">#&gt; ... 89 more rows</span></span></code></pre></div>
 <p>Four sets occur in 200 steps or more. <code>Attempt</code>,
-<code>Praise</code> and <code>Right</code>, a step answered right at the
-first attempt, occur in 5,230 steps. <code>Attempt</code>,
+<code>Praise</code> and <code>Right</code>, a step answered correctly at
+the first attempt, occur in 5,230 steps. <code>Attempt</code>,
 <code>Hint</code>, <code>Praise</code>, <code>Question</code>,
 <code>Right</code> and <code>Wrong</code> occur in 549, the same states
 without <code>Question</code> in 483, and the six states with
@@ -214,17 +214,17 @@ each dimension (Serrano and Gómez 2020).</p>
 <span><span class="co">#&gt; 11 SkipOffer  1  0  0  0  0  0     0</span></span></code></pre></div>
 <p><code>Attempt</code>, <code>Praise</code>, <code>Question</code>,
 <code>Right</code> and <code>Wrong</code> lie in both maximal simplices
-and in 47 simplices each. <code>Hint</code> and <code>Order</code> lie
-in one maximal simplex and in 31.</p>
+and in 47 simplices of two or more states each. <code>Hint</code> and
+<code>Order</code> lie in one maximal simplex and in 31.</p>
 </div>
 <div class="section level2">
 <h2 id="the-window-complex-of-sequences">The window complex of sequences<a class="anchor" aria-label="anchor" href="#the-window-complex-of-sequences"></a>
 </h2>
 <p>A window complex reads the events of each session as a sequence.
 Every window of <code>window</code> consecutive events adds the set of
-distinct states it holds, with all its subsets, and
-<code>min_count</code> selects exact sets before their subsets are added
-(Salnikov et al. 2018; Ding et al. 2020).</p>
+distinct states it holds, with all its subsets. <code>min_count</code>
+selects exact sets before their subsets are added (Salnikov et al. 2018;
+Ding et al. 2020).</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">window_complex</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simplicial.html">simplicial</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"window"</span>, action <span class="op">=</span> <span class="st">"event"</span>,</span>
 <span>                             actor <span class="op">=</span> <span class="st">"child"</span>, session <span class="op">=</span> <span class="st">"session"</span>,</span>
@@ -269,7 +269,7 @@ equals the alternating sum of the Betti numbers 5 - 0 + 1.</p>
 <p>A single cutoff such as <code>min_count = 500</code> is one choice
 among many. Persistent homology follows the holes over every cutoff
 (Edelsbrunner et al. 2002). Lowering the count from the largest to one
-adds the sets in order of their frequency, and each hole is born at the
+adds the sets in order of their frequency. Each hole is born at the
 count where it appears and dies at the count where a filling simplex
 closes it (Petri et al. 2013). The barcode plots one bar per hole from
 its birth to its death (Ghrist 2008), and the horizontal scale is
@@ -319,9 +319,9 @@ functions on the filtration, which can be averaged and compared (Bubenik
 the voids of the window of three may close. The distance between two
 persistence diagrams measures how far the holes of one complex lie from
 those of the other. The bottleneck distance is the largest shift needed
-to match the features of the two diagrams (Cohen-Steiner et al. 2007),
-and the Wasserstein distance is the sum of the shifts (Kerber et
-al. 2017).</p>
+to match the features of the two diagrams (Cohen-Steiner et al. 2007).
+The Wasserstein distance of order one is the sum of the shifts (Kerber
+et al. 2017).</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">window_complex_four</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simplicial.html">simplicial</a></span><span class="op">(</span><span class="va">tutor_events</span>, type <span class="op">=</span> <span class="st">"window"</span>,</span>
 <span>                                  action <span class="op">=</span> <span class="st">"event"</span>, actor <span class="op">=</span> <span class="st">"child"</span>,</span>

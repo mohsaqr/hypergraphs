@@ -1,54 +1,53 @@
 # hypergraphs: Higher-Order Network Analysis
 
-A higher-order network is a network in which a relation binds more than
-two nodes at once or depends on more than the current node. The
-literature describes three structures for such relations: memory
-networks, simplicial complexes and hypergraphs. The package covers all
-three, together with text hypergraphs, which represent a corpus as a
-hypergraph. The works that define the structures are listed under
-References.
+Higher-order networks represent relations that involve more than two
+nodes simultaneously or transitions that depend on previously visited
+nodes as well as the current node. The hypergraphs package provides
+tools for constructing and analyzing memory networks, simplicial
+complexes and hypergraphs, including text hypergraphs for representing
+document corpora.
 
 ## Families
 
 - Memory networks:
 
-  A node is a state paired with the states visited just before it, so
-  the probability of the next step depends on the path by which the
-  current state was reached. The networks are estimated from categorical
-  sequences given in long, wide, list or model form (see
+  Nodes represent a state together with its preceding states, allowing
+  the probability of the next transition to depend on the path taken to
+  reach the current state. Memory networks are estimated from
+  categorical sequences supplied in long, wide, list or model form (see
   [sequence-input](https://pak.dynasite.org/hypergraphs/reference/sequence-input.md)).
-  Constructors
+  Construction:
   [`hon()`](https://pak.dynasite.org/hypergraphs/reference/hon.md),
   [`honem()`](https://pak.dynasite.org/hypergraphs/reference/honem.md),
   [`mogen()`](https://pak.dynasite.org/hypergraphs/reference/mogen.md)
   and
-  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md);
-  order selection
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md).
+  Order selection:
   [`markov_order()`](https://pak.dynasite.org/hypergraphs/reference/markov_order.md),
   [`memory()`](https://pak.dynasite.org/hypergraphs/reference/memory.md)
   and
-  [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md);
-  inference
+  [`hg_markov_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_markov_stability.md).
+  Inference:
   [`hg_bootstrap()`](https://pak.dynasite.org/hypergraphs/reference/hg_bootstrap.md)
   and
-  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md);
-  measures
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md).
+  Network analysis:
   [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
   and
   [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md).
 
 - Simplicial complexes:
 
-  A simplex is a set of nodes that are all related to each other, and a
-  complex contains every subset of each of its simplices. Constructor
-  [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md);
-  measures
+  A simplex is a set of mutually related nodes. A simplicial complex
+  contains every subset of each of its simplices. Construction:
+  [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md).
+  Structural and topological measures:
   [`hg_betti()`](https://pak.dynasite.org/hypergraphs/reference/hg_betti.md),
   [`hg_euler()`](https://pak.dynasite.org/hypergraphs/reference/hg_euler.md),
   [`hg_degree()`](https://pak.dynasite.org/hypergraphs/reference/hg_degree.md)
   and
-  [`hg_qanalysis()`](https://pak.dynasite.org/hypergraphs/reference/hg_qanalysis.md);
-  persistent homology
+  [`hg_qanalysis()`](https://pak.dynasite.org/hypergraphs/reference/hg_qanalysis.md).
+  Persistent homology:
   [`hg_homology()`](https://pak.dynasite.org/hypergraphs/reference/hg_homology.md),
   [`hg_landscape()`](https://pak.dynasite.org/hypergraphs/reference/hg_landscape.md),
   [`hg_bottleneck()`](https://pak.dynasite.org/hypergraphs/reference/hg_bottleneck.md)
@@ -57,23 +56,25 @@ References.
 
 - Hypergraphs:
 
-  A hyperedge is an arbitrary set of nodes, and its subsets need not be
-  hyperedges. The main constructor
+  A hyperedge is an arbitrary set of nodes. Unlike a simplicial complex,
+  a hypergraph need not contain all subsets of its hyperedges.
+  Construction:
   [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-  selects one of
+  selects among
   [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md),
   [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
   [`hypergraph_cliques()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_cliques.md)
   and
   [`hypergraph_temporal()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_temporal.md)
-  from its input;
+  according to the input. Additional constructors and transformations
+  include
   [`knn_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/knn_hypergraph.md),
   [`dual_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/dual_hypergraph.md),
   [`random_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/random_hypergraph.md),
   [`hg_subset()`](https://pak.dynasite.org/hypergraphs/reference/hg_subset.md)
   and
-  [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md)
-  build further hypergraphs. Descriptive measures
+  [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md).
+  Descriptive measures:
   [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md),
   [`hg_representations()`](https://pak.dynasite.org/hypergraphs/reference/hg_representations.md),
   [`hg_edges()`](https://pak.dynasite.org/hypergraphs/reference/hg_edges.md),
@@ -82,56 +83,57 @@ References.
   [`hg_assortativity()`](https://pak.dynasite.org/hypergraphs/reference/hg_assortativity.md),
   [`hg_degree_correlation()`](https://pak.dynasite.org/hypergraphs/reference/hg_degree_correlation.md)
   and
-  [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md);
-  group comparison
-  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md);
-  centrality
+  [`hg_motifs()`](https://pak.dynasite.org/hypergraphs/reference/hg_motifs.md).
+  Group comparison:
+  [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md).
+  Centrality:
   [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md),
   [`hg_pagerank()`](https://pak.dynasite.org/hypergraphs/reference/hg_pagerank.md)
   and
-  [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md);
-  spectral methods
+  [`hg_edge_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_edge_centrality.md).
+  Spectral methods:
   [`hg_laplacian()`](https://pak.dynasite.org/hypergraphs/reference/hg_laplacian.md),
   [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
   and
-  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md);
-  communities
+  [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md).
+  Community analysis:
   [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md),
   [`hg_modularity()`](https://pak.dynasite.org/hypergraphs/reference/hg_modularity.md),
   [`hg_mmsbm()`](https://pak.dynasite.org/hypergraphs/reference/hg_mmsbm.md),
   [`hg_community_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_community_quality.md)
   and
-  [`hg_compare_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md);
-  null models
+  [`hg_compare_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare_communities.md).
+  Null models:
   [`hg_null_test()`](https://pak.dynasite.org/hypergraphs/reference/hg_null_test.md)
   and
-  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md);
-  time
+  [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md).
+  Temporal analysis:
   [`hg_snapshot()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshot.md),
   [`hg_snapshots()`](https://pak.dynasite.org/hypergraphs/reference/hg_snapshots.md)
   and
-  [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md);
-  projection
+  [`hg_growth()`](https://pak.dynasite.org/hypergraphs/reference/hg_growth.md).
+  Pairwise projection:
   [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md).
 
 - Text hypergraphs:
 
-  A corpus is a bipartite structure of documents and words, and so a
-  hypergraph in either orientation: documents as nodes joined by shared
-  words, or words as nodes joined by shared documents. Constructor
-  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md)
-  (bag of words, token windows, sentences or embedding nearest
-  neighbors), with
+  The bipartite relationship between documents and words in a corpus can
+  be represented as a hypergraph in either orientation: documents are
+  nodes connected by shared words, or words are nodes connected by
+  shared documents. Construction:
+  [`text_hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/text_hypergraph.md),
+  using bags of words, token windows, sentences or nearest neighbors in
+  an embedding space. Text preparation:
   [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
   and
-  [`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md)
-  for preparation; keywords
-  [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md);
-  topic models
+  [`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md).
+  Keyword extraction:
+  [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md).
+  Topic modeling:
   [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
   and
-  [`hg_topic_search()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_search.md);
-  clusters and their diagnostics
+  [`hg_topic_search()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_search.md).
+  Clustering and diagnostics:
   [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md),
   [`hg_cocluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cocluster.md),
   [`hg_stability()`](https://pak.dynasite.org/hypergraphs/reference/hg_stability.md),
@@ -139,71 +141,76 @@ References.
   [`hg_membership()`](https://pak.dynasite.org/hypergraphs/reference/hg_membership.md),
   [`hg_topic_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_quality.md)
   and
-  [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md);
-  classification
+  [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md).
+  Classification:
   [`hg_classify()`](https://pak.dynasite.org/hypergraphs/reference/hg_classify.md)
   with
-  [`hg_seeds()`](https://pak.dynasite.org/hypergraphs/reference/hg_seeds.md);
-  topic relations
-  [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md);
-  sequences of topics
+  [`hg_seeds()`](https://pak.dynasite.org/hypergraphs/reference/hg_seeds.md).
+  Topic relations:
+  [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md).
+  Topic sequences:
   [`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md).
 
 ## Naming
 
 [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md)
-selects a constructor such as
+selects the appropriate constructor, such as
 [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md)
 or
-[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
-from the input or an explicit `type`. Most analysis functions begin with
-`hg_`.
+[`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md),
+based on the input or an explicitly specified `type`. Most analysis
+functions have names beginning with `hg_`.
 [`hg_centrality()`](https://pak.dynasite.org/hypergraphs/reference/hg_centrality.md)
 and
 [`hg_communities()`](https://pak.dynasite.org/hypergraphs/reference/hg_communities.md)
-take a memory network or a hypergraph.
+accept both memory networks and hypergraphs.
 [`hypa()`](https://pak.dynasite.org/hypergraphs/reference/hypa.md)
-accepts sequences or a hypergraph.
+accepts sequences or hypergraphs.
 [`hg_compare()`](https://pak.dynasite.org/hypergraphs/reference/hg_compare.md)
-compares groups of sequences or groups of hyperedges.
+compares groups of sequences or hyperedges.
 
-Read a data frame directly. For a fitted object,
+Results returned as data frames can be accessed directly. For fitted
+objects,
 [`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
-returns the primary table. Use `what` for a secondary table. Many
-methods support `sort_by` and `top` for ordering and truncation.
+returns the primary results table by default. Use the `what` argument to
+select a secondary table. Many methods also support `sort_by` and `top`
+to sort results and limit the number of rows returned.
 
 ## Links between families
 
-A text hypergraph supports many hypergraph operations. Check each
-function's help for sparse storage and input requirements.
+Many hypergraph operations also support text hypergraphs. Consult
+individual function documentation for input requirements and support for
+sparse representations.
+
 [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
-with `type = "pathway"` builds a simplicial complex from a memory
-network, and
+with `type = "pathway"` constructs a simplicial complex from a memory
+network, while
 [`hypergraph_window()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_window.md)
-builds a hypergraph from the same sequences.
+constructs a hypergraph from the same sequences.
 [`pairwise_network()`](https://pak.dynasite.org/hypergraphs/reference/pairwise_network.md)
-projects a hypergraph to a pairwise network.
+projects a hypergraph onto a pairwise network.
 [`hg_sequences()`](https://pak.dynasite.org/hypergraphs/reference/hg_sequences.md)
-turns a clustered corpus into sequences for the memory family.
+converts a clustered corpus into sequences suitable for memory network
+analysis.
 
 ## Random numbers
 
-A function that draws random numbers takes a `seed`. With a seed
-supplied, the function seeds itself and restores `.Random.seed` when it
-returns, so the random numbers of the session continue as if the
-function had not been called. With `seed = NULL`, most functions draw
-from the stream of the session, and
-[`set.seed()`](https://rdrr.io/r/base/Random.html) before the call
-reproduces the result; the help page of each function states which
-applies.
+Functions that use random numbers accept a `seed` argument. When a seed
+is supplied, the function sets its own seed and restores `.Random.seed`
+on exit, leaving the session's random number stream unchanged. With
+`seed = NULL`, most functions use the current session's random number
+stream, and calling [`set.seed()`](https://rdrr.io/r/base/Random.html)
+before the function reproduces the result. See the individual function
+documentation for its random number behavior.
 
-One state of the generator lies outside `.Random.seed`. The Box-Muller
-normal generator, selected with `RNGkind(normal.kind = "Box-Muller")`,
-produces two values at a time and keeps the second, and
-[`set.seed()`](https://rdrr.io/r/base/Random.html) discards it. After a
-call with a seed, the next normal deviate of the session can therefore
-differ under that generator. The default normal generator keeps no such
-value.
+An exception concerns the Box-Muller normal random number generator,
+selected using `RNGkind(normal.kind = "Box-Muller")`. This generator
+produces pairs of normal deviates and caches the second value outside
+`.Random.seed`. Because
+[`set.seed()`](https://rdrr.io/r/base/Random.html) discards the cached
+value, the next normal deviate generated in the session may differ after
+a function call with an explicit seed. The default normal random number
+generator does not cache such a value.
 
 ## See also
 

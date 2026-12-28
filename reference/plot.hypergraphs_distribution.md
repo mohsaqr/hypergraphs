@@ -1,13 +1,11 @@
-# Empirical distribution of a hypergraph measure
+# Plot the empirical distribution of a hypergraph measure
 
-The table returned by
+Plots the complementary cumulative distribution function (CCDF) of a
+hypergraph measure returned by
 [`hg_edges()`](https://pak.dynasite.org/hypergraphs/reference/hg_edges.md)
-and
+or
 [`hg_measures()`](https://pak.dynasite.org/hypergraphs/reference/hg_measures.md)
-with `what = "distribution"`: one row per distinct observed value with
-its count, proportion and complementary cumulative share (the CCDF),
-which the plot draws on a logarithmic axis. A grouping column (`time`,
-`s`) present in the table gives one curve per group.
+with `what = "distribution"`.
 
 ## Usage
 
@@ -20,19 +18,27 @@ plot(x, log = TRUE, ...)
 
 - x:
 
-  A `hypergraphs_distribution` table.
+  A table of class `hypergraphs_distribution`.
 
 - log:
 
-  Draw the CCDF on a logarithmic y axis (default `TRUE`).
+  Logical. If `TRUE` (default), plot the CCDF on a logarithmic y-axis.
 
 - ...:
 
-  Unused; for S3 consistency.
+  Unused. Included for consistency with the S3 generic.
 
 ## Value
 
 A ggplot object.
+
+## Details
+
+The input table contains one row per distinct observed value, with its
+count, proportion and complementary cumulative proportion. The CCDF is
+plotted on a logarithmic y-axis by default. If the table contains a
+grouping column (`time` or `s`), a separate curve is plotted for each
+group.
 
 ## Examples
 

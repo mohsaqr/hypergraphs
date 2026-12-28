@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,9 +105,9 @@ provided to the spreading calculation. This is a transductive protocol,
 in which test-document features are available during construction. The
 sparse implementation solves one regularized linear system per class
 using conjugate gradients. The following calls illustrate the Zhou fit
-for a connected corpus. Name <code>docs</code> by document ID and
-<code>train_labels</code> by the IDs of labeled training documents. The
-full harness in <code>benchmarks/harness.R</code> also handles
+for a connected corpus. The calls name <code>docs</code> by document ID
+and <code>train_labels</code> by the IDs of labeled training documents.
+The full harness in <code>benchmarks/harness.R</code> also handles
 disconnected components.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="va">docs</span>, weight <span class="op">=</span> <span class="st">"tfidf"</span>, stop_words <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -523,11 +523,11 @@ during construction.</p>
 </tr>
 </tbody>
 </table>
-<p>On 20NG, local Zhou label spreading has accuracy 0.8477, compared
-with the quoted values 0.8643 for transductive TextGCN and 0.8662 for
-HyperGAT. On MR, the corresponding values are 0.7684, 0.7674, and
-0.7832. Read the remaining datasets from the table. These results
-provide numerical context for a simple baseline; their different
+<p>On 20NG, class-mass-normalized Zhou label spreading has accuracy
+0.8477, compared with the quoted values 0.8643 for transductive TextGCN
+and 0.8662 for HyperGAT. On MR, the corresponding values are 0.7684,
+0.7674, and 0.7832. The table reports the remaining datasets. These
+results provide numerical context for a simple baseline; their different
 preprocessing, training, and evaluation protocols preclude attributing
 the differences to architecture alone.</p>
 </div>
@@ -782,9 +782,9 @@ experiment remains transductive.</p>
 </table>
 <p>On MR, the recorded 1% condition uses 72 labels and gives accuracies
 0.5675 for spreading and 0.5541 for the centroid. At 20%, the seed count
-is 1,422 and the accuracies are 0.6984 and 0.6677. Inspect the table for
+is 1,422 and the accuracies are 0.6984 and 0.6677. The table contains
 the R8 and Ohsumed comparisons. Five draws provide only a limited
-description of sensitivity to label selection; they do not establish
+description of sensitivity to label selection. They do not establish
 performance under other sampling mechanisms.</p>
 </div>
 <div class="section level2">
@@ -796,12 +796,12 @@ clusters. The alternatives use tf-idf features reduced by singular-value
 decomposition and UMAP, followed by HDBSCAN or eight-cluster k-means.
 The specified cluster count matches R8’s eight reference classes, which
 is information used in the comparison design.</p>
-<p>Evaluate the resulting partitions using adjusted Rand index (ARI),
-adjusted mutual information (AMI), and normalized mutual information
-(NMI). The first two include a chance adjustment. All three measure
-agreement with the reference labels, rather than intrinsic semantic
-quality. This experiment uses the stated clustering pipeline rather than
-the BERTopic package.</p>
+<p>The resulting partitions are evaluated using adjusted Rand index
+(ARI), adjusted mutual information (AMI), and normalized mutual
+information (NMI). The first two include a chance adjustment. All three
+measure agreement with the reference labels, rather than intrinsic
+semantic quality. This experiment uses the stated clustering pipeline
+rather than the BERTopic package.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">unsupervised_effects</span>,</span>

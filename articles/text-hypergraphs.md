@@ -17,11 +17,12 @@ evidence about predictive performance.
 
 ## From corpus to hypergraph
 
-First, tokenize the abstracts and define the vocabulary. The stop list
-removes common function words and selected terms that are frequent in
-research abstracts. `min_count = 3` retains a word only if its total
-count across the corpus is at least three. These preprocessing choices
-affect every subsequent measure and should be reported with the results.
+The first step tokenizes the abstracts and defines the vocabulary. The
+stop list removes common function words and selected terms that are
+frequent in research abstracts. `min_count = 3` retains a word only if
+its total count across the corpus is at least three. These preprocessing
+choices affect every subsequent measure and should be reported with the
+results.
 
 ``` r
 
@@ -78,8 +79,8 @@ spectral method.
 
 ## Central words
 
-To rank words, reverse the orientation so that words become nodes and
-abstracts become hyperedges. Clique-motif centrality then measures a
+To rank words, the orientation is reversed so that words become nodes
+and abstracts become hyperedges. Clique-motif centrality then measures a
 word’s position in the binary co-occurrence projection. The score
 depends on shared document memberships and the scores of neighboring
 words; it does not use the magnitudes of the tf-idf incidence weights.
@@ -113,13 +114,13 @@ word_centrality
 ```
 
 The first seven words in the centrality ranking are covid, pandemic,
-education, students, learning, online, teaching. Read these as
-structurally central terms in the chosen vocabulary. A central term need
-not be specific to a particular research theme.
+education, students, learning, online, teaching. These are structurally
+central terms in the chosen vocabulary. A central term need not be
+specific to a particular research theme.
 
 ## Clusters of abstracts
 
-Set `type = "random_walk"` to use the Laplacian of the walk with
+The setting `type = "random_walk"` uses the Laplacian of the walk with
 edge-dependent vertex weights (Hayashi et al. 2020). Here, the tf-idf
 incidence weights determine the probabilities of selecting documents
 within word hyperedges. The method embeds documents using Laplacian
@@ -186,7 +187,7 @@ Each region encloses the words of one cluster. Of the 15 words, 5 belong
 to more than one cluster, and they are plotted where the regions
 overlap. The words that belong to a single region separate the clusters.
 
-Cross-tabulate the four-cluster and three-cluster solutions to inspect
+The four-cluster and three-cluster solutions are cross-tabulated to show
 which document groups remain together when the requested resolution
 changes.
 
@@ -216,7 +217,7 @@ fits.
 ## Classification from six labels
 
 Label spreading propagates information from labeled documents through
-the hypergraph (Zhou et al. 2006). For an illustrative task, label the
+the hypergraph (Zhou et al. 2006). The illustrative task labels the
 first three document identifiers from 2020 as `"early"` and the first
 three from 2024 as `"late"`. This deliberately small training set
 demonstrates the interface; it is not a representative evaluation design
@@ -254,7 +255,7 @@ hg_agreement(predictions, covid_abstracts, label = c("predicted", "year"),
 #> 6    late    2024  5
 ```
 
-Of the 159 unlabeled abstracts, 0 receive the label `"early"`; only 37
+Of the 159 unlabeled abstracts, 0 receive the label `"early"`, and 37
 were published in 2020. The predictions therefore do not reproduce the
 year labels under this seed selection. Assessing year prediction would
 require a defined target for intermediate years, representative training
@@ -265,7 +266,7 @@ labels, and evaluation on held-out documents.
 PageRank provides a document ranking from the damped walk with
 edge-dependent vertex weights (Chitra and Raphael 2019). The ranking
 uses both hyperedge selection and tf-idf incidence weights, so it cannot
-be interpreted simply as the number of words or neighbors of a document.
+be interpreted as merely the number of words or neighbors of a document.
 
 ``` r
 
@@ -335,16 +336,16 @@ null_2020
 
 Observed pairwise participation is 0.988, with a Monte Carlo p-value of
 0.87 under the swap model. Mean Jaccard overlap between word hyperedges
-has a standardized deviation of 1.35 and a p-value of 0.22. Interpret
-each statistic against its own null distribution. A result close to the
-null does not prove random organization, and an overlap departure does
-not establish the substantive validity of the document clusters.
+has a standardized deviation of 1.35 and a p-value of 0.22. Each
+statistic is assessed against its own null distribution. A result close
+to the null does not prove random organization, and an overlap departure
+does not establish the substantive validity of the document clusters.
 
 ## Input from quanteda or tidytext
 
 A long-format document–term table can be passed directly to
 [`hypergraph_membership()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph_membership.md).
-Specify the document identifier, term identifier, and count column
+The document identifier, term identifier, and count column are specified
 explicitly. This permits the use of preprocessing pipelines from
 quanteda or tidytext while retaining a clear definition of incidence
 weights. For a quanteda document-feature matrix, `tidytext::tidy()`
@@ -369,7 +370,7 @@ hypergraph_membership(
 
 ## Choice of method
 
-Choose the method according to the quantity of interest:
+The choice of method depends on the quantity of interest:
 
 - [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
   estimates a document partition. With `type = "random_walk"`, it uses
@@ -393,6 +394,9 @@ Conference on Machine Learning*, PMLR 97, 1172-1181.
 
 Gotelli, N. J. (2000). Null model analysis of species co-occurrence
 patterns. *Ecology*, 81(9), 2606-2621.
+
+Grootendorst, M. (2022). BERTopic: Neural topic modeling with a
+class-based TF-IDF procedure. arXiv:2203.05794.
 
 Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph
 random walks, Laplacians, and clustering. *Proceedings of the 29th ACM

@@ -19,8 +19,8 @@ membership weights.
 `covid_sample` contains 1,000 sampled abstracts about COVID-19 and
 education published between 2020 and 2024.
 [`clean_text()`](https://pak.dynasite.org/hypergraphs/reference/clean_text.md)
-removes selected bibliographic markup and non-content strings. The stop
-list combines
+returns text with selected bibliographic markup and non-content strings
+removed. The stop list combines
 [`stop_words_en()`](https://pak.dynasite.org/hypergraphs/reference/stop_words_en.md)
 with corpus-defining terms chosen for removal. These choices determine
 the vocabulary on which the model is estimated.
@@ -37,11 +37,12 @@ stops <- c(stop_words_en(), boilerplate)
 
 ## The hypergraph
 
-Construct a document–word hypergraph with abstracts as nodes, retained
-words as hyperedges, and word counts as incidence weights. A word must
-occur at least five times in the corpus to be retained. The example uses
-dense storage so the same representation can be reused in the later
-clustering examples. Storage type does not define the topic model.
+A document–word hypergraph is constructed with abstracts as nodes,
+retained words as hyperedges, and word counts as incidence weights. A
+word must occur at least five times in the corpus to be retained. The
+example uses dense storage so the same representation can be reused in
+the later clustering examples. Storage type does not define the topic
+model.
 
 ``` r
 
@@ -70,14 +71,14 @@ These are the document and vocabulary units used in the following fits.
 
 ## How many topics
 
-The number of topics is a model specification. Compare candidate values
-using both numerical diagnostics and document interpretation. Semantic
-coherence evaluates co-occurrence among a topic’s highest-ranked words
-(Mimno et al. 2011). The implemented UMass score adds 0.01 to both the
-joint document count and the document count of the earlier-ranked word,
-then sums the logarithms of their ratios. This follows the smoothing
-convention used by `stm`. Scores nearer zero indicate stronger
-co-occurrence; the score cannot be positive.
+The number of topics is a model specification. Candidate values are
+compared using both numerical diagnostics and document interpretation.
+Semantic coherence evaluates co-occurrence among a topic’s
+highest-ranked words (Mimno et al. 2011). The implemented UMass score
+adds 0.01 to both the joint document count and the document count of the
+earlier-ranked word, then sums the logarithms of their ratios. This
+follows the smoothing convention used by `stm`. Scores nearer zero
+indicate stronger co-occurrence; the score cannot be positive.
 
 FREX combines frequency and exclusivity ranks through a weighted
 harmonic mean, summarized over the top words (Bischof and Airoldi 2012).
@@ -87,11 +88,12 @@ candidate has larger values on both diagnostics. Frontier membership
 narrows the comparison but does not select a uniquely correct topic
 count.
 
-[`hg_topic_search()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_search.md)
-fits models with 4, 8, 12, 16, and 20 topics, using two random starts
-per candidate. It reports mean coherence and mean exclusivity over the
-ten most probable words of each topic. More starts would provide a more
-informative assessment of optimization variability.
+Models with 4, 8, 12, 16, and 20 topics are fit by
+[`hg_topic_search()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_search.md),
+using two random starts per candidate. It reports mean coherence and
+mean exclusivity over the ten most probable words of each topic. More
+starts would provide a more informative assessment of optimization
+variability.
 
 ``` r
 
@@ -122,28 +124,30 @@ established by the two diagnostics.
 
 ## A mixed-membership model of 16 topics
 
+The fit produced by
 [`hg_topics()`](https://pak.dynasite.org/hypergraphs/reference/hg_topics.md)
 approximates the document–word count matrix by the product of a
 document–topic factor and a topic–word factor. Both factors are
 nonnegative. The multiplicative updates of Lee and Seung (2001) minimize
 generalized Kullback–Leibler divergence. This objective is related to
 the likelihood of probabilistic latent semantic analysis (Hofmann 1999;
-Gaussier and Goutte 2005); the numerical optimization can reach a local
+Gaussier and Goutte 2005). The numerical optimization can reach a local
 solution.
 
-To obtain topic word probabilities, normalize each topic’s word weights.
-To obtain document topic shares, first multiply the document–topic
-weights by each topic’s total word mass, then normalize within
-documents. This adjustment makes the shares invariant to reciprocal
-rescaling of the two factors. Each document’s topic shares sum to one.
+Topic word probabilities are obtained by normalizing each topic’s word
+weights. Document topic shares are obtained by first multiplying the
+document–topic weights by each topic’s total word mass and then
+normalizing within documents. This adjustment makes the shares invariant
+to reciprocal rescaling of the two factors. Each document’s topic shares
+sum to one.
 
-Fit the model from five random starts and retain the fit with the
-smallest divergence. To compare starts, topics are matched one-to-one by
-the Hungarian algorithm using agreement between their ranked word lists.
-The agreement score averages Jaccard similarity at depths one through
-ten (Greene et al. 2014). A high score indicates reproducibility of the
-top-word description across these starts; it does not measure accuracy
-against known topics.
+The model is fit from five random starts and the fit with the smallest
+divergence is retained. To compare starts, topics are matched one-to-one
+by the Hungarian algorithm using agreement between their ranked word
+lists. The agreement score averages Jaccard similarity at depths one
+through ten (Greene et al. 2014). A high score indicates reproducibility
+of the top-word description across these starts. It does not measure
+accuracy against known topics.
 
 ``` r
 
@@ -181,7 +185,7 @@ Prevalence is the mean topic share across documents. The `documents`
 column sums those shares and can be read as a fractional document count.
 It is not the number of abstracts exclusively assigned to the topic. The
 most prevalent topic, described by online, students, learning,
-education, teaching, has mean share 8.8%; the least prevalent, described
+education, teaching, has mean share 8.8%. The least prevalent, described
 by learning, online, students, use, model, has mean share 4.1%. Mean
 agreement across topics is 0.42. Low agreement warrants inspection of
 the alternative fits and their convergence, rather than a substantive
@@ -196,9 +200,9 @@ plot(topic_model)
 
 ## How mixed the abstracts are
 
-For a compact document summary, identify the topic with the largest
-estimated share. This dominant-topic label retains only one part of the
-document’s mixture.
+A compact document summary uses the topic with the largest estimated
+share. This dominant-topic label retains only one part of the document’s
+mixture.
 
 ``` r
 
@@ -218,9 +222,19 @@ from 0.4 to 0.72. Dominant shares reach at least 0.9 in 9.1% of
 abstracts, while 44.5% have no share exceeding 0.5. These summaries
 quantify concentration under this fitted model.
 
-Inspect a document with substantial weight on more than one topic. The
-following example selects the abstract with the largest second-ranked
-topic share and displays its text alongside the shares of at least 0.05.
+The example that follows concerns a document with substantial weight on
+more than one topic. It selects the abstract with the largest
+second-ranked topic share and displays its text alongside the shares of
+at least 0.05.
+
+``` r
+
+shares <- hg_get(topic_model, what = "shares")
+second_share <- tapply(shares$share, shares$node,
+                       \(s) sort(s, decreasing = TRUE)[2])
+largest_second <- which.max(second_share)
+example_id <- names(largest_second)
+```
 
 ``` r
 
@@ -261,7 +275,7 @@ dominant-topic label would omit the second share from the summary.
 
 ## Topic quality
 
-Evaluate each fitted topic using the same coherence and exclusivity
+Each fitted topic is evaluated using the same coherence and exclusivity
 definitions used in the candidate comparison. The reported topic size is
 its fractional document count. These diagnostics can identify topics for
 closer inspection, but they do not replace reading the underlying text.
@@ -315,19 +329,19 @@ plot(model_quality)
 
 ## Topic combinations
 
-Topic combinations provide another summary of document mixtures. First
-define which topics are considered present in each document. Each
-resulting set can be represented as a hyperedge, with topics as nodes.
-Identical combinations are counted across documents. This retains the
-complete selected set, whereas a pairwise network retains only its
+Topic combinations provide another summary of document mixtures. The
+first step defines which topics are considered present in each document.
+Each resulting set can be represented as a hyperedge, with topics as
+nodes. Identical combinations are counted across documents. This retains
+the complete selected set, whereas a pairwise network retains only its
 pairs.
 
 The example treats a topic as present when its share is at least 0.2.
 This threshold is more than three times the equal share of 1/16 and is
 an explicit reporting choice. `min_size = 2` selects documents
-containing at least two topics above that threshold; `top = Inf` retains
-every observed combination. Related threshold-based topic networks are
-used by Abuhay et al. (2017) and Cassi et al. (2017).
+containing at least two topics at or above that threshold; `top = Inf`
+retains every observed combination. Related threshold-based topic
+networks are used by Abuhay et al. (2017) and Cassi et al. (2017).
 
 ``` r
 
@@ -346,8 +360,8 @@ head(combinations)
 
 At threshold 0.2, 63.6% of abstracts have at least two selected topics,
 forming 220 distinct combinations. This proportion changes to 87.6% at
-threshold 0.1 and 21.8% at threshold 0.3. Report the threshold with the
-resulting counts.
+threshold 0.1 and 21.8% at threshold 0.3. The threshold is reported
+together with the resulting counts.
 
 The plot displays the eight most frequent combinations containing at
 least three selected topics. Regions enclose topic sets, color indicates
@@ -363,9 +377,9 @@ plot(frequent_triples, group = "All documents")
 
 ![](topic-mixtures_files/figure-html/topic-sets-plot-1.png)
 
-Use `group` to count combinations separately by a document attribute.
-The following example reports the two most frequent combinations within
-each publication year.
+Combinations can be counted separately by a document attribute through
+the `group` argument. The following example reports the two most
+frequent combinations within each publication year.
 
 ``` r
 
@@ -389,8 +403,8 @@ With the same presence threshold,
 [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
 connects two topics with a weight equal to the number of abstracts in
 which both are selected. The plot retains weights at or above their
-upper quartile. This graph summarizes pairwise co-occurrence, while the
-preceding hypergraph retains combinations of three or more topics as
+upper quartile. This network summarizes pairwise co-occurrence, while
+the preceding hypergraph retains combinations of three or more topics as
 units.
 
 ``` r
@@ -421,10 +435,10 @@ A hard partition assigns exactly one cluster to each abstract. This can
 be useful for group comparisons even when documents have mixed content,
 provided that the loss of graded membership is explicit. For comparison,
 [`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-uses eigenvectors associated with the 16 smallest eigenvalues of the
-Zhou Laplacian and partitions the resulting embedding by k-means. This
-clustering objective differs from the word-reconstruction objective of
-the topic model.
+returns a partition obtained by applying k-means to the embedding formed
+from the eigenvectors associated with the 16 smallest eigenvalues of the
+Zhou Laplacian. This clustering objective differs from the
+word-reconstruction objective of the topic model.
 
 ``` r
 

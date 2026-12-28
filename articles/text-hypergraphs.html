@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,12 +96,12 @@ from evidence about predictive performance.</p>
 <div class="section level2">
 <h2 id="from-corpus-to-hypergraph">From corpus to hypergraph<a class="anchor" aria-label="anchor" href="#from-corpus-to-hypergraph"></a>
 </h2>
-<p>First, tokenize the abstracts and define the vocabulary. The stop
-list removes common function words and selected terms that are frequent
-in research abstracts. <code>min_count = 3</code> retains a word only if
-its total count across the corpus is at least three. These preprocessing
-choices affect every subsequent measure and should be reported with the
-results.</p>
+<p>The first step tokenizes the abstracts and defines the vocabulary.
+The stop list removes common function words and selected terms that are
+frequent in research abstracts. <code>min_count = 3</code> retains a
+word only if its total count across the corpus is at least three. These
+preprocessing choices affect every subsequent measure and should be
+reported with the results.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stops</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/stop_words_en.html">stop_words_en</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -152,8 +152,8 @@ spectral method.</p>
 <div class="section level2">
 <h2 id="central-words">Central words<a class="anchor" aria-label="anchor" href="#central-words"></a>
 </h2>
-<p>To rank words, reverse the orientation so that words become nodes and
-abstracts become hyperedges. Clique-motif centrality then measures a
+<p>To rank words, the orientation is reversed so that words become nodes
+and abstracts become hyperedges. Clique-motif centrality then measures a
 word’s position in the binary co-occurrence projection. The score
 depends on shared document memberships and the scores of neighboring
 words; it does not use the magnitudes of the tf-idf incidence
@@ -184,16 +184,16 @@ weights.</p>
 <span><span class="co">#&gt; 9     teachers 0.1084348</span></span>
 <span><span class="co">#&gt; 10  challenges 0.1079189</span></span></code></pre></div>
 <p>The first seven words in the centrality ranking are covid, pandemic,
-education, students, learning, online, teaching. Read these as
-structurally central terms in the chosen vocabulary. A central term need
-not be specific to a particular research theme.</p>
+education, students, learning, online, teaching. These are structurally
+central terms in the chosen vocabulary. A central term need not be
+specific to a particular research theme.</p>
 </div>
 <div class="section level2">
 <h2 id="clusters-of-abstracts">Clusters of abstracts<a class="anchor" aria-label="anchor" href="#clusters-of-abstracts"></a>
 </h2>
-<p>Set <code>type = "random_walk"</code> to use the Laplacian of the
-walk with edge-dependent vertex weights (Hayashi et al. 2020). Here, the
-tf-idf incidence weights determine the probabilities of selecting
+<p>The setting <code>type = "random_walk"</code> uses the Laplacian of
+the walk with edge-dependent vertex weights (Hayashi et al. 2020). Here,
+the tf-idf incidence weights determine the probabilities of selecting
 documents within word hyperedges. The method embeds documents using
 Laplacian eigenvectors and partitions the embedding by k-means. The
 example compares four clusters with a coarser partition of three
@@ -242,9 +242,9 @@ several hyperedges.</p>
 belong to more than one cluster, and they are plotted where the regions
 overlap. The words that belong to a single region separate the
 clusters.</p>
-<p>Cross-tabulate the four-cluster and three-cluster solutions to
-inspect which document groups remain together when the requested
-resolution changes.</p>
+<p>The four-cluster and three-cluster solutions are cross-tabulated to
+show which document groups remain together when the requested resolution
+changes.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clusters_3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_cluster.html">hg_cluster</a></span><span class="op">(</span><span class="va">hg</span>, k <span class="op">=</span> <span class="fl">3</span>, type <span class="op">=</span> <span class="st">"random_walk"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hg_agreement.html">hg_agreement</a></span><span class="op">(</span><span class="va">clusters</span>, <span class="va">clusters_3</span>, what <span class="op">=</span> <span class="st">"table"</span><span class="op">)</span></span>
@@ -269,7 +269,7 @@ fits.</p>
 <h2 id="classification-from-six-labels">Classification from six labels<a class="anchor" aria-label="anchor" href="#classification-from-six-labels"></a>
 </h2>
 <p>Label spreading propagates information from labeled documents through
-the hypergraph (Zhou et al. 2006). For an illustrative task, label the
+the hypergraph (Zhou et al. 2006). The illustrative task labels the
 first three document identifiers from 2020 as <code>"early"</code> and
 the first three from 2024 as <code>"late"</code>. This deliberately
 small training set demonstrates the interface; it is not a
@@ -301,7 +301,7 @@ representative evaluation design for predicting publication year.</p>
 <span><span class="co">#&gt; 5    late    2023 40</span></span>
 <span><span class="co">#&gt; 6    late    2024  5</span></span></code></pre></div>
 <p>Of the 159 unlabeled abstracts, 0 receive the label
-<code>"early"</code>; only 37 were published in 2020. The predictions
+<code>"early"</code>, and 37 were published in 2020. The predictions
 therefore do not reproduce the year labels under this seed selection.
 Assessing year prediction would require a defined target for
 intermediate years, representative training labels, and evaluation on
@@ -313,7 +313,7 @@ held-out documents.</p>
 <p>PageRank provides a document ranking from the damped walk with
 edge-dependent vertex weights (Chitra and Raphael 2019). The ranking
 uses both hyperedge selection and tf-idf incidence weights, so it cannot
-be interpreted simply as the number of words or neighbors of a
+be interpreted as merely the number of words or neighbors of a
 document.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_pagerank.html">hg_pagerank</a></span><span class="op">(</span><span class="va">hg</span>, sort_by <span class="op">=</span> <span class="st">"pagerank"</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -374,7 +374,7 @@ weights.</p>
 <p>Observed pairwise participation is 0.988, with a Monte Carlo p-value
 of 0.87 under the swap model. Mean Jaccard overlap between word
 hyperedges has a standardized deviation of 1.35 and a p-value of 0.22.
-Interpret each statistic against its own null distribution. A result
+Each statistic is assessed against its own null distribution. A result
 close to the null does not prove random organization, and an overlap
 departure does not establish the substantive validity of the document
 clusters.</p>
@@ -383,10 +383,10 @@ clusters.</p>
 <h2 id="input-from-quanteda-or-tidytext">Input from quanteda or tidytext<a class="anchor" aria-label="anchor" href="#input-from-quanteda-or-tidytext"></a>
 </h2>
 <p>A long-format document–term table can be passed directly to
-<code><a href="../reference/hypergraph_membership.html">hypergraph_membership()</a></code>. Specify the document identifier,
-term identifier, and count column explicitly. This permits the use of
-preprocessing pipelines from quanteda or tidytext while retaining a
-clear definition of incidence weights. For a quanteda document-feature
+<code><a href="../reference/hypergraph_membership.html">hypergraph_membership()</a></code>. The document identifier, term
+identifier, and count column are specified explicitly. This permits the
+use of preprocessing pipelines from quanteda or tidytext while retaining
+a clear definition of incidence weights. For a quanteda document-feature
 matrix, <code>tidytext::tidy()</code> produces the same column structure
 as the following small count table.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
@@ -407,7 +407,7 @@ as the following small count table.</p>
 <div class="section level2">
 <h2 id="choice-of-method">Choice of method<a class="anchor" aria-label="anchor" href="#choice-of-method"></a>
 </h2>
-<p>Choose the method according to the quantity of interest:</p>
+<p>The choice of method depends on the quantity of interest:</p>
 <ul>
 <li>
 <code><a href="../reference/hg_cluster.html">hg_cluster()</a></code> estimates a document partition. With
@@ -436,6 +436,8 @@ International Conference on Machine Learning</em>, PMLR 97,
 1172-1181.</p>
 <p>Gotelli, N. J. (2000). Null model analysis of species co-occurrence
 patterns. <em>Ecology</em>, 81(9), 2606-2621.</p>
+<p>Grootendorst, M. (2022). BERTopic: Neural topic modeling with a
+class-based TF-IDF procedure. arXiv:2203.05794.</p>
 <p>Hayashi, K., Aksoy, S. G., Park, C. H., &amp; Park, H. (2020).
 Hypergraph random walks, Laplacians, and clustering. <em>Proceedings of
 the 29th ACM International Conference on Information and Knowledge

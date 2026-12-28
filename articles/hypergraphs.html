@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,9 +108,10 @@ containing 13,309 problem steps completed or discontinued by learners
 working with an AI tutor. Each row records one event. A step begins with
 a task and can include an initial answer, tutor feedback, and further
 attempts. The events <code>Completed</code> and <code>Stopped</code>
-identify the recorded outcomes. A trial is one attempt and its
-associated events within a step; the supplied <code>trial</code>
-identifier defines its boundaries.</p>
+identify the recorded outcomes. A trial is the portion of a step between
+successive answers, so a trial in which the learner gives up holds no
+attempt. The supplied <code>trial</code> identifier defines its
+boundaries.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/mohsaqr/hypergraphs" class="external-link">hypergraphs</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tutoring_events</span>, <span class="fl">12</span><span class="op">)</span></span>
@@ -134,7 +135,7 @@ hypergraph.</p>
 <div class="section level2">
 <h2 id="hypergraphs-from-observed-groups">Hypergraphs from observed groups<a class="anchor" aria-label="anchor" href="#hypergraphs-from-observed-groups"></a>
 </h2>
-<p>Begin by specifying the observational unit. Here, each trial is an
+<p>The observational unit is specified first. Here, each trial is an
 observed group, and its distinct event types form a hyperedge. In
 <code><a href="../reference/hypergraph.html">hypergraph()</a></code>, <code>action = "event"</code> identifies the
 event-type column and <code>session = "trial"</code> identifies the
@@ -162,13 +163,13 @@ repeated occurrences within a trial.</p>
 <span><span class="co">#&gt; ... 20616 more rows</span></span></code></pre></div>
 <p>The most common hyperedge size is 4 distinct event types, and the
 largest is 6. The 20,626 trials contain 56 distinct member sets. The
-argument <code>top</code> controls how many sets are displayed: a whole
+argument <code>top</code> controls how many sets are kept; a whole
 number, such as <code>top = 4</code>, selects that many most frequent
-sets; a fraction, such as <code>top = 0.95</code>, selects the most
+sets. A fraction, such as <code>top = 0.95</code>, selects the most
 frequent sets whose cumulative counts cover at least 95% of trials. The
 set that crosses the threshold is included in full, so coverage can
-exceed the requested share. Use <code>top = Inf</code> to retain every
-set. The object <code>trial_hg</code> retains every trial for the
+exceed the requested share. The value <code>top = Inf</code> retains
+every set. The object <code>trial_hg</code> retains every trial for the
 subsequent analyses.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trial_preview</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph.html">hypergraph</a></span><span class="op">(</span><span class="va">tutoring_events</span>, action <span class="op">=</span> <span class="st">"event"</span>,</span>
@@ -222,7 +223,7 @@ when it accounts for at least 1% of trials.</p>
 describes a recorded termination pattern. Its position in the figure
 summarizes shared membership; distances between plotted regions are not
 estimates of differences in learning outcomes.</p>
-<p>Read the node table with <code><a href="../reference/hg_get.html">hg_get()</a></code>. In this trial-level
+<p><code><a href="../reference/hg_get.html">hg_get()</a></code> returns the node table. In this trial-level
 representation, the degree of an event type is the number of trials
 containing it.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -284,7 +285,7 @@ examined in the original log.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">trial_sets</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraphs_files/figure-html/sets-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>To compare outcomes, count sets separately within each value of
+<p>A comparison of outcomes counts sets separately within each value of
 <code>outcome</code>. The argument <code>group = "outcome"</code>
 performs this comparison, and <code>top = 6</code> retains the six most
 frequent sets in each group. The outcome is defined for the complete
@@ -327,10 +328,10 @@ final outcome.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">outcome_sets</span>, group <span class="op">=</span> <span class="st">"stopped"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraphs_files/figure-html/sets-stopped-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>Compare the two tables and plots to identify event combinations that
-are frequent within completed and stopped steps. The set
-<code>Comfort + GiveUp + Stopped</code>, for example, occurs in stopped
-steps and contains a tutor response, learner withdrawal, and
+<p>Comparing the two groups in the table and the plots identifies the
+event combinations that are frequent within completed and stopped steps.
+The set <code>Comfort + GiveUp + Stopped</code>, for example, occurs in
+stopped steps and contains a tutor response, learner withdrawal, and
 termination. Differences between the groups are descriptive
 associations. They do not establish an effect of a particular tutor
 response on completion.</p>
@@ -405,7 +406,7 @@ the subset operation.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">frequent_windows</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraphs_files/figure-html/window-frequent-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The regions now represent recurring sets of three distinct events.
+<p>The regions now represent recurrent sets of three distinct events.
 Window boundaries are determined by the chosen length and sequence unit.
 Because the sequence unit is a problem step, a window can cross a trial
 boundary within that step. The remaining sections use observed trials so
@@ -464,12 +465,13 @@ excludes size-two hyperedges.</p>
 <span><span class="co">#&gt;         h9    3            GiveUp, Incorrect, Task</span></span>
 <span><span class="co">#&gt;        h10    3          Begin, Completed, Correct</span></span>
 <span><span class="co">#&gt; ... 391 more rows</span></span></code></pre></div>
-<p>The cliques of six event types are the largest. The figure shows them
-on their own, because the regions of all the cliques together cover one
-another.</p>
+<p>The cliques of six event types are the largest that
+<code>max_size = 6</code> admits, and the network also holds cliques of
+seven. The figure shows the cliques of six on their own, because the
+regions of all the cliques together cover one another.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">largest_cliques</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_subset.html">hg_subset</a></span><span class="op">(</span><span class="va">clique_hg</span>, size <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="va">largest_cliques</span></span>
+<code class="sourceCode R"><span><span class="va">cliques_of_six</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_subset.html">hg_subset</a></span><span class="op">(</span><span class="va">clique_hg</span>, size <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">cliques_of_six</span></span>
 <span><span class="co">#&gt; Hypergraph: 12 nodes, 26 hyperedges (sizes 6: 26)</span></span>
 <span><span class="co">#&gt; Source: network cliques (p = 1.00, include_pairwise = FALSE, max_size = 6)</span></span>
 <span><span class="co">#&gt;  hyperedge size                                                  members</span></span>
@@ -485,7 +487,7 @@ another.</p>
 <span><span class="co">#&gt;       h243    6      Completed, Correct, Guidance, Order, Question, Task</span></span>
 <span><span class="co">#&gt; ... 16 more rows</span></span></code></pre></div>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">largest_cliques</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cliques_of_six</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraphs_files/figure-html/project-back-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The projected network has 68 connected pairs and 401 cliques of sizes
 three to 6. The trial data contain 54 distinct sets of at least three
@@ -531,10 +533,10 @@ summary and should not be confused with event frequency.</p>
 <span><span class="co">#&gt; 1      15        20626 0.2597272      3.895908               0.647619</span></span></code></pre></div>
 <p><code>Attempt</code> occurs in 13,309 trials and shares those trials
 with 5 other event types. Hyperdegree measures participation across
-trials, whereas neighbor count measures the range of co-occurring
-events. Pairwise participation is the proportion of all event-type pairs
-observed together at least once. Its value is 0.65, meaning that 35% of
-possible pairs never share a trial.</p>
+trials, whereas the number of neighbors measures the range of
+co-occurring events. Pairwise participation is the proportion of all
+event-type pairs observed together at least once. Its value is 0.65,
+meaning that 35% of possible pairs never share a trial.</p>
 </div>
 <div class="section level2">
 <h2 id="centrality">Centrality<a class="anchor" aria-label="anchor" href="#centrality"></a>
@@ -542,8 +544,8 @@ possible pairs never share a trial.</p>
 <p>Clique-motif eigenvector centrality assigns larger scores to event
 types connected to other high-scoring event types. It is computed from
 the binary-membership clique projection, whose weights count shared
-hyperedges (Benson 2019). Use <code>sort_by = "clique"</code> to inspect
-the ranking.</p>
+hyperedges (Benson 2019). The ranking is inspected with
+<code>sort_by = "clique"</code>.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_centrality</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_centrality.html">hg_centrality</a></span><span class="op">(</span><span class="va">trial_hg</span>, sort_by <span class="op">=</span> <span class="st">"clique"</span><span class="op">)</span></span>
 <span><span class="va">event_centrality</span></span>
@@ -575,12 +577,13 @@ hypergraph, with a common size for all non-singleton hyperedges. The
 trial hypergraph has mixed sizes, so these two methods cannot be applied
 to it directly. Clique centrality and PageRank accept mixed hyperedge
 sizes.</p>
-<p>Hypergraph PageRank describes a random walk with two stages: choose
-an incident hyperedge, then choose a node within it. Edge and incidence
-weights determine these probabilities. With the default damping factor
-of 0.85, the walker follows this transition with probability 0.85 and
-restarts uniformly with probability 0.15. The stationary probabilities
-form a ranking of the nodes (Chitra and Raphael 2019).</p>
+<p>Hypergraph PageRank describes a random walk with two stages, in which
+an incident hyperedge is chosen and then a node within it is chosen.
+Edge and incidence weights determine these probabilities. With the
+default damping factor of 0.85, the walker follows this transition with
+probability 0.85 and restarts uniformly with probability 0.15. The
+stationary probabilities form a ranking of the nodes (Chitra and Raphael
+2019).</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_pagerank</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_pagerank.html">hg_pagerank</a></span><span class="op">(</span><span class="va">trial_hg</span>, sort_by <span class="op">=</span> <span class="st">"pagerank"</span><span class="op">)</span></span>
 <span><span class="va">event_pagerank</span></span>
@@ -600,12 +603,12 @@ form a ranking of the nodes (Chitra and Raphael 2019).</p>
 <span><span class="co">#&gt; 13     Order 0.02586104</span></span>
 <span><span class="co">#&gt; 14   Reflect 0.01687748</span></span>
 <span><span class="co">#&gt; 15    Refute 0.01561799</span></span></code></pre></div>
-<p>Compare the PageRank and clique rankings for <code>Comfort</code>,
-<code>GiveUp</code>, and <code>Stopped</code>. Their close co-occurrence
-creates a small region in which the random walk can remain for several
-transitions. PageRank and clique centrality weight this structure
-differently, so agreement between their rankings should be examined
-rather than assumed.</p>
+<p>The PageRank and clique rankings for <code>Comfort</code>,
+<code>GiveUp</code>, and <code>Stopped</code> are compared. Their close
+co-occurrence creates a small region in which the random walk can remain
+for several transitions. PageRank and clique centrality weight this
+structure differently, so agreement between their rankings should be
+examined rather than assumed.</p>
 </div>
 <div class="section level2">
 <h2 id="communities-and-clusters">Communities and clusters<a class="anchor" aria-label="anchor" href="#communities-and-clusters"></a>
@@ -637,7 +640,7 @@ ensemble.</p>
 <p>Spectral clustering instead embeds nodes in eigenvectors of the
 normalized hypergraph Laplacian and partitions the embedding by k-means.
 The analyst specifies <code>k</code>, here three clusters. The seed
-makes the random initialization of k-means reproducible; it does not
+makes the random initialization of k-means reproducible. It does not
 establish that three clusters are the appropriate resolution.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">event_clusters</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_cluster.html">hg_cluster</a></span><span class="op">(</span><span class="va">trial_hg</span>, k <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -661,10 +664,10 @@ establish that three clusters are the appropriate resolution.</p>
 <p>The three clusters group the events associated with termination
 (Comfort, GiveUp and Stopped), completion (Attempt, Begin, Completed,
 Correct and Task), and tutor feedback or reattempts (Guidance,
-Incorrect, Order, Question, Reattempt, Reflect and Refute). Compare
-these groups with the Infomap partition using the adjusted Rand index.
-This index equals one for identical partitions and has an expected value
-near zero under its chance model; it can also be negative.</p>
+Incorrect, Order, Question, Reattempt, Reflect and Refute). The adjusted
+Rand index compares these groups with the Infomap partition. This index
+equals one for identical partitions and has an expected value near zero
+under its chance model. It can also be negative.</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">partition_agreement</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_agreement.html">hg_agreement</a></span><span class="op">(</span><span class="va">event_communities</span>, <span class="va">event_clusters</span><span class="op">)</span></span>
 <span><span class="va">partition_agreement</span></span>
@@ -684,7 +687,7 @@ or are divided differently under the two objectives.</p>
 <div class="section level2">
 <h2 id="null-models">Null models<a class="anchor" aria-label="anchor" href="#null-models"></a>
 </h2>
-<p>To assess a structural statistic, specify a reference distribution.
+<p>Assessing a structural statistic requires a reference distribution.
 The swap null model used here preserves each node’s hyperdegree and each
 hyperedge’s size while changing their memberships. It generates
 successive randomized incidence matrices through checkerboard swaps. The
@@ -710,11 +713,11 @@ with this null distribution.</p>
 <span><span class="co">#&gt; 2 231.45132    0.05 19   swap</span></span>
 <span><span class="co">#&gt; 3  57.27856    0.05 19   swap</span></span></code></pre></div>
 <p>Observed pairwise participation is 58%, compared with a null mean of
-96.6%. There are 3,398 repeated trial sets, compared with a null mean of
-3,003. Mean Jaccard overlap is 0.36 in the data and 0.31 under the null.
-These comparisons quantify structure beyond the preserved degrees and
-hyperedge sizes. They remain conditional on this particular
-randomization model.</p>
+96.6%. In the data, 3,398 trials repeat the set of an earlier trial,
+compared with a null mean of 3,003. Mean Jaccard overlap is 0.36 in the
+data and 0.31 under the null. These comparisons quantify structure
+beyond the preserved degrees and hyperedge sizes. They remain
+conditional on this particular randomization model.</p>
 <p>Only 19 draws are used to keep this example short. The smallest
 attainable Monte Carlo p-value is 1/20 = 0.05; the reported value for
 pairwise participation is 0.05. A larger number of draws, such as 999 or
@@ -732,8 +735,8 @@ and words. <code><a href="../reference/hon.html">hon()</a></code> estimates memo
 transition probabilities can depend on previous states.
 <code><a href="../reference/simplicial.html">simplicial()</a></code> constructs complexes that include every subset
 of each simplex. These representations encode different assumptions
-about the observations. See <code><a href="../reference/hypergraphs-package.html">?hypergraphs</a></code> for their
-definitions and entry points.</p>
+about the observations. The help page <code><a href="../reference/hypergraphs-package.html">?hypergraphs</a></code> contains
+their definitions and entry points.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

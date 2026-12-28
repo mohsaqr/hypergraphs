@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,10 +97,11 @@ geometric membership weights.</p>
 </h2>
 <p><code>covid_sample</code> contains 1,000 sampled abstracts about
 COVID-19 and education published between 2020 and 2024.
-<code><a href="../reference/clean_text.html">clean_text()</a></code> removes selected bibliographic markup and
-non-content strings. The stop list combines <code><a href="../reference/stop_words_en.html">stop_words_en()</a></code>
-with corpus-defining terms chosen for removal. These choices determine
-the vocabulary on which the model is estimated.</p>
+<code><a href="../reference/clean_text.html">clean_text()</a></code> returns text with selected bibliographic
+markup and non-content strings removed. The stop list combines
+<code><a href="../reference/stop_words_en.html">stop_words_en()</a></code> with corpus-defining terms chosen for
+removal. These choices determine the vocabulary on which the model is
+estimated.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">abstracts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/clean_text.html">clean_text</a></span><span class="op">(</span><span class="va">covid_sample</span>, column <span class="op">=</span> <span class="st">"abstract"</span><span class="op">)</span></span>
 <span><span class="va">boilerplate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"covid"</span>, <span class="st">"coronavirus"</span>, <span class="st">"sars"</span>, <span class="st">"cov"</span>, <span class="st">"pandemic"</span>,</span>
@@ -112,7 +113,7 @@ the vocabulary on which the model is estimated.</p>
 <div class="section level2">
 <h2 id="the-hypergraph">The hypergraph<a class="anchor" aria-label="anchor" href="#the-hypergraph"></a>
 </h2>
-<p>Construct a document–word hypergraph with abstracts as nodes,
+<p>A document–word hypergraph is constructed with abstracts as nodes,
 retained words as hyperedges, and word counts as incidence weights. A
 word must occur at least five times in the corpus to be retained. The
 example uses dense storage so the same representation can be reused in
@@ -144,8 +145,8 @@ following fits.</p>
 <div class="section level2">
 <h2 id="how-many-topics">How many topics<a class="anchor" aria-label="anchor" href="#how-many-topics"></a>
 </h2>
-<p>The number of topics is a model specification. Compare candidate
-values using both numerical diagnostics and document interpretation.
+<p>The number of topics is a model specification. Candidate values are
+compared using both numerical diagnostics and document interpretation.
 Semantic coherence evaluates co-occurrence among a topic’s
 highest-ranked words (Mimno et al. 2011). The implemented UMass score
 adds 0.01 to both the joint document count and the document count of the
@@ -159,11 +160,11 @@ concentrated there. A candidate is on the plotted frontier when no other
 candidate has larger values on both diagnostics. Frontier membership
 narrows the comparison but does not select a uniquely correct topic
 count.</p>
-<p><code><a href="../reference/hg_topic_search.html">hg_topic_search()</a></code> fits models with 4, 8, 12, 16, and 20
-topics, using two random starts per candidate. It reports mean coherence
-and mean exclusivity over the ten most probable words of each topic.
-More starts would provide a more informative assessment of optimization
-variability.</p>
+<p>Models with 4, 8, 12, 16, and 20 topics are fit by
+<code><a href="../reference/hg_topic_search.html">hg_topic_search()</a></code>, using two random starts per candidate.
+It reports mean coherence and mean exclusivity over the ten most
+probable words of each topic. More starts would provide a more
+informative assessment of optimization variability.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">topic_search</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_topic_search.html">hg_topic_search</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">20</span>, by <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
 <span>                                nstart <span class="op">=</span> <span class="fl">2</span>, parallel <span class="op">=</span> <span class="cn">TRUE</span>, n_cores <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -187,26 +188,26 @@ conclusion established by the two diagnostics.</p>
 <div class="section level2">
 <h2 id="a-mixed-membership-model-of-16-topics">A mixed-membership model of 16 topics<a class="anchor" aria-label="anchor" href="#a-mixed-membership-model-of-16-topics"></a>
 </h2>
-<p><code><a href="../reference/hg_topics.html">hg_topics()</a></code> approximates the document–word count matrix
-by the product of a document–topic factor and a topic–word factor. Both
-factors are nonnegative. The multiplicative updates of Lee and Seung
-(2001) minimize generalized Kullback–Leibler divergence. This objective
-is related to the likelihood of probabilistic latent semantic analysis
-(Hofmann 1999; Gaussier and Goutte 2005); the numerical optimization can
-reach a local solution.</p>
-<p>To obtain topic word probabilities, normalize each topic’s word
-weights. To obtain document topic shares, first multiply the
-document–topic weights by each topic’s total word mass, then normalize
-within documents. This adjustment makes the shares invariant to
-reciprocal rescaling of the two factors. Each document’s topic shares
+<p>The fit produced by <code><a href="../reference/hg_topics.html">hg_topics()</a></code> approximates the
+document–word count matrix by the product of a document–topic factor and
+a topic–word factor. Both factors are nonnegative. The multiplicative
+updates of Lee and Seung (2001) minimize generalized Kullback–Leibler
+divergence. This objective is related to the likelihood of probabilistic
+latent semantic analysis (Hofmann 1999; Gaussier and Goutte 2005). The
+numerical optimization can reach a local solution.</p>
+<p>Topic word probabilities are obtained by normalizing each topic’s
+word weights. Document topic shares are obtained by first multiplying
+the document–topic weights by each topic’s total word mass and then
+normalizing within documents. This adjustment makes the shares invariant
+to reciprocal rescaling of the two factors. Each document’s topic shares
 sum to one.</p>
-<p>Fit the model from five random starts and retain the fit with the
-smallest divergence. To compare starts, topics are matched one-to-one by
-the Hungarian algorithm using agreement between their ranked word lists.
-The agreement score averages Jaccard similarity at depths one through
-ten (Greene et al. 2014). A high score indicates reproducibility of the
-top-word description across these starts; it does not measure accuracy
-against known topics.</p>
+<p>The model is fit from five random starts and the fit with the
+smallest divergence is retained. To compare starts, topics are matched
+one-to-one by the Hungarian algorithm using agreement between their
+ranked word lists. The agreement score averages Jaccard similarity at
+depths one through ten (Greene et al. 2014). A high score indicates
+reproducibility of the top-word description across these starts. It does
+not measure accuracy against known topics.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">topic_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_topics.html">hg_topics</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, k <span class="op">=</span> <span class="fl">16</span>, nstart <span class="op">=</span> <span class="fl">5</span>, parallel <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                         n_cores <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -240,7 +241,7 @@ against known topics.</p>
 <code>documents</code> column sums those shares and can be read as a
 fractional document count. It is not the number of abstracts exclusively
 assigned to the topic. The most prevalent topic, described by online,
-students, learning, education, teaching, has mean share 8.8%; the least
+students, learning, education, teaching, has mean share 8.8%. The least
 prevalent, described by learning, online, students, use, model, has mean
 share 4.1%. Mean agreement across topics is 0.42. Low agreement warrants
 inspection of the alternative fits and their convergence, rather than a
@@ -252,9 +253,9 @@ substantive interpretation of one run alone.</p>
 <div class="section level2">
 <h2 id="how-mixed-the-abstracts-are">How mixed the abstracts are<a class="anchor" aria-label="anchor" href="#how-mixed-the-abstracts-are"></a>
 </h2>
-<p>For a compact document summary, identify the topic with the largest
-estimated share. This dominant-topic label retains only one part of the
-document’s mixture.</p>
+<p>A compact document summary uses the topic with the largest estimated
+share. This dominant-topic label retains only one part of the document’s
+mixture.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">main_topics</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">topic_model</span>, what <span class="op">=</span> <span class="st">"documents"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">main_topics</span><span class="op">)</span></span>
@@ -269,17 +270,23 @@ document’s mixture.</p>
 from 0.4 to 0.72. Dominant shares reach at least 0.9 in 9.1% of
 abstracts, while 44.5% have no share exceeding 0.5. These summaries
 quantify concentration under this fitted model.</p>
-<p>Inspect a document with substantial weight on more than one topic.
-The following example selects the abstract with the largest
+<p>The example that follows concerns a document with substantial weight
+on more than one topic. It selects the abstract with the largest
 second-ranked topic share and displays its text alongside the shares of
 at least 0.05.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shares</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">topic_model</span>, what <span class="op">=</span> <span class="st">"shares"</span><span class="op">)</span></span>
+<span><span class="va">second_share</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">shares</span><span class="op">$</span><span class="va">share</span>, <span class="va">shares</span><span class="op">$</span><span class="va">node</span>,</span>
+<span>                       \<span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">s</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">largest_second</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">second_share</span><span class="op">)</span></span>
+<span><span class="va">example_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">largest_second</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_shares</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">shares</span>, <span class="va">node</span> <span class="op">==</span> <span class="va">example_id</span> <span class="op">&amp;</span> <span class="va">share</span> <span class="op">&gt;=</span> <span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="va">example_shares</span></span>
 <span><span class="co">#&gt;                    node    topic     share</span></span>
 <span><span class="co">#&gt; 1446 2-s2.0-85092757015  Topic 6 0.4963055</span></span>
 <span><span class="co">#&gt; 1452 2-s2.0-85092757015 Topic 12 0.5036945</span></span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_abstract</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">abstracts</span>, <span class="va">doc</span> <span class="op">==</span> <span class="va">example_id</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">example_abstract</span>, <span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strwrap.html" class="external-link">strwrap</a></span><span class="op">(</span><span class="va">abstract</span>, <span class="fl">78</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The Covid-19 pandemic has caused havoc in the world, radically changing our</span></span>
@@ -307,12 +314,12 @@ dominant-topic label would omit the second share from the summary.</p>
 <div class="section level2">
 <h2 id="topic-quality">Topic quality<a class="anchor" aria-label="anchor" href="#topic-quality"></a>
 </h2>
-<p>Evaluate each fitted topic using the same coherence and exclusivity
-definitions used in the candidate comparison. The reported topic size is
-its fractional document count. These diagnostics can identify topics for
-closer inspection, but they do not replace reading the underlying
-text.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<p>Each fitted topic is evaluated using the same coherence and
+exclusivity definitions used in the candidate comparison. The reported
+topic size is its fractional document count. These diagnostics can
+identify topics for closer inspection, but they do not replace reading
+the underlying text.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model_quality</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_topic_quality.html">hg_topic_quality</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, topics <span class="op">=</span> <span class="va">topic_model</span><span class="op">)</span></span>
 <span><span class="va">model_quality</span></span>
 <span><span class="co">#&gt;       topic     size n_words  coherence exclusivity coherence_type</span></span>
@@ -349,27 +356,27 @@ text.</p>
 <span><span class="co">#&gt; 14             frex</span></span>
 <span><span class="co">#&gt; 15             frex</span></span>
 <span><span class="co">#&gt; 16             frex</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">model_quality</span><span class="op">)</span></span></code></pre></div>
 <p><img src="topic-mixtures_files/figure-html/model-quality-plot-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="topic-combinations">Topic combinations<a class="anchor" aria-label="anchor" href="#topic-combinations"></a>
 </h2>
-<p>Topic combinations provide another summary of document mixtures.
-First define which topics are considered present in each document. Each
-resulting set can be represented as a hyperedge, with topics as nodes.
-Identical combinations are counted across documents. This retains the
-complete selected set, whereas a pairwise network retains only its
+<p>Topic combinations provide another summary of document mixtures. The
+first step defines which topics are considered present in each document.
+Each resulting set can be represented as a hyperedge, with topics as
+nodes. Identical combinations are counted across documents. This retains
+the complete selected set, whereas a pairwise network retains only its
 pairs.</p>
 <p>The example treats a topic as present when its share is at least 0.2.
 This threshold is more than three times the equal share of 1/16 and is
 an explicit reporting choice. <code>min_size = 2</code> selects
-documents containing at least two topics above that threshold;
+documents containing at least two topics at or above that threshold;
 <code>top = Inf</code> retains every observed combination. Related
 threshold-based topic networks are used by Abuhay et al. (2017) and
 Cassi et al. (2017).</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">topic_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">topic_model</span>, threshold <span class="op">=</span> <span class="fl">0.2</span>, min_size <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                               top <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="va">combinations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">topic_sets</span>, what <span class="op">=</span> <span class="st">"sets"</span><span class="op">)</span></span>
@@ -383,21 +390,21 @@ Cassi et al. (2017).</p>
 <span><span class="co">#&gt; 6 All documents Topic 6 + Topic 7 Topic 6 + Topic 7    2    11 0.011</span></span></code></pre></div>
 <p>At threshold 0.2, 63.6% of abstracts have at least two selected
 topics, forming 220 distinct combinations. This proportion changes to
-87.6% at threshold 0.1 and 21.8% at threshold 0.3. Report the threshold
-with the resulting counts.</p>
+87.6% at threshold 0.1 and 21.8% at threshold 0.3. The threshold is
+reported together with the resulting counts.</p>
 <p>The plot displays the eight most frequent combinations containing at
 least three selected topics. Regions enclose topic sets, color indicates
 the number of abstracts with that set, and node size summarizes
 participation in the displayed combinations.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">frequent_triples</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">topic_model</span>, threshold <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>                                     min_size <span class="op">=</span> <span class="fl">3</span>, top <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">frequent_triples</span>, group <span class="op">=</span> <span class="st">"All documents"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="topic-mixtures_files/figure-html/topic-sets-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>Use <code>group</code> to count combinations separately by a document
-attribute. The following example reports the two most frequent
-combinations within each publication year.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>Combinations can be counted separately by a document attribute
+through the <code>group</code> argument. The following example reports
+the two most frequent combinations within each publication year.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sets_by_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">topic_model</span>, threshold <span class="op">=</span> <span class="fl">0.2</span>, min_size <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                                 group <span class="op">=</span> <span class="st">"year"</span>, top <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">sets_by_year</span>, what <span class="op">=</span> <span class="st">"sets"</span><span class="op">)</span></span>
@@ -417,10 +424,10 @@ combinations within each publication year.</p>
 <p>With the same presence threshold, <code><a href="../reference/topic_network.html">topic_network()</a></code>
 connects two topics with a weight equal to the number of abstracts in
 which both are selected. The plot retains weights at or above their
-upper quartile. This graph summarizes pairwise co-occurrence, while the
-preceding hypergraph retains combinations of three or more topics as
+upper quartile. This network summarizes pairwise co-occurrence, while
+the preceding hypergraph retains combinations of three or more topics as
 units.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">topic_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/topic_network.html">topic_network</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, topics <span class="op">=</span> <span class="va">topic_model</span>,</span>
 <span>                             threshold <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="va">strong_pair</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">topic_pairs</span>, <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">weight</span>, <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
@@ -442,11 +449,12 @@ topic relation and should not be interpreted interchangeably.</p>
 <p>A hard partition assigns exactly one cluster to each abstract. This
 can be useful for group comparisons even when documents have mixed
 content, provided that the loss of graded membership is explicit. For
-comparison, <code><a href="../reference/hg_cluster.html">hg_cluster()</a></code> uses eigenvectors associated with
-the 16 smallest eigenvalues of the Zhou Laplacian and partitions the
-resulting embedding by k-means. This clustering objective differs from
-the word-reconstruction objective of the topic model.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+comparison, <code><a href="../reference/hg_cluster.html">hg_cluster()</a></code> returns a partition obtained by
+applying k-means to the embedding formed from the eigenvectors
+associated with the 16 smallest eigenvalues of the Zhou Laplacian. This
+clustering objective differs from the word-reconstruction objective of
+the topic model.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clusters</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_cluster.html">hg_cluster</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, k <span class="op">=</span> <span class="fl">16</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">cluster_quality</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_topic_quality.html">hg_topic_quality</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, clusters <span class="op">=</span> <span class="va">clusters</span><span class="op">)</span></span>
 <span><span class="va">cluster_quality</span></span>
@@ -484,7 +492,7 @@ the word-reconstruction objective of the topic model.</p>
 <span><span class="co">#&gt; 14             frex</span></span>
 <span><span class="co">#&gt; 15             frex</span></span>
 <span><span class="co">#&gt; 16             frex</span></span></code></pre></div>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_agreement.html">hg_agreement</a></span><span class="op">(</span><span class="va">clusters</span>, <span class="va">main_topics</span>, label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cluster"</span>, <span class="st">"topic"</span><span class="op">)</span>,</span>
 <span>             method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ari"</span>, <span class="st">"nmi"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      n agreement aligned       ari       nmi</span></span>
@@ -502,7 +510,7 @@ al. 2020). The resulting nonnegative document weights are normalized
 across clusters. They describe a factorization of similarity rather than
 a generative model of word counts, and should therefore be distinguished
 from the topic shares estimated above.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cluster_membership</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_cluster.html">hg_cluster</a></span><span class="op">(</span><span class="va">abstracts_hg</span>, k <span class="op">=</span> <span class="fl">16</span>, algorithm <span class="op">=</span> <span class="st">"symnmf"</span>,</span>
 <span>                                 seed <span class="op">=</span> <span class="fl">1</span>, nstart <span class="op">=</span> <span class="fl">5</span>, what <span class="op">=</span> <span class="st">"membership"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">cluster_membership</span>, <span class="va">node</span> <span class="op">==</span> <span class="st">"2-s2.0-85101300775"</span> <span class="op">&amp;</span> <span class="va">membership</span> <span class="op">&gt;=</span> <span class="fl">0.05</span><span class="op">)</span></span>

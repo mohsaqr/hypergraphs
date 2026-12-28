@@ -17,10 +17,10 @@ structure and does not estimate appointment mechanisms or case outcomes.
 
 ## Data
 
-Select records whose respondent is Argentina. Each retained row
-identifies one tribunal seat. Keep case identifiers and dates available
-so that repeated panels and overlapping observation intervals can be
-examined separately.
+The subset retains records whose respondent is Argentina. Each retained
+row identifies one tribunal seat. Case identifiers and dates are kept
+available so that repeated panels and overlapping observation intervals
+can be examined separately.
 
 ``` r
 
@@ -37,12 +37,12 @@ explicitly rather than resolved through the status label.
 
 ## The temporal hypergraph
 
-Use interval construction with arbitrator identifiers as `node`, case
+Interval construction takes arbitrator identifiers as `node`, case
 identifiers as `hyperedge`, and the constitution and conclusion columns
 as the clock. Missing conclusion dates remain open through
 `observation_end`. Case-level constants, including economic sector, are
-stored as hyperedge attributes. Construct comparable objects for all
-ICSID cases and for cases against states other than Argentina.
+stored as hyperedge attributes. Comparable objects are constructed for
+all ICSID cases and for cases against states other than Argentina.
 
 ``` r
 
@@ -117,8 +117,8 @@ rows. The 3 repeated-panel pairs are ARB/03/13 and ARB/04/8, ARB/02/16
 and ARB/03/2, ARB/03/17 and ARB/03/19. They were constituted in 2003 and
 2004; 2 pairs share a constitution date. Of the seats held by
 arbitrators with at least four appointments, 66% belong to tribunals
-constituted before 2006. These temporal details are important when
-interpreting repetition as a sequence of appointments.
+constituted before 2006. These temporal details bear on the
+interpretation of repetition as a sequence of appointments.
 
 Hyperdegree counts an arbitrator’s tribunals. Binary clique degree
 counts distinct colleagues across those tribunals. An arbitrator can
@@ -196,12 +196,13 @@ distinct pairs. `repeated_edges` is the number of tribunals minus the
 number of distinct panels. Both retain multiplicity beyond the first
 appearance of a pair or panel.
 
-Compare them under two null models, each using 999 draws. The swap model
-preserves node hyperdegrees and tribunal sizes through checkerboard
-swaps (Gotelli 2000). The assignment model processes arbitrators in
-decreasing hyperdegree and assigns them to free tribunal seats (Coupette
-et al. 2024). Successful assignment draws preserve the same margins, but
-the two algorithms define different reference distributions.
+The two statistics are compared under two null models, each using 999
+draws. The swap model preserves node hyperdegrees and tribunal sizes
+through checkerboard swaps (Gotelli 2000). The assignment model
+processes arbitrators in decreasing hyperdegree and assigns them to free
+tribunal seats (Coupette et al. 2024). Successful assignment draws
+preserve the same margins, but the two algorithms define different
+reference distributions.
 
 ``` r
 
@@ -227,7 +228,7 @@ repeats_assignment
 #> 2 assignment
 ```
 
-Repeat the swap-model calculation on all ICSID tribunals and on the
+The swap-model calculation is repeated on all ICSID tribunals and on the
 subset excluding Argentina. This examines how the observed departure
 changes when the subset is removed; it is not a formal test comparing
 the two groups’ effects.
@@ -257,15 +258,14 @@ repeats_other
 ```
 
 For Argentina cases, the additional pair count is 14, with a central 95%
-swap-null interval from 0 to 6 and a standardized deviation of 7.8. The
-additional panel count is 3, with interval 0 to 0, z-score 28.6, and
-p-value 0.001.
+swap-null interval from 0 to 6 and a z-score of 7.8. The additional
+panel count is 3, with interval 0 to 0, z-score 28.6, and p-value 0.001.
 
 Under the assignment model, the z-scores are 5.8 for pairs and 16.1 for
 panels. For all ICSID tribunals, the corresponding swap-model z-scores
-are 11.0 and 21.7. After excluding Argentina, p-values are 0.00 and
-0.00. Interpret these results conditional on each subset’s margins and
-the chosen randomization. A change in statistical significance across
+are 11.0 and 21.7. After excluding Argentina, p-values are 0.001 and
+0.001. These results are conditional on each subset’s margins and the
+chosen randomization. A change in statistical significance across
 subsets does not itself establish a significant difference between them.
 
 ## Motifs
@@ -274,8 +274,8 @@ The motif census evaluates induced configurations on four arbitrators.
 Y, T, and O contain exactly two, three, and four distinct three-member
 tribunals, respectively. Duplicate panels are collapsed before counting.
 The configuration randomization preserves degrees and edge sizes during
-member exchanges, followed by duplicate collapse for the simple-graph
-census. The aggregate comparison uses 1,000 draws.
+member exchanges, followed by duplicate collapse for the census of
+distinct panels. The aggregate comparison uses 1,000 draws.
 
 ``` r
 
@@ -335,8 +335,8 @@ structure is random.
 
 ## How the docket changed
 
-Measure the active tribunal and arbitrator counts on 1 January of each
-year from 2002 to 2022. Columns ending in `_cumulative` describe
+The active tribunal and arbitrator counts are measured on 1 January of
+each year from 2002 to 2022. Columns ending in `_cumulative` describe
 everything observed by that date. With `components = TRUE`, the result
 also reports concurrent component count, the largest component’s node
 share, and its diameter. This is a sequence of static snapshots, not a
@@ -390,8 +390,8 @@ consistent with more shared memberships, but component structure and the
 actual incidence are needed to describe how that overlap is arranged.
 
 A tribunal’s external neighborhood consists of non-member arbitrators
-connected to one of its members through another tribunal. Summarize
-these neighborhood sizes within each active snapshot.
+connected to one of its members through another tribunal. These
+neighborhood sizes are summarized within each active snapshot.
 
 ``` r
 
@@ -470,17 +470,17 @@ bridges
 #> 21 2022-01-01 ARB/02/17 1 betweenness 0.00000000
 ```
 
-Across the grid, 7 tribunals attain the largest betweenness at least
-once. From 2016, the inspected snapshots have no active tribunal with
-positive intermediary betweenness. Check the line-graph structure before
-attributing a zero score to one cause: it can occur in isolated or
-directly connected groups as well as fully disconnected data.
+Across the grid, 7 tribunals attain the largest positive betweenness at
+least once. From 2016, the inspected snapshots have no active tribunal
+with positive intermediary betweenness. A zero score is not attributable
+to one cause without reference to the line-graph structure, because it
+can occur in isolated or directly connected groups as well as fully
+disconnected data.
 
 The largest active docket on this grid occurs in 2007, with 27
-tribunals. For a closer view, select the ten highest-betweenness
-tribunals in the snapshot dated 1 June 2006 (Aksoy et al. 2020). This is
-a ranked subset of the snapshot, rather than a formally defined network
-backbone.
+tribunals. A closer view covers the ten highest-betweenness tribunals in
+the snapshot dated 1 June 2006 (Aksoy et al. 2020). This is a ranked
+subset of the snapshot, rather than a formally defined network backbone.
 
 ``` r
 
@@ -502,8 +502,8 @@ covers 4 economic sectors, and Francisco ORREGO VICUÑA appears on 3 of
 its tribunals. The economic sector colors help describe the selected
 cases without affecting their betweenness ranking.
 
-Compare this with closeness calculated on the aggregate of all
-tribunals. Aggregate paths can connect cases that were never
+Closeness calculated on the aggregate of all tribunals supplies a
+further comparison. Aggregate paths can connect cases that were never
 concurrently active, so this ranking describes a different relation from
 snapshot closeness.
 
@@ -527,9 +527,9 @@ aggregate_cases
 
 Among the 45 pairs in the selected aggregate top ten, 14 have no overlap
 in their case intervals. Aggregation retains their shared-arbitrator
-relations while removing the constraint of concurrent activity. Choose
-the aggregate or snapshot analysis according to whether the research
-question concerns appointment history or concurrent structure.
+relations while removing the constraint of concurrent activity. The
+aggregate analysis suits a research question about appointment history,
+and the snapshot analysis suits a question about concurrent structure.
 
 The following table reports aggregate betweenness for comparison with
 the snapshot ranking.
@@ -553,8 +553,8 @@ aggregate_bridges
 ```
 
 The aggregate top-ten betweenness and closeness lists share 6 tribunals.
-Plot the highest-betweenness subset by economic sector to inspect its
-membership structure.
+The highest-betweenness subset is plotted by economic sector for
+inspection of its membership structure.
 
 ``` r
 
@@ -575,14 +575,14 @@ aggregate still includes nonconcurrent appointments.
 
 ## Communities of arbitrators
 
-Compare two community objectives on the aggregate. IRMM iterates
+Two community objectives are compared on the aggregate. IRMM iterates
 weighted clique projection, Louvain partitioning, and hyperedge
 reweighting (Kumar et al. 2020). Infomap partitions the association
 projection by minimizing random-walk description length (Rosvall and
 Bergstrom 2008). Each method uses 20 seeds. Its medoid is the run with
 greatest summed adjusted mutual information with the other runs.
 Hypergraph modularity subsequently scores the partitions using
-majority-based hyperedge contributions (Kamiński et al. 2019).
+majority-based hyperedge contributions (Kamiński et al. 2019).
 
 ``` r
 
@@ -618,9 +618,9 @@ plot(backbone, node_groups = irmm)
 
 ![](argentina-tribunals_files/figure-html/communities-plot-1.png)
 
-Inspect the per-community decomposition to identify the observed and
-reference contributions underlying the IRMM partition’s total hypergraph
-modularity.
+The per-community decomposition gives the observed and reference
+contributions underlying the total hypergraph modularity of the IRMM
+partition.
 
 ``` r
 
@@ -641,9 +641,9 @@ hg_modularity(argentina_all, irmm, what = "communities")
 
 The community containing 13 arbitrators makes the largest contribution,
 0.112, to total modularity 0.614. There are 4 communities of three
-arbitrators and weighted degree volume three. Compare their member sets
-with the observed panels to determine whether each community corresponds
-to a single tribunal.
+arbitrators and weighted degree volume three. Their member sets are
+compared with the observed panels to determine whether each community
+corresponds to a single tribunal.
 
 ## Argentina and the other cases
 

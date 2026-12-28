@@ -22,12 +22,12 @@ by its motifs and by its communities.
 The examples use `tutor_events`, a simulated event log of 200 children
 working through mathematics skills with an AI tutor. In each problem
 step a child attempts an answer, the platform marks it right or wrong,
-and the tutor responds: it praises a right answer, and after a wrong one
-it gives a hint, asks a question, gives an order, disproves the answer
-or reassures the child, and may offer to skip the step. A step usually
-ends with a right answer or when the child quits. Each row is one event
-with its time, and the columns `vocabulary` and `age` describe the
-child.
+and the tutor responds. The tutor praises a right answer, and after a
+wrong one it gives a hint, asks a question, gives an order, disproves
+the answer or reassures the child, and may offer to skip the step. A
+step usually ends with a right answer or when the child quits. Each row
+is one event with its time, and the columns `vocabulary` and `age`
+describe the child.
 
 ``` r
 
@@ -380,8 +380,8 @@ The sets with the highest betweenness are large, and all but one are
 rare. The three highest hold nine states, among them `Right` and
 `Praise` together with `Reassure` and `SkipOffer`. Such a set shares at
 least six states with sets of steps that hold a right answer and with
-sets of steps that a child quits, so it lies on shortest paths between
-the two kinds.
+sets of steps that a child quits. It therefore lies on shortest paths
+between the two kinds.
 
 ## Motifs
 

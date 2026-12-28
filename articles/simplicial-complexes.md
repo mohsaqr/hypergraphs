@@ -2,11 +2,11 @@
 
 A simplicial complex is a set of simplices closed under taking subsets.
 A simplex of k + 1 nodes has dimension k, so a node is a 0-simplex, a
-pair a 1-simplex and a triangle a 2-simplex, and every subset of a
-simplex is a simplex of the complex. The closure gives a complex a shape
-that a network lacks. A complex can hold components, loops that no
-triangle fills and voids that no tetrahedron fills, and the numbers of
-these holes in each dimension are its Betti numbers (Hatcher 2002). A
+pair a 1-simplex and a triangle a 2-simplex. Every subset of a simplex
+is a simplex of the complex. The closure gives a complex a shape that a
+network lacks. A complex can hold components, loops that no triangle
+fills and voids that no tetrahedron fills, and the numbers of these
+holes in each dimension are its Betti numbers (Hatcher 2002). A
 hypergraph keeps each set of nodes as it was observed, and a simplicial
 complex adds every subset of each set, which suits relations whose
 subsets hold whenever the whole set holds (Giusti et al. 2016; Battiston
@@ -14,7 +14,7 @@ et al. 2020).
 
 This document builds complexes from the sets of states observed in the
 data. The simplicial closure of a hypergraph fills every set of nodes
-held by a hyperedge, and the window complex of a set of sequences fills
+held by a hyperedge. The window complex of a set of sequences fills
 every set of states that occur together within a window of consecutive
 events. Each simplex of these complexes is a set that occurred, or a
 subset of one.
@@ -74,7 +74,7 @@ step_complex
 ```
 
 Four sets occur in 200 steps or more. `Attempt`, `Praise` and `Right`, a
-step answered right at the first attempt, occur in 5,230 steps.
+step answered correctly at the first attempt, occur in 5,230 steps.
 `Attempt`, `Hint`, `Praise`, `Question`, `Right` and `Wrong` occur in
 549, the same states without `Question` in 483, and the six states with
 `Order` in place of `Hint` in 294. The third set is a face of the
@@ -152,15 +152,15 @@ hg_degree(step_complex)
 ```
 
 `Attempt`, `Praise`, `Question`, `Right` and `Wrong` lie in both maximal
-simplices and in 47 simplices each. `Hint` and `Order` lie in one
-maximal simplex and in 31.
+simplices and in 47 simplices of two or more states each. `Hint` and
+`Order` lie in one maximal simplex and in 31.
 
 ## The window complex of sequences
 
 A window complex reads the events of each session as a sequence. Every
 window of `window` consecutive events adds the set of distinct states it
-holds, with all its subsets, and `min_count` selects exact sets before
-their subsets are added (Salnikov et al. 2018; Ding et al. 2020).
+holds, with all its subsets. `min_count` selects exact sets before their
+subsets are added (Salnikov et al. 2018; Ding et al. 2020).
 
 ``` r
 
@@ -216,7 +216,7 @@ filled. The Euler characteristic, the alternating sum of the face counts
 A single cutoff such as `min_count = 500` is one choice among many.
 Persistent homology follows the holes over every cutoff (Edelsbrunner et
 al. 2002). Lowering the count from the largest to one adds the sets in
-order of their frequency, and each hole is born at the count where it
+order of their frequency. Each hole is born at the count where it
 appears and dies at the count where a filling simplex closes it (Petri
 et al. 2013). The barcode plots one bar per hole from its birth to its
 death (Ghrist 2008), and the horizontal scale is logarithmic. An arrow
@@ -281,9 +281,9 @@ A window of four events can hold the four states of a tetrahedron, so
 the voids of the window of three may close. The distance between two
 persistence diagrams measures how far the holes of one complex lie from
 those of the other. The bottleneck distance is the largest shift needed
-to match the features of the two diagrams (Cohen-Steiner et al. 2007),
-and the Wasserstein distance is the sum of the shifts (Kerber et
-al. 2017).
+to match the features of the two diagrams (Cohen-Steiner et al. 2007).
+The Wasserstein distance of order one is the sum of the shifts (Kerber
+et al. 2017).
 
 ``` r
 

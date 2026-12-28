@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -263,8 +263,8 @@ used by Ding et al. (2020).</p>
 <span><span class="co">#&gt; 5 distance#1 distance        1        4</span></span>
 <span><span class="co">#&gt; 6 distance#2 distance        2        3</span></span></code></pre></div>
 <p>The sentence table identifies each segment’s document, position, and
-retained token count. Inspecting it helps verify that the segmentation
-matches the intended textual units.</p>
+retained token count. The table allows verification that the
+segmentation matches the intended textual units.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sentences</span><span class="op">)</span></span></code></pre></div>
 <p><img src="text-constructions_files/figure-html/sentence-plot-1.png" class="r-plt" alt="Six sentences plotted as hyperedges over their words" width="100%"></p>
@@ -344,12 +344,12 @@ arising from the textual unit used for hyperedge construction.</p>
 <span><span class="va">corpus_knn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="va">covid_abstracts</span>, column <span class="op">=</span> <span class="st">"abstract"</span>,</span>
 <span>                              id <span class="op">=</span> <span class="st">"doc"</span>, construction <span class="op">=</span> <span class="st">"knn"</span>, k <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>                              embeddings <span class="op">=</span> <span class="va">covid_embeddings</span><span class="op">)</span></span></code></pre></div>
-<p>The summary table records the different dimensions of the five
-representations. The document-oriented bag has 165 nodes and 1,426 word
-hyperedges, with mean size 7.2. Its dual has 165 document hyperedges,
-with mean size 61.8. The window construction has 13,120 distinct sets,
-and the sentence construction has 1,456 segments, with mean size 9.4.
-Each kNN hyperedge has 11 documents.</p>
+<p>The five representations differ in their dimensions. The
+document-oriented bag has 165 nodes and 1,426 word hyperedges, with mean
+size 7.2. Its dual has 165 document hyperedges, with mean size 61.8. The
+window construction has 13,120 distinct sets, and the sentence
+construction has 1,456 segments, with mean size 9.4. Each kNN hyperedge
+has 11 documents.</p>
 <p>Among word pairs, pairwise participation is 22% for document
 co-occurrence, 6% for sentence co-occurrence, and 2.1% for token-window
 co-occurrence. These proportions have different relational definitions
@@ -358,9 +358,9 @@ despite sharing the same word nodes.</p>
 <div class="section level2">
 <h2 id="central-words-under-three-constructions">Central words under three constructions<a class="anchor" aria-label="anchor" href="#central-words-under-three-constructions"></a>
 </h2>
-<p>For each word-oriented construction, compute clique-motif eigenvector
-centrality (Benson 2019). Its adjacency weight is the number of
-hyperedges shared by two words. It uses binary membership rather than
+<p>Each word-oriented construction is analyzed with clique-motif
+eigenvector centrality (Benson 2019). Its adjacency weight is the number
+of hyperedges shared by two words. It uses binary membership rather than
 the numerical incidence weights. The next tables rank the first ten
 words under this definition. In the window representation, identical
 sets have already been collapsed, which also affects the interpretation
@@ -419,12 +419,12 @@ centrality is a general measure of phrase importance.</p>
 <div class="section level2">
 <h2 id="groups-of-documents-under-two-constructions">Groups of documents under two constructions<a class="anchor" aria-label="anchor" href="#groups-of-documents-under-two-constructions"></a>
 </h2>
-<p>For document clustering, compare the document-oriented bag with the
-embedding kNN hypergraph. Both have documents as nodes. The example uses
-the random-walk Laplacian of Hayashi et al. (2020) and requests four
-clusters. <code>seed = 1</code> makes the k-means initialization
-reproducible. <code><a href="../reference/hg_topic_sizes.html">hg_topic_sizes()</a></code> then reports each cluster’s
-document count.</p>
+<p>The document-oriented bag and the embedding kNN hypergraph are
+compared for document clustering. Both have documents as nodes. The
+example uses the random-walk Laplacian of Hayashi et al. (2020) and
+requests four clusters. <code>seed = 1</code> makes the k-means
+initialization reproducible. <code><a href="../reference/hg_topic_sizes.html">hg_topic_sizes()</a></code> then reports
+each cluster’s document count.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bag_groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_cluster.html">hg_cluster</a></span><span class="op">(</span><span class="va">corpus_doc</span>, k <span class="op">=</span> <span class="fl">4</span>, type <span class="op">=</span> <span class="st">"random_walk"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hg_topic_sizes.html">hg_topic_sizes</a></span><span class="op">(</span><span class="va">corpus_doc</span>, <span class="va">bag_groups</span><span class="op">)</span></span>
@@ -444,16 +444,16 @@ document count.</p>
 37 to 46 for kNN. Fixed kNN hyperedge size does not impose equal cluster
 sizes. The observed difference in balance is a property of these fitted
 partitions, not a general guarantee of either construction.</p>
-<p>The kNN object contains document similarities but no word counts. To
-describe its clusters, use the same partition with the bag-of-words
-hypergraph. Here, <code><a href="../reference/hg_keywords.html">hg_keywords()</a></code> ranks words by the sum of
+<p>The kNN object contains document similarities but no word counts. The
+same partition is used with the bag-of-words hypergraph to describe the
+kNN clusters. Here, <code><a href="../reference/hg_keywords.html">hg_keywords()</a></code> ranks words by the sum of
 their tf-idf weights across a cluster’s documents. The figure shows
 eight terms per cluster under this score.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">knn_keywords</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_keywords.html">hg_keywords</a></span><span class="op">(</span><span class="va">corpus_doc</span>, <span class="va">knn_groups</span>, n <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">knn_keywords</span><span class="op">)</span></span></code></pre></div>
 <p><img src="text-constructions_files/figure-html/knn-keywords-1.png" class="r-plt" alt="The eight words with the largest tf-idf mass in each kNN group" width="100%"></p>
-<p>The leading term in each kNN cluster is Cluster 1 (students,
+<p>The leading terms of the kNN clusters are Cluster 1 (students,
 clinical, teaching, online); Cluster 2 (school, teachers, children,
 parents); Cluster 3 (social, education, learning, global); Cluster 4
 (online, learning, distance, students). These terms suggest possible
@@ -461,8 +461,9 @@ interpretations that should be checked against the abstracts. The
 clustering was computed from the supplied embeddings; its apparent
 thematic organization depends on both those embeddings and the spectral
 partition.</p>
-<p>Apply the same keyword calculation to the bag-based partition so that
-the cluster descriptions use a common text representation and score.</p>
+<p>The same keyword calculation is applied to the bag-based partition so
+that the cluster descriptions use a common text representation and
+score.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_keywords.html">hg_keywords</a></span><span class="op">(</span><span class="va">corpus_doc</span>, <span class="va">bag_groups</span>, n <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  type cluster   size words                                                    </span></span>
@@ -503,29 +504,29 @@ cluster under this descriptive matching.</p>
 <span><span class="co">#&gt;     n agreement aligned       ari</span></span>
 <span><span class="co">#&gt; 1 165 0.5757576     107 0.2177748</span></span></code></pre></div>
 <p>Under that matching, 107 of the 165 documents are aligned, and the
-adjusted Rand index is 0.22. The first two displayed matches contain 36
-of 46 documents and 32 of 41 documents, respectively. Their keyword
-summaries are online, learning, distance versus online, learning,
-teaching, and school, teachers, children versus school, children,
-parents.</p>
+adjusted Rand index is 0.22. The two closest matches contain 36 of 46
+documents and 32 of 41 documents, respectively. Their keyword summaries
+are online, learning, distance versus online, learning, teaching, and
+school, teachers, children versus school, children, parents.</p>
 <p>The kNN group described by students, clinical, teaching overlaps
-several bag clusters: 9 of its 41 documents occur in the group described
-by clinical, dental, students, while 21 occur in the group described by
-online, learning, teaching. Inspect these documents before attributing
-the difference to a particular semantic distinction. The table
-establishes different assignments, but does not identify a uniquely
-correct partition.</p>
+several bag clusters. Of its 41 documents, 9 occur in the group
+described by clinical, dental, students, while 21 occur in the group
+described by online, learning, teaching. Attributing the difference to a
+particular semantic distinction requires checking these documents first.
+The table establishes different assignments, but does not identify a
+uniquely correct partition.</p>
 </div>
 <div class="section level2">
 <h2 id="choice-of-construction">Choice of construction<a class="anchor" aria-label="anchor" href="#choice-of-construction"></a>
 </h2>
-<p>Choose a construction by defining the relation the study intends to
-measure. The bag representation measures document-level word occurrence;
-token windows measure local co-occurrence after preprocessing; sentence
-segments define an intermediate textual unit. The document orientation
-supports document-level analysis, and the word orientation supports
-word-level measures. Embedding kNN hypergraphs instead measure proximity
-under a specified encoder and neighborhood size.</p>
+<p>A construction is chosen by defining the relation the study intends
+to measure. The bag representation measures document-level word
+occurrence; token windows measure local co-occurrence after
+preprocessing; sentence segments define an intermediate textual unit.
+The document orientation supports document-level analysis, and the word
+orientation supports word-level measures. Embedding kNN hypergraphs
+instead measure proximity under a specified encoder and neighborhood
+size.</p>
 <p>Report the construction, orientation, preprocessing, incidence
 weights, and any window or neighborhood parameters. Where the
 conclusions depend on these choices, compare alternative specifications.

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,38 +83,38 @@
 <p>A hypergraph is a network in which an edge can hold any number of
 nodes. A hyperedge binds a set of nodes that belong together, such as
 the authors of a paper, the members of a team or the events of a problem
-step, and it holds all of its members at once. A step in which a child
+step. It holds all of its members at once. A step in which a child
 answers wrongly, receives a hint and then answers rightly is one
 hyperedge of those states. A pairwise network of the same data replaces
 the step by the pairs of its states, so it records that a hint occurred
-with a wrong answer and with a right answer, and loses that the three
+with a wrong answer and with a right answer. It loses that the three
 occurred in one step.</p>
 <p>The set of nodes that belong together is defined when the hypergraph
 is constructed. Membership data name the group of each node, and each
 group becomes one hyperedge. A sequence of events gives the windows of
 consecutive events, a network gives its cliques, and records with a
-start and an end give hyperedges that are active for a time. The
-function <code><a href="../reference/hypergraph.html">hypergraph()</a></code> takes each of these inputs.</p>
+start and an end give hyperedges that are active for a time. Each of
+these inputs is accepted by <code><a href="../reference/hypergraph.html">hypergraph()</a></code>.</p>
 <p>This vignette follows one analysis from the data to the structure. It
 builds the hypergraph of the steps of an AI-tutoring event log from
-membership data and analyzes it in the order of a network analysis:
-description, plotting, the structure that exceeds chance, the importance
-of each state, the backbone, the comparison of two groups of children,
-communities, the pairwise network and the simplicial complex. The last
-section builds hypergraphs of the same log from windows and from
-cliques.</p>
+membership data and analyzes it in the order of a network analysis. The
+order is description, plotting, the structure that exceeds chance, the
+importance of each state, the backbone, the comparison of two groups of
+children, communities, the pairwise network and the simplicial complex.
+The last section builds hypergraphs of the same log from windows and
+from cliques.</p>
 <div class="section level2">
 <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
 <p>The examples use <code>tutor_events</code>, a simulated event log of
 200 children working through mathematics skills with an AI tutor. In
-each problem step a child attempts an answer, the platform marks it
-right or wrong, and the tutor responds: it praises a right answer, and
-after a wrong one it gives a hint, asks a question, gives an order,
-disproves the answer or reassures the child, and may offer to skip the
-step. A step usually ends with a right answer or when the child quits.
-Each row is one event, and the columns <code>vocabulary</code> and
-<code>age</code> describe the child.</p>
+each problem step a child attempts an answer and the platform marks it
+right or wrong. The tutor praises a right answer, and after a wrong one
+it gives a hint, asks a question, gives an order, disproves the answer
+or reassures the child, and may offer to skip the step. A step usually
+ends with a right answer or when the child quits. Each row is one event,
+and the columns <code>vocabulary</code> and <code>age</code> describe
+the child.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/mohsaqr/hypergraphs" class="external-link">hypergraphs</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tutor_events</span><span class="op">)</span></span>
@@ -165,8 +165,8 @@ state that occurs twice in a step counts once.</p>
 <span><span class="co">#&gt;                     Attempt, Hint, Praise, Question, Right, Wrong</span></span>
 <span><span class="co">#&gt;                                            Attempt, Praise, Right</span></span>
 <span><span class="co">#&gt; ... 7340 more rows</span></span></code></pre></div>
-<p><code><a href="../reference/hypergraph_membership.html">hypergraph_membership()</a></code> builds the same hypergraph and
-takes the same arguments without <code>type</code>.</p>
+<p>The same hypergraph is built by <code><a href="../reference/hypergraph_membership.html">hypergraph_membership()</a></code>,
+which takes the same arguments without <code>type</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">same_steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph_membership.html">hypergraph_membership</a></span><span class="op">(</span><span class="va">tutor_events</span>, node <span class="op">=</span> <span class="st">"event"</span>,</span>
 <span>                                    hyperedge <span class="op">=</span> <span class="st">"step"</span><span class="op">)</span></span>
@@ -177,8 +177,9 @@ takes the same arguments without <code>type</code>.</p>
 <h2 id="describing-the-hypergraph">Describing the hypergraph<a class="anchor" aria-label="anchor" href="#describing-the-hypergraph"></a>
 </h2>
 <p>The summary gives the number of nodes and hyperedges, the density of
-the incidence matrix, the mean size of a hyperedge and the share of
-pairs of nodes that occur together in at least one hyperedge.</p>
+the incidence matrix, and the mean size of a hyperedge. It also gives
+the share of pairs of nodes that occur together in at least one
+hyperedge.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">step_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_measures.html">hg_measures</a></span><span class="op">(</span><span class="va">steps</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
 <span><span class="va">step_summary</span></span>
@@ -235,7 +236,7 @@ degree or larger.</p>
 <h2 id="plotting-the-hypergraph">Plotting the hypergraph<a class="anchor" aria-label="anchor" href="#plotting-the-hypergraph"></a>
 </h2>
 <p>The figure plots the whole hypergraph. Steps with the same set of
-states are drawn once, so the 7,350 steps become one region for each
+states are plotted once, so the 7,350 steps become one region for each
 distinct set, colored by the number of steps with that set.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span></code></pre></div>
@@ -288,25 +289,25 @@ divided by the number of steps.</p>
 <span><span class="co">#&gt; 8    99 0.01346939</span></span></code></pre></div>
 <p>The first set is the step without a wrong answer. The next four hold
 a wrong answer and a right one, with a hint or an order, with or without
-a question. The sixth and eighth sets hold <code>Quit</code>: the tutor
-offers to skip the step, reassures the child, and the child leaves
+a question. The sixth and eighth sets hold <code>Quit</code>, where the
+tutor offers to skip the step, reassures the child, and the child leaves
 without a right answer.</p>
 <p>The figure plots the eight sets as hyperedges. Each set is a region
-drawn around its states and colored by the number of steps with that
+plotted around its states and colored by the number of steps with that
 set, and each state is a dot sized by the number of steps in which it
 occurs.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">step_sets</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/sets-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The dismantled view plots each set in its own panel, with the states
-of the set on a circle and the set drawn as a region around them. The
+of the set on a circle and the set plotted as a region around them. The
 panels run in order of the number of steps with the set, from the step
 without a wrong answer to the steps a child quits.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">step_sets</span>, dismantled <span class="op">=</span> <span class="cn">TRUE</span>, ncol <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/sets-dismantled-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The incidence view plots the sets as the columns of a matrix of
-states: the dots of a column are the states of one set, the bar above it
+states. The dots of a column are the states of one set, the bar above it
 is the number of steps with that set, and the bar beside each state is
 the number of sets that hold it.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
@@ -324,8 +325,8 @@ at random. A ratio above one marks a pair that occurs together more
 often than this null predicts, and a ratio below one a pair that occurs
 together less often. The Benjamini–Hochberg adjustment covers the 55
 pairs in each tail separately (Benjamini and Hochberg 1995). HYPA uses a
-strict upper tail, which can flag too many small counts. Treat these
-flags as exploratory even after adjustment.</p>
+strict upper tail, which can flag too many small counts. The flags stay
+exploratory even after adjustment.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypa.html">hypa</a></span><span class="op">(</span><span class="va">steps</span>, p_adjust <span class="op">=</span> <span class="st">"BH"</span><span class="op">)</span></span>
 <span><span class="va">state_pairs</span></span>
@@ -447,8 +448,8 @@ times more frequent than expected: the tutor’s offer to skip and its
 reassurance belong to the steps a child leaves. <code>Hint</code> occurs
 with <code>Wrong</code> 1.8 times more often than expected.
 <code>Quit</code> never occurs with <code>Right</code> or
-<code>Praise</code>, against about 451 expected steps each, so a step
-ends either way and never both.</p>
+<code>Praise</code>, against an expected count of about 451 each, so a
+step ends either way and never both.</p>
 </div>
 <div class="section level2">
 <h2 id="importance-of-the-states">Importance of the states<a class="anchor" aria-label="anchor" href="#importance-of-the-states"></a>
@@ -480,8 +481,8 @@ of its states (Chitra and Raphael 2019).</p>
 <p><img src="hypergraph-membership_files/figure-html/centrality-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p><code>Attempt</code>, <code>Right</code> and <code>Praise</code>
 share the top of both rankings, since nearly every step holds them.
-Among the tutor’s responses <code>Hint</code> ranks first, then
-<code>Question</code> and <code>Order</code>.</p>
+Among the tutor’s responses to a wrong answer <code>Hint</code> ranks
+first, then <code>Question</code> and <code>Order</code>.</p>
 <p>The degree assortativity measures whether states of high degree share
 steps with states of high degree (Chodrow 2020). Its value lies between
 -1 and 1.</p>
@@ -539,8 +540,8 @@ threshold.</p>
 <p>The description length is computed on the distinct sets of states.
 The summary gives the number of distinct sets, the number of sets in the
 backbone, the length of the description with the backbone and the length
-when every set is described on its own, both in bits. The compression is
-the first length divided by the second.</p>
+when every set is described on its own. Both lengths are in bits. The
+compression is the first length divided by the second.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">step_backbone</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_backbone.html">hg_backbone</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span>
 <span><span class="va">backbone_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_get.html">hg_get</a></span><span class="op">(</span><span class="va">step_backbone</span>, what <span class="op">=</span> <span class="st">"summary"</span><span class="op">)</span></span>
@@ -602,7 +603,7 @@ each child’s fraction of steps without a wrong answer. The comparison
 illustrates how to recover a built-in association. It cannot establish
 that vocabulary predicts performance in real children. The comparison
 computes the degree, clique and PageRank centrality of each state in the
-steps of each group and tests the difference by permuting the groups
+steps of each group. It tests the difference by permuting the groups
 across children, since the steps of one child are not independent. The
 intervals are percentile intervals of a bootstrap that resamples
 children, and the p-values are adjusted with the method of Benjamini and
@@ -679,12 +680,12 @@ incidence view is the share of the group’s steps with that set.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">group_sets</span>, type <span class="op">=</span> <span class="st">"incidence"</span>, color_by <span class="op">=</span> <span class="st">"group"</span>,</span>
 <span>     legend_title <span class="op">=</span> <span class="st">"Vocabulary"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/group-incidence-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The five sets of each group are nested: all of them hold
+<p>The five sets of each group are nested. All of them hold
 <code>Attempt</code>, <code>Praise</code> and <code>Right</code>, four
 of them add <code>Wrong</code>, and the rest differ by
 <code>Hint</code>, <code>Order</code> or <code>Question</code>. The fan
-layout draws this nesting. The states held by every set form the base
-row, each row above holds states of fewer sets, and a state points to
+layout plots this nesting. The states held by every set form the base
+row, and each row above holds states of fewer sets. A state points to
 the side of the sets that hold it, so that each set opens upwards from
 the base (Sugiyama et al. 1981). The outline of the most frequent set is
 solid, and the rarer sets are dashed, then dotted.</p>
@@ -769,8 +770,8 @@ the same step.</p>
 <span><span class="co">#&gt;     Hint Praise   1290</span></span>
 <span><span class="co">#&gt; hg_get() lists every edge; hg_get(what = "nodes") the nodes.</span></span></code></pre></div>
 <p>The plot places the states on an oval, ordered so that states that
-share many steps sit next to each other, and the width of an edge grows
-with the number of steps the pair shares.</p>
+share many steps sit next to each other. The width of an edge grows with
+the number of steps the pair shares.</p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">state_network</span><span class="op">)</span></span></code></pre></div>
 <p><img src="hypergraph-membership_files/figure-html/pairwise-plot-1.png" class="r-plt" alt="" width="100%"></p>
@@ -783,15 +784,16 @@ pair of states.</p>
 <code>Right</code> and <code>Quit</code>, and the 1,295 steps that hold
 <code>Hint</code> and <code>Right</code> are most of the 1,564 steps
 with a hint. The network does not show what else those steps hold. The
-frequent sets do: a hint and a right answer co-occur with or without a
-question, and the sets that hold <code>Quit</code> also hold
-<code>SkipOffer</code> and <code>Reassure</code>.</p>
+frequent sets show what else those steps hold. A hint and a right answer
+co-occur with or without a question, and the sets that hold
+<code>Quit</code> also hold <code>SkipOffer</code> and
+<code>Reassure</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="the-simplicial-complex-of-the-states">The simplicial complex of the states<a class="anchor" aria-label="anchor" href="#the-simplicial-complex-of-the-states"></a>
 </h2>
 <p>A hypergraph can be read as a simplicial complex by closing it under
-subsets: each distinct set of states held by a step becomes a simplex,
+subsets. Each distinct set of states held by a step becomes a simplex,
 and so does every subset of it (Battiston et al. 2020). The complex then
 holds a group of states only when some step held them all. A complex
 built from the pairwise network would hold every group whose pairs all
@@ -819,7 +821,8 @@ k + 1 states, and the Betti numbers count the connected components
 <span><span class="co">#&gt; ... 1173 more rows</span></span></code></pre></div>
 <p>The 7,350 steps hold 37 distinct sets of states, and their closure
 has 1,183 simplices up to dimension 8. It is one component with no
-holes.</p>
+holes. <code>Attempt</code> belongs to every step, and a complex in
+which one state belongs to every maximal set has no holes.</p>
 <p>The four panels plot the f-vector, the Betti numbers, the simplicial
 degree of each state, which is the number of simplices of dimension one
 or more that hold it, and that degree split by dimension. The simplicial
@@ -887,9 +890,10 @@ many different sets of states, the sets of the steps that go wrong.</p>
 follows the complex over every cut-off, from the set held by the most
 steps down to the sets held by one step. It records the count at which
 each component or hole appears (its birth) and the count at which it
-merges into another (its death) (Edelsbrunner et al. 2002; Zomorodian
-and Carlsson 2005). Read this way, the counts of the sets form a
-filtration of the complex (Petri et al. 2013). The barcode shows the
+disappears (its death). A component disappears when it merges into
+another, and a hole when it is filled (Edelsbrunner et al. 2002;
+Zomorodian and Carlsson 2005). In this view, the counts of the sets form
+a filtration of the complex (Petri et al. 2013). The barcode shows the
 range of counts over which each feature survives. Counts decrease from
 left to right on a logarithmic scale.</p>
 <div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
@@ -916,8 +920,9 @@ states join as the count falls: <code>Hint</code>, <code>Question</code>
 and <code>Wrong</code> at 549 steps, <code>Order</code> at 294,
 <code>Quit</code>, <code>Reassure</code> and <code>SkipOffer</code> at
 114, and <code>Disprove</code> at 108. An arrow marks the component that
-survives to the last count. No hole appears at any count, so the absence
-of holes holds for every choice of <code>min_count</code>.</p>
+survives to the last count. No hole appears at any count, since
+<code>Attempt</code> belongs to every set at every choice of
+<code>min_count</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="other-constructions">Other constructions<a class="anchor" aria-label="anchor" href="#other-constructions"></a>

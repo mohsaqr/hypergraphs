@@ -1,6 +1,6 @@
 # Topic structure of the COVID-19 education literature as a document-word hypergraph
 
-This tutorial analyses the document structure of a bibliographic corpus
+This tutorial analyzes the document structure of a bibliographic corpus
 using a word-based hypergraph. Documents are nodes, and words are
 hyperedges linking the documents in which they occur. Spectral
 clustering partitions the documents according to this structure.
@@ -42,10 +42,11 @@ documents without retained tokens.
 
 With `construction = "bag"` and `nodes = "doc"`, each abstract is a node
 and each retained word is a hyperedge. The default `weight = "n"` stores
-the word count in each document–word incidence cell. Tokenization uses
-lower-case alphabetic strings. Repeated words contribute to the cell
-count, while word order is discarded. Documents without any retained
-token are excluded with a warning.
+the word count in each document–word incidence cell. Tokenization
+lower-cases the text and keeps strings of letters and apostrophes.
+Repeated words contribute to the cell count, while word order is
+discarded. Documents without any retained token are excluded with a
+warning.
 
 ``` r
 
@@ -117,18 +118,20 @@ Among the inspected nontrivial gaps, the largest occur after indices 2
 and 4, with values 0.0480 and 0.0175. These resolutions are candidates
 for further inspection. The example instead uses 16 clusters to match
 the number of topics in the published analysis of Saqr et al. (2023).
-Using the same number permits a descriptive comparison; it does not
+Using the same number permits a descriptive comparison. It does not
 reproduce that topic model or validate the 16-cluster solution.
 
 ## Partition
 
-[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md)
-embeds the documents in eigenvectors associated with the smallest
-Laplacian eigenvalues and applies k-means to that embedding. The default
-`type = "zhou"` uses binary hyperedge membership and unit hyperedge
-weights for this object. The stored term counts therefore do not
-determine this particular clustering. The returned table contains one
-cluster label per document. Set `seed` to reproduce the k-means fit.
+In
+[`hg_cluster()`](https://pak.dynasite.org/hypergraphs/reference/hg_cluster.md),
+the documents are embedded in eigenvectors associated with the smallest
+Laplacian eigenvalues and k-means is applied to that embedding. The
+default `type = "zhou"` uses binary hyperedge membership and unit
+hyperedge weights for this object. The stored term counts therefore do
+not determine this particular clustering. The returned table contains
+one cluster label per document. Setting `seed` reproduces the k-means
+fit.
 
 ``` r
 
@@ -145,14 +148,13 @@ head(topics)
 
 ## Topic description
 
-Use
-[`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
-to describe each cluster’s vocabulary. The returned table contains one
-row per cluster and word, with the selected score, the proportion of the
-word’s corpus count assigned to the cluster, and the number of cluster
-documents containing it. The default mass score sums incidence weights
-within a cluster. With count-weighted incidence, this is the word’s
-total count in the cluster.
+The vocabulary of each cluster is described by
+[`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md).
+The returned table contains one row per cluster and word, with the
+selected score, the proportion of the word’s corpus count assigned to
+the cluster, and the number of cluster documents containing it. The
+default mass score sums incidence weights within a cluster. With
+count-weighted incidence, this is the word’s total count in the cluster.
 
 ``` r
 
@@ -178,8 +180,8 @@ hg_keywords(hg, topics)
 ```
 
 The default ranking emphasizes common terms such as learning, students,
-education, online, and teaching. To inspect more concentrated
-vocabulary, rank by `share`, the fraction of each word’s corpus count
+education, online, and teaching. A more concentrated vocabulary is
+obtained by ranking by `share`, the fraction of each word’s corpus count
 occurring in the cluster. This is a word-level concentration measure,
 not the proportion of cluster documents containing the word. The
 `min_docs` threshold excludes words with insufficient document support.
@@ -338,8 +340,8 @@ plot(sizes)
 ## Topic coherence and exclusivity
 
 [`hg_topic_quality()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_quality.md)
-evaluates the most probable words of each cluster using coherence and
-exclusivity measures also used in topic-model analysis (Roberts et
+returns coherence and exclusivity measures for the most probable words
+of each cluster, measures also used in topic-model analysis (Roberts et
 al. 2019). These measures support a comparison when the corpus,
 vocabulary, number of top words, and scoring conventions are held fixed.
 
@@ -459,11 +461,11 @@ to each cluster by its own documents.
 ## Relations between topics
 
 [`topic_network()`](https://pak.dynasite.org/hypergraphs/reference/topic_network.md)
-compares clusters through their retained vocabulary. For each cluster,
-form a vector giving the number of documents containing each word. The
-unnormalized relation between two clusters is the dot product of these
-vectors. With `similarity = "cosine"`, the relation is divided by the
-product of their vector norms. The result describes vocabulary
+returns a comparison of clusters based on their retained vocabulary. For
+each cluster, a vector gives the number of documents containing each
+word. The unnormalized relation between two clusters is the dot product
+of these vectors. With `similarity = "cosine"`, the relation is divided
+by the product of their vector norms. The result describes vocabulary
 similarity and ranges from zero to one for these nonnegative vectors.
 `what = "network"` returns an object for network plotting.
 
@@ -478,12 +480,13 @@ head(relations)
 #> 4 Cluster 1 Cluster 5 0.8333821
 #> 5 Cluster 1 Cluster 6 0.8171998
 #> 6 Cluster 1 Cluster 7 0.7490807
+upper_quartile <- quantile(relations$weight, 0.75, names = FALSE)
 ```
 
 The 120 reported similarities range from 0.58 to 0.90. The figure
 retains edges at or above the upper quartile, 0.82. Line width
 represents similarity. The spring layout provides a visual arrangement
-of these relations; plotted distances are not the cosine similarities
+of these relations. Plotted distances are not the cosine similarities
 themselves.
 
 ``` r
@@ -504,11 +507,11 @@ diagnostic identifies other candidate resolutions, while 16 was chosen
 for comparison with a published topic analysis. These are distinct
 reasons for choosing a cluster count.
 
-Before using a partition substantively, inspect representative
-abstracts, compare alternative resolutions and preprocessing choices,
-and assess stability across fits. Keyword concentration, coherence, and
-geometric membership are complementary diagnostics; none alone
-establishes that the clusters are the research field’s underlying
+Substantive use of a partition requires inspection of representative
+abstracts, comparison of alternative resolutions and preprocessing
+choices, and assessment of stability across fits. Keyword concentration,
+coherence, and geometric membership are complementary diagnostics; none
+alone establishes that the clusters are the research field’s underlying
 topics.
 
 ## References

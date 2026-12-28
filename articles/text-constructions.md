@@ -216,8 +216,8 @@ hg_get(sentences, what = "sentences")
 ```
 
 The sentence table identifies each segment’s document, position, and
-retained token count. Inspecting it helps verify that the segmentation
-matches the intended textual units.
+retained token count. The table allows verification that the
+segmentation matches the intended textual units.
 
 ``` r
 
@@ -306,12 +306,12 @@ corpus_knn <- text_hypergraph(covid_abstracts, column = "abstract",
                               embeddings = covid_embeddings)
 ```
 
-The summary table records the different dimensions of the five
-representations. The document-oriented bag has 165 nodes and 1,426 word
-hyperedges, with mean size 7.2. Its dual has 165 document hyperedges,
-with mean size 61.8. The window construction has 13,120 distinct sets,
-and the sentence construction has 1,456 segments, with mean size 9.4.
-Each kNN hyperedge has 11 documents.
+The five representations differ in their dimensions. The
+document-oriented bag has 165 nodes and 1,426 word hyperedges, with mean
+size 7.2. Its dual has 165 document hyperedges, with mean size 61.8. The
+window construction has 13,120 distinct sets, and the sentence
+construction has 1,456 segments, with mean size 9.4. Each kNN hyperedge
+has 11 documents.
 
 Among word pairs, pairwise participation is 22% for document
 co-occurrence, 6% for sentence co-occurrence, and 2.1% for token-window
@@ -320,9 +320,9 @@ despite sharing the same word nodes.
 
 ## Central words under three constructions
 
-For each word-oriented construction, compute clique-motif eigenvector
-centrality (Benson 2019). Its adjacency weight is the number of
-hyperedges shared by two words. It uses binary membership rather than
+Each word-oriented construction is analyzed with clique-motif
+eigenvector centrality (Benson 2019). Its adjacency weight is the number
+of hyperedges shared by two words. It uses binary membership rather than
 the numerical incidence weights. The next tables rank the first ten
 words under this definition. In the window representation, identical
 sets have already been collapsed, which also affects the interpretation
@@ -391,8 +391,8 @@ importance.
 
 ## Groups of documents under two constructions
 
-For document clustering, compare the document-oriented bag with the
-embedding kNN hypergraph. Both have documents as nodes. The example uses
+The document-oriented bag and the embedding kNN hypergraph are compared
+for document clustering. Both have documents as nodes. The example uses
 the random-walk Laplacian of Hayashi et al. (2020) and requests four
 clusters. `seed = 1` makes the k-means initialization reproducible.
 [`hg_topic_sizes()`](https://pak.dynasite.org/hypergraphs/reference/hg_topic_sizes.md)
@@ -421,9 +421,9 @@ to 46 for kNN. Fixed kNN hyperedge size does not impose equal cluster
 sizes. The observed difference in balance is a property of these fitted
 partitions, not a general guarantee of either construction.
 
-The kNN object contains document similarities but no word counts. To
-describe its clusters, use the same partition with the bag-of-words
-hypergraph. Here,
+The kNN object contains document similarities but no word counts. The
+same partition is used with the bag-of-words hypergraph to describe the
+kNN clusters. Here,
 [`hg_keywords()`](https://pak.dynasite.org/hypergraphs/reference/hg_keywords.md)
 ranks words by the sum of their tf-idf weights across a cluster’s
 documents. The figure shows eight terms per cluster under this score.
@@ -437,7 +437,7 @@ plot(knn_keywords)
 ![The eight words with the largest tf-idf mass in each kNN
 group](text-constructions_files/figure-html/knn-keywords-1.png)
 
-The leading term in each kNN cluster is Cluster 1 (students, clinical,
+The leading terms of the kNN clusters are Cluster 1 (students, clinical,
 teaching, online); Cluster 2 (school, teachers, children, parents);
 Cluster 3 (social, education, learning, global); Cluster 4 (online,
 learning, distance, students). These terms suggest possible
@@ -446,8 +446,9 @@ clustering was computed from the supplied embeddings; its apparent
 thematic organization depends on both those embeddings and the spectral
 partition.
 
-Apply the same keyword calculation to the bag-based partition so that
-the cluster descriptions use a common text representation and score.
+The same keyword calculation is applied to the bag-based partition so
+that the cluster descriptions use a common text representation and
+score.
 
 ``` r
 
@@ -495,23 +496,22 @@ hg_agreement(knn_groups, bag_groups)
 ```
 
 Under that matching, 107 of the 165 documents are aligned, and the
-adjusted Rand index is 0.22. The first two displayed matches contain 36
-of 46 documents and 32 of 41 documents, respectively. Their keyword
-summaries are online, learning, distance versus online, learning,
-teaching, and school, teachers, children versus school, children,
-parents.
+adjusted Rand index is 0.22. The two closest matches contain 36 of 46
+documents and 32 of 41 documents, respectively. Their keyword summaries
+are online, learning, distance versus online, learning, teaching, and
+school, teachers, children versus school, children, parents.
 
 The kNN group described by students, clinical, teaching overlaps several
-bag clusters: 9 of its 41 documents occur in the group described by
+bag clusters. Of its 41 documents, 9 occur in the group described by
 clinical, dental, students, while 21 occur in the group described by
-online, learning, teaching. Inspect these documents before attributing
-the difference to a particular semantic distinction. The table
+online, learning, teaching. Attributing the difference to a particular
+semantic distinction requires checking these documents first. The table
 establishes different assignments, but does not identify a uniquely
 correct partition.
 
 ## Choice of construction
 
-Choose a construction by defining the relation the study intends to
+A construction is chosen by defining the relation the study intends to
 measure. The bag representation measures document-level word occurrence;
 token windows measure local co-occurrence after preprocessing; sentence
 segments define an intermediate textual unit. The document orientation

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,10 +97,10 @@ outcomes.</p>
 <div class="section level2">
 <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
-<p>Select records whose respondent is Argentina. Each retained row
-identifies one tribunal seat. Keep case identifiers and dates available
-so that repeated panels and overlapping observation intervals can be
-examined separately.</p>
+<p>The subset retains records whose respondent is Argentina. Each
+retained row identifies one tribunal seat. Case identifiers and dates
+are kept available so that repeated panels and overlapping observation
+intervals can be examined separately.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">argentina</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">icsid_tribunals</span>, <span class="va">respondent</span> <span class="op">==</span> <span class="st">"Argentine Republic"</span><span class="op">)</span></span></code></pre></div>
 <p>The subset contains 47 cases and 77 arbitrators. Tribunal
@@ -115,13 +115,13 @@ status label.</p>
 <div class="section level2">
 <h2 id="the-temporal-hypergraph">The temporal hypergraph<a class="anchor" aria-label="anchor" href="#the-temporal-hypergraph"></a>
 </h2>
-<p>Use interval construction with arbitrator identifiers as
+<p>Interval construction takes arbitrator identifiers as
 <code>node</code>, case identifiers as <code>hyperedge</code>, and the
 constitution and conclusion columns as the clock. Missing conclusion
 dates remain open through <code>observation_end</code>. Case-level
 constants, including economic sector, are stored as hyperedge
-attributes. Construct comparable objects for all ICSID cases and for
-cases against states other than Argentina.</p>
+attributes. Comparable objects are constructed for all ICSID cases and
+for cases against states other than Argentina.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tribunals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hypergraph_temporal.html">hypergraph_temporal</a></span><span class="op">(</span><span class="va">argentina</span>, node <span class="op">=</span> <span class="st">"arbitrator"</span>,</span>
 <span>                                 hyperedge <span class="op">=</span> <span class="st">"case"</span>, start <span class="op">=</span> <span class="st">"constituted"</span>,</span>
@@ -185,8 +185,8 @@ three rows. The 3 repeated-panel pairs are ARB/03/13 and ARB/04/8,
 ARB/02/16 and ARB/03/2, ARB/03/17 and ARB/03/19. They were constituted
 in 2003 and 2004; 2 pairs share a constitution date. Of the seats held
 by arbitrators with at least four appointments, 66% belong to tribunals
-constituted before 2006. These temporal details are important when
-interpreting repetition as a sequence of appointments.</p>
+constituted before 2006. These temporal details bear on the
+interpretation of repetition as a sequence of appointments.</p>
 <p>Hyperdegree counts an arbitrator’s tribunals. Binary clique degree
 counts distinct colleagues across those tribunals. An arbitrator can
 therefore have a large appointment count while working repeatedly with a
@@ -246,13 +246,13 @@ here.</p>
 number of distinct pairs. <code>repeated_edges</code> is the number of
 tribunals minus the number of distinct panels. Both retain multiplicity
 beyond the first appearance of a pair or panel.</p>
-<p>Compare them under two null models, each using 999 draws. The swap
-model preserves node hyperdegrees and tribunal sizes through
-checkerboard swaps (Gotelli 2000). The assignment model processes
-arbitrators in decreasing hyperdegree and assigns them to free tribunal
-seats (Coupette et al. 2024). Successful assignment draws preserve the
-same margins, but the two algorithms define different reference
-distributions.</p>
+<p>The two statistics are compared under two null models, each using 999
+draws. The swap model preserves node hyperdegrees and tribunal sizes
+through checkerboard swaps (Gotelli 2000). The assignment model
+processes arbitrators in decreasing hyperdegree and assigns them to free
+tribunal seats (Coupette et al. 2024). Successful assignment draws
+preserve the same margins, but the two algorithms define different
+reference distributions.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">repeats_swap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_null_test.html">hg_null_test</a></span><span class="op">(</span><span class="va">argentina_all</span>,</span>
 <span>                             statistic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"repeated_pairs"</span>, <span class="st">"repeated_edges"</span><span class="op">)</span>,</span>
@@ -274,8 +274,8 @@ distributions.</p>
 <span><span class="co">#&gt;       method</span></span>
 <span><span class="co">#&gt; 1 assignment</span></span>
 <span><span class="co">#&gt; 2 assignment</span></span></code></pre></div>
-<p>Repeat the swap-model calculation on all ICSID tribunals and on the
-subset excluding Argentina. This examines how the observed departure
+<p>The swap-model calculation is repeated on all ICSID tribunals and on
+the subset excluding Argentina. This examines how the observed departure
 changes when the subset is removed; it is not a formal test comparing
 the two groups’ effects.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -300,13 +300,13 @@ the two groups’ effects.</p>
 <span><span class="co">#&gt; 1   swap</span></span>
 <span><span class="co">#&gt; 2   swap</span></span></code></pre></div>
 <p>For Argentina cases, the additional pair count is 14, with a central
-95% swap-null interval from 0 to 6 and a standardized deviation of 7.8.
-The additional panel count is 3, with interval 0 to 0, z-score 28.6, and
-p-value 0.001.</p>
+95% swap-null interval from 0 to 6 and a z-score of 7.8. The additional
+panel count is 3, with interval 0 to 0, z-score 28.6, and p-value
+0.001.</p>
 <p>Under the assignment model, the z-scores are 5.8 for pairs and 16.1
 for panels. For all ICSID tribunals, the corresponding swap-model
-z-scores are 11.0 and 21.7. After excluding Argentina, p-values are 0.00
-and 0.00. Interpret these results conditional on each subset’s margins
+z-scores are 11.0 and 21.7. After excluding Argentina, p-values are
+0.001 and 0.001. These results are conditional on each subset’s margins
 and the chosen randomization. A change in statistical significance
 across subsets does not itself establish a significant difference
 between them.</p>
@@ -319,7 +319,8 @@ arbitrators. Y, T, and O contain exactly two, three, and four distinct
 three-member tribunals, respectively. Duplicate panels are collapsed
 before counting. The configuration randomization preserves degrees and
 edge sizes during member exchanges, followed by duplicate collapse for
-the simple-graph census. The aggregate comparison uses 1,000 draws.</p>
+the census of distinct panels. The aggregate comparison uses 1,000
+draws.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">motifs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_motifs.html">hg_motifs</a></span><span class="op">(</span><span class="va">argentina_all</span>, n <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">motifs</span></span>
@@ -368,9 +369,9 @@ structure is random.</p>
 <div class="section level2">
 <h2 id="how-the-docket-changed">How the docket changed<a class="anchor" aria-label="anchor" href="#how-the-docket-changed"></a>
 </h2>
-<p>Measure the active tribunal and arbitrator counts on 1 January of
-each year from 2002 to 2022. Columns ending in <code>_cumulative</code>
-describe everything observed by that date. With
+<p>The active tribunal and arbitrator counts are measured on 1 January
+of each year from 2002 to 2022. Columns ending in
+<code>_cumulative</code> describe everything observed by that date. With
 <code>components = TRUE</code>, the result also reports concurrent
 component count, the largest component’s node share, and its diameter.
 This is a sequence of static snapshots, not a model of time-ordered
@@ -411,8 +412,8 @@ consistent with more shared memberships, but component structure and the
 actual incidence are needed to describe how that overlap is
 arranged.</p>
 <p>A tribunal’s external neighborhood consists of non-member arbitrators
-connected to one of its members through another tribunal. Summarize
-these neighborhood sizes within each active snapshot.</p>
+connected to one of its members through another tribunal. These
+neighborhood sizes are summarized within each active snapshot.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">neighborhood</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_edges.html">hg_edges</a></span><span class="op">(</span><span class="va">tribunals</span>, what <span class="op">=</span> <span class="st">"summary"</span>, measure <span class="op">=</span> <span class="st">"n_neighbors"</span>,</span>
 <span>                          at <span class="op">=</span> <span class="va">grid</span><span class="op">)</span></span></code></pre></div>
@@ -474,15 +475,16 @@ groups under the shared-member definition.</p>
 <span><span class="co">#&gt; 19 2020-01-01 ARB/02/17 1 betweenness 0.00000000</span></span>
 <span><span class="co">#&gt; 20 2021-01-01 ARB/02/17 1 betweenness 0.00000000</span></span>
 <span><span class="co">#&gt; 21 2022-01-01 ARB/02/17 1 betweenness 0.00000000</span></span></code></pre></div>
-<p>Across the grid, 7 tribunals attain the largest betweenness at least
-once. From 2016, the inspected snapshots have no active tribunal with
-positive intermediary betweenness. Check the line-graph structure before
-attributing a zero score to one cause: it can occur in isolated or
-directly connected groups as well as fully disconnected data.</p>
+<p>Across the grid, 7 tribunals attain the largest positive betweenness
+at least once. From 2016, the inspected snapshots have no active
+tribunal with positive intermediary betweenness. A zero score is not
+attributable to one cause without reference to the line-graph structure,
+because it can occur in isolated or directly connected groups as well as
+fully disconnected data.</p>
 <p>The largest active docket on this grid occurs in 2007, with 27
-tribunals. For a closer view, select the ten highest-betweenness
-tribunals in the snapshot dated 1 June 2006 (Aksoy et al. 2020). This is
-a ranked subset of the snapshot, rather than a formally defined network
+tribunals. A closer view covers the ten highest-betweenness tribunals in
+the snapshot dated 1 June 2006 (Aksoy et al. 2020). This is a ranked
+subset of the snapshot, rather than a formally defined network
 backbone.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">peak</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_snapshot.html">hg_snapshot</a></span><span class="op">(</span><span class="va">tribunals</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2006-06-01"</span><span class="op">)</span><span class="op">)</span></span>
@@ -496,8 +498,8 @@ backbone.</p>
 covers 4 economic sectors, and Francisco ORREGO VICUÑA appears on 3 of
 its tribunals. The economic sector colors help describe the selected
 cases without affecting their betweenness ranking.</p>
-<p>Compare this with closeness calculated on the aggregate of all
-tribunals. Aggregate paths can connect cases that were never
+<p>Closeness calculated on the aggregate of all tribunals supplies a
+further comparison. Aggregate paths can connect cases that were never
 concurrently active, so this ranking describes a different relation from
 snapshot closeness.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
@@ -518,9 +520,9 @@ snapshot closeness.</p>
 <p>Among the 45 pairs in the selected aggregate top ten, 14 have no
 overlap in their case intervals. Aggregation retains their
 shared-arbitrator relations while removing the constraint of concurrent
-activity. Choose the aggregate or snapshot analysis according to whether
-the research question concerns appointment history or concurrent
-structure.</p>
+activity. The aggregate analysis suits a research question about
+appointment history, and the snapshot analysis suits a question about
+concurrent structure.</p>
 <p>The following table reports aggregate betweenness for comparison with
 the snapshot ranking.</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
@@ -539,8 +541,8 @@ the snapshot ranking.</p>
 <span><span class="co">#&gt; 9  ARB/04/14 1 betweenness 0.07171613</span></span>
 <span><span class="co">#&gt; 10 ARB/12/38 1 betweenness 0.06957787</span></span></code></pre></div>
 <p>The aggregate top-ten betweenness and closeness lists share 6
-tribunals. Plot the highest-betweenness subset by economic sector to
-inspect its membership structure.</p>
+tribunals. The highest-betweenness subset is plotted by economic sector
+for inspection of its membership structure.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">central_tribunals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_subset.html">hg_subset</a></span><span class="op">(</span><span class="va">argentina_all</span>, edges <span class="op">=</span> <span class="va">aggregate_bridges</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
@@ -554,14 +556,14 @@ aggregate still includes nonconcurrent appointments.</p>
 <div class="section level2">
 <h2 id="communities-of-arbitrators">Communities of arbitrators<a class="anchor" aria-label="anchor" href="#communities-of-arbitrators"></a>
 </h2>
-<p>Compare two community objectives on the aggregate. IRMM iterates
+<p>Two community objectives are compared on the aggregate. IRMM iterates
 weighted clique projection, Louvain partitioning, and hyperedge
 reweighting (Kumar et al. 2020). Infomap partitions the association
 projection by minimizing random-walk description length (Rosvall and
 Bergstrom 2008). Each method uses 20 seeds. Its medoid is the run with
 greatest summed adjusted mutual information with the other runs.
 Hypergraph modularity subsequently scores the partitions using
-majority-based hyperedge contributions (Kamiński et al. 2019).</p>
+majority-based hyperedge contributions (Kamiński et al. 2019).</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">irmm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">argentina_all</span>, type <span class="op">=</span> <span class="st">"irmm"</span>, seeds <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span>,</span>
 <span>                       n_runs <span class="op">=</span> <span class="fl">20</span>, max_iter <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
@@ -588,9 +590,9 @@ previously selected top-ten snapshot tribunals.</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">backbone</span>, node_groups <span class="op">=</span> <span class="va">irmm</span><span class="op">)</span></span></code></pre></div>
 <p><img src="argentina-tribunals_files/figure-html/communities-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>Inspect the per-community decomposition to identify the observed and
-reference contributions underlying the IRMM partition’s total hypergraph
-modularity.</p>
+<p>The per-community decomposition gives the observed and reference
+contributions underlying the total hypergraph modularity of the IRMM
+partition.</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_modularity.html">hg_modularity</a></span><span class="op">(</span><span class="va">argentina_all</span>, <span class="va">irmm</span>, what <span class="op">=</span> <span class="st">"communities"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    community n_nodes volume edge_contribution   degree_tax modularity</span></span>
@@ -607,9 +609,9 @@ modularity.</p>
 <span><span class="co">#&gt; 11         5       3      3        0.02127660 0.0008957553 0.02038084</span></span></code></pre></div>
 <p>The community containing 13 arbitrators makes the largest
 contribution, 0.112, to total modularity 0.614. There are 4 communities
-of three arbitrators and weighted degree volume three. Compare their
-member sets with the observed panels to determine whether each community
-corresponds to a single tribunal.</p>
+of three arbitrators and weighted degree volume three. Their member sets
+are compared with the observed panels to determine whether each
+community corresponds to a single tribunal.</p>
 </div>
 <div class="section level2">
 <h2 id="argentina-and-the-other-cases">Argentina and the other cases<a class="anchor" aria-label="anchor" href="#argentina-and-the-other-cases"></a>

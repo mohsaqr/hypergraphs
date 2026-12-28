@@ -28,8 +28,9 @@ problem steps completed or discontinued by learners working with an AI
 tutor. Each row records one event. A step begins with a task and can
 include an initial answer, tutor feedback, and further attempts. The
 events `Completed` and `Stopped` identify the recorded outcomes. A trial
-is one attempt and its associated events within a step; the supplied
-`trial` identifier defines its boundaries.
+is the portion of a step between successive answers, so a trial in which
+the learner gives up holds no attempt. The supplied `trial` identifier
+defines its boundaries.
 
 ``` r
 
@@ -55,7 +56,7 @@ individual event occurrences, will be the nodes of the hypergraph.
 
 ## Hypergraphs from observed groups
 
-Begin by specifying the observational unit. Here, each trial is an
+The observational unit is specified first. Here, each trial is an
 observed group, and its distinct event types form a hyperedge. In
 [`hypergraph()`](https://pak.dynasite.org/hypergraphs/reference/hypergraph.md),
 `action = "event"` identifies the event-type column and
@@ -88,13 +89,13 @@ trial_hg
 
 The most common hyperedge size is 4 distinct event types, and the
 largest is 6. The 20,626 trials contain 56 distinct member sets. The
-argument `top` controls how many sets are displayed: a whole number,
-such as `top = 4`, selects that many most frequent sets; a fraction,
-such as `top = 0.95`, selects the most frequent sets whose cumulative
-counts cover at least 95% of trials. The set that crosses the threshold
-is included in full, so coverage can exceed the requested share. Use
-`top = Inf` to retain every set. The object `trial_hg` retains every
-trial for the subsequent analyses.
+argument `top` controls how many sets are kept; a whole number, such as
+`top = 4`, selects that many most frequent sets. A fraction, such as
+`top = 0.95`, selects the most frequent sets whose cumulative counts
+cover at least 95% of trials. The set that crosses the threshold is
+included in full, so coverage can exceed the requested share. The value
+`top = Inf` retains every set. The object `trial_hg` retains every trial
+for the subsequent analyses.
 
 ``` r
 
@@ -164,10 +165,9 @@ pattern. Its position in the figure summarizes shared membership;
 distances between plotted regions are not estimates of differences in
 learning outcomes.
 
-Read the node table with
-[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md).
-In this trial-level representation, the degree of an event type is the
-number of trials containing it.
+[`hg_get()`](https://pak.dynasite.org/hypergraphs/reference/hg_get.md)
+returns the node table. In this trial-level representation, the degree
+of an event type is the number of trials containing it.
 
 ``` r
 
@@ -238,7 +238,7 @@ plot(trial_sets)
 
 ![](hypergraphs_files/figure-html/sets-plot-1.png)
 
-To compare outcomes, count sets separately within each value of
+A comparison of outcomes counts sets separately within each value of
 `outcome`. The argument `group = "outcome"` performs this comparison,
 and `top = 6` retains the six most frequent sets in each group. The
 outcome is defined for the complete problem step, so trials preceding
@@ -292,10 +292,10 @@ plot(outcome_sets, group = "stopped")
 
 ![](hypergraphs_files/figure-html/sets-stopped-plot-1.png)
 
-Compare the two tables and plots to identify event combinations that are
-frequent within completed and stopped steps. The set
-`Comfort + GiveUp + Stopped`, for example, occurs in stopped steps and
-contains a tutor response, learner withdrawal, and termination.
+Comparing the two groups in the table and the plots identifies the event
+combinations that are frequent within completed and stopped steps. The
+set `Comfort + GiveUp + Stopped`, for example, occurs in stopped steps
+and contains a tutor response, learner withdrawal, and termination.
 Differences between the groups are descriptive associations. They do not
 establish an effect of a particular tutor response on completion.
 
@@ -383,7 +383,7 @@ plot(frequent_windows)
 
 ![](hypergraphs_files/figure-html/window-frequent-plot-1.png)
 
-The regions now represent recurring sets of three distinct events.
+The regions now represent recurrent sets of three distinct events.
 Window boundaries are determined by the chosen length and sequence unit.
 Because the sequence unit is a problem step, a window can cross a trial
 boundary within that step. The remaining sections use observed trials so
@@ -453,14 +453,15 @@ clique_hg
 #> ... 391 more rows
 ```
 
-The cliques of six event types are the largest. The figure shows them on
-their own, because the regions of all the cliques together cover one
-another.
+The cliques of six event types are the largest that `max_size = 6`
+admits, and the network also holds cliques of seven. The figure shows
+the cliques of six on their own, because the regions of all the cliques
+together cover one another.
 
 ``` r
 
-largest_cliques <- hg_subset(clique_hg, size = 6)
-largest_cliques
+cliques_of_six <- hg_subset(clique_hg, size = 6)
+cliques_of_six
 #> Hypergraph: 12 nodes, 26 hyperedges (sizes 6: 26)
 #> Source: network cliques (p = 1.00, include_pairwise = FALSE, max_size = 6)
 #>  hyperedge size                                                  members
@@ -479,7 +480,7 @@ largest_cliques
 
 ``` r
 
-plot(largest_cliques)
+plot(cliques_of_six)
 ```
 
 ![](hypergraphs_files/figure-html/project-back-plot-1.png)
@@ -532,18 +533,18 @@ trial_summary
 
 `Attempt` occurs in 13,309 trials and shares those trials with 5 other
 event types. Hyperdegree measures participation across trials, whereas
-neighbor count measures the range of co-occurring events. Pairwise
-participation is the proportion of all event-type pairs observed
-together at least once. Its value is 0.65, meaning that 35% of possible
-pairs never share a trial.
+the number of neighbors measures the range of co-occurring events.
+Pairwise participation is the proportion of all event-type pairs
+observed together at least once. Its value is 0.65, meaning that 35% of
+possible pairs never share a trial.
 
 ## Centrality
 
 Clique-motif eigenvector centrality assigns larger scores to event types
 connected to other high-scoring event types. It is computed from the
 binary-membership clique projection, whose weights count shared
-hyperedges (Benson 2019). Use `sort_by = "clique"` to inspect the
-ranking.
+hyperedges (Benson 2019). The ranking is inspected with
+`sort_by = "clique"`.
 
 ``` r
 
@@ -579,12 +580,13 @@ with a common size for all non-singleton hyperedges. The trial
 hypergraph has mixed sizes, so these two methods cannot be applied to it
 directly. Clique centrality and PageRank accept mixed hyperedge sizes.
 
-Hypergraph PageRank describes a random walk with two stages: choose an
-incident hyperedge, then choose a node within it. Edge and incidence
-weights determine these probabilities. With the default damping factor
-of 0.85, the walker follows this transition with probability 0.85 and
-restarts uniformly with probability 0.15. The stationary probabilities
-form a ranking of the nodes (Chitra and Raphael 2019).
+Hypergraph PageRank describes a random walk with two stages, in which an
+incident hyperedge is chosen and then a node within it is chosen. Edge
+and incidence weights determine these probabilities. With the default
+damping factor of 0.85, the walker follows this transition with
+probability 0.85 and restarts uniformly with probability 0.15. The
+stationary probabilities form a ranking of the nodes (Chitra and Raphael
+2019).
 
 ``` r
 
@@ -608,9 +610,9 @@ event_pagerank
 #> 15    Refute 0.01561799
 ```
 
-Compare the PageRank and clique rankings for `Comfort`, `GiveUp`, and
-`Stopped`. Their close co-occurrence creates a small region in which the
-random walk can remain for several transitions. PageRank and clique
+The PageRank and clique rankings for `Comfort`, `GiveUp`, and `Stopped`
+are compared. Their close co-occurrence creates a small region in which
+the random walk can remain for several transitions. PageRank and clique
 centrality weight this structure differently, so agreement between their
 rankings should be examined rather than assumed.
 
@@ -648,7 +650,7 @@ event_communities
 Spectral clustering instead embeds nodes in eigenvectors of the
 normalized hypergraph Laplacian and partitions the embedding by k-means.
 The analyst specifies `k`, here three clusters. The seed makes the
-random initialization of k-means reproducible; it does not establish
+random initialization of k-means reproducible. It does not establish
 that three clusters are the appropriate resolution.
 
 ``` r
@@ -676,10 +678,10 @@ event_clusters
 The three clusters group the events associated with termination
 (Comfort, GiveUp and Stopped), completion (Attempt, Begin, Completed,
 Correct and Task), and tutor feedback or reattempts (Guidance,
-Incorrect, Order, Question, Reattempt, Reflect and Refute). Compare
-these groups with the Infomap partition using the adjusted Rand index.
-This index equals one for identical partitions and has an expected value
-near zero under its chance model; it can also be negative.
+Incorrect, Order, Question, Reattempt, Reflect and Refute). The adjusted
+Rand index compares these groups with the Infomap partition. This index
+equals one for identical partitions and has an expected value near zero
+under its chance model. It can also be negative.
 
 ``` r
 
@@ -702,7 +704,7 @@ are divided differently under the two objectives.
 
 ## Null models
 
-To assess a structural statistic, specify a reference distribution. The
+Assessing a structural statistic requires a reference distribution. The
 swap null model used here preserves each node’s hyperdegree and each
 hyperedge’s size while changing their memberships. It generates
 successive randomized incidence matrices through checkerboard swaps. The
@@ -736,11 +738,11 @@ stopped_null
 ```
 
 Observed pairwise participation is 58%, compared with a null mean of
-96.6%. There are 3,398 repeated trial sets, compared with a null mean of
-3,003. Mean Jaccard overlap is 0.36 in the data and 0.31 under the null.
-These comparisons quantify structure beyond the preserved degrees and
-hyperedge sizes. They remain conditional on this particular
-randomization model.
+96.6%. In the data, 3,398 trials repeat the set of an earlier trial,
+compared with a null mean of 3,003. Mean Jaccard overlap is 0.36 in the
+data and 0.31 under the null. These comparisons quantify structure
+beyond the preserved degrees and hyperedge sizes. They remain
+conditional on this particular randomization model.
 
 Only 19 draws are used to keep this example short. The smallest
 attainable Monte Carlo p-value is 1/20 = 0.05; the reported value for
@@ -760,9 +762,10 @@ estimates memory networks in which transition probabilities can depend
 on previous states.
 [`simplicial()`](https://pak.dynasite.org/hypergraphs/reference/simplicial.md)
 constructs complexes that include every subset of each simplex. These
-representations encode different assumptions about the observations. See
+representations encode different assumptions about the observations. The
+help page
 [`?hypergraphs`](https://pak.dynasite.org/hypergraphs/reference/hypergraphs-package.md)
-for their definitions and entry points.
+contains their definitions and entry points.
 
 ## References
 

@@ -43,7 +43,7 @@ dataset). Zenodo.
 [doi:10.5281/zenodo.8081511](https://doi.org/10.5281/zenodo.8081511) ,
 via the replication archive
 [doi:10.5281/zenodo.8081507](https://doi.org/10.5281/zenodo.8081507) .
-License CC BY-NC 4.0. Built by `data-raw/legal_hypergraphs.R`.
+License CC BY 4.0. Built by `data-raw/legal_hypergraphs.R`.
 
 ## Details
 

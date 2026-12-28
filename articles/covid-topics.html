@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
 
     
     
-<p>This tutorial analyses the document structure of a bibliographic
+<p>This tutorial analyzes the document structure of a bibliographic
 corpus using a word-based hypergraph. Documents are nodes, and words are
 hyperedges linking the documents in which they occur. Spectral
 clustering partitions the documents according to this structure.
@@ -118,10 +118,11 @@ subsequently excludes documents without retained tokens.</p>
 <p>With <code>construction = "bag"</code> and
 <code>nodes = "doc"</code>, each abstract is a node and each retained
 word is a hyperedge. The default <code>weight = "n"</code> stores the
-word count in each document–word incidence cell. Tokenization uses
-lower-case alphabetic strings. Repeated words contribute to the cell
-count, while word order is discarded. Documents without any retained
-token are excluded with a warning.</p>
+word count in each document–word incidence cell. Tokenization
+lower-cases the text and keeps strings of letters and apostrophes.
+Repeated words contribute to the cell count, while word order is
+discarded. Documents without any retained token are excluded with a
+warning.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stops</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/stop_words_en.html">stop_words_en</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"covid"</span>, <span class="st">"pandemic"</span><span class="op">)</span></span>
 <span><span class="va">hg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/text_hypergraph.html">text_hypergraph</a></span><span class="op">(</span><span class="va">abstracts</span>, column <span class="op">=</span> <span class="st">"Abstract"</span>, stop_words <span class="op">=</span> <span class="va">stops</span>,</span>
@@ -187,19 +188,20 @@ below.</p>
 2 and 4, with values 0.0480 and 0.0175. These resolutions are candidates
 for further inspection. The example instead uses 16 clusters to match
 the number of topics in the published analysis of Saqr et al. (2023).
-Using the same number permits a descriptive comparison; it does not
+Using the same number permits a descriptive comparison. It does not
 reproduce that topic model or validate the 16-cluster solution.</p>
 </div>
 <div class="section level2">
 <h2 id="partition">Partition<a class="anchor" aria-label="anchor" href="#partition"></a>
 </h2>
-<p><code><a href="../reference/hg_cluster.html">hg_cluster()</a></code> embeds the documents in eigenvectors
-associated with the smallest Laplacian eigenvalues and applies k-means
-to that embedding. The default <code>type = "zhou"</code> uses binary
-hyperedge membership and unit hyperedge weights for this object. The
-stored term counts therefore do not determine this particular
-clustering. The returned table contains one cluster label per document.
-Set <code>seed</code> to reproduce the k-means fit.</p>
+<p>In <code><a href="../reference/hg_cluster.html">hg_cluster()</a></code>, the documents are embedded in
+eigenvectors associated with the smallest Laplacian eigenvalues and
+k-means is applied to that embedding. The default
+<code>type = "zhou"</code> uses binary hyperedge membership and unit
+hyperedge weights for this object. The stored term counts therefore do
+not determine this particular clustering. The returned table contains
+one cluster label per document. Setting <code>seed</code> reproduces the
+k-means fit.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">topics</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_cluster.html">hg_cluster</a></span><span class="op">(</span><span class="va">hg</span>, k <span class="op">=</span> <span class="fl">16</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">topics</span><span class="op">)</span></span>
@@ -214,13 +216,13 @@ Set <code>seed</code> to reproduce the k-means fit.</p>
 <div class="section level2">
 <h2 id="topic-description">Topic description<a class="anchor" aria-label="anchor" href="#topic-description"></a>
 </h2>
-<p>Use <code><a href="../reference/hg_keywords.html">hg_keywords()</a></code> to describe each cluster’s vocabulary.
-The returned table contains one row per cluster and word, with the
-selected score, the proportion of the word’s corpus count assigned to
-the cluster, and the number of cluster documents containing it. The
-default mass score sums incidence weights within a cluster. With
-count-weighted incidence, this is the word’s total count in the
-cluster.</p>
+<p>The vocabulary of each cluster is described by
+<code><a href="../reference/hg_keywords.html">hg_keywords()</a></code>. The returned table contains one row per
+cluster and word, with the selected score, the proportion of the word’s
+corpus count assigned to the cluster, and the number of cluster
+documents containing it. The default mass score sums incidence weights
+within a cluster. With count-weighted incidence, this is the word’s
+total count in the cluster.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_keywords.html">hg_keywords</a></span><span class="op">(</span><span class="va">hg</span>, <span class="va">topics</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  type cluster    size words                                                   </span></span>
@@ -242,9 +244,9 @@ cluster.</p>
 <span><span class="co">#&gt;  mass Cluster 16 173  medical, students, education, health, clinical, learn...</span></span>
 <span><span class="co">#&gt; 160 rows in the returned long table (rank, score, share, n_docs)</span></span></code></pre></div>
 <p>The default ranking emphasizes common terms such as learning,
-students, education, online, and teaching. To inspect more concentrated
-vocabulary, rank by <code>share</code>, the fraction of each word’s
-corpus count occurring in the cluster. This is a word-level
+students, education, online, and teaching. A more concentrated
+vocabulary is obtained by ranking by <code>share</code>, the fraction of
+each word’s corpus count occurring in the cluster. This is a word-level
 concentration measure, not the proportion of cluster documents
 containing the word. The <code>min_docs</code> threshold excludes words
 with insufficient document support. Several scoring methods can be
@@ -382,9 +384,9 @@ document shares.</p>
 <div class="section level2">
 <h2 id="topic-coherence-and-exclusivity">Topic coherence and exclusivity<a class="anchor" aria-label="anchor" href="#topic-coherence-and-exclusivity"></a>
 </h2>
-<p><code><a href="../reference/hg_topic_quality.html">hg_topic_quality()</a></code> evaluates the most probable words of
-each cluster using coherence and exclusivity measures also used in
-topic-model analysis (Roberts et al. 2019). These measures support a
+<p><code><a href="../reference/hg_topic_quality.html">hg_topic_quality()</a></code> returns coherence and exclusivity
+measures for the most probable words of each cluster, measures also used
+in topic-model analysis (Roberts et al. 2019). These measures support a
 comparison when the corpus, vocabulary, number of top words, and scoring
 conventions are held fixed.</p>
 <p>UMass coherence evaluates document co-occurrence for pairs of
@@ -494,10 +496,10 @@ to each cluster by its own documents.</p>
 <div class="section level2">
 <h2 id="relations-between-topics">Relations between topics<a class="anchor" aria-label="anchor" href="#relations-between-topics"></a>
 </h2>
-<p><code><a href="../reference/topic_network.html">topic_network()</a></code> compares clusters through their retained
-vocabulary. For each cluster, form a vector giving the number of
-documents containing each word. The unnormalized relation between two
-clusters is the dot product of these vectors. With
+<p><code><a href="../reference/topic_network.html">topic_network()</a></code> returns a comparison of clusters based
+on their retained vocabulary. For each cluster, a vector gives the
+number of documents containing each word. The unnormalized relation
+between two clusters is the dot product of these vectors. With
 <code>similarity = "cosine"</code>, the relation is divided by the
 product of their vector norms. The result describes vocabulary
 similarity and ranges from zero to one for these nonnegative vectors.
@@ -512,11 +514,12 @@ plotting.</p>
 <span><span class="co">#&gt; 3 Cluster 1 Cluster 4 0.7915377</span></span>
 <span><span class="co">#&gt; 4 Cluster 1 Cluster 5 0.8333821</span></span>
 <span><span class="co">#&gt; 5 Cluster 1 Cluster 6 0.8171998</span></span>
-<span><span class="co">#&gt; 6 Cluster 1 Cluster 7 0.7490807</span></span></code></pre></div>
+<span><span class="co">#&gt; 6 Cluster 1 Cluster 7 0.7490807</span></span>
+<span><span class="va">upper_quartile</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">relations</span><span class="op">$</span><span class="va">weight</span>, <span class="fl">0.75</span>, names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>The 120 reported similarities range from 0.58 to 0.90. The figure
 retains edges at or above the upper quartile, 0.82. Line width
 represents similarity. The spring layout provides a visual arrangement
-of these relations; plotted distances are not the cosine similarities
+of these relations. Plotted distances are not the cosine similarities
 themselves.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">network</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/topic_network.html">topic_network</a></span><span class="op">(</span><span class="va">hg</span>, clusters <span class="op">=</span> <span class="va">topics</span>, similarity <span class="op">=</span> <span class="st">"cosine"</span>,</span>
@@ -533,11 +536,11 @@ describes them using vocabulary, sizes, and graded memberships. The
 eigenvalue diagnostic identifies other candidate resolutions, while 16
 was chosen for comparison with a published topic analysis. These are
 distinct reasons for choosing a cluster count.</p>
-<p>Before using a partition substantively, inspect representative
-abstracts, compare alternative resolutions and preprocessing choices,
-and assess stability across fits. Keyword concentration, coherence, and
-geometric membership are complementary diagnostics; none alone
-establishes that the clusters are the research field’s underlying
+<p>Substantive use of a partition requires inspection of representative
+abstracts, comparison of alternative resolutions and preprocessing
+choices, and assessment of stability across fits. Keyword concentration,
+coherence, and geometric membership are complementary diagnostics; none
+alone establishes that the clusters are the research field’s underlying
 topics.</p>
 </div>
 <div class="section level2">

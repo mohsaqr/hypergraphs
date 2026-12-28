@@ -214,10 +214,11 @@ frequent_windows
 ```
 
 The figure plots the five sets held by at least 1,000 windows. Every one
-holds `Attempt`. The most frequent is the step solved at the first
-attempt, held by 20,026 windows. The other four hold a wrong answer,
-three of them with the tutor’s hint, order or question. The four states
-that belong to no frequent set are plotted apart.
+holds `Attempt`. The most frequent is the set of `Attempt`, `Right` and
+`Praise`, the events of a step solved at the first attempt, and 20,026
+windows hold it. The other four hold a wrong answer, three of them with
+the tutor’s hint, order or question. The four states that belong to no
+frequent set are plotted apart.
 
 ``` r
 
@@ -241,7 +242,7 @@ is then a membership that holds at the time of the event, and the
 interval of a step runs from its first event to its last. A step whose
 events share one timestamp has an interval of length zero. A step with
 events at two times has its first states at the first time and its later
-states at the second, and no state in between: at an instant, or in a
+states at the second, and no state in between. At an instant, or in a
 window of time, the step is counted with the states whose events fall
 there.
 
@@ -303,7 +304,7 @@ from its first event to its last.
 
 The growth of the hypergraph counts the hyperedges active in each
 period. With a step and a window of one day, each row covers 24 hours
-counted from the first event of the log, at 15:12:53, and gives the
+counted from the first event of the log, at 15:12:53. Each row gives the
 steps with an event in those 24 hours, the distinct sets among them and
 the running totals.
 

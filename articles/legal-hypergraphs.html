@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hypergraphs</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,8 +99,8 @@ every published estimate.</p>
 </h2>
 <p>The package includes data released by Coupette, Hartung, and Katz
 (2024), with source and license information recorded in the dataset help
-pages. The release is archived as Zenodo record 8081507 under CC BY-NC
-4.0. <code>icsid_tribunals</code> contains one row per seat on an
+pages. The release is archived as Zenodo record 8081507 under CC BY 4.0.
+<code>icsid_tribunals</code> contains one row per seat on an
 International Centre for Settlement of Investment Disputes (ICSID)
 tribunal. Rows identify the case, seat, arbitrator, constitution date,
 conclusion date, and case attributes such as economic sector. A missing
@@ -157,14 +157,14 @@ with 77,284 citations grouped into 46,257 blocks.</p>
 clock columns. For interval data, <code>start</code> and
 <code>end</code> define when a membership is active. For contact data,
 <code>time</code> identifies an instantaneous event. Tribunal case
-intervals use the first format; citation blocks dated by the citing
+intervals use the first format. Citation blocks dated by the citing
 decision use the second. Calendar dates are stored relative to a
 reported origin and unit. The underlying date conversion does not change
 the interpretation of the observation interval.</p>
-<p>For tribunals, specify the arbitrator column as <code>node</code>,
-the case column as <code>hyperedge</code>, and the constitution and
-conclusion dates as <code>start</code> and <code>end</code>. An open
-interval remains active through the declared
+<p>For tribunals, the arbitrator column is specified as
+<code>node</code>, the case column as <code>hyperedge</code>, and the
+constitution and conclusion dates as <code>start</code> and
+<code>end</code>. An open interval remains active through the declared
 <code>observation_end</code>. A column constant within a case, such as
 economic sector, is retained as a hyperedge attribute. Activity here
 refers to the recorded case interval, not continuous joint work by the
@@ -183,9 +183,9 @@ arbitrators.</p>
 is 1,303 days. Open cases are bounded by the observation endpoint, so
 this summary is not an estimate of mean completed-case duration.</p>
 <p>For citation blocks, cited decisions are nodes, blocks are
-hyperedges, and the citing decision’s date is the contact time. Supply
-the decision table through <code>nodes</code> to include every decision
-from its own entry date, including uncited decisions. The
+hyperedges, and the citing decision’s date is the contact time. The
+decision table is supplied through <code>nodes</code> to include every
+decision from its own entry date, including uncited decisions. The
 citing-decision identifier is constant within a block and becomes a
 hyperedge attribute. <code>sparse = TRUE</code> stores the incidence
 without allocating a cell for every absent membership.</p>
@@ -217,7 +217,7 @@ hyperedges with identical member sets.</p>
 <span><span class="va">tribunals_active</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_snapshot.html">hg_snapshot</a></span><span class="op">(</span><span class="va">tribunals</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2023-06-15"</span><span class="op">)</span>,</span>
 <span>                                mode <span class="op">=</span> <span class="st">"active"</span>, multiedges <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">blocks_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_snapshot.html">hg_snapshot</a></span><span class="op">(</span><span class="va">blocks</span>, mode <span class="op">=</span> <span class="st">"cumulative"</span><span class="op">)</span></span></code></pre></div>
-<p>Compare four representations of the same observations. The
+<p>Four representations of the same observations are compared. The
 multi-hypergraph (<code>mh</code>) retains every observed group, while
 the binary hypergraph (<code>bh</code>) retains each distinct member set
 once. Their graph projections either count repeated pairwise edges
@@ -238,7 +238,7 @@ number of tribunals is 2. The 742 tribunals contain 722 distinct panels.
 Thus, 20 observations repeat a member set already counted. This is a
 count of repetition, without an assumption about how the panels were
 selected.</p>
-<p>For the GFCC data, use the source-to-member citation graph. Each
+<p>For the GFCC data, the source-to-member citation graph is used. Each
 citing decision is connected to the decisions cited in its blocks.
 <code>graph = "citation"</code> selects this projection, and
 <code>edge_source</code> identifies the hyperedge attribute containing
@@ -264,8 +264,8 @@ places. Five citations repeat a decision within a block. Each decision
 belongs to a block only once here, so the multigraph has 77,279 edges
 for 77,284 input rows. The binary hypergraph also merges blocks that
 differ only in within-block repetition, giving 13,539 distinct sets
-compared with 13,541 in the table. Use the original citation rows to
-count every occurrence.</p>
+compared with 13,541 in the table. Counting every occurrence requires
+the original citation rows.</p>
 </div>
 <div class="section level2">
 <h2 id="one-decision-as-a-hypergraph">One decision as a hypergraph<a class="anchor" aria-label="anchor" href="#one-decision-as-a-hypergraph"></a>
@@ -312,8 +312,8 @@ unless the cited decision also belongs to another displayed block.</p>
 <p><code><a href="../reference/hg_growth.html">hg_growth()</a></code> counts nodes, hyperedges, distinct member
 sets, and memberships on a measurement grid. With
 <code>mode = "cumulative"</code>, each row summarizes all observations
-up to its time. Inspecting all four counts distinguishes growth in
-observations from growth in distinct combinations.</p>
+up to its time. The four counts distinguish growth in observations from
+growth in distinct combinations.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">blocks_growth</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_growth.html">hg_growth</a></span><span class="op">(</span><span class="va">blocks</span>, mode <span class="op">=</span> <span class="st">"cumulative"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">blocks_growth</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -321,8 +321,8 @@ observations from growth in distinct combinations.</p>
 <span><span class="co">#&gt; 2024 25722    3126   46167            13505         77029</span></span>
 <span><span class="co">#&gt; 2025 25748    3126   46173            13506         77051</span></span>
 <span><span class="co">#&gt; 2026 25762    3128   46257            13539         77284</span></span></code></pre></div>
-<p>Plot the cumulative counts against calendar time, following the
-quantities in Figure 4a of Coupette et al. (2024).</p>
+<p>The plot shows the cumulative counts against calendar time, following
+the quantities in Figure 4a of Coupette et al. (2024).</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">blocks_growth</span>,</span>
 <span>     columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n_nodes"</span>, <span class="st">"n_edges"</span>, <span class="st">"n_edges_distinct"</span>, <span class="st">"n_memberships"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -332,8 +332,8 @@ memberships. At the final time, there are 46,257 blocks and 13,539
 distinct member sets. Distinct sets account for 29% of the block count.
 The visual trend should not be treated as a fitted growth law without a
 separate model.</p>
-<p>Block size is the number of distinct decisions cited in a block.
-Compute its distribution for cumulative snapshots at the five specified
+<p>Block size is the number of distinct decisions cited in a block. The
+distribution is computed for cumulative snapshots at the five specified
 dates. Each snapshot contains all blocks observed up to its date.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">census_dates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1960-12-31"</span>, <span class="st">"1975-12-31"</span>, <span class="st">"1990-12-31"</span>,</span>
@@ -347,8 +347,8 @@ quantity displayed in Figure 4b of Coupette et al. (2024).</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">block_sizes</span><span class="op">)</span></span></code></pre></div>
 <p><img src="legal-hypergraphs_files/figure-html/gfcc-sizes-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Across these snapshots, the largest observed block size ranges from 7
-to 27 decisions, and the mean ranges from 1.24 to 1.64. Read individual
-curves to assess where in the distribution the temporal differences
+to 27 decisions, and the mean ranges from 1.24 to 1.64. The individual
+curves show where in the distribution the temporal differences
 occur.</p>
 </div>
 <div class="section level2">
@@ -424,15 +424,15 @@ neighborhood size, following Figure 5c of Coupette et al. (2024).</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">neighborhood</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"q25"</span>, <span class="st">"median"</span>, <span class="st">"q75"</span><span class="op">)</span>,</span>
 <span>     facets <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="legal-hypergraphs_files/figure-html/icsid-neighborhood-plot-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The final snapshot has median neighborhood size 24. Comparing its
-mean, median, and quartiles describes location and spread. Similar mean
-and median values alone are insufficient to establish that the
-distribution is symmetric.</p>
+<p>The final snapshot has median neighborhood size 24. Its mean, median,
+and quartiles describe location and spread. Similar mean and median
+values alone are insufficient to establish that the distribution is
+symmetric.</p>
 </div>
 <div class="section level2">
 <h2 id="repeated-collaboration">Repeated collaboration<a class="anchor" aria-label="anchor" href="#repeated-collaboration"></a>
 </h2>
-<p>Define repeated-pair count as the total number of pair occurrences
+<p>The repeated-pair count is the total number of pair occurrences
 across tribunals minus the number of distinct pairs. Repeated-edge count
 is the number of tribunals minus the number of distinct three-arbitrator
 panels. These statistics count additional occurrences, not just the
@@ -504,9 +504,9 @@ study.</p>
 <span><span class="co">#&gt; 9   ARB/19/27 1 closeness 0.4573767</span></span>
 <span><span class="co">#&gt; 10 ADHOC/17/1 1 closeness 0.4552738</span></span></code></pre></div>
 <p>Of the ten tribunals highest in betweenness, 6 also appear among the
-ten highest in closeness. Select the ten highest-betweenness tribunals
-with <code>hg_subset(edges = ...)</code> and color them by economic
-sector. This follows the display in Figure 6a of Coupette et
+ten highest in closeness. The ten highest-betweenness tribunals are
+selected with <code>hg_subset(edges = ...)</code> and colored by
+economic sector. This follows the display in Figure 6a of Coupette et
 al. (2024).</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">central_tribunals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_subset.html">hg_subset</a></span><span class="op">(</span><span class="va">tribunals_active</span>, edges <span class="op">=</span> <span class="va">central_cases</span><span class="op">)</span></span></code></pre></div>
@@ -528,7 +528,7 @@ and O denote configurations with exactly two, three, and four of these
 hyperedges. The census first collapses repeated identical tribunals.</p>
 <p>The configuration randomization exchanges members between hyperedge
 pairs. It preserves degrees and edge sizes before duplicate-edge
-collapse; collapse can change the degrees in the simple hypergraphs used
+collapse. Collapse can change the degrees in the simple hypergraphs used
 for the census. The following comparison uses 300 draws on the aggregate
 of all tribunals. It therefore uses a different null model from the
 assignment test in the preceding section.</p>
@@ -589,12 +589,12 @@ definition. Iteratively reweighted modularity maximization (IRMM; Kumar
 et al. 2020) alternates a weighted clique projection, Louvain graph
 partitioning, and updates to hyperedge weights. It does not guarantee
 the global optimum of the reported hypergraph modularity.</p>
-<p>Use 20 seeds to examine optimization variation. The reported medoid
-is the run with the greatest summed adjusted mutual information with the
-other runs. Graph modularity has a known resolution limit (Fortunato and
-Barthélemy 2007), so inspect the sizes and stability of the resulting
-communities rather than treating one partition as uniquely
-determined.</p>
+<p>The analysis uses 20 seeds to examine optimization variation. The
+reported medoid is the run with the greatest summed adjusted mutual
+information with the other runs. Graph modularity has a known resolution
+limit (Fortunato and Barthélemy 2007), so the sizes and stability of the
+resulting communities are examined, and one partition is not treated as
+uniquely determined.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">irmm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">tribunals_all</span>, type <span class="op">=</span> <span class="st">"irmm"</span>, seeds <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span>,</span>
 <span>                       n_runs <span class="op">=</span> <span class="fl">20</span>, max_iter <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
@@ -666,9 +666,10 @@ a line-graph centrality ranking with a node partition; the two analyses
 describe different structural features.</p>
 <p>Infomap minimizes the description length of a random walk on a graph
 (Rosvall and Bergstrom 2008). The default <code><a href="../reference/hg_communities.html">hg_communities()</a></code>
-applies it to the association projection, where a hyperedge of size d
-adds 1/(d−1) to each pairwise edge among its members. This differs from
-ordinary shared-hyperedge counts when hyperedge sizes vary.</p>
+call applies Infomap to the association projection, where a hyperedge of
+size d adds 1/(d−1) to each pairwise edge among its members. This
+differs from ordinary shared-hyperedge counts when hyperedge sizes
+vary.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">infomap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">tribunals_all</span>, seeds <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, n_runs <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hg_modularity.html">hg_modularity</a></span><span class="op">(</span><span class="va">tribunals_all</span>, <span class="va">infomap</span><span class="op">)</span></span>
@@ -679,8 +680,8 @@ ordinary shared-hyperedge counts when hyperedge sizes vary.</p>
 <p>The Infomap medoid has 59 communities, with largest size 217. Its
 observed edge contribution is 0.89, reference contribution is 0.77, and
 hypergraph modularity is 0.127. Median agreement across Infomap runs is
-0.98. Compare the medoids directly to assess how much the two objectives
-change the partition.</p>
+0.98. The medoids are compared directly to assess how much the two
+objectives change the partition.</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hg_agreement.html">hg_agreement</a></span><span class="op">(</span><span class="va">irmm</span>, <span class="va">infomap</span>, method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ari"</span>, <span class="st">"ami"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     n  agreement aligned        ari       ami</span></span>
@@ -785,11 +786,11 @@ explicit.</p>
 <span><span class="va">backward_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_snapshot.html">hg_snapshot</a></span><span class="op">(</span><span class="va">backward</span>, mode <span class="op">=</span> <span class="st">"cumulative"</span><span class="op">)</span></span></code></pre></div>
 <p>Each representation is fitted with five seeds and five Infomap trials
 per seed. The source study uses 50 seeds and 100 trials, so this
-tutorial explores a smaller optimization ensemble. Use
-<code>method = "citation"</code> for citation graphs,
-<code>duplicate_edges = "collapse"</code> for collapsed repeated
-observations, and <code>self_association = TRUE</code> to include the
-citing-decision term.</p>
+tutorial explores a smaller optimization ensemble. The citation graphs
+use <code>method = "citation"</code>, the collapsed repeated
+observations use <code>duplicate_edges = "collapse"</code>, and
+<code>self_association = TRUE</code> includes the citing-decision
+term.</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">communities_bg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hg_communities.html">hg_communities</a></span><span class="op">(</span><span class="va">backward_all</span>, n_runs <span class="op">=</span> <span class="fl">5</span>, trials <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>                                 seeds <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, method <span class="op">=</span> <span class="st">"citation"</span>,</span>
@@ -857,17 +858,16 @@ and 664 (<code>mh</code>) singleton communities. Uncited decisions have
 no membership connections in these association graphs. Adding
 self-association gives 216 singletons for <code>bhs</code>, compared
 with 217 in the binary citation graph. Singleton communities need not
-all be isolated vertices, so inspect the graph when attributing their
-origin. The plot follows Figure 8b of Coupette et al. (2024).</p>
+all be isolated vertices, so attributing their origin requires the graph
+itself. The plot follows Figure 8b of Coupette et al. (2024).</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span></code></pre></div>
 <p><img src="legal-hypergraphs_files/figure-html/gfcc-compare-plot-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The community-size distributions differ particularly at the smallest
 and largest sizes. Largest-community sizes are 366 for <code>bg</code>,
-363 for <code>bgu</code>, and 63 for <code>mh</code>. Use adjusted
-mutual information and the adjusted Rand index to compare membership
-directly; similar size distributions alone do not imply similar
-partitions.</p>
+363 for <code>bgu</code>, and 63 for <code>mh</code>. Adjusted mutual
+information and the adjusted Rand index compare membership directly;
+similar size distributions alone do not imply similar partitions.</p>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span>, what <span class="op">=</span> <span class="st">"similarity"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="legal-hypergraphs_files/figure-html/gfcc-similarity-1.png" class="r-plt" alt="" width="100%"></p>

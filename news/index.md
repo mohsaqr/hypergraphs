@@ -1,5 +1,26 @@
 # Changelog
 
+## hypergraphs 0.9.3
+
+Documentation. No function, argument, value or result changes.
+
+- The help pages of
+  [`hg_backbone()`](https://pak.dynasite.org/hypergraphs/reference/hg_backbone.md),
+  of the package, of the sequence input and of the plot of a
+  distribution table are rewritten in the wording of the other help
+  pages.
+- The help page of the package pointed to a list of references. The page
+  has none, and the sentence is removed.
+- The help pages of `icsid_tribunals`, `gfcc_decisions` and
+  `gfcc_citations` name the license of their source as CC BY 4.0. They
+  named CC BY-NC 4.0.
+- The vignette states that the complex of the steps has no holes because
+  `Attempt` belongs to every step, and it says when a component and a
+  hole disappear in the persistence table. Its wording is revised
+  throughout.
+- The articles on the package website are corrected where a sentence
+  disagreed with the output beside it, and their wording is revised.
+
 ## hypergraphs 0.9.2
 
 Results that change.

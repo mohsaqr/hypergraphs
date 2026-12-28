@@ -179,14 +179,14 @@ After `Attempt` alone, the answer is right with probability 0.67. After
 `Praise -> Attempt` the probability rises to 0.77, after
 `Hint -> Attempt` it falls to 0.49 and after `Order -> Attempt` to 0.43.
 For attempts following `SkipOffer`, two questions or a question after
-reassurance, only `Wrong` survives the frequency cutoff. After
-`Wrong -> Order` only `Right` survives. A probability of one here
-describes the retained transitions. Rarer alternatives can still occur
-in the event log. The response of the tutor to a wrong answer depends on
-the path as well. After `Wrong` alone the tutor gives a hint with
-probability 0.41, after `Praise -> Attempt -> Wrong` with probability
-0.65, and after `Hint -> Attempt -> Wrong` the tutor asks a question
-with probability 0.61.
+reassurance, only `Wrong` survives the frequency cutoff. For attempts
+following `Wrong -> Order` only `Right` survives. A probability of one
+here describes the retained transitions. Rarer alternatives can still
+occur in the event log. The response of the tutor to a wrong answer
+depends on the path as well. After `Wrong` alone the tutor gives a hint
+with probability 0.41, after `Praise -> Attempt -> Wrong` with
+probability 0.65, and after `Hint -> Attempt -> Wrong` the tutor asks a
+question with probability 0.61.
 
 The full network holds one row for each of its memory nodes.
 
@@ -202,11 +202,11 @@ plot(memory_network)
 HYPA compares the number of times each path occurs with the number a
 random model expects from the transitions of the paths one step shorter
 (LaRock et al. 2020). The fitted model preserves shorter-path strengths
-in expectation. We use Benjamini–Hochberg adjustment within each tail
-because we examine many paths at once. HYPA uses the probability of
-strictly exceeding the observed count for the upper tail. This can flag
-too many paths at small counts, even with adjustment. Treat the results
-as leads for inspection.
+in expectation. Benjamini–Hochberg adjustment is applied within each
+tail because many paths are examined at once. HYPA uses the probability
+of strictly exceeding the observed count for the upper tail. This can
+flag too many paths at small counts, even with adjustment. The results
+are leads for inspection.
 
 ``` r
 
@@ -248,8 +248,8 @@ plot(anomalous_paths)
 
 ![](memory-networks_files/figure-html/hypa-plot-1.png)
 
-Of the 152 paths of three events, 62 meet the adjusted threshold, 26
-more often than expected and 36 less often. The path
+Of the 152 possible paths of three events, 62 meet the adjusted
+threshold, 26 more often than expected and 36 less often. The path
 `Wrong -> Reassure -> SkipOffer` occurs twice where 189 are expected,
 and `Reassure -> Reassure -> Reassure` never occurs where 164 are
 expected. `Order -> Order -> Attempt` occurs 373 times against 157
@@ -455,11 +455,11 @@ carries half of the flow (0.50). The second holds `Praise`, `Attempt`
 and `Right` (0.42), and the third holds `Quit`, `Reassure` and
 `SkipOffer` (0.08). `Attempt` belongs to the second community when it
 follows praise or an order after a wrong answer, the two paths after
-which the answer is most often right, and to the first community after
-every other path. The attempts that lead to success and the attempts
-that lead to further help form separate cycles. The memory network
-describes the walk in 2.72 bits per step, and the first-order network,
-with two communities, in 2.78.
+which the answer is most often right. It belongs to the first community
+after every other path. The attempts that lead to success and the
+attempts that lead to further help form separate cycles. The memory
+network describes the walk in 2.72 bits per step, and the first-order
+network, with two communities, in 2.78.
 
 By default, PageRank divides each memory node’s score equally among the
 positions in its path. Betweenness and harmonic closeness use shortest
@@ -491,9 +491,10 @@ the fitted network. They do not measure how often children used a path.
 
 The simulator used wrong answers to generate the vocabulary labels in
 `tutor_events`. Comparing those groups on wrong answers would largely
-recover the simulation rule. Instead, we simulate one independent path
-per child and assign a group before generating the answer. The
-probability of a correct answer is 0.8 in group A and 0.4 in group B.
+recover the simulation rule. Instead, the simulation generates one
+independent path per child and assigns a group before generating the
+answer. The probability of a correct answer is 0.8 in group A and 0.4 in
+group B.
 
 ``` r
 
@@ -530,10 +531,10 @@ plot(difference)
 
 The test permutes labels across entire paths. The observed proportions
 of correct answers are 0.77 and 0.36. The difference of 0.41 is close to
-the 0.40 we built into the simulation. The rule for a wrong answer has
-the opposite difference because the two outcomes exhaust the
-possibilities. The table reports adjusted p-values across rules
-(Benjamini and Hochberg 1995).
+the 0.40 built into the simulation. The rule for a wrong answer has the
+opposite difference because the two outcomes exhaust the possibilities.
+The table reports adjusted p-values across rules (Benjamini and Hochberg
+1995).
 
 ## References
 

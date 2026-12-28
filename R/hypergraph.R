@@ -351,7 +351,8 @@ print.net_hg <- function(x, n = 10L, ...) {
 #'   `"multiplicity"` where those columns exist, for `"edges"`, `"degree"`
 #'   for `"nodes"`, and `"weight"` for `"memberships"`.
 #'   The default, `NULL`, preserves the construction order. The `"sets"`,
-#'   `"state_counts"` and `"edge_data"` tables have a fixed order.
+#'   `"state_counts"` and `"edge_data"` tables have a fixed order, and
+#'   `sort_by` is refused for them.
 #' @param what Character string specifying the table to return:
 #'   `"edges"` (default) for hyperedges, `"nodes"` for nodes, or
 #'   `"memberships"` for nonzero entries of the incidence matrix.
@@ -408,6 +409,11 @@ hg_get.net_hg <- function(x, what = c("edges", "nodes", "memberships",
                           sort_by = NULL, top = NULL) {
   .ho_no_dots(..., .for = "hg_get() on a `net_hg`")
   what <- .ho_match_what(what)
+  if (what %in% c("edge_data", "sets", "state_counts") && !is.null(sort_by)) {
+    .thg_bad_input(sprintf(
+      "`sort_by` does not apply to `what = \"%s\"`: the table has one order",
+      what))
+  }
   if (identical(what, "edge_data")) {
     if (is.null(x[[what]])) {
       .thg_bad_input(sprintf(

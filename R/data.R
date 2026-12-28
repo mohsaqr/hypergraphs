@@ -44,7 +44,7 @@
 #'   \url{https://saqr.me/blog/2026/human-ai-interaction-cograph/}
 #'
 #' @examples
-#' # the first 2,000 turns and 20 resamples keep the example short
+#' # the first 2,000 rows and 20 resamples keep the example short
 #' turns <- head(human_long, 2000)
 #' bs <- hg_bootstrap(turns, action = "code", actor = "session_id",
 #'                    time = "timestamp", n_boot = 20, max_order = 2,
@@ -152,8 +152,9 @@ NULL
 #'   Built by `data-raw/legal_hypergraphs.R`.
 #' @examples
 #' head(gfcc_citations)
-#' # the first 5,000 citations keep the example short
-#' citations <- head(gfcc_citations, 5000)
+#' # the first 4,999 citations, which end with a whole citation block, keep
+#' # the example short
+#' citations <- head(gfcc_citations, 4999)
 #' blocks <- hypergraph_temporal(citations, node = "cited",
 #'                               hyperedge = "block", time = "date_citing",
 #'                               nodes = gfcc_decisions, sparse = TRUE)

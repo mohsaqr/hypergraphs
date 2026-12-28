@@ -1,0 +1,461 @@
+---
+title: "Temporal hypergraphs"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Temporal hypergraphs}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE,
+                      fig.width = 8, fig.height = 5, out.width = "100%",
+                      dpi = 90)
+has_igraph <- requireNamespace("igraph", quietly = TRUE)
+comma <- function(x) format(x, big.mark = ",", trim = TRUE)
+```
+
+A temporal hypergraph is a hypergraph whose hyperedges carry time. Each
+hyperedge has an interval, from its start to its end, and each membership
+can carry its own time within that interval. A snapshot is the static
+hypergraph of the hyperedges selected at one time or within one window. An
+active snapshot holds the hyperedges whose interval overlaps the window. A
+cumulative snapshot holds every hyperedge that has started by the end of
+the window.
+
+Temporal data often repeat the same set of nodes many times. The same data
+can then be represented with or without the repetitions, and as a
+hypergraph or as its pairwise projection. The representations differ in
+size and in what they retain. This article builds the temporal hypergraph
+of the problem steps of an AI-tutoring event log and follows its growth. It
+then compares the representations of a snapshot and analyzes the snapshot
+by the sizes and the centrality of its hyperedges, by its motifs and by its
+communities.
+
+## Data
+
+The examples use `tutor_events`, a simulated event log of 200 children
+working through mathematics skills with an AI tutor. In each problem step a
+child attempts an answer, the platform marks it right or wrong, and the
+tutor responds: it praises a right answer, and after a wrong one it gives a
+hint, asks a question, gives an order, disproves the answer or reassures the
+child, and may offer to skip the step. A step usually ends with a right
+answer or when the child quits. Each row is one event with its time, and
+the columns `vocabulary` and `age` describe the child.
+
+```{r data}
+library(hypergraphs)
+head(tutor_events)
+```
+
+## The temporal hypergraph
+
+The states are the nodes, and each problem step is one hyperedge. The
+column `time` gives the time of each event, so every membership has its own
+time, and a step lasts from its first event to its last.
+
+```{r temporal}
+steps <- hypergraph(tutor_events, type = "temporal", node = "event",
+                    hyperedge = "step", time = "time")
+steps
+```
+
+Times are counted in days from the first event of the log. The summary
+gives the number of steps, their mean size and their mean duration.
+
+```{r temporal-summary}
+step_summary <- summary(steps)
+step_summary[c("n_hyperedges", "last_time", "mean_edge_size",
+               "mean_duration")]
+```
+
+The log holds `r comma(step_summary$n_hyperedges)` steps over
+`r round(step_summary$last_time)` days. A step holds
+`r sprintf("%.1f", step_summary$mean_edge_size)` states on average and
+lasts `r round(step_summary$mean_duration * 86400)` seconds on average.
+
+A column that is constant within a step is kept as an attribute of the
+hyperedge. The table of the hyperedges lists the start and the end of each
+step with these attributes.
+
+```{r temporal-edges}
+step_table <- hg_get(steps, what = "edges")
+head(step_table)
+```
+
+The columns `child`, `session`, `vocabulary` and `age` are the attributes
+of the steps.
+
+## Growth
+
+The growth of a temporal hypergraph is followed on a grid of times. In
+cumulative mode each row counts the hyperedges that have started by the
+end of its window, here the day that begins at `time` (Coupette et al.
+2024). The column `n_edges` counts every step, and `n_edges_distinct`
+counts the distinct sets of states among them.
+
+```{r growth}
+daily <- hg_growth(steps, step = 1, mode = "cumulative")
+head(daily)
+```
+
+```{r growth-values, include = FALSE}
+two_weeks <- daily[daily$time == 13, ]
+last_day <- daily[nrow(daily), ]
+```
+
+```{r growth-plot, fig.height = 4}
+plot(daily, columns = c("n_edges", "n_edges_distinct"), facets = TRUE)
+```
+
+The number of steps grows through the first three weeks. The number of
+distinct sets grows quickly in the first days and changes little afterward.
+At the end of the second week the log holds `r comma(two_weeks$n_edges)` of its
+`r comma(last_day$n_edges)` steps and
+`r two_weeks$n_edges_distinct` of its `r last_day$n_edges_distinct` sets. A
+step in progress counts with the states it holds so far, so the number of
+distinct sets can fall slightly when such a step is completed.
+
+A series of snapshots summarizes the log window by window. Each row below
+is the active snapshot of one week.
+
+```{r weekly}
+weekly <- hg_snapshots(steps, step = 7, window = 7)
+weekly
+```
+
+The fourth week holds no step, and the steps of the fifth week fall on the
+last day of observation.
+
+## Snapshots
+
+A snapshot is a static hypergraph, and every measure of a hypergraph
+applies to it. Without `at`, a cumulative snapshot holds every hyperedge of
+the observed period. With `multiedges = FALSE`, hyperedges with the same
+members are combined into one hyperedge, and its multiplicity is the number
+of hyperedges that were combined.
+
+```{r snapshots}
+all_steps <- hg_snapshot(steps, mode = "cumulative")
+distinct_steps <- hg_snapshot(steps, mode = "cumulative", multiedges = FALSE)
+frequent_sets <- hg_get(distinct_steps, sort_by = "multiplicity", top = 5)
+frequent_sets
+```
+
+The first set is the step without a wrong answer, and it accounts for
+`r comma(frequent_sets$multiplicity[1])` of the
+`r comma(step_summary$n_hyperedges)` steps. The other four hold a wrong
+answer and a right one, with a hint or an order, with or without a
+question.
+
+An active snapshot holds the hyperedges whose interval overlaps one window.
+The growth table with a window of one day counts the steps of each day, and
+its largest row gives the day with the most steps.
+
+```{r busiest}
+per_day <- hg_growth(steps, step = 1, window = 1)
+busiest <- per_day[which.max(per_day$n_edges), ]
+busiest[c("time", "n_edges", "n_edges_distinct")]
+```
+
+```{r busiest-snapshot}
+busy_day <- hg_snapshot(steps, at = busiest$time, window = 1,
+                        mode = "active", multiedges = FALSE)
+busy_sets <- hg_get(busy_day, sort_by = "multiplicity", top = 8)
+busy_sets[c("hyperedge", "size", "multiplicity")]
+```
+
+The snapshot of that day holds `r busiest$n_edges_distinct` distinct sets.
+The figure plots the eight most frequent of them, each in its own panel,
+with the states of the set on a circle and the set plotted as a region
+around them.
+
+```{r busiest-plot, fig.width = 11, fig.height = 7}
+frequent_that_day <- hg_subset(busy_day, edges = busy_sets$hyperedge)
+plot(frequent_that_day, dismantled = TRUE, ncol = 4)
+```
+
+## Representations
+
+The same data can be written as four objects (Coupette et al. 2024). The
+multihypergraph keeps every hyperedge, and the binary hypergraph keeps each
+distinct set of nodes once. Each has a pairwise projection that connects
+two nodes when a hyperedge holds both. The multigraph has one edge for
+every hyperedge that two nodes share. The binary graph has one edge for
+each pair of nodes that share at least one hyperedge.
+
+```{r representations}
+representations <- hg_representations(all_steps)
+representations
+```
+
+```{r representations-values, include = FALSE}
+n_edges <- stats::setNames(representations$n_edges,
+                           representations$representation)
+n_pairs <- choose(step_summary$n_nodes, 2)
+```
+
+The `r comma(n_edges[["mh"]])` steps hold `r n_edges[["bh"]]` distinct
+sets. Their projection holds `r comma(n_edges[["mg"]])` edges between
+`r n_edges[["bg"]]` pairs of states. The `r step_summary$n_nodes` states
+allow `r n_pairs` pairs, so the binary graph is almost complete and records
+little about the states that occur together. The binary hypergraph is the
+smallest of the four objects, and it still tells the sets of states apart.
+
+## Sizes of the hyperedges
+
+The size of a hyperedge is its number of nodes. The summary of the sizes at
+a time is taken over the hyperedges of the snapshot at that time. With
+`snapshot_mode = "cumulative"` the snapshot holds every step that has
+started by that time.
+
+```{r sizes-summary}
+weeks <- c(7, 14, 21)
+size_summary <- hg_edges(steps, what = "summary", measure = "size",
+                         at = weeks, snapshot_mode = "cumulative")
+size_summary
+```
+
+The distribution of the sizes at the same times gives the share of steps of
+each size and the share of steps of that size or larger (`ccdf`).
+
+```{r sizes-distribution}
+size_distribution <- hg_edges(steps, what = "distribution", measure = "size",
+                              at = weeks, snapshot_mode = "cumulative")
+after_three_weeks <- subset(size_distribution, time == 21)
+after_three_weeks
+```
+
+```{r sizes-plot, fig.height = 4.5}
+plot(size_distribution)
+```
+
+```{r sizes-values, include = FALSE}
+share_three <- after_three_weeks$proportion[after_three_weeks$value == 3]
+```
+
+The three curves nearly coincide, so the sizes of the steps keep one
+distribution while the log grows. After three weeks
+`r sprintf("%.0f%%", 100 * share_three)` of the steps hold three states,
+and the larger steps hold at least one wrong answer.
+
+The attributes of the hyperedges select the steps of one group. The steps
+of the children with low and with high vocabulary scores are taken from the
+snapshot of all steps, and the sizes of each group are summarized.
+
+```{r groups}
+low_steps <- hg_subset(all_steps, where = list(vocabulary = "low"))
+high_steps <- hg_subset(all_steps, where = list(vocabulary = "high"))
+low_sizes <- hg_edges(low_steps, what = "summary", measure = "size")
+high_sizes <- hg_edges(high_steps, what = "summary", measure = "size")
+group_sizes <- rbind(low = low_sizes, high = high_sizes)
+group_sizes
+```
+
+The steps of the children with low vocabulary scores hold
+`r sprintf("%.2f", low_sizes$mean)` states on average, against
+`r sprintf("%.2f", high_sizes$mean)` for the children with high scores. At
+least a quarter of their steps hold `r low_sizes$q75` states or more, as a
+step with a wrong answer, one response of the tutor and a right answer
+does.
+
+## Centrality of the hyperedges
+
+The centrality of a hyperedge is computed on a line graph. Each hyperedge
+is a vertex of the line graph, and two hyperedges are adjacent when they
+share at least `s` nodes (Aksoy et al. 2020). The betweenness of a
+hyperedge is the share of the shortest paths between other hyperedges that
+pass through it. With `s = 1` every two sets of states are adjacent,
+because every step holds `Attempt`, and every betweenness is 0. With
+`s = 6` two sets are adjacent when they share at least six states.
+
+```{r centrality}
+central <- hg_edge_centrality(distinct_steps, s = 6, measure = "betweenness",
+                              top = 6)
+central
+```
+
+The six sets with the highest betweenness are taken from the snapshot,
+with their sizes and the number of steps that hold each.
+
+```{r centrality-sets}
+central_steps <- hg_subset(distinct_steps, edges = central$edge)
+central_sets <- hg_get(central_steps)
+central_sets[c("hyperedge", "size", "multiplicity")]
+```
+
+```{r centrality-plot, fig.width = 10, fig.height = 6.5}
+plot(central_steps, dismantled = TRUE, ncol = 3)
+```
+
+The sets with the highest betweenness are large, and all but one are rare.
+The three highest hold nine states, among them `Right` and `Praise`
+together with `Reassure` and `SkipOffer`. Such a set shares at least six
+states with sets of steps that hold a right answer and with sets of steps
+that a child quits, so it lies on shortest paths between the two kinds.
+
+## Motifs
+
+A motif is a small pattern of overlapping hyperedges. In a hypergraph whose
+hyperedges all hold three nodes, four nodes can carry two, three or four
+hyperedges. These patterns are the motifs Y, T and O (Coupette et al.
+2024). The count of each motif is compared with its count in random
+hypergraphs that keep the degree of every node, drawn from a configuration
+model (Chodrow 2020).
+
+The steps hold between three and nine states, so the census is taken on
+hyperedges of three states from the same log. A window of three consecutive
+events with three different states gives one such hyperedge.
+
+```{r windows}
+windows <- hypergraph(tutor_events, type = "window", action = "event",
+                      actor = "child", session = "session", time = "order",
+                      window = 3)
+triples <- hg_subset(windows, size = 3)
+triples
+```
+
+```{r motifs}
+motifs <- hg_motifs(triples, n = 200, seed = 1)
+motif_table <- hg_get(motifs)
+motif_table[c("motif", "count", "expected", "z", "p_value")]
+```
+
+```{r motifs-values, include = FALSE}
+closed <- motif_table[motif_table$motif == "O", ]
+```
+
+Each motif occurs more often than in the random hypergraphs. The motif O,
+in which all four sets of three among four states occur, is counted
+`r closed$count` times against `r sprintf("%.1f", closed$expected)`
+expected. The windows therefore return to a few groups of four states more
+often than the degrees of the states alone produce.
+
+## Communities and modularity
+
+A community is a set of nodes whose hyperedges fall mostly inside the set.
+Iteratively reweighted modularity maximization finds communities from the
+hyperedges (Kumar et al. 2020), and Infomap finds them on the pairwise
+projection (Rosvall and Bergstrom 2008). Each result below is the medoid
+partition of ten runs. This section uses the optional `igraph` package.
+
+```{asis, echo = !has_igraph}
+The package `igraph` is not installed, so the results of this section are
+not shown.
+```
+
+```{r communities, eval = has_igraph}
+from_steps <- hg_communities(all_steps, type = "irmm", n_runs = 10,
+                             seeds = 1:10)
+from_sets <- hg_communities(distinct_steps, type = "irmm", n_runs = 10,
+                            seeds = 1:10)
+from_pairs <- hg_communities(all_steps, n_runs = 10, seeds = 1:10)
+```
+
+The first partition is found on all steps, so a frequent set of states
+weighs more than a rare one. The second is found on the distinct sets, each
+counted once. The third is found on the pairwise projection of all steps.
+
+```{r memberships, eval = has_igraph}
+membership_steps <- hg_get(from_steps)
+membership_sets <- hg_get(from_sets)
+memberships <- merge(membership_steps, membership_sets, by = "node",
+                     suffixes = c("_steps", "_sets"))
+memberships
+```
+
+```{asis, echo = has_igraph}
+On all steps, `Attempt`, `Praise` and `Right` form one community and the
+other states the second. These three states are the most frequent set, and
+its weight decides the partition. On the distinct sets every set counts
+once, and `Quit`, `Reassure` and `SkipOffer` form a community with
+`Order`.
+```
+
+The modularity of a partition is the share of the hyperedge weight that
+falls within communities, less the share expected when the nodes keep their
+degrees and the hyperedges their sizes (Kamiński et al. 2019). In the
+linear form, a hyperedge with a majority of its nodes in one community
+contributes the share of its nodes in that community.
+
+```{r modularity, eval = has_igraph}
+modularity_steps <- hg_modularity(all_steps, from_steps)
+modularity_steps[c("modularity", "edge_contribution", "degree_tax",
+                   "n_communities")]
+```
+
+```{r modularity-communities, eval = has_igraph}
+by_community <- hg_modularity(all_steps, from_steps, what = "communities")
+by_community
+```
+
+```{asis, echo = has_igraph}
+The contribution of the hyperedges is close to the expected contribution,
+so the modularity is low. `Attempt` belongs to every step, and
+every step with a wrong answer holds states of both communities. The first
+community contributes more than expected and the second less.
+```
+
+Partitions of the same nodes are compared by their sizes and by their
+agreement. The adjusted mutual information is 1 for identical partitions
+and 0 for the agreement expected by chance (Vinh et al. 2010).
+
+```{r compare, eval = has_igraph}
+comparison <- hg_compare_communities(steps = from_steps, sets = from_sets,
+                                     pairs = from_pairs, hg = all_steps)
+partition_sizes <- hg_get(comparison)
+partition_sizes[c("model", "n_communities", "largest_size", "second_size")]
+```
+
+```{r compare-similarity, eval = has_igraph}
+agreement <- hg_get(comparison, what = "similarity")
+agreement
+```
+
+```{r compare-values, include = FALSE, eval = has_igraph}
+ami_steps_sets <- agreement$ami[agreement$model_a == "steps" &
+                                  agreement$model_b == "sets"]
+n_pairwise <- partition_sizes$n_communities[partition_sizes$model == "pairs"]
+```
+
+```{r compare-text, echo = FALSE, results = "asis", eval = has_igraph}
+cat(sprintf(paste(
+  "The two partitions found on the hyperedges have an adjusted mutual",
+  "information of %.2f, so they agree little beyond chance. The answer",
+  "depends on whether a repeated set of states counts once or as often as",
+  "it occurs. Infomap finds %d community on the pairwise projection, which",
+  "is almost complete, and its agreement with either partition is 0."),
+  ami_steps_sets, n_pairwise))
+```
+
+## References
+
+Aksoy, S. G., Joslyn, C., Ortiz Marrero, C., Praggastis, B., & Purvine, E.
+(2020). Hypernetwork science via high-order hypergraph walks. *EPJ Data
+Science*, 9, 16. https://doi.org/10.1140/epjds/s13688-020-00231-0
+
+Chodrow, P. S. (2020). Configuration models of random hypergraphs.
+*Journal of Complex Networks*, 8(3), cnaa018.
+https://doi.org/10.1093/comnet/cnaa018
+
+Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs.
+*Philosophical Transactions of the Royal Society A*, 382(2270), 20230141.
+https://doi.org/10.1098/rsta.2023.0141
+
+Kamiński, B., Poulin, V., Prałat, P., Szufel, P., & Théberge, F. (2019).
+Clustering via hypergraph modularity. *PLOS ONE*, 14(11), e0224307.
+https://doi.org/10.1371/journal.pone.0224307
+
+Kumar, T., Vaidyanathan, S., Ananthapadmanabhan, H., Parthasarathy, S., &
+Ravindran, B. (2020). Hypergraph clustering by iteratively reweighted
+modularity maximization. *Applied Network Science*, 5, 52.
+https://doi.org/10.1007/s41109-020-00300-3
+
+Rosvall, M., & Bergstrom, C. T. (2008). Maps of random walks on complex
+networks reveal community structure. *Proceedings of the National Academy
+of Sciences*, 105(4), 1118–1123. https://doi.org/10.1073/pnas.0706851105
+
+Vinh, N. X., Epps, J., & Bailey, J. (2010). Information theoretic measures
+for clusterings comparison: Variants, properties, normalization and
+correction for chance. *Journal of Machine Learning Research*, 11,
+2837–2854.

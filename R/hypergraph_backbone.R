@@ -199,8 +199,17 @@
        prior_mean = prior_mean)
 }
 
+# A vector of counts as integers, or as it is when one of them is past the
+# largest integer.
+.hg_bb_count <- function(x) {
+  if (all(x <= .Machine$integer.max)) as.integer(x) else as.numeric(x)
+}
+
 # The weight of every hyperedge of `hg` from the `edge_weights` argument, or
-# NULL without weights.
+# NULL without weights. A weight is a count: the lengths of the weights lose
+# their precision long before the largest double, so a weight past the
+# largest integer is refused here, and so is a sum of copies past it in
+# hg_backbone().
 .hg_backbone_weights <- function(hg, edge_weights) {
   if (is.null(edge_weights)) return(NULL)
   m <- hg$n_hyperedges
@@ -211,21 +220,23 @@
   whole <- is.numeric(edge_weights) && !is.factor(edge_weights) &&
     length(edge_weights) == m && !anyNA(edge_weights) &&
     all(is.finite(edge_weights)) && all(edge_weights >= 1) &&
+    all(edge_weights <= .Machine$integer.max) &&
     all(edge_weights == round(edge_weights))
   if (!whole) {
     .ho_input_error(sprintf(paste0(
-      "`edge_weights` must be NULL, \"count\", or one whole number of at ",
-      "least 1 per hyperedge (%d)"), m))
+      "`edge_weights` must be NULL, \"count\", or one whole number from 1 ",
+      "to %d per hyperedge (%d)"), .Machine$integer.max, m))
   }
   as.numeric(edge_weights)
 }
 
 #' Backbone of a hypergraph by minimum description length
 #'
-#' Finds the hyperedges that describe a hypergraph with the fewest bits and
-#' returns them as a hypergraph, the backbone. A hyperedge that is nested in
-#' another, or that shares most of its nodes with another, is left out,
-#' because it can be described briefly from the hyperedge it overlaps.
+#' Finds a set of hyperedges from which the other hyperedges of a
+#' hypergraph can be described in few bits and returns it as a hypergraph,
+#' the backbone. A hyperedge that shares most of its nodes with a hyperedge
+#' of the backbone is left out when it takes fewer bits to describe it from
+#' that hyperedge than to describe it on its own.
 #'
 #' The hypergraph is described in two parts. The hyperedges of the backbone,
 #' the parents, are described one by one: a parent of size \eqn{|p|} among
@@ -238,10 +249,14 @@
 #' \deqn{H(c \mid p) = \log_2 L + \log_2 \min(|p|, |c|) +
 #'   \log_2 {|p| \choose o} + \log_2 {N - |p| \choose |c| - o}}
 #' bits. The description length of a backbone is the sum over all
-#' hyperedges, and the backbone is chosen to make it small. The saving of a
-#' child, \eqn{H(c) - H(c \mid p)}, grows with the overlap and is positive
-#' for a hyperedge nested in its parent. No threshold or significance level
-#' is set.
+#' hyperedges, and the backbone is chosen to make it small. A hyperedge is
+#' a child only when that saves bits, that is, when
+#' \eqn{H(c) - H(c \mid p)} is positive. The saving is large for a child
+#' that lies almost entirely inside a parent with few nodes. It is small,
+#' and can be negative, when the parent holds a large share of the nodes,
+#' even for a child nested in it, because little is learned from knowing
+#' that the child lies inside such a parent. No threshold or significance
+#' level is set.
 #'
 #' The description length is computed on the distinct hyperedges. Hyperedges
 #' with the same members count as one hyperedge, and a hyperedge without
@@ -251,13 +266,18 @@
 #' The shortest description cannot be found by trying every subset of a
 #' large hypergraph. The search is greedy. Pairs of overlapping hyperedges
 #' are taken from the largest saving down, and a pair is accepted when each
-#' child keeps one parent and no parent becomes a child. Equal savings are
-#' taken in the order of the node names, so the result does not depend on
-#' the order of the hyperedges or of the nodes in `hg`. On random
-#' hypergraphs of up to 12 hyperedges, where every subset can be tried, the
-#' description found without weights was the shortest one in 60 to 80
-#' percent of the cases and at most 5 percent longer in the rest. With
-#' weights it was 1 percent longer on average and at most 7 percent longer.
+#' child keeps one parent and no parent becomes a child. Savings that agree
+#' to five decimals of a nat count as equal. Equal savings are taken by the
+#' sizes of the two hyperedges and then in the order of the node names, so
+#' the result does not depend on the order of the hyperedges or of the
+#' nodes in `hg`.
+#'
+#' The description found is short, and it is not guaranteed to be the
+#' shortest. On small random hypergraphs, where every subset can be tried,
+#' it was less than 2 percent longer than the shortest one on average and
+#' up to 11 percent longer in single cases. Without weights it was the
+#' shortest one in about two thirds of the cases. A compression of 1
+#' therefore means that the search found no saving.
 #'
 #' A backbone is a summary of the overlap structure. A child is redundant
 #' for this description only: it may still be a separate event, such as a
@@ -276,8 +296,9 @@
 #' weight of the hypergraph.
 #'
 #' A weight is a whole number of at least 1. A weight of 1 adds no bits in
-#' either role. If every weight is 1, the result is that of the unweighted
-#' backbone.
+#' either role. The weights of hyperedges with the same members are added,
+#' and if every distinct hyperedge then has weight 1, the result is that of
+#' the unweighted backbone.
 #'
 #' The search differs when a weight above 1 is present. The saving then
 #' depends on which hyperedge of a pair is the child, and the first accepted
@@ -291,9 +312,9 @@
 #'   gives the unweighted backbone. `"count"` weights each distinct
 #'   hyperedge by the number of hyperedges in `hg` with its members, or by
 #'   its window count in a hypergraph created by [hypergraph_window()]. A
-#'   numeric vector gives one whole number of at least 1 per hyperedge, in
-#'   the order of the hyperedges of `hg`; the weights of hyperedges with the
-#'   same members are added.
+#'   numeric vector gives one whole number of at least 1, and at most the
+#'   largest integer, per hyperedge, in the order of the hyperedges of `hg`;
+#'   the weights of hyperedges with the same members are added.
 #' @param prior The distribution of the weights, `"geometric"` (default) or
 #'   `"poisson"`. The geometric prior has the heavier tail, so it charges
 #'   less for a few very large weights. Used only with `edge_weights`.
@@ -304,10 +325,13 @@
 #' @param drop_isolated If `TRUE` (default), a node that belongs to no
 #'   hyperedge of the backbone is removed from it. If `FALSE`, the backbone
 #'   keeps every node of `hg`.
-#' @return A `net_hg` hypergraph of class `net_hg_backbone`: the backbone,
-#'   with one hyperedge for each distinct parent, named after the first
-#'   hyperedge of `hg` with those members. It is read and analyzed as any
-#'   other hypergraph. Two further tables are read with [hg_get()].
+#' @return A hypergraph of class `net_hg_backbone`: the backbone, a
+#'   sub-hypergraph of `hg` with one hyperedge for each distinct parent.
+#'   That hyperedge is the first hyperedge of `hg` with those members, with
+#'   its membership weights unchanged, and its multiplicity is the number of
+#'   hyperedges of `hg` with those members. The backbone keeps the classes
+#'   of `hg` and is read and analyzed as `hg` is. Two further tables are
+#'   read with [hg_get()].
 #'
 #'   `hg_get(x, what = "summary")` has one row with the columns
 #'   \describe{
@@ -317,8 +341,8 @@
 #'     \item{`baseline`}{The description length when every hyperedge is
 #'       described on its own, in bits.}
 #'     \item{`compression`}{`length / baseline`, between 0 and 1. A value
-#'       of 1 means that the overlaps save nothing; lower values mean more
-#'       redundancy among the hyperedges.}
+#'       of 1 means that no hyperedge was described from another; lower
+#'       values mean more redundancy among the hyperedges.}
 #'   }
 #'
 #'   `hg_get(x, what = "roles")` has one row per distinct hyperedge of `hg`
@@ -342,8 +366,10 @@
 #'   An error of class `hypergraphs_bad_input` is raised if `hg` is not a
 #'   `net_hg`, if it has no hyperedge with a member, if `edge_weights` is
 #'   not `NULL`, `"count"` or one whole number of at least 1 per hyperedge,
-#'   if `gamma` is not one number above 0 and at most 1, or if an argument
-#'   of [hg_get()] does not apply to the requested table.
+#'   if a weight, or the sum of the weights of hyperedges with the same
+#'   members, is above the largest integer, if `prior` is not `"geometric"`
+#'   or `"poisson"`, if `gamma` is not one number above 0 and at most 1, or
+#'   if an argument of [hg_get()] does not apply to the requested table.
 #'
 #'   A warning of class `hypergraphs_undefined_statistic` is given, and
 #'   `compression` is `NA`, when the baseline is 0 bits. This occurs when
@@ -380,27 +406,35 @@ hg_backbone <- function(hg, edge_weights = NULL,
                         prior = c("geometric", "poisson"), gamma = 0.5,
                         drop_isolated = TRUE) {
   .thg_check_hg(hg)
-  if (!is.character(prior) || !all(prior %in% c("geometric", "poisson"))) {
+  priors <- c("geometric", "poisson")
+  if (!identical(prior, priors) &&
+      !(is.character(prior) && length(prior) == 1L && prior %in% priors)) {
     .ho_input_error("`prior` must be \"geometric\" or \"poisson\"")
   }
-  prior <- match.arg(prior)
+  prior <- prior[[1L]]
   gamma <- .ho_check_number(gamma, "gamma", min = 0, max = 1)
   if (gamma == 0) .ho_input_error("`gamma` must be above 0 and at most 1")
   .ho_check_flag(drop_isolated, "drop_isolated")
   weight_in <- .hg_backbone_weights(hg, edge_weights)
 
-  # the distinct hyperedges, in the order of their first copy; the weights
-  # of the copies of one hyperedge are added
-  distinct <- .thg_collapse_duplicate_edges(hg)
-  members <- .thg_edge_members(distinct$incidence)
-  names <- colnames(distinct$incidence) %||%
-    sprintf("h%d", seq_along(members))
-  weight <- if (!is.null(weight_in)) {
-    signature <- vapply(.thg_edge_members(hg$incidence), paste,
-                        collapse = "\r", character(1L))
-    copy_of <- match(signature, unique(signature))
-    as.numeric(rowsum(weight_in, copy_of, reorder = TRUE))
+  # the distinct hyperedges, each the first hyperedge of `hg` with its
+  # members; the weights and the counts of the copies of one are added
+  members <- .thg_edge_members(hg$incidence)
+  signature <- vapply(members, paste, collapse = "\r", character(1L))
+  copy_of <- match(signature, unique(signature))
+  total <- function(x) as.numeric(rowsum(as.numeric(x), copy_of))
+  first <- !duplicated(signature)
+  members <- members[first]
+  names <- (colnames(hg$incidence) %||%
+              sprintf("h%d", seq_along(first)))[first]
+  weight <- if (!is.null(weight_in)) total(weight_in)
+  if (any(weight > .Machine$integer.max)) {
+    .ho_input_error(sprintf(paste0(
+      "the weights of hyperedges with the same members add up to more ",
+      "than %d, the largest weight"), .Machine$integer.max))
   }
+  copies <- total(hg$edge_multiplicity %||% rep(1, length(signature)))
+  windows <- if (!is.null(hg$window_counts)) total(hg$window_counts)
   filled <- lengths(members) > 0L
   if (!any(filled)) {
     .ho_input_error("`hg` has no hyperedge with a member")
@@ -411,8 +445,8 @@ hg_backbone <- function(hg, edge_weights = NULL,
   # the nodes are numbered in the order of their names, so that the order of
   # the keys, and with it every tie, is that of the names and not that of the
   # rows of the incidence matrix
-  node_names <- rownames(distinct$incidence) %||%
-    as.character(seq_len(nrow(distinct$incidence)))
+  node_names <- rownames(hg$incidence) %||%
+    as.character(seq_len(nrow(hg$incidence)))
   used <- unique(unlist(members))
   used <- used[.ho_order(node_names[used])]
   members <- lapply(members, function(nodes) .ho_sort(match(nodes, used)))
@@ -446,8 +480,14 @@ hg_backbone <- function(hg, edge_weights = NULL,
     compression = if (baseline == 0) NA_real_ else length / baseline
   )
 
-  out <- hg_subset(distinct, edges = names[is_parent],
+  # the backbone is a sub-hypergraph of `hg`: a parent keeps its members,
+  # its membership weights and its attributes, and stands for every copy
+  out <- hg_subset(hg, edges = names[is_parent],
                    drop_isolated = drop_isolated)
+  out$edge_multiplicity <- .hg_bb_count(copies[filled][is_parent])
+  if (!is.null(windows)) {
+    out$window_counts <- .hg_bb_count(windows[filled][is_parent])
+  }
   out$backbone <- list(
     roles = roles, summary = summary, weighted = fit$weighted,
     prior = prior, gamma = gamma, n_nodes = length(used),
@@ -462,7 +502,7 @@ hg_backbone <- function(hg, edge_weights = NULL,
 #' @param x A `net_hg_backbone` object.
 #' @param what The table to read. `"roles"` and `"summary"` are the tables
 #'   of the backbone described under Value. Any other value, and `NULL`,
-#'   reads the backbone as a hypergraph; see [hg_get.net_hg()].
+#'   reads the backbone as the hypergraph it is; see [hg_get.net_hg()].
 #' @param ... For [hg_get()], further arguments of the hypergraph tables.
 #'   Must be empty for `"roles"` and `"summary"`. Ignored by `print()`.
 #' @param role For `what = "roles"`, keep the rows with this role,
@@ -475,6 +515,7 @@ hg_backbone <- function(hg, edge_weights = NULL,
 #' @export
 hg_get.net_hg_backbone <- function(x, what = NULL, ..., role = NULL,
                                    sort_by = NULL, top = NULL) {
+  what <- unname(what)
   own <- is.character(what) && length(what) == 1L &&
     what %in% c("roles", "summary")
   if (!own) {

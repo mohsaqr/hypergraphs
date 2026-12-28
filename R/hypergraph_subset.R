@@ -32,8 +32,13 @@
     ]
     rownames(hg$edge_data) <- NULL
   }
-  # the description lengths of a backbone belong to the backbone as it was
-  # found, so a subset of one is a plain hypergraph
+  .thg_drop_backbone(hg)
+}
+
+# The description lengths of a backbone belong to the backbone as it was
+# found, so a subset of one is a plain hypergraph, also when the subset
+# holds every hyperedge.
+.thg_drop_backbone <- function(hg) {
   if (inherits(hg, "net_hg_backbone")) {
     hg$backbone <- NULL
     class(hg) <- setdiff(class(hg), "net_hg_backbone")
@@ -300,7 +305,11 @@ hg_subset <- function(hg, edges = NULL, nodes = NULL, where = NULL,
                                        colnames(out$incidence), , drop = FALSE]
     rownames(text$sentences) <- NULL
   }
-  kept_docs <- if ("doc" %in% names(text$weights)) {
+  # a document that is a node stays in the table as long as the node does,
+  # with no tokens when none of its words is kept
+  kept_docs <- if (identical(columns[["node"]], "doc")) {
+    out$nodes
+  } else if ("doc" %in% names(text$weights)) {
     unique(text$weights$doc)
   } else if (is.data.frame(text$sentences)) {
     unique(text$sentences$doc)
@@ -371,7 +380,7 @@ hg_subset <- function(hg, edges = NULL, nodes = NULL, where = NULL,
   adjacency <- Matrix::tcrossprod(membership) > 0
   labels <- .thg_components(adjacency)
   largest <- which.max(tabulate(labels))
-  if (all(labels == largest)) return(hg)
+  if (all(labels == largest)) return(.thg_drop_backbone(hg))
   hg_subset(hg, nodes = hg$nodes[labels == largest])
 }
 

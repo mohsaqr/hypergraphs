@@ -1,3 +1,69 @@
+# hypergraphs 0.9.2
+
+Results that change.
+
+* The backbone returned by `hg_backbone()` is a sub-hypergraph of its
+  input. Each of its hyperedges is the first hyperedge of the input with
+  those members, with its membership weights unchanged. The weights of
+  hyperedges with the same members were averaged before, so the incidence
+  matrix of the backbone of a text hypergraph differed from its table of
+  weights. The parents, the roles and the description lengths are as
+  before.
+* The multiplicity of a hyperedge of the backbone, and its window count,
+  is the sum over the hyperedges of the input with its members. A
+  snapshot built with `multiedges = FALSE` lost its multiplicities in the
+  backbone, and windows kept one by one (`collapse = FALSE`) kept the
+  count of the first copy.
+* `hg_compare()` on a hypergraph takes the precision of a degree share
+  from the share itself. It was taken from the largest share of any node,
+  so a small difference in the degree of a rare node could be set to 0 in
+  a hypergraph with thousands of nodes.
+* A seed a rounding error below a whole number, such as `-1e-9`, gave the
+  first two runs of `hg_topics()`, `hg_cluster(algorithm = "symnmf")` and
+  `hg_motifs()` the same seed. The seed is rounded.
+
+Fixes.
+
+* `hg_backbone()` refuses a weight above the largest integer, and a sum of
+  the weights of hyperedges with the same members above it. Under the
+  Poisson prior a mean weight above ten billion gave a description length
+  that was wrong by many orders of magnitude.
+* `hg_backbone()` raises `hypergraphs_bad_input` for a `prior` of length
+  zero or of several values, which raised an error without a class.
+* `hg_get()` on a backbone reads `"roles"` and `"summary"` when `what` is
+  a named value; a named `"summary"` returned the table of roles.
+* `hg_subset(component = "largest")` on a connected backbone returns a
+  plain hypergraph, as every other subset of a backbone does.
+* The help page of `hg_backbone()` said that a nested hyperedge always
+  saves bits and gave the largest excess over the shortest description as
+  5 and 7 percent. A hyperedge nested in one that holds most of the nodes
+  saves nothing, and single small cases were up to 11 percent longer than
+  the shortest description. The page states both.
+* `hg_compare(type = "pagerank")` refuses a `damping` above `0.9998`.
+  Closer to 1 the precision of the scores passed every difference between
+  two groups, and all nodes were reported as equal.
+* A time grid whose `start`, `end` and `step` are whole numbers of integer
+  type no longer overflows to `NA` when a grid time passes the largest
+  integer.
+* `hypergraph_window(collapse = FALSE)` raises
+  `hypergraphs_dense_too_large` for an incidence matrix of more cells than
+  can be addressed, as the collapsed construction does.
+* `hg_topic_search(parallel = TRUE)` raises `hypergraphs_bad_input` for a
+  seed too large for its starts, in place of `hypergraphs_parallel_failed`.
+* `hg_subset(drop_isolated = FALSE)` on a text hypergraph keeps the row of
+  a document whose words were all removed, with 0 tokens.
+* `hg_get()` on a hypergraph refuses `sort_by` for `"sets"`,
+  `"state_counts"` and `"edge_data"`, which have one order. It was
+  ignored.
+* A printed line that holds a character two columns wide just past the
+  console width is printed as it is. Breaking it did not end.
+* The vignette no longer shows the startup message of a dependency, and
+  it leaves out the text on the communities when `igraph` is not
+  installed. Its statements on the steps of the event log follow the
+  sets of states and not the order of the events.
+* The examples of `tutor_events` and `gfcc_citations` end with a whole
+  step and a whole citation block.
+
 # hypergraphs 0.9.1
 
 * The package installs one vignette, "Hypergraph analysis"
@@ -17,7 +83,7 @@
 * `hg_backbone()` finds the backbone of a hypergraph by minimum description
   length (Kirkley, Felippe, Malizia and Battiston 2026,
   <doi:10.48550/arXiv.2606.00893>). The backbone is the set of hyperedges
-  from which the remaining hyperedges are described with the fewest bits,
+  from which the remaining hyperedges are described with few bits,
   each from one hyperedge of the backbone that it overlaps. The result is a
   hypergraph of class `net_hg_backbone`, and it is analyzed and plotted as
   any other hypergraph. `hg_get(x, what = "summary")` gives the two

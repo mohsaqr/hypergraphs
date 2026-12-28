@@ -342,7 +342,7 @@
 #'   column giving the number of windows that share its member set.
 #'
 #' @examples
-#' # the first 2,000 turns keep the example short
+#' # the first 2,000 rows keep the example short
 #' turns <- head(human_long, 2000)
 #' hg <- hypergraph_window(turns, action = "code",
 #'                         actor = "session_id", time = "timestamp",
@@ -497,18 +497,7 @@ hypergraph_window <- function(data, window = 3L, step = 1L,
   # s across all windows collapsed into hyperedge h
   occ_key <- key_by_win[as.character(long$win)]
   ki <- match(occ_key, keys_levels)
-  # The cell index is integer arithmetic: an incidence of more cells than
-  # the largest integer cannot be addressed, and would need 16 GB before it
-  # got that far. It is refused here instead of overflowing to NA.
-  if (as.double(n_states) * n_keys > .Machine$integer.max) {
-    stop(errorCondition(
-      sprintf(paste0(
-        "an incidence of %d states x %d distinct sets (%.3g cells) cannot ",
-        "be built; use a larger `step`, a smaller `window`, or fewer states"),
-        n_states, n_keys, as.double(n_states) * n_keys),
-      class = "hypergraphs_dense_too_large", call = NULL
-    ))
-  }
+  .wh_check_cells(n_states, n_keys, "distinct sets")
   counts <- tabulate((ki - 1L) * n_states + si, nbins = n_states * n_keys)
   incidence <- matrix(as.numeric(counts), n_states, n_keys,
                       dimnames = list(states_levels,
@@ -568,6 +557,23 @@ hypergraph_window <- function(data, window = 3L, step = 1L,
 # (hypergraph_window(collapse = FALSE)). The incidence cells hold the
 # occurrences of each state in the window; edge_data records the sequence
 # and the first and last position of each window.
+# The cell index of an incidence matrix is integer arithmetic: a matrix of
+# more cells than the largest integer cannot be addressed, and would need
+# 16 GB before it got that far. It is refused instead of overflowing to NA.
+.wh_check_cells <- function(n_states, n_edges, unit) {
+  cells <- as.double(n_states) * n_edges
+  if (cells > .Machine$integer.max) {
+    stop(errorCondition(
+      sprintf(paste0(
+        "an incidence of %d states x %d %s (%.3g cells) cannot ",
+        "be built; use a larger `step`, a smaller `window`, or fewer states"),
+        n_states, n_edges, unit, cells),
+      class = "hypergraphs_dense_too_large", call = NULL
+    ))
+  }
+  invisible(cells)
+}
+
 .wh_ordered_windows <- function(per, window, step, min_size, n_sequences,
                                 n_short, mode = NULL) {
   one_sequence <- length(per) == 1L
@@ -587,6 +593,7 @@ hypergraph_window <- function(data, window = 3L, step = 1L,
   }
   states_levels <- .ho_sort(unique(long$state))
   kept <- edge_levels[edge_levels %in% long$edge]
+  .wh_check_cells(length(states_levels), length(kept), "windows")
   incidence <- unclass(table(factor(long$state, levels = states_levels),
                              factor(long$edge, levels = kept)))
   incidence <- matrix(as.numeric(incidence), nrow = length(states_levels),

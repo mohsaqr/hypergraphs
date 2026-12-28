@@ -88,7 +88,9 @@
 #'   to `0.95`.
 #' @param alpha Significance level applied to the adjusted p-values to
 #'   determine the `significant` flag. Defaults to `0.05`.
-#' @param damping PageRank damping factor, as in [hg_centrality()].
+#' @param damping PageRank damping factor, as in [hg_centrality()]. At
+#'   most `0.9998` when PageRank is compared: closer to 1 its scores are not
+#'   computed precisely enough to tell two groups apart.
 #'   Defaults to `0.85`.
 #' @param seed `NULL` or a single integer-valued number. The caller's
 #'   random number generator state is restored on exit.
@@ -160,6 +162,15 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
   if (level <= 0 || level >= 1) .thg_bad_input("`level` must lie strictly between 0 and 1")
   if (alpha <= 0 || alpha >= 1) .thg_bad_input("`alpha` must lie strictly between 0 and 1")
   damping <- .ho_check_number(damping, "damping", min = 0, max = 1)
+  # the iteration leaves a PageRank score within tol * damping / (1 - damping)
+  # of its limit, which passes 1e-8 beyond this damping: every difference
+  # between two groups would then lie within the precision of the scores
+  if ("pagerank" %in% type && damping > 0.9998) {
+    .thg_bad_input(paste0(
+      "`damping` must be at most 0.9998 when PageRank is compared: closer ",
+      "to 1 its scores are not computed precisely enough to tell two ",
+      "groups apart"))
+  }
   .ho_check_seed(seed)
 
   design <- .hg_cmp_design(x, group, groups, cluster, unit)
@@ -197,6 +208,11 @@ hg_compare.net_hg <- function(x, group, groups = NULL, cluster = NULL,
   }, numeric(1L))
   tolerance <- matrix(.hg_cmp_precision(type, scale, length(nodes), damping),
                       length(nodes), length(type), byrow = TRUE)
+  # the degree share of a node is one division of its own count, so its
+  # precision is that of its own value, not of the largest share
+  own <- type == "degree"
+  tolerance[, own] <- 100 * .Machine$double.eps *
+    pmax(abs(value_1[, own]), abs(value_2[, own]))
   # vapply and simplify2array drop the dimensions of a 1 by 1 score.
   dim(permuted) <- c(dim(observed), n_perm)
   extreme <- rowSums(abs(permuted) >= c(abs(observed) - tolerance), dims = 2L)

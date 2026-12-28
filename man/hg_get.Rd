@@ -168,6 +168,8 @@ Where multiple tables are available, the first is returned by default.
 \code{"sets"}, \code{"state_counts"}, \code{"edge_data"}; see \code{\link[=hg_get.net_hg]{hg_get.net_hg()}}.}
 \item{\code{text_hypergraph}}{\code{"weights"}, \code{"documents"}, \code{"vocabulary"},
 \code{"sentences"}; see \code{\link[=hg_get.text_hypergraph]{hg_get.text_hypergraph()}}.}
+\item{\code{net_hg_backbone} (\code{\link[=hg_backbone]{hg_backbone()}})}{The tables of the hypergraph
+it is, and \code{"roles"} and \code{"summary"}.}
 \item{\code{net_temporal_hypergraph}}{\code{"memberships"}, \code{"edges"},
 \code{"nodes"}.}
 \item{\code{net_hg_snapshots} (\code{\link[=hg_snapshots]{hg_snapshots()}})}{A table containing one row

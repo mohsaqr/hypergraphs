@@ -143,6 +143,8 @@
 #'     `"sets"`, `"state_counts"`, `"edge_data"`; see [hg_get.net_hg()].}
 #'   \item{`text_hypergraph`}{`"weights"`, `"documents"`, `"vocabulary"`,
 #'     `"sentences"`; see [hg_get.text_hypergraph()].}
+#'   \item{`net_hg_backbone` ([hg_backbone()])}{The tables of the hypergraph
+#'     it is, and `"roles"` and `"summary"`.}
 #'   \item{`net_temporal_hypergraph`}{`"memberships"`, `"edges"`,
 #'     `"nodes"`.}
 #'   \item{`net_hg_snapshots` ([hg_snapshots()])}{A table containing one row

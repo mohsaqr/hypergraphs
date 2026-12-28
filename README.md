@@ -59,7 +59,7 @@ use the optional `sbert` package to compute sentence embeddings.
 | `dual_hypergraph()` | Exchange of the roles of nodes and hyperedges | Berge (1989) |
 | `random_hypergraph()` | Uniform, regular, G(n, p) and stochastic block random hypergraphs | Marchette (2021) |
 | `hg_subset()` | Sub-hypergraph by hyperedges, nodes, hyperedge attributes, size or component | Coupette, Hartung & Katz (2024) |
-| `hg_backbone()` | Backbone by minimum description length: the hyperedges from which the others are described with the fewest bits, with or without hyperedge weights | Kirkley et al. (2026) |
+| `hg_backbone()` | Backbone by minimum description length: the hyperedges from which the others are described with few bits, with or without hyperedge weights | Kirkley et al. (2026) |
 | `hg_measures()`, `hg_edges()` | Node, hyperedge and overlap measures, and hyperedge distributions | Lee et al. (2025); Do et al. (2020); Coupette, Hartung & Katz (2024) |
 | `hg_representations()` | Graph and hypergraph representations of the same data, compared by size | Coupette, Hartung & Katz (2024) |
 | `hg_transitivity()`, `hg_assortativity()`, `hg_degree_correlation()` | Clustering coefficients, degree assortativity and degree correlation | Klimm, Deane & Reinert (2021); Chodrow (2020); Lotito et al. (2023) |

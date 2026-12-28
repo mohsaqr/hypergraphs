@@ -524,3 +524,85 @@ test_that("argument checks raise hypergraphs_bad_input", {
   }))
   expect_identical(left, character())
 })
+
+# ---- Regressions from the outside review of 0.9.1 (2026-12-28) -----------
+
+test_that("a PageRank comparison refuses a damping its scores cannot resolve", {
+  d <- data.frame(v = rep(c("a", "b"), 8), e = rep(1:8, each = 2),
+                  g = rep(c("X", "Y"), each = 8))
+  hg <- hypergraph_membership(d, node = "v", hyperedge = "e")
+  expect_error(hg_compare(hg, group = "g", type = "pagerank", n_perm = 9,
+                          n_boot = 9, damping = 1 - 1e-12, seed = 1),
+               "0.9998", class = "hypergraphs_bad_input")
+  # the degree is not iterated, so its comparison takes any damping
+  expect_no_error(hg_compare(hg, group = "g", type = "degree", n_perm = 9,
+                             n_boot = 9, damping = 1 - 1e-12, seed = 1))
+})
+
+test_that("a grid with a whole-number step does not overflow", {
+  expect_identical(.thg_seq(0, 3e9, 1000000000L), c(0, 1e9, 2e9, 3e9))
+  expect_identical(.thg_seq(0L, 6L, 2L), c(0L, 2L, 4L, 6L))
+})
+
+test_that("windows kept one by one are refused when they cannot be addressed", {
+  skip_on_cran()
+  expect_error(
+    hypergraph_window(list(as.character(seq_len(50000))), window = 2,
+                      collapse = FALSE),
+    class = "hypergraphs_dense_too_large")
+})
+
+test_that("the seeds of a topic search are checked before any fit", {
+  hg <- .rev_corpus()
+  expect_error(
+    hg_topic_search(hg, k = 2:3, nstart = 2, seed = .Machine$integer.max,
+                    parallel = TRUE, n_cores = 2),
+    "too large", class = "hypergraphs_bad_input")
+  expect_error(hg_topic_search(hg, k = 2:3, nstart = 0),
+               class = "hypergraphs_bad_input")
+  expect_error(hg_topic_search(hg, k = 2:3, nstart = "2"),
+               class = "hypergraphs_bad_input")
+})
+
+test_that("a seed a rounding error from a whole number seeds distinct runs", {
+  expect_identical(vapply(1:3, \(r) .ho_run_seed(-1e-9, r), integer(1L)), 0:2)
+  expect_identical(.ho_run_seed(5 + 1e-9, 2L), 6L)
+  expect_identical(.ho_run_seed(7, 3L), 9L)
+})
+
+test_that("a word wider than the console is broken line by line", {
+  expect_identical(.ho_break_word(strrep("a", 25), 10L, 2L),
+                   c(strrep("a", 10), paste0("  ", strrep("a", 8)),
+                     paste0("  ", strrep("a", 7))))
+  expect_identical(.ho_break_word("short", 10L, 2L), "short")
+  # a word of 100,000 characters is broken without nested calls
+  long <- .ho_break_word(strrep("a", 1e5), 80L, 2L)
+  expect_true(all(nchar(long) <= 80L))
+  expect_identical(sum(nchar(gsub(" ", "", long))), 100000L)
+  # a character two columns wide that does not fit after the indent: the
+  # line is returned as it is, where it was cut into itself without end
+  skip_if_not(isTRUE(l10n_info()[["UTF-8"]]))
+  wide <- paste0(strrep(" ", 19), "\u754c")
+  expect_identical(.ho_break_word(wide, 20L, 19L), wide)
+})
+
+test_that("a document kept without its words stays in the document table", {
+  hg <- text_hypergraph(c(a = "salt", b = "soup"))
+  part <- hg_subset(hg, edges = "salt", drop_isolated = FALSE)
+  documents <- hg_get(part, what = "documents")
+  expect_identical(documents$doc, c("a", "b"))
+  expect_identical(documents$n_tokens, c(1L, 0L))
+  expect_identical(documents$n_types, c(1L, 0L))
+  expect_identical(hg_get(hg_subset(hg, edges = "salt"),
+                          what = "documents")$doc, "a")
+})
+
+test_that("a table with one order refuses `sort_by`", {
+  hg <- hypergraph_membership(
+    data.frame(v = c("a", "b", "b", "c"), e = c("x", "x", "y", "y")),
+    node = "v", hyperedge = "e")
+  expect_error(hg_get(hg, what = "edge_data", sort_by = "size"),
+               "sort_by", class = "hypergraphs_bad_input")
+  expect_error(hg_get(hg, what = "sets", sort_by = "size"),
+               "sort_by", class = "hypergraphs_bad_input")
+})

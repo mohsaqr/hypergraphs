@@ -1451,7 +1451,7 @@ hg_relations <- function(hg, clusters,
 #'   the remaining labels. The number withheld in a class is
 #'   `round(holdout * n)` of its `n` labels, at least one and at most
 #'   `n - 1`, so in a small class the share withheld differs from
-#'   `holdout`; the printed output gives the share that was withheld. The
+#'   `holdout`, and a class with one label keeps it; the printed output gives the share that was withheld. The
 #'   result is an [hg_classification][hg_get.hg_classification] object
 #'   whose printed output includes held-out accuracy and balanced accuracy.
 #' @param seed A whole number that seeds the selection of held-out

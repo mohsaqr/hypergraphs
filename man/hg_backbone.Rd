@@ -28,9 +28,9 @@ hg_backbone(
 gives the unweighted backbone. \code{"count"} weights each distinct
 hyperedge by the number of hyperedges in \code{hg} with its members, or by
 its window count in a hypergraph created by \code{\link[=hypergraph_window]{hypergraph_window()}}. A
-numeric vector gives one whole number of at least 1 per hyperedge, in
-the order of the hyperedges of \code{hg}; the weights of hyperedges with the
-same members are added.}
+numeric vector gives one whole number of at least 1, and at most the
+largest integer, per hyperedge, in the order of the hyperedges of \code{hg};
+the weights of hyperedges with the same members are added.}
 
 \item{prior}{The distribution of the weights, \code{"geometric"} (default) or
 \code{"poisson"}. The geometric prior has the heavier tail, so it charges
@@ -49,7 +49,7 @@ keeps every node of \code{hg}.}
 
 \item{what}{The table to read. \code{"roles"} and \code{"summary"} are the tables
 of the backbone described under Value. Any other value, and \code{NULL},
-reads the backbone as a hypergraph; see \code{\link[=hg_get.net_hg]{hg_get.net_hg()}}.}
+reads the backbone as the hypergraph it is; see \code{\link[=hg_get.net_hg]{hg_get.net_hg()}}.}
 
 \item{...}{For \code{\link[=hg_get]{hg_get()}}, further arguments of the hypergraph tables.
 Must be empty for \code{"roles"} and \code{"summary"}. Ignored by \code{print()}.}
@@ -69,10 +69,13 @@ filtering and ordering. \code{NULL} (default) keeps all rows.}
 \item{object}{A \code{net_hg_backbone} object.}
 }
 \value{
-A \code{net_hg} hypergraph of class \code{net_hg_backbone}: the backbone,
-with one hyperedge for each distinct parent, named after the first
-hyperedge of \code{hg} with those members. It is read and analyzed as any
-other hypergraph. Two further tables are read with \code{\link[=hg_get]{hg_get()}}.
+A hypergraph of class \code{net_hg_backbone}: the backbone, a
+sub-hypergraph of \code{hg} with one hyperedge for each distinct parent.
+That hyperedge is the first hyperedge of \code{hg} with those members, with
+its membership weights unchanged, and its multiplicity is the number of
+hyperedges of \code{hg} with those members. The backbone keeps the classes
+of \code{hg} and is read and analyzed as \code{hg} is. Two further tables are
+read with \code{\link[=hg_get]{hg_get()}}.
 
 \code{hg_get(x, what = "summary")} has one row with the columns
 \describe{
@@ -82,8 +85,8 @@ other hypergraph. Two further tables are read with \code{\link[=hg_get]{hg_get()
 \item{\code{baseline}}{The description length when every hyperedge is
 described on its own, in bits.}
 \item{\code{compression}}{\code{length / baseline}, between 0 and 1. A value
-of 1 means that the overlaps save nothing; lower values mean more
-redundancy among the hyperedges.}
+of 1 means that no hyperedge was described from another; lower
+values mean more redundancy among the hyperedges.}
 }
 
 \code{hg_get(x, what = "roles")} has one row per distinct hyperedge of \code{hg}
@@ -111,10 +114,11 @@ degrees, invisibly, as for any hypergraph. The line on the backbone is
 printed above the summary of the hypergraph.
 }
 \description{
-Finds the hyperedges that describe a hypergraph with the fewest bits and
-returns them as a hypergraph, the backbone. A hyperedge that is nested in
-another, or that shares most of its nodes with another, is left out,
-because it can be described briefly from the hyperedge it overlaps.
+Finds a set of hyperedges from which the other hyperedges of a
+hypergraph can be described in few bits and returns it as a hypergraph,
+the backbone. A hyperedge that shares most of its nodes with a hyperedge
+of the backbone is left out when it takes fewer bits to describe it from
+that hyperedge than to describe it on its own.
 }
 \details{
 The hypergraph is described in two parts. The hyperedges of the backbone,
@@ -128,10 +132,14 @@ parent takes
 \deqn{H(c \mid p) = \log_2 L + \log_2 \min(|p|, |c|) +
   \log_2 {|p| \choose o} + \log_2 {N - |p| \choose |c| - o}}
 bits. The description length of a backbone is the sum over all
-hyperedges, and the backbone is chosen to make it small. The saving of a
-child, \eqn{H(c) - H(c \mid p)}, grows with the overlap and is positive
-for a hyperedge nested in its parent. No threshold or significance level
-is set.
+hyperedges, and the backbone is chosen to make it small. A hyperedge is
+a child only when that saves bits, that is, when
+\eqn{H(c) - H(c \mid p)} is positive. The saving is large for a child
+that lies almost entirely inside a parent with few nodes. It is small,
+and can be negative, when the parent holds a large share of the nodes,
+even for a child nested in it, because little is learned from knowing
+that the child lies inside such a parent. No threshold or significance
+level is set.
 
 The description length is computed on the distinct hyperedges. Hyperedges
 with the same members count as one hyperedge, and a hyperedge without
@@ -141,13 +149,18 @@ least one hyperedge.
 The shortest description cannot be found by trying every subset of a
 large hypergraph. The search is greedy. Pairs of overlapping hyperedges
 are taken from the largest saving down, and a pair is accepted when each
-child keeps one parent and no parent becomes a child. Equal savings are
-taken in the order of the node names, so the result does not depend on
-the order of the hyperedges or of the nodes in \code{hg}. On random
-hypergraphs of up to 12 hyperedges, where every subset can be tried, the
-description found without weights was the shortest one in 60 to 80
-percent of the cases and at most 5 percent longer in the rest. With
-weights it was 1 percent longer on average and at most 7 percent longer.
+child keeps one parent and no parent becomes a child. Savings that agree
+to five decimals of a nat count as equal. Equal savings are taken by the
+sizes of the two hyperedges and then in the order of the node names, so
+the result does not depend on the order of the hyperedges or of the
+nodes in \code{hg}.
+
+The description found is short, and it is not guaranteed to be the
+shortest. On small random hypergraphs, where every subset can be tried,
+it was less than 2 percent longer than the shortest one on average and
+up to 11 percent longer in single cases. Without weights it was the
+shortest one in about two thirds of the cases. A compression of 1
+therefore means that the search found no saving.
 
 A backbone is a summary of the overlap structure. A child is redundant
 for this description only: it may still be a separate event, such as a
@@ -167,8 +180,9 @@ unweighted description. The mean weight over both roles is the mean
 weight of the hypergraph.
 
 A weight is a whole number of at least 1. A weight of 1 adds no bits in
-either role. If every weight is 1, the result is that of the unweighted
-backbone.
+either role. The weights of hyperedges with the same members are added,
+and if every distinct hyperedge then has weight 1, the result is that of
+the unweighted backbone.
 
 The search differs when a weight above 1 is present. The saving then
 depends on which hyperedge of a pair is the child, and the first accepted
@@ -183,8 +197,10 @@ the unweighted backbone.
 An error of class \code{hypergraphs_bad_input} is raised if \code{hg} is not a
 \code{net_hg}, if it has no hyperedge with a member, if \code{edge_weights} is
 not \code{NULL}, \code{"count"} or one whole number of at least 1 per hyperedge,
-if \code{gamma} is not one number above 0 and at most 1, or if an argument
-of \code{\link[=hg_get]{hg_get()}} does not apply to the requested table.
+if a weight, or the sum of the weights of hyperedges with the same
+members, is above the largest integer, if \code{prior} is not \code{"geometric"}
+or \code{"poisson"}, if \code{gamma} is not one number above 0 and at most 1, or
+if an argument of \code{\link[=hg_get]{hg_get()}} does not apply to the requested table.
 
 A warning of class \code{hypergraphs_undefined_statistic} is given, and
 \code{compression} is \code{NA}, when the baseline is 0 bits. This occurs when

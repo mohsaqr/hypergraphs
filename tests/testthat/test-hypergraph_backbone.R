@@ -394,6 +394,14 @@ test_that("invalid arguments are refused", {
   bad(hg, gamma = c(0.2, 0.4))
   bad(hg, prior = "powerlaw")
   bad(hg, prior = 1)
+  bad(hg, prior = character())
+  bad(hg, prior = NA_character_)
+  bad(hg, prior = c("poisson", "geometric"))
+  bad(hg, prior = c("poisson", "poisson"))
+  # a weight is a count within the integer range, and so is a sum of copies
+  bad(hg, edge_weights = c(1, 2, 2^31))
+  twice <- .bb_hg(list(first = c("a", "b"), second = c("a", "b")))
+  bad(twice, edge_weights = c(.Machine$integer.max, 1))
   bad(hg, edge_weights = c(1, 2))
   bad(hg, edge_weights = c(1, 2, 0))
   bad(hg, edge_weights = c(1, 2, 1.5))
@@ -405,4 +413,118 @@ test_that("invalid arguments are refused", {
   empty$incidence[] <- 0
   empty$hyperedges <- list(character(0))
   bad(empty)
+})
+
+# ---- regressions from the outside review of 0.9.1 (2026-12-28) -----------
+
+test_that("the overlap of a child is the number of nodes it shares with its parent", {
+  members <- .bb_random_members(3L, n = 20L, m = 30L, max_size = 6L)
+  hg <- .bb_hg(members)
+  shared <- function(roles) {
+    children <- roles[roles$role == "child", ]
+    expect_gt(nrow(children), 0L)
+    counted <- mapply(function(child, parent) {
+      length(intersect(members[[child]], members[[parent]]))
+    }, children$hyperedge, children$parent)
+    expect_identical(unname(counted), children$overlap)
+    # the parent of a child is a hyperedge of the backbone
+    expect_true(all(roles$role[match(children$parent, roles$hyperedge)] ==
+                      "parent"))
+  }
+  shared(hg_get(hg_backbone(hg), what = "roles"))
+  set.seed(2L)
+  weight <- sample(1:5, length(members), replace = TRUE)
+  shared(hg_get(hg_backbone(hg, edge_weights = weight, gamma = 0.3),
+                what = "roles"))
+})
+
+test_that("the backbone does not depend on the order of the incidence matrix", {
+  members <- .bb_random_members(7L, n = 25L, m = 40L, max_size = 5L)
+  hg <- .bb_hg(members)
+  set.seed(5L)
+  rows <- sample(hg$n_nodes)
+  columns <- sample(hg$n_hyperedges)
+  moved <- .thg_rebuild(hg, hg$incidence[rows, columns], columns)
+  expect_false(identical(colnames(moved$incidence), colnames(hg$incidence)))
+  expect_false(identical(rownames(moved$incidence), rownames(hg$incidence)))
+  reference <- hg_get(hg_backbone(hg), what = "roles")
+  found <- hg_get(hg_backbone(moved), what = "roles")
+  found <- found[match(reference$hyperedge, found$hyperedge), ]
+  rownames(found) <- NULL
+  expect_identical(found[c("hyperedge", "role", "parent", "overlap")],
+                   reference[c("hyperedge", "role", "parent", "overlap")])
+  expect_equal(found$bits, reference$bits, tolerance = 1e-12)
+})
+
+test_that("a hyperedge nested in one that holds every node is not described from it", {
+  # H(small) = 1 + log2 C(3, 2) and H(small | big) = 1 + log2 2 + log2 C(3, 2):
+  # the description from the larger hyperedge is one bit longer
+  backbone <- hg_backbone(.bb_hg(list(big = c("a", "b", "c"),
+                                      small = c("a", "b"))))
+  roles <- hg_get(backbone, what = "roles")
+  expect_identical(roles$role, c("parent", "parent"))
+  expect_equal(roles$bits, 1 + log2(c(1, 3)), tolerance = 1e-12)
+  expect_identical(hg_get(backbone, what = "summary")$compression, 1)
+})
+
+test_that("the backbone keeps the counts of the hyperedges it stands for", {
+  # a snapshot without repeated hyperedges: {a, b} three times, {c, d} once
+  events <- data.frame(node = c("a", "b", "a", "b", "a", "b", "c", "d"),
+                       hyperedge = rep(c("h1", "h2", "h3", "h4"), each = 2L),
+                       time = rep(1:4, each = 2L))
+  temporal <- hypergraph_temporal(events, node = "node",
+                                  hyperedge = "hyperedge", time = "time")
+  snapshot <- hg_snapshot(temporal, at = 4, mode = "cumulative",
+                          multiedges = FALSE)
+  expect_identical(hg_get(snapshot, what = "edges")$multiplicity, c(3L, 1L))
+  backbone <- hg_backbone(snapshot, edge_weights = "count")
+  expect_identical(hg_get(backbone, what = "roles")$weight, c(3, 1))
+  expect_identical(hg_get(backbone, what = "edges")$multiplicity, c(3L, 1L))
+  again <- hg_backbone(backbone, edge_weights = "count")
+  expect_identical(hg_get(again, what = "roles")$weight, c(3, 1))
+
+  # windows kept one by one: {a, b} three times and {b, c} once
+  windows <- hypergraph_window(list(s = c("a", "b", "a", "b", "c")),
+                               window = 2L, collapse = FALSE)
+  kept <- hg_backbone(windows, edge_weights = "count")
+  roles <- hg_get(kept, what = "roles")
+  expect_identical(roles$weight, c(3, 1))
+  expect_identical(kept$window_counts,
+                   as.integer(roles$weight[roles$role == "parent"]))
+
+  # copies in a membership hypergraph: the backbone holds the first copy
+  copies <- .bb_hg(list(m1 = c("a", "b"), m2 = c("a", "b"), m3 = c("c", "d")))
+  expect_identical(hg_get(hg_backbone(copies))$multiplicity, c(2L, 1L))
+})
+
+test_that("the backbone of a text hypergraph keeps the weights of its words", {
+  # alpha and beta occur in the same documents with different counts
+  corpus <- text_hypergraph(c(d1 = "alpha alpha beta gamma",
+                              d2 = "alpha beta beta", d3 = "gamma delta"))
+  backbone <- hg_backbone(corpus)
+  expect_identical(class(backbone),
+                   c("net_hg_backbone", "text_hypergraph", "net_hg"))
+  weights <- hg_get(backbone, what = "weights")
+  cells <- cbind(match(weights$doc, rownames(backbone$incidence)),
+                 match(weights$word, colnames(backbone$incidence)))
+  expect_identical(as.numeric(backbone$incidence[cells]),
+                   as.numeric(weights$weight))
+  expect_identical(weights$weight[weights$word == "alpha"], c(2, 1))
+  expect_identical(hg_get(backbone, what = "roles")$hyperedge,
+                   c("alpha", "delta", "gamma"))
+})
+
+test_that("a named table and a whole subset are read as the others are", {
+  hg <- .bb_hg(list(x = c("a", "b", "c"), y = c("b", "c", "d"),
+                    z = c("c", "d", "e")))
+  backbone <- hg_backbone(hg)
+  expect_identical(hg_get(backbone, what = c(table = "summary")),
+                   hg_get(backbone, what = "summary"))
+  expect_identical(hg_get(backbone, what = c(table = "roles")),
+                   hg_get(backbone, what = "roles"))
+  # the backbone is connected, so its largest component is all of it
+  whole <- hg_subset(backbone, component = "largest")
+  expect_false(inherits(whole, "net_hg_backbone"))
+  expect_null(whole$backbone)
+  expect_identical(whole$incidence, backbone$incidence)
 })

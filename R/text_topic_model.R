@@ -811,7 +811,13 @@ hg_topic_search <- function(hg, k, nstart = 1L, n = 10L, frexw = 0.7,
                             max_iter = 1000L, tol = 1e-5, seed = NULL,
                             parallel = FALSE, n_cores = 2L) {
   .thg_check_hg(hg)
-  .ho_check_seed(seed)
+  # the seeds of the starts are checked here: an error raised in a forked
+  # worker would reach the caller as a failed parallel run
+  if (!is.numeric(nstart) || length(nstart) != 1L || !is.finite(nstart) ||
+      nstart != round(nstart) || nstart < 1) {
+    .thg_bad_input("`nstart` must be one whole number of at least 1")
+  }
+  .ho_check_seed(seed, nstart)
   if (!is.numeric(k) || length(k) < 2L || anyNA(k) || !all(is.finite(k)) ||
       any(k != round(k)) || anyDuplicated(k) > 0L) {
     .thg_bad_input("`k` must hold at least two distinct whole numbers")

@@ -971,7 +971,14 @@ hypergraph_temporal <- function(data, from = NULL, to = NULL, node = NULL,
   if (n > .Machine$integer.max) {
     .thg_bad_input("`step` is too small for the measured period")
   }
-  pmin(start + (0L:as.integer(n + 1e-10)) * step, end)
+  # the index is multiplied as a double: an integer `step` would overflow.
+  # Whole-number times give a whole-number grid, as seq() does.
+  grid <- pmin(start + as.numeric(0L:as.integer(n + 1e-10)) * step, end)
+  if (is.integer(start) && is.integer(end) && is.integer(step)) {
+    as.integer(grid)
+  } else {
+    grid
+  }
 }
 
 # Has a spell begun by the end of the window from `t`? A point (window 0) and

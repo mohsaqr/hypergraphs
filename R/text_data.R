@@ -165,8 +165,8 @@
 #' @source Simulated by `data-raw/tutor_events.R` from the event log of the
 #'   Levebee mathematics application (<https://www.levebee.com/>).
 #' @examples
-#' # the first 8,000 events keep the example short
-#' events <- head(tutor_events, 8000)
+#' # the first 39 children keep the example short
+#' events <- subset(tutor_events, child <= 39)
 #' steps <- hypergraph(events, type = "membership", node = "event",
 #'                     hyperedge = "step", group = "vocabulary", top = 3)
 #' steps

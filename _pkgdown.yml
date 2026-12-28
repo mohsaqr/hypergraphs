@@ -152,6 +152,7 @@ articles:
   - articles/hypergraphs
   - articles/hypergraph-constructions
   - hypergraph-membership
+  - articles/temporal-hypergraphs
 - title: Memory networks
   navbar: ~
   contents:

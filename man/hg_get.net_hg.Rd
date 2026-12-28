@@ -30,7 +30,8 @@ rows in decreasing order. Valid values are \code{"size"}, or \code{"weight"} and
 \code{"multiplicity"} where those columns exist, for \code{"edges"}, \code{"degree"}
 for \code{"nodes"}, and \code{"weight"} for \code{"memberships"}.
 The default, \code{NULL}, preserves the construction order. The \code{"sets"},
-\code{"state_counts"} and \code{"edge_data"} tables have a fixed order.}
+\code{"state_counts"} and \code{"edge_data"} tables have a fixed order, and
+\code{sort_by} is refused for them.}
 
 \item{top}{Integer specifying the maximum number of rows to return, or
 \code{NULL} (default) to return all rows. Applied after filtering and

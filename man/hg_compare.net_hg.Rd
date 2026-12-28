@@ -58,7 +58,9 @@ to \code{0.95}.}
 \item{alpha}{Significance level applied to the adjusted p-values to
 determine the \code{significant} flag. Defaults to \code{0.05}.}
 
-\item{damping}{PageRank damping factor, as in \code{\link[=hg_centrality]{hg_centrality()}}.
+\item{damping}{PageRank damping factor, as in \code{\link[=hg_centrality]{hg_centrality()}}. At
+most \code{0.9998} when PageRank is compared: closer to 1 its scores are not
+computed precisely enough to tell two groups apart.
 Defaults to \code{0.85}.}
 
 \item{seed}{\code{NULL} or a single integer-valued number. The caller's

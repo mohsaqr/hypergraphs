@@ -79,7 +79,7 @@ that proportion of labels within each class and predicts them using
 the remaining labels. The number withheld in a class is
 \code{round(holdout * n)} of its \code{n} labels, at least one and at most
 \code{n - 1}, so in a small class the share withheld differs from
-\code{holdout}; the printed output gives the share that was withheld. The
+\code{holdout}, and a class with one label keeps it; the printed output gives the share that was withheld. The
 result is an \link[=hg_get.hg_classification]{hg_classification} object
 whose printed output includes held-out accuracy and balanced accuracy.}
 

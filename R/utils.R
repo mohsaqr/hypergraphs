@@ -953,14 +953,28 @@
 # on the lines that follow, indented.
 .ho_break_word <- function(line, width, indent) {
   if (nchar(line, type = "width") <= width) return(line)
-  if (indent >= width) indent <- 0L
+  # an indent that leaves no room for a character two columns wide is given up
+  if (indent > width - 2L) indent <- 0L
   chars <- strsplit(line, "", fixed = TRUE)[[1L]]
-  n_fit <- max(1L, sum(cumsum(nchar(chars, type = "width")) <= width))
-  if (n_fit >= length(chars)) return(line)
-  first <- paste(chars[seq_len(n_fit)], collapse = "")
-  rest <- paste0(strrep(" ", indent),
-                 paste(chars[-seq_len(n_fit)], collapse = ""))
-  c(first, .ho_break_word(rest, width, indent))
+  ends <- cumsum(nchar(chars, type = "width"))
+  # one pass per printed line: each takes the characters that fit and at
+  # least one past its leading spaces, so every pass moves on
+  lines <- character()
+  from <- 1L
+  room <- width
+  least <- attr(regexpr("^ *", line), "match.length") + 1L
+  while (from <= length(chars)) {
+    used <- if (from > 1L) ends[from - 1L] else 0
+    fit <- findInterval(used + room, ends) - from + 1L
+    take <- min(length(chars) - from + 1L, max(least, fit))
+    lines <- c(lines, paste0(if (from > 1L) strrep(" ", indent),
+                             paste(chars[from:(from + take - 1L)],
+                                   collapse = "")))
+    from <- from + take
+    room <- width - indent
+    least <- 1L
+  }
+  lines
 }
 
 .ho_sort <- function(x, ...) sort(x, ..., method = "radix")
@@ -978,7 +992,7 @@
     .ho_bad_input("`seed` must be NULL or one whole number")
   }
   if (!is.null(seed) &&
-      as.numeric(seed) + as.numeric(runs) - 1 > .Machine$integer.max) {
+      round(as.numeric(seed)) + as.numeric(runs) - 1 > .Machine$integer.max) {
     .ho_bad_input(sprintf(paste0(
       "`seed` is too large for %d runs: run r is seeded with `seed + r - 1`, ",
       "which must not pass %d, the largest integer"),
@@ -993,7 +1007,9 @@
 # that names no argument.
 .ho_run_seed <- function(seed, r) {
   .ho_check_seed(seed, r)
-  as.integer(as.numeric(seed) + r - 1)
+  # rounded as set.seed() is given it elsewhere: a seed a rounding error
+  # below a whole number would otherwise give two runs the same seed
+  as.integer(round(as.numeric(seed)) + r - 1)
 }
 
 # The seed a call runs on: the one supplied or, with `seed = NULL`, a whole

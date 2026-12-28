@@ -42,8 +42,9 @@ The examples use `tutoring_events`, an event log containing
 by learners working with an AI tutor. Each row records one event. A step
 begins with a task and can include an initial answer, tutor feedback, and
 further attempts. The events `Completed` and `Stopped` identify the recorded
-outcomes. A trial is one attempt and its associated events within a step;
-the supplied `trial` identifier defines its boundaries.
+outcomes. A trial is the portion of a step between successive answers, so
+a trial in which the learner gives up holds no attempt. The supplied
+`trial` identifier defines its boundaries.
 
 ```{r data}
 library(hypergraphs)
@@ -61,13 +62,13 @@ occurrences, will be the nodes of the hypergraph.
 
 ## Hypergraphs from observed groups
 
-Begin by specifying the observational unit. Here, each trial is an
-observed group, and its distinct event types form a hyperedge. In
-`hypergraph()`, `action = "event"` identifies the event-type column and
-`session = "trial"` identifies the grouping column. The resulting object
-retains one hyperedge per trial, including trials with identical membership.
-This representation records which event types occurred together; it does
-not retain their order or repeated occurrences within a trial.
+The observational unit is specified first. Here, each trial is an observed
+group, and its distinct event types form a hyperedge. In `hypergraph()`,
+`action = "event"` identifies the event-type column and `session = "trial"`
+identifies the grouping column. The resulting object retains one hyperedge per
+trial, including trials with identical membership. This representation records
+which event types occurred together; it does not retain their order or
+repeated occurrences within a trial.
 
 ```{r trials}
 trial_hg <- hypergraph(tutoring_events, action = "event", session = "trial")
@@ -81,16 +82,15 @@ modal_size <- names(size_counts)[which.max(size_counts)]
 n_sets <- length(unique(trial_edges$members))
 ```
 
-The most common hyperedge size is `r modal_size` distinct event types,
-and the largest is `r max(trial_edges$size)`. The
-`r format(n_trials, big.mark = ",")` trials contain `r n_sets` distinct
-member sets. The argument `top` controls how many sets are displayed:
-a whole number, such as `top = 4`, selects that many most frequent sets;
-a fraction, such as `top = 0.95`, selects the most frequent sets whose
-cumulative counts cover at least 95% of trials. The set that crosses the
-threshold is included in full, so coverage can exceed the requested share.
-Use `top = Inf` to retain every set. The object `trial_hg` retains every
-trial for the subsequent analyses.
+The most common hyperedge size is `r modal_size` distinct event types, and the
+largest is `r max(trial_edges$size)`. The `r format(n_trials, big.mark = ",")`
+trials contain `r n_sets` distinct member sets. The argument `top` controls
+how many sets are kept; a whole number, such as `top = 4`, selects that many
+most frequent sets. A fraction, such as `top = 0.95`, selects the most
+frequent sets whose cumulative counts cover at least 95% of trials. The set
+that crosses the threshold is included in full, so coverage can exceed the
+requested share. The value `top = Inf` retains every set. The object
+`trial_hg` retains every trial for the subsequent analyses.
 
 ```{r trials-plot, fig.width = 10, fig.height = 9, fig.alt = "The most frequent event sets covering at least 95 percent of trials, with shared events appearing in overlapping regions"}
 trial_preview <- hypergraph(tutoring_events, action = "event",
@@ -130,8 +130,8 @@ The `r nrow(hg_get(common_trials))` retained sets account for
 figure summarizes shared membership; distances between plotted regions are
 not estimates of differences in learning outcomes.
 
-Read the node table with `hg_get()`. In this trial-level representation,
-the degree of an event type is the number of trials containing it.
+`hg_get()` returns the node table. In this trial-level representation, the
+degree of an event type is the number of trials containing it.
 
 ```{r trial-nodes}
 trial_nodes <- hg_get(trial_hg, what = "nodes", sort_by = "degree")
@@ -167,11 +167,11 @@ within trials; the event order must be examined in the original log.
 plot(trial_sets)
 ```
 
-To compare outcomes, count sets separately within each value of
+A comparison of outcomes counts sets separately within each value of
 `outcome`. The argument `group = "outcome"` performs this comparison, and
 `top = 6` retains the six most frequent sets in each group. The outcome is
-defined for the complete problem step, so trials preceding its termination
-are grouped by that final outcome.
+defined for the complete problem step, so trials preceding its termination are
+grouped by that final outcome.
 
 ```{r sets-by}
 outcome_sets <- hypergraph(tutoring_events, action = "event",
@@ -188,8 +188,8 @@ plot(outcome_sets, group = "completed")
 plot(outcome_sets, group = "stopped")
 ```
 
-Compare the two tables and plots to identify event combinations that
-are frequent within completed and stopped steps. The set
+Comparing the two groups in the table and the plots identifies the event
+combinations that are frequent within completed and stopped steps. The set
 `Comfort + GiveUp + Stopped`, for example, occurs in stopped steps and
 contains a tutor response, learner withdrawal, and termination. Differences
 between the groups are descriptive associations. They do not establish an
@@ -239,11 +239,11 @@ frequent_windows
 plot(frequent_windows)
 ```
 
-The regions now represent recurring sets of three distinct events.
-Window boundaries are determined by the chosen length and sequence unit.
-Because the sequence unit is a problem step, a window can cross a trial
-boundary within that step. The remaining sections use observed trials so
-that their measures refer to the same grouping throughout.
+The regions now represent recurrent sets of three distinct events. Window
+boundaries are determined by the chosen length and sequence unit. Because the
+sequence unit is a problem step, a window can cross a trial boundary within
+that step. The remaining sections use observed trials so that their measures
+refer to the same grouping throughout.
 
 ## Projection to a network
 
@@ -284,17 +284,18 @@ clique_hg <- hypergraph(trial_network, max_size = 6, include_pairwise = FALSE)
 clique_hg
 ```
 
-The cliques of six event types are the largest. The figure shows them on
-their own, because the regions of all the cliques together cover one
-another.
+The cliques of six event types are the largest that `max_size = 6` admits,
+and the network also holds cliques of seven. The figure shows the cliques
+of six on their own, because the regions of all the cliques together cover
+one another.
 
 ```{r project-back-largest}
-largest_cliques <- hg_subset(clique_hg, size = 6)
-largest_cliques
+cliques_of_six <- hg_subset(clique_hg, size = 6)
+cliques_of_six
 ```
 
 ```{r project-back-plot, fig.width = 9, fig.height = 8}
-plot(largest_cliques)
+plot(cliques_of_six)
 ```
 
 ```{r project-values, include = FALSE}
@@ -343,20 +344,20 @@ participation <- trial_summary$pairwise_participation
 attempt_row <- subset(node_measures, node == "Attempt")
 ```
 
-`Attempt` occurs in `r format(attempt_row$hyperdegree, big.mark = ",")`
-trials and shares those trials with `r attempt_row$n_neighbors` other event
-types. Hyperdegree measures participation across trials, whereas neighbor
-count measures the range of co-occurring events. Pairwise participation is
-the proportion of all event-type pairs observed together at least once.
-Its value is `r sprintf("%.2f", participation)`, meaning that
+`Attempt` occurs in `r format(attempt_row$hyperdegree, big.mark = ",")` trials
+and shares those trials with `r attempt_row$n_neighbors` other event types.
+Hyperdegree measures participation across trials, whereas the number of
+neighbors measures the range of co-occurring events. Pairwise participation is
+the proportion of all event-type pairs observed together at least once. Its
+value is `r sprintf("%.2f", participation)`, meaning that
 `r round(100 * (1 - participation))`% of possible pairs never share a trial.
 
 ## Centrality
 
-Clique-motif eigenvector centrality assigns larger scores to event
-types connected to other high-scoring event types. It is computed from
-the binary-membership clique projection, whose weights count shared
-hyperedges (Benson 2019). Use `sort_by = "clique"` to inspect the ranking.
+Clique-motif eigenvector centrality assigns larger scores to event types
+connected to other high-scoring event types. It is computed from the
+binary-membership clique projection, whose weights count shared hyperedges
+(Benson 2019). The ranking is inspected with `sort_by = "clique"`.
 
 ```{r centrality}
 event_centrality <- hg_centrality(trial_hg, sort_by = "clique")
@@ -375,23 +376,23 @@ hypergraph, with a common size for all non-singleton hyperedges. The trial
 hypergraph has mixed sizes, so these two methods cannot be applied to it
 directly. Clique centrality and PageRank accept mixed hyperedge sizes.
 
-Hypergraph PageRank describes a random walk with two stages: choose
-an incident hyperedge, then choose a node within it. Edge and incidence
-weights determine these probabilities. With the default damping factor of
-0.85, the walker follows this transition with probability 0.85 and restarts
-uniformly with probability 0.15. The stationary probabilities form a ranking
-of the nodes (Chitra and Raphael 2019).
+Hypergraph PageRank describes a random walk with two stages, in which an
+incident hyperedge is chosen and then a node within it is chosen. Edge and
+incidence weights determine these probabilities. With the default damping
+factor of 0.85, the walker follows this transition with probability 0.85 and
+restarts uniformly with probability 0.15. The stationary probabilities form a
+ranking of the nodes (Chitra and Raphael 2019).
 
 ```{r pagerank}
 event_pagerank <- hg_pagerank(trial_hg, sort_by = "pagerank")
 event_pagerank
 ```
 
-Compare the PageRank and clique rankings for `Comfort`, `GiveUp`, and
-`Stopped`. Their close co-occurrence creates a small region in which the
-random walk can remain for several transitions. PageRank and clique
-centrality weight this structure differently, so agreement between their
-rankings should be examined rather than assumed.
+The PageRank and clique rankings for `Comfort`, `GiveUp`, and `Stopped` are
+compared. Their close co-occurrence creates a small region in which the random
+walk can remain for several transitions. PageRank and clique centrality weight
+this structure differently, so agreement between their rankings should be
+examined rather than assumed.
 
 ## Communities and clusters
 
@@ -407,11 +408,11 @@ event_communities <- hg_communities(trial_hg, n_runs = 20, seeds = 1:20)
 event_communities
 ```
 
-Spectral clustering instead embeds nodes in eigenvectors of the
-normalized hypergraph Laplacian and partitions the embedding by k-means.
-The analyst specifies `k`, here three clusters. The seed makes the random
-initialization of k-means reproducible; it does not establish that three
-clusters are the appropriate resolution.
+Spectral clustering instead embeds nodes in eigenvectors of the normalized
+hypergraph Laplacian and partitions the embedding by k-means. The analyst
+specifies `k`, here three clusters. The seed makes the random initialization
+of k-means reproducible. It does not establish that three clusters are the
+appropriate resolution.
 
 ```{r cluster}
 event_clusters <- hg_cluster(trial_hg, k = 3, seed = 1)
@@ -427,10 +428,10 @@ members_of <- function(event) {
 
 The three clusters group the events associated with termination
 (`r members_of("Stopped")`), completion (`r members_of("Completed")`), and
-tutor feedback or reattempts (`r members_of("Guidance")`). Compare these
-groups with the Infomap partition using the adjusted Rand index. This
-index equals one for identical partitions and has an expected value near
-zero under its chance model; it can also be negative.
+tutor feedback or reattempts (`r members_of("Guidance")`). The adjusted Rand
+index compares these groups with the Infomap partition. This index equals one
+for identical partitions and has an expected value near zero under its chance
+model. It can also be negative.
 
 ```{r agreement, eval = requireNamespace("igraph", quietly = TRUE)}
 partition_agreement <- hg_agreement(event_communities, event_clusters)
@@ -450,13 +451,12 @@ cat(sprintf(paste(
 
 ## Null models
 
-To assess a structural statistic, specify a reference distribution.
-The swap null model used here preserves each node's hyperdegree and each
-hyperedge's size while changing their memberships. It generates successive
-randomized incidence matrices through checkerboard swaps. The example
-uses trials from stopped steps and compares their pairwise participation,
-mean Jaccard overlap, and number of repeated event sets with this null
-distribution.
+Assessing a structural statistic requires a reference distribution. The swap
+null model used here preserves each node's hyperdegree and each hyperedge's
+size while changing their memberships. It generates successive randomized
+incidence matrices through checkerboard swaps. The example uses trials from
+stopped steps and compares their pairwise participation, mean Jaccard overlap,
+and number of repeated event sets with this null distribution.
 
 ```{r null}
 stopped_events <- subset(tutoring_events, outcome == "stopped")
@@ -477,8 +477,8 @@ aj <- null_row("avg_jaccard")
 
 Observed pairwise participation is `r round(100 * pp$observed)`%,
 compared with a null mean of `r sprintf("%.1f", 100 * pp$null_mean)`%.
-There are `r format(re$observed, big.mark = ",")` repeated trial sets,
-compared with a null mean of
+In the data, `r format(re$observed, big.mark = ",")` trials repeat the set
+of an earlier trial, compared with a null mean of
 `r format(round(re$null_mean), big.mark = ",")`. Mean Jaccard overlap is
 `r round(aj$observed, 2)` in the data and `r round(aj$null_mean, 2)` under
 the null. These comparisons quantify structure beyond the preserved
@@ -498,9 +498,9 @@ from the null mean and do not assume that the null distribution is normal.
 The package also supports related representations. `text_hypergraph()`
 constructs relations between documents and words. `hon()` estimates memory
 networks in which transition probabilities can depend on previous states.
-`simplicial()` constructs complexes that include every subset of each
-simplex. These representations encode different assumptions about the
-observations. See `?hypergraphs` for their definitions and entry points.
+`simplicial()` constructs complexes that include every subset of each simplex.
+These representations encode different assumptions about the observations. The
+help page `?hypergraphs` contains their definitions and entry points.
 
 ## References
 

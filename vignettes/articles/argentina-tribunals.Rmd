@@ -45,10 +45,10 @@ structure and does not estimate appointment mechanisms or case outcomes.
 
 ## Data
 
-Select records whose respondent is Argentina. Each retained row
-identifies one tribunal seat. Keep case identifiers and dates available
-so that repeated panels and overlapping observation intervals can be
-examined separately.
+The subset retains records whose respondent is Argentina. Each retained row
+identifies one tribunal seat. Case identifiers and dates are kept available so
+that repeated panels and overlapping observation intervals can be examined
+separately.
 
 ```{r data}
 argentina <- subset(icsid_tribunals, respondent == "Argentine Republic")
@@ -83,12 +83,12 @@ explicitly rather than resolved through the status label.
 
 ## The temporal hypergraph
 
-Use interval construction with arbitrator identifiers as `node`, case
-identifiers as `hyperedge`, and the constitution and conclusion columns
-as the clock. Missing conclusion dates remain open through
-`observation_end`. Case-level constants, including economic sector, are
-stored as hyperedge attributes. Construct comparable objects for all
-ICSID cases and for cases against states other than Argentina.
+Interval construction takes arbitrator identifiers as `node`, case identifiers
+as `hyperedge`, and the constitution and conclusion columns as the clock.
+Missing conclusion dates remain open through `observation_end`. Case-level
+constants, including economic sector, are stored as hyperedge attributes.
+Comparable objects are constructed for all ICSID cases and for cases against
+states other than Argentina.
 
 ```{r build}
 tribunals <- hypergraph_temporal(argentina, node = "arbitrator",
@@ -177,14 +177,14 @@ busiest_seats <- subset(argentina, arbitrator %in% busiest$node)
 busiest_early <- mean(busiest_seats$constituted < as.Date("2006-01-01"))
 ```
 
-An identical panel produces another column with marks in the same
-three rows. The `r nrow(pairs)` repeated-panel pairs are
+An identical panel produces another column with marks in the same three rows.
+The `r nrow(pairs)` repeated-panel pairs are
 `r paste(pairs$case, collapse = ", ")`. They were constituted in
 `r paste(repeat_years, collapse = " and ")`; `r sum(same_day$constituted)`
-pairs share a constitution date. Of the seats held by arbitrators with
-at least four appointments, `r pct(busiest_early)` belong to tribunals
-constituted before 2006. These temporal details are important when
-interpreting repetition as a sequence of appointments.
+pairs share a constitution date. Of the seats held by arbitrators with at
+least four appointments, `r pct(busiest_early)` belong to tribunals
+constituted before 2006. These temporal details bear on the interpretation of
+repetition as a sequence of appointments.
 
 Hyperdegree counts an arbitrator's tribunals. Binary clique degree
 counts distinct colleagues across those tribunals. An arbitrator can
@@ -262,12 +262,12 @@ distinct pairs. `repeated_edges` is the number of tribunals minus the
 number of distinct panels. Both retain multiplicity beyond the first
 appearance of a pair or panel.
 
-Compare them under two null models, each using 999 draws. The swap model
-preserves node hyperdegrees and tribunal sizes through checkerboard
-swaps (Gotelli 2000). The assignment model processes arbitrators in
-decreasing hyperdegree and assigns them to free tribunal seats
-(Coupette et al. 2024). Successful assignment draws preserve the same
-margins, but the two algorithms define different reference distributions.
+The two statistics are compared under two null models, each using 999 draws.
+The swap model preserves node hyperdegrees and tribunal sizes through
+checkerboard swaps (Gotelli 2000). The assignment model processes arbitrators
+in decreasing hyperdegree and assigns them to free tribunal seats (Coupette et
+al. 2024). Successful assignment draws preserve the same margins, but the two
+algorithms define different reference distributions.
 
 ```{r repeats}
 repeats_swap <- hg_null_test(argentina_all,
@@ -280,10 +280,10 @@ repeats_assignment <- hg_null_test(argentina_all,
 repeats_assignment
 ```
 
-Repeat the swap-model calculation on all ICSID tribunals and on the
-subset excluding Argentina. This examines how the observed departure
-changes when the subset is removed; it is not a formal test comparing
-the two groups' effects.
+The swap-model calculation is repeated on all ICSID tribunals and on the
+subset excluding Argentina. This examines how the observed departure changes
+when the subset is removed; it is not a formal test comparing the two groups'
+effects.
 
 ```{r repeats-icsid}
 repeats_icsid <- hg_null_test(icsid_all,
@@ -301,31 +301,29 @@ test_value <- function(x, s, col) unlist(subset(x, statistic == s, select = col)
 ```
 
 For Argentina cases, the additional pair count is
-`r test_value(repeats_swap, "repeated_pairs", "observed")`, with a
-central 95% swap-null interval from
+`r test_value(repeats_swap, "repeated_pairs", "observed")`, with a central 95%
+swap-null interval from
 `r test_value(repeats_swap, "repeated_pairs", "null_lo")` to
-`r test_value(repeats_swap, "repeated_pairs", "null_hi")` and a
-standardized deviation of
-`r num(test_value(repeats_swap, "repeated_pairs", "z"), 1)`.
-The additional panel count is
-`r test_value(repeats_swap, "repeated_edges", "observed")`, with interval
-`r test_value(repeats_swap, "repeated_edges", "null_lo")` to
+`r test_value(repeats_swap, "repeated_pairs", "null_hi")` and a z-score of
+`r num(test_value(repeats_swap, "repeated_pairs", "z"), 1)`. The additional
+panel count is `r test_value(repeats_swap, "repeated_edges", "observed")`,
+with interval `r test_value(repeats_swap, "repeated_edges", "null_lo")` to
 `r test_value(repeats_swap, "repeated_edges", "null_hi")`, z-score
 `r num(test_value(repeats_swap, "repeated_edges", "z"), 1)`, and p-value
 `r num(test_value(repeats_swap, "repeated_edges", "p_value"), 3)`.
 
 Under the assignment model, the z-scores are
-`r num(test_value(repeats_assignment, "repeated_pairs", "z"), 1)` for
-pairs and `r num(test_value(repeats_assignment, "repeated_edges", "z"), 1)`
-for panels. For all ICSID tribunals, the corresponding swap-model
-z-scores are `r num(test_value(repeats_icsid, "repeated_pairs", "z"), 1)`
-and `r num(test_value(repeats_icsid, "repeated_edges", "z"), 1)`.
-After excluding Argentina, p-values are
-`r num(test_value(repeats_other, "repeated_pairs", "p_value"), 2)` and
-`r num(test_value(repeats_other, "repeated_edges", "p_value"), 2)`.
-Interpret these results conditional on each subset's margins and the
-chosen randomization. A change in statistical significance across
-subsets does not itself establish a significant difference between them.
+`r num(test_value(repeats_assignment, "repeated_pairs", "z"), 1)` for pairs
+and `r num(test_value(repeats_assignment, "repeated_edges", "z"), 1)` for
+panels. For all ICSID tribunals, the corresponding swap-model z-scores are
+`r num(test_value(repeats_icsid, "repeated_pairs", "z"), 1)` and
+`r num(test_value(repeats_icsid, "repeated_edges", "z"), 1)`. After excluding
+Argentina, p-values are
+`r num(test_value(repeats_other, "repeated_pairs", "p_value"), 3)` and
+`r num(test_value(repeats_other, "repeated_edges", "p_value"), 3)`. These
+results are conditional on each subset's margins and the chosen randomization.
+A change in statistical significance across subsets does not itself establish
+a significant difference between them.
 
 ## Motifs
 
@@ -333,8 +331,8 @@ The motif census evaluates induced configurations on four arbitrators.
 Y, T, and O contain exactly two, three, and four distinct three-member
 tribunals, respectively. Duplicate panels are collapsed before counting.
 The configuration randomization preserves degrees and edge sizes during
-member exchanges, followed by duplicate collapse for the simple-graph
-census. The aggregate comparison uses 1,000 draws.
+member exchanges, followed by duplicate collapse for the census of
+distinct panels. The aggregate comparison uses 1,000 draws.
 
 ```{r motifs}
 motifs <- hg_motifs(argentina_all, n = 1000, seed = 1)
@@ -378,12 +376,12 @@ evidence that concurrent structure is random.
 
 ## How the docket changed
 
-Measure the active tribunal and arbitrator counts on 1 January of
-each year from 2002 to 2022. Columns ending in `_cumulative` describe
-everything observed by that date. With `components = TRUE`, the result
-also reports concurrent component count, the largest component's node
-share, and its diameter. This is a sequence of static snapshots, not a
-model of time-ordered movement through cases.
+The active tribunal and arbitrator counts are measured on 1 January of each
+year from 2002 to 2022. Columns ending in `_cumulative` describe everything
+observed by that date. With `components = TRUE`, the result also reports
+concurrent component count, the largest component's node share, and its
+diameter. This is a sequence of static snapshots, not a model of time-ordered
+movement through cases.
 
 ```{r growth}
 grid <- seq(as.Date("2002-01-01"), as.Date("2022-01-01"), by = "year")
@@ -423,9 +421,9 @@ The active-arbitrator count divided by active-tribunal count reaches
 consistent with more shared memberships, but component structure and
 the actual incidence are needed to describe how that overlap is arranged.
 
-A tribunal's external neighborhood consists of non-member
-arbitrators connected to one of its members through another tribunal.
-Summarize these neighborhood sizes within each active snapshot.
+A tribunal's external neighborhood consists of non-member arbitrators
+connected to one of its members through another tribunal. These neighborhood
+sizes are summarized within each active snapshot.
 
 ```{r neighborhood}
 neighborhood <- hg_edges(tribunals, what = "summary", measure = "n_neighbors",
@@ -506,22 +504,22 @@ bridging <- subset(bridges, value > 0)
 first_quiet <- min(subset(bridges, value == 0 & time > as.Date("2010-01-01"))$time)
 ```
 
-Across the grid, `r length(unique(bridging$edge))` tribunals attain
-the largest betweenness at least once. From
-`r format(first_quiet, "%Y")`, the inspected snapshots have no active
-tribunal with positive intermediary betweenness. Check the line-graph
-structure before attributing a zero score to one cause: it can occur in
-isolated or directly connected groups as well as fully disconnected data.
+Across the grid, `r length(unique(bridging$edge))` tribunals attain the
+largest positive betweenness at least once. From
+`r format(first_quiet, "%Y")`, the inspected snapshots have no active tribunal
+with positive intermediary betweenness. A zero score is not attributable to
+one cause without reference to the line-graph structure, because it can occur
+in isolated or directly connected groups as well as fully disconnected data.
 
 ```{r peak-values, include = FALSE}
 busiest <- head(subset(docket, n_edges == max(n_edges)), 1)
 ```
 
-The largest active docket on this grid occurs in
-`r year_of(busiest$time)`, with `r busiest$n_edges` tribunals.
-For a closer view, select the ten highest-betweenness tribunals in the
-snapshot dated 1 June 2006 (Aksoy et al. 2020). This is a ranked subset
-of the snapshot, rather than a formally defined network backbone.
+The largest active docket on this grid occurs in `r year_of(busiest$time)`,
+with `r busiest$n_edges` tribunals. A closer view covers the ten
+highest-betweenness tribunals in the snapshot dated 1 June 2006 (Aksoy et al.
+2020). This is a ranked subset of the snapshot, rather than a formally defined
+network backbone.
 
 ```{r backbone}
 peak <- hg_snapshot(tribunals, at = as.Date("2006-06-01"))
@@ -545,8 +543,8 @@ The top-ten subset covers `r backbone_sectors` economic sectors, and
 sector colors help describe the selected cases without affecting
 their betweenness ranking.
 
-Compare this with closeness calculated on the aggregate of all
-tribunals. Aggregate paths can connect cases that were never concurrently
+Closeness calculated on the aggregate of all tribunals supplies a further
+comparison. Aggregate paths can connect cases that were never concurrently
 active, so this ranking describes a different relation from snapshot
 closeness.
 
@@ -567,11 +565,11 @@ all_pairs <- choose(nrow(spans), 2)
 ```
 
 Among the `r all_pairs` pairs in the selected aggregate top ten,
-`r apart_pairs` have no overlap in their case intervals. Aggregation
-retains their shared-arbitrator relations while removing the constraint
-of concurrent activity. Choose the aggregate or snapshot analysis
-according to whether the research question concerns appointment history
-or concurrent structure.
+`r apart_pairs` have no overlap in their case intervals. Aggregation retains
+their shared-arbitrator relations while removing the constraint of concurrent
+activity. The aggregate analysis suits a research question about appointment
+history, and the snapshot analysis suits a question about concurrent
+structure.
 
 The following table reports aggregate betweenness for comparison
 with the snapshot ranking.
@@ -586,9 +584,9 @@ aggregate_bridges
 n_both <- length(intersect(aggregate_bridges$edge, aggregate_cases$edge))
 ```
 
-The aggregate top-ten betweenness and closeness lists share
-`r n_both` tribunals. Plot the highest-betweenness subset by economic
-sector to inspect its membership structure.
+The aggregate top-ten betweenness and closeness lists share `r n_both`
+tribunals. The highest-betweenness subset is plotted by economic sector for
+inspection of its membership structure.
 
 ```{r aggregate-central}
 central_tribunals <- hg_subset(argentina_all, edges = aggregate_bridges)
@@ -611,14 +609,14 @@ appointments.
 
 ## Communities of arbitrators
 
-Compare two community objectives on the aggregate. IRMM iterates
-weighted clique projection, Louvain partitioning, and hyperedge
-reweighting (Kumar et al. 2020). Infomap partitions the association
-projection by minimizing random-walk description length (Rosvall and
-Bergstrom 2008). Each method uses 20 seeds. Its medoid is the run with
-greatest summed adjusted mutual information with the other runs.
-Hypergraph modularity subsequently scores the partitions using
-majority-based hyperedge contributions (Kamiński et al. 2019).
+Two community objectives are compared on the aggregate. IRMM iterates weighted
+clique projection, Louvain partitioning, and hyperedge reweighting (Kumar et
+al. 2020). Infomap partitions the association projection by minimizing
+random-walk description length (Rosvall and Bergstrom 2008). Each method uses
+20 seeds. Its medoid is the run with greatest summed adjusted mutual
+information with the other runs. Hypergraph modularity subsequently scores the
+partitions using majority-based hyperedge contributions (Kamiński et al.
+2019).
 
 ```{r communities}
 irmm <- hg_communities(argentina_all, type = "irmm", seeds = 1:20,
@@ -654,9 +652,8 @@ the previously selected top-ten snapshot tribunals.
 plot(backbone, node_groups = irmm)
 ```
 
-Inspect the per-community decomposition to identify the observed
-and reference contributions underlying the IRMM partition's total
-hypergraph modularity.
+The per-community decomposition gives the observed and reference contributions
+underlying the total hypergraph modularity of the IRMM partition.
 
 ```{r modularity-communities}
 hg_modularity(argentina_all, irmm, what = "communities")
@@ -668,12 +665,12 @@ top_community <- head(subset(by_community, modularity == max(modularity)), 1)
 lone_tribunals <- subset(by_community, n_nodes == 3L & volume == 3)
 ```
 
-The community containing `r top_community$n_nodes` arbitrators makes
-the largest contribution, `r num(top_community$modularity, 3)`, to total
-modularity `r num(irmm_modularity$modularity, 3)`.
-There are `r nrow(lone_tribunals)` communities of three arbitrators and
-weighted degree volume three. Compare their member sets with the observed
-panels to determine whether each community corresponds to a single tribunal.
+The community containing `r top_community$n_nodes` arbitrators makes the
+largest contribution, `r num(top_community$modularity, 3)`, to total
+modularity `r num(irmm_modularity$modularity, 3)`. There are
+`r nrow(lone_tribunals)` communities of three arbitrators and weighted degree
+volume three. Their member sets are compared with the observed panels to
+determine whether each community corresponds to a single tribunal.
 
 ## Argentina and the other cases
 

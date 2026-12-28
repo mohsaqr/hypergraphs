@@ -173,9 +173,9 @@ sentences <- text_hypergraph(docs, construction = "sentence",
 hg_get(sentences, what = "sentences")
 ```
 
-The sentence table identifies each segment's document, position, and
-retained token count. Inspecting it helps verify that the segmentation
-matches the intended textual units.
+The sentence table identifies each segment's document, position, and retained
+token count. The table allows verification that the segmentation matches the
+intended textual units.
 
 ```{r sentence-plot, fig.alt = "Six sentences plotted as hyperedges over their words"}
 plot(sentences)
@@ -265,8 +265,8 @@ s_knn <- hg_measures(corpus_knn, what = "summary")
 fmt <- function(v) format(round(v), big.mark = ",")
 ```
 
-The summary table records the different dimensions of the five
-representations. The document-oriented bag has `r fmt(s_doc[["n_nodes"]])`
+The five representations differ in their dimensions. The
+document-oriented bag has `r fmt(s_doc[["n_nodes"]])`
 nodes and `r fmt(s_doc[["n_hyperedges"]])` word hyperedges, with mean size
 `r round(s_doc[["avg_edge_size"]], 1)`. Its dual has
 `r fmt(s_word[["n_hyperedges"]])` document hyperedges, with mean size
@@ -286,12 +286,12 @@ despite sharing the same word nodes.
 
 ## Central words under three constructions
 
-For each word-oriented construction, compute clique-motif eigenvector
+Each word-oriented construction is analyzed with clique-motif eigenvector
 centrality (Benson 2019). Its adjacency weight is the number of hyperedges
 shared by two words. It uses binary membership rather than the numerical
 incidence weights. The next tables rank the first ten words under this
-definition. In the window representation, identical sets have already
-been collapsed, which also affects the interpretation of shared-edge counts.
+definition. In the window representation, identical sets have already been
+collapsed, which also affects the interpretation of shared-edge counts.
 
 ```{r centrality-bag}
 hg_centrality(corpus_word, type = "clique", sort_by = "clique", n = 10)
@@ -347,11 +347,11 @@ centrality is a general measure of phrase importance.
 
 ## Groups of documents under two constructions
 
-For document clustering, compare the document-oriented bag with the
-embedding kNN hypergraph. Both have documents as nodes. The example uses
-the random-walk Laplacian of Hayashi et al. (2020) and requests four
-clusters. `seed = 1` makes the k-means initialization reproducible.
-`hg_topic_sizes()` then reports each cluster's document count.
+The document-oriented bag and the embedding kNN hypergraph are compared for
+document clustering. Both have documents as nodes. The example uses the
+random-walk Laplacian of Hayashi et al. (2020) and requests four clusters.
+`seed = 1` makes the k-means initialization reproducible. `hg_topic_sizes()`
+then reports each cluster's document count.
 
 ```{r clusters}
 bag_groups <- hg_cluster(corpus_doc, k = 4, type = "random_walk", seed = 1)
@@ -371,11 +371,11 @@ for the bag representation and from `r min(knn_sizes$n)` to
 equal cluster sizes. The observed difference in balance is a property
 of these fitted partitions, not a general guarantee of either construction.
 
-The kNN object contains document similarities but no word counts.
-To describe its clusters, use the same partition with the bag-of-words
-hypergraph. Here, `hg_keywords()` ranks words by the sum of their tf-idf
-weights across a cluster's documents. The figure shows eight terms per
-cluster under this score.
+The kNN object contains document similarities but no word counts. The same
+partition is used with the bag-of-words hypergraph to describe the kNN
+clusters. Here, `hg_keywords()` ranks words by the sum of their tf-idf weights
+across a cluster's documents. The figure shows eight terms per cluster under
+this score.
 
 ```{r knn-keywords, fig.width = 10, fig.height = 9, fig.alt = "The eight words with the largest tf-idf mass in each kNN group"}
 knn_keywords <- hg_keywords(corpus_doc, knn_groups, n = 8)
@@ -387,15 +387,15 @@ lead_words <- vapply(split(knn_keywords$word, knn_keywords$cluster),
                      \(w) toString(head(w, 4)), character(1L))
 ```
 
-The leading term in each kNN cluster is
+The leading terms of the kNN clusters are
 `r paste(sprintf("%s (%s)", names(lead_words), lead_words), collapse = "; ")`.
 These terms suggest possible interpretations that should be checked against
 the abstracts. The clustering was computed from the supplied embeddings;
 its apparent thematic organization depends on both those embeddings and
 the spectral partition.
 
-Apply the same keyword calculation to the bag-based partition so that
-the cluster descriptions use a common text representation and score.
+The same keyword calculation is applied to the bag-based partition so that the
+cluster descriptions use a common text representation and score.
 
 ```{r bag-keywords}
 hg_keywords(corpus_doc, bag_groups, n = 8)
@@ -444,29 +444,29 @@ clinical_bag <- subset(hg_topic_sizes(corpus_doc, bag_groups),
 
 Under that matching, `r agree$aligned` of the `r agree$n` documents
 are aligned, and the adjusted Rand index is `r round(agree$ari, 2)`.
-The first two displayed matches contain `r matched$n[1]` of
+The two closest matches contain `r matched$n[1]` of
 `r matched$size[1]` documents and `r matched$n[2]` of
 `r matched$size[2]` documents, respectively. Their keyword summaries are
 `r matched$knn_words[1]` versus `r matched$bag_words[1]`, and
 `r matched$knn_words[2]` versus `r matched$bag_words[2]`.
 
 The kNN group described by `r clinical_own$knn_words` overlaps several bag
-clusters: `r clinical_own$n` of its `r clinical_size` documents occur in
-the group described by `r clinical_own$bag_words`, while
-`r clinical_top$n` occur in the group described by
-`r clinical_top$bag_words`. Inspect these documents before attributing the
-difference to a particular semantic distinction. The table establishes
-different assignments, but does not identify a uniquely correct partition.
+clusters. Of its `r clinical_size` documents, `r clinical_own$n` occur in the
+group described by `r clinical_own$bag_words`, while `r clinical_top$n` occur
+in the group described by `r clinical_top$bag_words`. Attributing the
+difference to a particular semantic distinction requires checking these
+documents first. The table establishes different assignments, but does not
+identify a uniquely correct partition.
 
 ## Choice of construction
 
-Choose a construction by defining the relation the study intends to
-measure. The bag representation measures document-level word occurrence;
-token windows measure local co-occurrence after preprocessing; sentence
-segments define an intermediate textual unit. The document orientation
-supports document-level analysis, and the word orientation supports
-word-level measures. Embedding kNN hypergraphs instead measure proximity
-under a specified encoder and neighborhood size.
+A construction is chosen by defining the relation the study intends to
+measure. The bag representation measures document-level word occurrence; token
+windows measure local co-occurrence after preprocessing; sentence segments
+define an intermediate textual unit. The document orientation supports
+document-level analysis, and the word orientation supports word-level
+measures. Embedding kNN hypergraphs instead measure proximity under a
+specified encoder and neighborhood size.
 
 Report the construction, orientation, preprocessing, incidence weights,
 and any window or neighborhood parameters. Where the conclusions depend

@@ -19,7 +19,7 @@ decisions released without one.}
 \source{
 Coupette, C., Hartung, D., & Katz, D. M. (2024). Legal hypergraphs
 (GFCC dataset). Zenodo. \doi{10.5281/zenodo.8081511}, via the
-replication archive \doi{10.5281/zenodo.8081507}. License CC BY-NC 4.0.
+replication archive \doi{10.5281/zenodo.8081507}. License CC BY 4.0.
 Built by \code{data-raw/legal_hypergraphs.R}.
 }
 \usage{

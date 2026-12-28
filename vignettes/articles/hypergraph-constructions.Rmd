@@ -122,8 +122,9 @@ frequent_windows
 ```
 
 The figure plots the five sets held by at least 1,000 windows. Every one
-holds `Attempt`. The most frequent is the step solved at the first attempt,
-held by 20,026 windows. The other four hold a wrong answer, three of them
+holds `Attempt`. The most frequent is the set of `Attempt`, `Right` and
+`Praise`, the events of a step solved at the first attempt, and 20,026
+windows hold it. The other four hold a wrong answer, three of them
 with the tutor's hint, order or question. The four states that belong to no
 frequent set are plotted apart.
 
@@ -142,11 +143,11 @@ The interval can be recorded in the data, with one column for the start and
 one for the end, as for a meeting that begins and ends at known times. The
 event log records one time per event and no end. Each event is then a
 membership that holds at the time of the event, and the interval of a step
-runs from its first event to its last. A step whose events share one
-timestamp has an interval of length zero. A step with events at two times
-has its first states at the first time and its later states at the second,
-and no state in between: at an instant, or in a window of time, the step
-is counted with the states whose events fall there.
+runs from its first event to its last. A step whose events share one timestamp
+has an interval of length zero. A step with events at two times has its first
+states at the first time and its later states at the second, and no state in
+between. At an instant, or in a window of time, the step is counted with the
+states whose events fall there.
 
 ```{r temporal}
 timed_steps <- hypergraph(tutor_events, type = "temporal", node = "event",
@@ -176,10 +177,10 @@ the sitting that holds the step. A temporal hypergraph built with
 `hyperedge = "session"` would make each sitting one hyperedge, active from
 its first event to its last.
 
-The growth of the hypergraph counts the hyperedges active in each period.
-With a step and a window of one day, each row covers 24 hours counted from
-the first event of the log, at 15:12:53, and gives the steps with an event
-in those 24 hours, the distinct sets among them and the running totals.
+The growth of the hypergraph counts the hyperedges active in each period. With
+a step and a window of one day, each row covers 24 hours counted from the
+first event of the log, at 15:12:53. Each row gives the steps with an event in
+those 24 hours, the distinct sets among them and the running totals.
 
 ```{r growth}
 daily_steps <- hg_growth(timed_steps, step = 1, window = 1)

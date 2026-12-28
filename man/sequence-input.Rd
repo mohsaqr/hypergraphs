@@ -2,70 +2,97 @@
 % Please edit documentation in R/memory_wrappers.R
 \name{sequence-input}
 \alias{sequence-input}
-\title{Sequence input shared by the sequence verbs}
+\title{Common sequence input formats}
 \description{
-Sequence input shared by the sequence verbs
+Common sequence input formats
 }
 \section{Sequence input}{
 
-Every verb that reads sequences reads them the same way:
+Functions that accept sequences use the following common input formats
+and conventions:
 \describe{
-\item{Long event table}{a data.frame with one event per row. \code{action}
-names the state column, \code{actor} the column (or columns) that
-identify whose events they are, \code{session} the column (or columns)
-that split an actor's events into sessions, and \code{time} the column
-that orders them: timestamps in any common date-time format, Unix
-times, or positions; row order when \code{NULL}. Column names give no
-role: a column called \code{action} that is not declared raises
-\code{hypergraphs_long_format}, and an undeclared \code{time}, \code{session} or
-\code{session_id} column beside \code{action} is named in a message of class
-\code{hypergraphs_column_role} and not used. When \code{time} is given, a gap of more than
-\code{time_threshold} seconds between consecutive events starts a new
-sequence (default \code{900}, fifteen minutes); \code{time_threshold = FALSE}
-keeps each actor or session in one sequence however long the gaps.
-\code{timezone} is the time zone of timestamps that carry none (default
-\code{"UTC"}). Events with a missing actor or session raise
-\code{hypergraphs_bad_input}; a missing action stays in its sequence as a
-gap. With \code{action} alone all events form one sequence; \code{session}, or a
-\code{time} gap above \code{time_threshold}, splits them without an \code{actor}. When one
-sequence is built, the message \code{hypergraphs_single_sequence} says so.}
-\item{Wide data.frame or character matrix}{one sequence per row;
-trailing \code{NA}s end a sequence.}
-\item{List}{one character vector per sequence.}
-\item{Model object}{a \code{netobject}, \code{netobject_group}, \code{tna} or
-\code{cograph_network} that carries its sequence data. A \code{netobject}
-retains literal state values, including numeric states.
-Positional integer codes are decoded for \code{tna} models and converted
-\code{cograph_network} data explicitly carrying a tna encoding alphabet.
-\code{\link[=markov_order]{markov_order()}} and \code{\link[=hg_markov_stability]{hg_markov_stability()}} fit one model per group
-of a \code{netobject_group}; \code{\link[=hon]{hon()}}, \code{\link[=mogen]{mogen()}}, \code{\link[=hypa]{hypa()}} and \code{\link[=memory]{memory()}}
-refuse one with \code{hypergraphs_bad_input} (pass \verb{group =} to \code{\link[=hon]{hon()}}
-instead), as they refuse a model object without its sequence data.}
+\item{Long event table}{A data frame with one event per row. Specify
+\code{action} to identify the state column, \code{actor} to identify the
+column or columns defining actors, and \code{session} to identify the
+column or columns dividing each actor's events into sessions.
+The \code{time} argument identifies the column used to order events.
+This column may contain timestamps in common date-time formats,
+Unix timestamps or sequence positions. If \code{time = NULL}, events
+are ordered by row position.
+Column roles must be specified explicitly; they are not inferred
+from column names. A column named \code{action} that has not been
+declared raises an error of class \code{hypergraphs_long_format}.
+Undeclared columns named \code{time}, \code{session} or \code{session_id} in a
+table containing an \code{action} column are identified in a message
+of class \code{hypergraphs_column_role} and are not used.
+When \code{time} is specified, consecutive events separated by more
+than \code{time_threshold} seconds are assigned to different sequences.
+The default threshold is \code{900} seconds (15 minutes). Set
+\code{time_threshold = FALSE} to retain each actor or session as a
+single sequence regardless of the time between events. \code{timezone}
+specifies the time zone for timestamps that do not include one
+(default \code{"UTC"}).
+Missing actor or session identifiers raise an error of class
+\code{hypergraphs_bad_input}. Missing actions are retained as gaps in
+their sequences.
+When only \code{action} is specified, all events form a single sequence.
+Sequences can also be separated without specifying \code{actor}, either
+by supplying \code{session} or by supplying \code{time} with gaps exceeding
+\code{time_threshold}. A message of class
+\code{hypergraphs_single_sequence} is issued when only one sequence
+is constructed.}
+\item{Wide data frame or character matrix}{One sequence per row,
+with columns representing successive positions. Trailing \code{NA}
+values mark the end of a sequence.}
+\item{List}{One character vector per sequence.}
+\item{Model object}{A \code{netobject}, \code{netobject_group}, \code{tna} or
+\code{cograph_network} object containing its original sequence data.
+Literal state values, including numeric state values, are retained
+for \code{netobject} objects. Positional integer codes are decoded for
+\code{tna} objects and for converted \code{cograph_network} data that
+explicitly contain a tna encoding alphabet.
+\code{\link[=markov_order]{markov_order()}} and \code{\link[=hg_markov_stability]{hg_markov_stability()}} fit a separate model
+for each group in a \code{netobject_group}. \code{\link[=hon]{hon()}}, \code{\link[=mogen]{mogen()}}, \code{\link[=hypa]{hypa()}}
+and \code{\link[=memory]{memory()}} do not accept \code{netobject_group} objects and raise
+an error of class \code{hypergraphs_bad_input}. For grouped analysis
+with \code{\link[=hon]{hon()}}, use its \code{group} argument instead. These functions
+also reject model objects that do not contain their sequence data.}
 }
-These are the conventions of the tna family of packages, and the same
-call builds the same sequences there.
+These conventions are shared with the tna family of packages. The
+same input and arguments construct the same sequences in both.
 
-A missing state anywhere but at the end of a wide row is a gap. The
-memory verbs (\code{\link[=hon]{hon()}}, \code{\link[=mogen]{mogen()}}, \code{\link[=hypa]{hypa()}}, \code{\link[=markov_order]{markov_order()}},
-\code{\link[=memory]{memory()}}, \code{\link[=hg_bootstrap]{hg_bootstrap()}}, \code{\link[=hg_compare]{hg_compare()}}) split a sequence at every
-gap into its runs of observed states: no transition is counted across or
-into a gap and no state \code{"NA"} is created (a state spelled \code{"NA"} is an
-ordinary state). \code{\link[=hg_bootstrap]{hg_bootstrap()}} and \code{\link[=hg_compare]{hg_compare()}} still resample the
-original sequences, each with all its runs. Repeats are collapsed within
-a run. State labels containing \code{" -> "} (the notation of memory nodes) are
-refused with \code{hypergraphs_bad_input} by the verbs whose results name
-paths.
+Missing states, other than trailing \code{NA} values in wide input, are
+treated as gaps. The memory network functions \code{\link[=hon]{hon()}}, \code{\link[=mogen]{mogen()}},
+\code{\link[=hypa]{hypa()}}, \code{\link[=markov_order]{markov_order()}}, \code{\link[=memory]{memory()}}, \code{\link[=hg_bootstrap]{hg_bootstrap()}} and
+\code{\link[=hg_compare]{hg_compare()}} split sequences at gaps into contiguous runs of observed
+states. Transitions into or across gaps are not counted, and missing
+values do not create a state named \code{"NA"}. The literal character value
+\code{"NA"} is treated as an ordinary state.
 
-A data.frame with columns named like an event table (\code{code}, \code{state},
-\code{user}, \code{timestamp}, ...) that is passed without \verb{action =} and has no
-\code{action} column raises \code{hypergraphs_long_format} (a
-\code{hypergraphs_bad_input}): read as wide, its actor ids and times would
-silently become states. So does any other frame that is not one column or
-nothing but a numbered run of positions (\code{T1}, \code{T2}, ...), and columns of only 0
-and 1 are refused because they could be one-hot codes: declare the columns with
-\code{action}, or give a wide table's positions alone, as a character matrix or a list
-of sequences. \code{actor}, \code{time} or \code{session} without an action
-column raises \code{hypergraphs_bad_input}.
+\code{\link[=hg_bootstrap]{hg_bootstrap()}} and \code{\link[=hg_compare]{hg_compare()}} resample complete original
+sequences, including all their runs, rather than individual runs.
+Repeated states are collapsed within runs. Functions that use paths
+as labels reject state names containing \code{" -> "}, the separator used
+in memory node names, with an error of class \code{hypergraphs_bad_input}.
+
+To prevent event metadata from being interpreted as sequence states,
+data frames with event-like column names (such as \code{code}, \code{state},
+\code{user} or \code{timestamp}) raise an error of class
+\code{hypergraphs_long_format}, a subclass of \code{hypergraphs_bad_input},
+when passed without specifying \code{action} and without an \code{action}
+column.
+
+The same error is raised for other data frames that contain neither
+a single column nor exclusively numbered sequence positions such as
+\code{T1}, \code{T2}, and so on. Columns containing only zeros and ones are
+also rejected because they may represent one-hot encodings rather
+than sequences.
+
+For long input, specify column roles explicitly using \code{action} and
+the relevant accompanying arguments. For wide input, supply only
+the sequence positions, a character matrix or a list of sequences.
+Supplying \code{actor}, \code{time} or \code{session} without specifying an action
+column raises an error of class \code{hypergraphs_bad_input}.
 }
 
 \keyword{internal}

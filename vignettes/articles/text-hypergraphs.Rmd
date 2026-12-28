@@ -28,11 +28,11 @@ about predictive performance.
 
 ## From corpus to hypergraph
 
-First, tokenize the abstracts and define the vocabulary. The stop list
-removes common function words and selected terms that are frequent in
+The first step tokenizes the abstracts and defines the vocabulary. The stop
+list removes common function words and selected terms that are frequent in
 research abstracts. `min_count = 3` retains a word only if its total count
-across the corpus is at least three. These preprocessing choices affect
-every subsequent measure and should be reported with the results.
+across the corpus is at least three. These preprocessing choices affect every
+subsequent measure and should be reported with the results.
 
 ```{r construct}
 stops <- c(
@@ -77,11 +77,11 @@ before applying the spectral method.
 
 ## Central words
 
-To rank words, reverse the orientation so that words become nodes and
+To rank words, the orientation is reversed so that words become nodes and
 abstracts become hyperedges. Clique-motif centrality then measures a word's
-position in the binary co-occurrence projection. The score depends on
-shared document memberships and the scores of neighboring words; it does
-not use the magnitudes of the tf-idf incidence weights.
+position in the binary co-occurrence projection. The score depends on shared
+document memberships and the scores of neighboring words; it does not use the
+magnitudes of the tf-idf incidence weights.
 
 ```{r words}
 word_hg <- text_hypergraph(
@@ -99,18 +99,18 @@ word_centrality
 ```
 
 The first seven words in the centrality ranking are
-`r paste(head(word_centrality$node, 7), collapse = ", ")`. Read these as
-structurally central terms in the chosen vocabulary. A central term need
-not be specific to a particular research theme.
+`r paste(head(word_centrality$node, 7), collapse = ", ")`. These are
+structurally central terms in the chosen vocabulary. A central term need not
+be specific to a particular research theme.
 
 ## Clusters of abstracts
 
-Set `type = "random_walk"` to use the Laplacian of the walk with
+The setting `type = "random_walk"` uses the Laplacian of the walk with
 edge-dependent vertex weights (Hayashi et al. 2020). Here, the tf-idf
 incidence weights determine the probabilities of selecting documents within
-word hyperedges. The method embeds documents using Laplacian eigenvectors
-and partitions the embedding by k-means. The example compares four clusters
-with a coarser partition of three clusters.
+word hyperedges. The method embeds documents using Laplacian eigenvectors and
+partitions the embedding by k-means. The example compares four clusters with a
+coarser partition of three clusters.
 
 ```{r cluster}
 clusters <- hg_cluster(hg, k = 4, type = "random_walk", seed = 1)
@@ -156,8 +156,8 @@ Each region encloses the words of one cluster. Of the
 than one cluster, and they are plotted where the regions overlap. The
 words that belong to a single region separate the clusters.
 
-Cross-tabulate the four-cluster and three-cluster solutions to inspect
-which document groups remain together when the requested resolution changes.
+The four-cluster and three-cluster solutions are cross-tabulated to show which
+document groups remain together when the requested resolution changes.
 
 ```{r sensitivity}
 clusters_3 <- hg_cluster(hg, k = 3, type = "random_walk", seed = 1)
@@ -180,12 +180,11 @@ across separate fits.
 
 ## Classification from six labels
 
-Label spreading propagates information from labeled documents through
-the hypergraph (Zhou et al. 2006). For an illustrative task, label the first
-three document identifiers from 2020 as `"early"` and the first three from
-2024 as `"late"`. This deliberately small training set demonstrates the
-interface; it is not a representative evaluation design for predicting
-publication year.
+Label spreading propagates information from labeled documents through the
+hypergraph (Zhou et al. 2006). The illustrative task labels the first three
+document identifiers from 2020 as `"early"` and the first three from 2024 as
+`"late"`. This deliberately small training set demonstrates the interface; it
+is not a representative evaluation design for predicting publication year.
 
 ```{r classify}
 labels <- c(
@@ -214,7 +213,7 @@ unlabeled_2020 <- nrow(subset(unlabeled, year == 2020))
 ```
 
 Of the `r nrow(unlabeled)` unlabeled abstracts,
-`r unlabeled_early` receive the label `"early"`; only
+`r unlabeled_early` receive the label `"early"`, and
 `r unlabeled_2020` were published in 2020. The predictions therefore do
 not reproduce the year labels under this seed selection. Assessing year
 prediction would require a defined target for intermediate years,
@@ -222,10 +221,10 @@ representative training labels, and evaluation on held-out documents.
 
 ## PageRank, the dual hypergraph and a null model
 
-PageRank provides a document ranking from the damped walk with
-edge-dependent vertex weights (Chitra and Raphael 2019). The ranking uses
-both hyperedge selection and tf-idf incidence weights, so it cannot be
-interpreted simply as the number of words or neighbors of a document.
+PageRank provides a document ranking from the damped walk with edge-dependent
+vertex weights (Chitra and Raphael 2019). The ranking uses both hyperedge
+selection and tf-idf incidence weights, so it cannot be interpreted as merely
+the number of words or neighbors of a document.
 
 ```{r pagerank}
 hg_pagerank(hg, sort_by = "pagerank", n = 3)
@@ -269,21 +268,21 @@ pp <- subset(null_2020, statistic == "pairwise_participation")
 aj <- subset(null_2020, statistic == "avg_jaccard")
 ```
 
-Observed pairwise participation is `r sprintf("%.3f", pp$observed)`,
-with a Monte Carlo p-value of `r pp$p_value` under the swap model.
-Mean Jaccard overlap between word hyperedges has a standardized deviation
-of `r sprintf("%.2f", aj$z)` and a p-value of `r aj$p_value`.
-Interpret each statistic against its own null distribution. A result close
-to the null does not prove random organization, and an overlap departure
-does not establish the substantive validity of the document clusters.
+Observed pairwise participation is `r sprintf("%.3f", pp$observed)`, with a
+Monte Carlo p-value of `r pp$p_value` under the swap model. Mean Jaccard
+overlap between word hyperedges has a standardized deviation of
+`r sprintf("%.2f", aj$z)` and a p-value of `r aj$p_value`. Each statistic is
+assessed against its own null distribution. A result close to the null does
+not prove random organization, and an overlap departure does not establish the
+substantive validity of the document clusters.
 
 ## Input from quanteda or tidytext
 
 A long-format document–term table can be passed directly to
-`hypergraph_membership()`. Specify the document identifier, term identifier, and
-count column explicitly. This permits the use of preprocessing pipelines
-from quanteda or tidytext while retaining a clear definition of incidence
-weights. For a quanteda document-feature matrix, `tidytext::tidy()`
+`hypergraph_membership()`. The document identifier, term identifier, and count
+column are specified explicitly. This permits the use of preprocessing
+pipelines from quanteda or tidytext while retaining a clear definition of
+incidence weights. For a quanteda document-feature matrix, `tidytext::tidy()`
 produces the same column structure as the following small count table.
 
 ```{r bridge}
@@ -299,7 +298,7 @@ hypergraph_membership(
 
 ## Choice of method
 
-Choose the method according to the quantity of interest:
+The choice of method depends on the quantity of interest:
 
 - `hg_cluster()` estimates a document partition. With
   `type = "random_walk"`, it uses the weighted incidence in the walk.
@@ -320,6 +319,9 @@ Conference on Machine Learning*, PMLR 97, 1172-1181.
 
 Gotelli, N. J. (2000). Null model analysis of species co-occurrence
 patterns. *Ecology*, 81(9), 2606-2621.
+
+Grootendorst, M. (2022). BERTopic: Neural topic modeling with a class-based
+TF-IDF procedure. arXiv:2203.05794.
 
 Hayashi, K., Aksoy, S. G., Park, C. H., & Park, H. (2020). Hypergraph random
 walks, Laplacians, and clustering. *Proceedings of the 29th ACM

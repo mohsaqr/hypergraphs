@@ -47,17 +47,16 @@ experiments are identified separately because their protocols differ.
 
 ## Setup
 
-The local experiments use the corpus files and train/test splits of
-Yao, Mao, and Luo (2019), also used by Ding et al. (2020). Each corpus
-is represented as a sparse document–word hypergraph. Document nodes
-include both training and test documents; only training labels are
-provided to the spreading calculation. This is a transductive protocol,
-in which test-document features are available during construction.
-The sparse implementation solves one regularized linear system per
-class using conjugate gradients. The following calls illustrate the
-Zhou fit for a connected corpus. Name `docs` by document ID and
-`train_labels` by the IDs of labeled training documents. The full
-harness in `benchmarks/harness.R` also handles disconnected components.
+The local experiments use the corpus files and train/test splits of Yao, Mao,
+and Luo (2019), also used by Ding et al. (2020). Each corpus is represented as
+a sparse document–word hypergraph. Document nodes include both training and
+test documents; only training labels are provided to the spreading
+calculation. This is a transductive protocol, in which test-document features
+are available during construction. The sparse implementation solves one
+regularized linear system per class using conjugate gradients. The following
+calls illustrate the Zhou fit for a connected corpus. The calls name `docs` by
+document ID and `train_labels` by the IDs of labeled training documents. The
+full harness in `benchmarks/harness.R` also handles disconnected components.
 
 ```{r, eval = FALSE}
 hg <- text_hypergraph(docs, weight = "tfidf", stop_words = character(),
@@ -149,17 +148,15 @@ documents during construction.
 knitr::kable(published, digits = 4)
 ```
 
-On 20NG, local Zhou label spreading has accuracy
-`r fmt(result_of("20ng", "hypergraph_zhou_cmn"))`, compared with the
-quoted values `r pub("20ng", "TextGCN (transductive)")` for transductive
-TextGCN and `r pub("20ng", "HyperGAT")` for HyperGAT.
-On MR, the corresponding values are
+On 20NG, class-mass-normalized Zhou label spreading has accuracy
+`r fmt(result_of("20ng", "hypergraph_zhou_cmn"))`, compared with the quoted
+values `r pub("20ng", "TextGCN (transductive)")` for transductive TextGCN and
+`r pub("20ng", "HyperGAT")` for HyperGAT. On MR, the corresponding values are
 `r fmt(result_of("mr", "hypergraph_zhou_cmn"))`,
-`r pub("mr", "TextGCN (transductive)")`, and
-`r pub("mr", "HyperGAT")`. Read the remaining datasets from the table.
-These results provide numerical context for a simple baseline; their
-different preprocessing, training, and evaluation protocols preclude
-attributing the differences to architecture alone.
+`r pub("mr", "TextGCN (transductive)")`, and `r pub("mr", "HyperGAT")`. The
+table reports the remaining datasets. These results provide numerical context
+for a simple baseline; their different preprocessing, training, and evaluation
+protocols preclude attributing the differences to architecture alone.
 
 ## Few labels
 
@@ -176,17 +173,16 @@ knitr::kable(lowlabel, digits = 4)
 
 On MR, the recorded 1% condition uses
 `r low_at("mr", 0.01, "hypergraph_zhou_cmn")$n_seeds` labels and gives
-accuracies
-`r fmt(low_at("mr", 0.01, "hypergraph_zhou_cmn")$accuracy)` for spreading
-and `r fmt(low_at("mr", 0.01, "tfidf_centroid")$accuracy)` for the
+accuracies `r fmt(low_at("mr", 0.01, "hypergraph_zhou_cmn")$accuracy)` for
+spreading and `r fmt(low_at("mr", 0.01, "tfidf_centroid")$accuracy)` for the
 centroid. At 20%, the seed count is
 `r format(low_at("mr", 0.2, "hypergraph_zhou_cmn")$n_seeds, big.mark = ",")`
 and the accuracies are
 `r fmt(low_at("mr", 0.2, "hypergraph_zhou_cmn")$accuracy)` and
-`r fmt(low_at("mr", 0.2, "tfidf_centroid")$accuracy)`.
-Inspect the table for the R8 and Ohsumed comparisons. Five draws
-provide only a limited description of sensitivity to label selection;
-they do not establish performance under other sampling mechanisms.
+`r fmt(low_at("mr", 0.2, "tfidf_centroid")$accuracy)`. The table contains the
+R8 and Ohsumed comparisons. Five draws provide only a limited description of
+sensitivity to label selection. They do not establish performance under other
+sampling mechanisms.
 
 ## Unsupervised clustering against UMAP and HDBSCAN
 
@@ -197,12 +193,11 @@ decomposition and UMAP, followed by HDBSCAN or eight-cluster k-means.
 The specified cluster count matches R8's eight reference classes, which
 is information used in the comparison design.
 
-Evaluate the resulting partitions using adjusted Rand index (ARI),
-adjusted mutual information (AMI), and normalized mutual information
-(NMI). The first two include a chance adjustment. All three measure
-agreement with the reference labels, rather than intrinsic semantic
-quality. This experiment uses the stated clustering pipeline rather
-than the BERTopic package.
+The resulting partitions are evaluated using adjusted Rand index (ARI),
+adjusted mutual information (AMI), and normalized mutual information (NMI).
+The first two include a chance adjustment. All three measure agreement with
+the reference labels, rather than intrinsic semantic quality. This experiment
+uses the stated clustering pipeline rather than the BERTopic package.
 
 ```{r}
 knitr::kable(

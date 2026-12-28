@@ -365,18 +365,22 @@ plot.hypergraphs_series <- function(x, columns = NULL, facets = TRUE, ...) {
   }
 }
 
-#' Empirical distribution of a hypergraph measure
+#' Plot the empirical distribution of a hypergraph measure
 #'
-#' The table returned by [hg_edges()] and [hg_measures()] with
-#' `what = "distribution"`: one row per distinct observed value with its
-#' count, proportion and complementary cumulative share (the CCDF), which
-#' the plot draws on a logarithmic axis.
-#' A grouping column (`time`, `s`) present in the table gives one curve per
+#' Plots the complementary cumulative distribution function (CCDF) of
+#' a hypergraph measure returned by [hg_edges()] or [hg_measures()] with
+#' `what = "distribution"`.
+#'
+#' The input table contains one row per distinct observed value, with its
+#' count, proportion and complementary cumulative proportion. The CCDF
+#' is plotted on a logarithmic y-axis by default. If the table contains
+#' a grouping column (`time` or `s`), a separate curve is plotted for each
 #' group.
 #'
-#' @param x A `hypergraphs_distribution` table.
-#' @param log Draw the CCDF on a logarithmic y axis (default `TRUE`).
-#' @param ... Unused; for S3 consistency.
+#' @param x A table of class `hypergraphs_distribution`.
+#' @param log Logical. If `TRUE` (default), plot the CCDF on a
+#'   logarithmic y-axis.
+#' @param ... Unused. Included for consistency with the S3 generic.
 #' @return A ggplot object.
 #' @examples
 #' hg <- hypergraph_membership(

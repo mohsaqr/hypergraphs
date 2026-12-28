@@ -2,26 +2,31 @@
 % Please edit documentation in R/hypergraph_series.R
 \name{plot.hypergraphs_distribution}
 \alias{plot.hypergraphs_distribution}
-\title{Empirical distribution of a hypergraph measure}
+\title{Plot the empirical distribution of a hypergraph measure}
 \usage{
 \method{plot}{hypergraphs_distribution}(x, log = TRUE, ...)
 }
 \arguments{
-\item{x}{A \code{hypergraphs_distribution} table.}
+\item{x}{A table of class \code{hypergraphs_distribution}.}
 
-\item{log}{Draw the CCDF on a logarithmic y axis (default \code{TRUE}).}
+\item{log}{Logical. If \code{TRUE} (default), plot the CCDF on a
+logarithmic y-axis.}
 
-\item{...}{Unused; for S3 consistency.}
+\item{...}{Unused. Included for consistency with the S3 generic.}
 }
 \value{
 A ggplot object.
 }
 \description{
-The table returned by \code{\link[=hg_edges]{hg_edges()}} and \code{\link[=hg_measures]{hg_measures()}} with
-\code{what = "distribution"}: one row per distinct observed value with its
-count, proportion and complementary cumulative share (the CCDF), which
-the plot draws on a logarithmic axis.
-A grouping column (\code{time}, \code{s}) present in the table gives one curve per
+Plots the complementary cumulative distribution function (CCDF) of
+a hypergraph measure returned by \code{\link[=hg_edges]{hg_edges()}} or \code{\link[=hg_measures]{hg_measures()}} with
+\code{what = "distribution"}.
+}
+\details{
+The input table contains one row per distinct observed value, with its
+count, proportion and complementary cumulative proportion. The CCDF
+is plotted on a logarithmic y-axis by default. If the table contains
+a grouping column (\code{time} or \code{s}), a separate curve is plotted for each
 group.
 }
 \examples{

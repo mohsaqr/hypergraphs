@@ -1,5 +1,5 @@
 # Build the Legal Hypergraphs datasets (Coupette, Hartung & Katz 2024) from
-# the authors' Zenodo replication archive, record 8081507 (CC BY-NC 4.0).
+# the authors' Zenodo replication archive, record 8081507 (CC BY 4.0).
 #   Rscript data-raw/legal_hypergraphs.R /path/to/unpacked/archive
 archive <- commandArgs(trailingOnly = TRUE)[1]
 stopifnot(dir.exists(file.path(archive, "data_new")))

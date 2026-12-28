@@ -37,7 +37,7 @@ estimate.
 
 The package includes data released by Coupette, Hartung, and Katz
 (2024), with source and license information recorded in the dataset help
-pages. The release is archived as Zenodo record 8081507 under CC BY-NC 4.0.
+pages. The release is archived as Zenodo record 8081507 under CC BY 4.0.
 `icsid_tribunals` contains one row per seat on an International Centre for
 Settlement of Investment Disputes (ICSID) tribunal. Rows identify the case,
 seat, arbitrator, constitution date, conclusion date, and case attributes
@@ -83,20 +83,20 @@ grouped into `r comma(n_blocks)` blocks.
 
 ## Temporal hypergraphs
 
-Temporal construction begins with a membership table and declared
-clock columns. For interval data, `start` and `end` define when a
-membership is active. For contact data, `time` identifies an instantaneous
-event. Tribunal case intervals use the first format; citation blocks dated
-by the citing decision use the second. Calendar dates are stored relative
-to a reported origin and unit. The underlying date conversion does not
-change the interpretation of the observation interval.
+Temporal construction begins with a membership table and declared clock
+columns. For interval data, `start` and `end` define when a membership is
+active. For contact data, `time` identifies an instantaneous event. Tribunal
+case intervals use the first format. Citation blocks dated by the citing
+decision use the second. Calendar dates are stored relative to a reported
+origin and unit. The underlying date conversion does not change the
+interpretation of the observation interval.
 
-For tribunals, specify the arbitrator column as `node`, the case
-column as `hyperedge`, and the constitution and conclusion dates as
-`start` and `end`. An open interval remains active through the declared
-`observation_end`. A column constant within a case, such as economic
-sector, is retained as a hyperedge attribute. Activity here refers to the
-recorded case interval, not continuous joint work by the arbitrators.
+For tribunals, the arbitrator column is specified as `node`, the case column
+as `hyperedge`, and the constitution and conclusion dates as `start` and
+`end`. An open interval remains active through the declared `observation_end`.
+A column constant within a case, such as economic sector, is retained as a
+hyperedge attribute. Activity here refers to the recorded case interval, not
+continuous joint work by the arbitrators.
 
 ```{r icsid-build}
 tribunals <- hypergraph_temporal(icsid_tribunals, node = "arbitrator",
@@ -111,12 +111,12 @@ is `r comma(round(summary(tribunals)$mean_duration))` days. Open cases are
 bounded by the observation endpoint, so this summary is not an estimate
 of mean completed-case duration.
 
-For citation blocks, cited decisions are nodes, blocks are hyperedges,
-and the citing decision's date is the contact time. Supply the decision
-table through `nodes` to include every decision from its own entry date,
-including uncited decisions. The citing-decision identifier is constant
-within a block and becomes a hyperedge attribute. `sparse = TRUE` stores
-the incidence without allocating a cell for every absent membership.
+For citation blocks, cited decisions are nodes, blocks are hyperedges, and the
+citing decision's date is the contact time. The decision table is supplied
+through `nodes` to include every decision from its own entry date, including
+uncited decisions. The citing-decision identifier is constant within a block
+and becomes a hyperedge attribute. `sparse = TRUE` stores the incidence
+without allocating a cell for every absent membership.
 
 ```{r gfcc-build}
 blocks <- hypergraph_temporal(gfcc_citations, node = "cited",
@@ -151,14 +151,13 @@ tribunals_active <- hg_snapshot(tribunals, at = as.Date("2023-06-15"),
 blocks_all <- hg_snapshot(blocks, mode = "cumulative")
 ```
 
-Compare four representations of the same observations. The
+Four representations of the same observations are compared. The
 multi-hypergraph (`mh`) retains every observed group, while the binary
 hypergraph (`bh`) retains each distinct member set once. Their graph
-projections either count repeated pairwise edges (`mg`) or merge them
-(`bg`). In the tribunal clique projection, an edge joins two arbitrators
-who share a tribunal. Binary graph degree counts distinct colleagues;
-hyperdegree counts incident tribunals. These measures have different
-observational units.
+projections either count repeated pairwise edges (`mg`) or merge them (`bg`).
+In the tribunal clique projection, an edge joins two arbitrators who share a
+tribunal. Binary graph degree counts distinct colleagues; hyperdegree counts
+incident tribunals. These measures have different observational units.
 
 ```{r icsid-representations}
 hg_representations(tribunals_all)
@@ -178,10 +177,10 @@ is `r icsid_rep("mh", "median_degree")`. The
 observations repeat a member set already counted. This is a count of
 repetition, without an assumption about how the panels were selected.
 
-For the GFCC data, use the source-to-member citation graph. Each
-citing decision is connected to the decisions cited in its blocks.
-`graph = "citation"` selects this projection, and `edge_source` identifies
-the hyperedge attribute containing the citing decision.
+For the GFCC data, the source-to-member citation graph is used. Each citing
+decision is connected to the decisions cited in its blocks.
+`graph = "citation"` selects this projection, and `edge_source` identifies the
+hyperedge attribute containing the citing decision.
 
 ```{r gfcc-representations}
 hg_representations(blocks_all, graph = "citation", edge_source = "citing")
@@ -201,14 +200,13 @@ memberships. There are `r comma(gfcc_rep("mh", "n_edges"))` blocks and
 giving `r sprintf("%.1f", gfcc_rep("mh", "n_edges") / gfcc_rep("bh", "n_edges"))`
 blocks per distinct set on average.
 
-The counts differ from Table 2 of Coupette et al. (2024) in two places.
-Five citations repeat a decision within a block. Each decision belongs
-to a block only once here, so the multigraph has
-`r comma(gfcc_rep("mg", "n_edges"))` edges for
-`r comma(nrow(gfcc_citations))` input rows. The binary hypergraph also
-merges blocks that differ only in within-block repetition, giving
-`r comma(gfcc_rep("bh", "n_edges"))` distinct sets compared with 13,541
-in the table. Use the original citation rows to count every occurrence.
+The counts differ from Table 2 of Coupette et al. (2024) in two places. Five
+citations repeat a decision within a block. Each decision belongs to a block
+only once here, so the multigraph has `r comma(gfcc_rep("mg", "n_edges"))`
+edges for `r comma(nrow(gfcc_citations))` input rows. The binary hypergraph
+also merges blocks that differ only in within-block repetition, giving
+`r comma(gfcc_rep("bh", "n_edges"))` distinct sets compared with 13,541 in the
+table. Counting every occurrence requires the original citation rows.
 
 ## One decision as a hypergraph
 
@@ -253,17 +251,17 @@ regions unless the cited decision also belongs to another displayed block.
 
 ## Growth
 
-`hg_growth()` counts nodes, hyperedges, distinct member sets, and
-memberships on a measurement grid. With `mode = "cumulative"`, each row
-summarizes all observations up to its time. Inspecting all four counts
-distinguishes growth in observations from growth in distinct combinations.
+`hg_growth()` counts nodes, hyperedges, distinct member sets, and memberships
+on a measurement grid. With `mode = "cumulative"`, each row summarizes all
+observations up to its time. The four counts distinguish growth in
+observations from growth in distinct combinations.
 
 ```{r gfcc-growth}
 blocks_growth <- hg_growth(blocks, mode = "cumulative")
 tail(blocks_growth, 3)
 ```
 
-Plot the cumulative counts against calendar time, following the
+The plot shows the cumulative counts against calendar time, following the
 quantities in Figure 4a of Coupette et al. (2024).
 
 ```{r gfcc-growth-plot}
@@ -280,9 +278,9 @@ Distinct sets account for
 of the block count. The visual trend should not be treated as a fitted
 growth law without a separate model.
 
-Block size is the number of distinct decisions cited in a block.
-Compute its distribution for cumulative snapshots at the five specified
-dates. Each snapshot contains all blocks observed up to its date.
+Block size is the number of distinct decisions cited in a block. The
+distribution is computed for cumulative snapshots at the five specified dates.
+Each snapshot contains all blocks observed up to its date.
 
 ```{r gfcc-sizes}
 census_dates <- as.Date(c("1960-12-31", "1975-12-31", "1990-12-31",
@@ -305,10 +303,10 @@ size_summary <- hg_edges(blocks, what = "summary", measure = "size",
 ```
 
 Across these snapshots, the largest observed block size ranges from
-`r min(size_summary$max)` to `r max(size_summary$max)` decisions, and the
-mean ranges from `r sprintf("%.2f", min(size_summary$mean))` to
-`r sprintf("%.2f", max(size_summary$mean))`. Read individual curves to
-assess where in the distribution the temporal differences occur.
+`r min(size_summary$max)` to `r max(size_summary$max)` decisions, and the mean
+ranges from `r sprintf("%.2f", min(size_summary$mean))` to
+`r sprintf("%.2f", max(size_summary$mean))`. The individual curves show where
+in the distribution the temporal differences occur.
 
 ## Arbitrators and tribunals over time
 
@@ -402,18 +400,18 @@ plot(neighborhood, columns = c("mean", "q25", "median", "q75"),
 last_neighborhood <- tail(neighborhood, 1)
 ```
 
-The final snapshot has median neighborhood size
-`r last_neighborhood$median`. Comparing its mean, median, and quartiles
-describes location and spread. Similar mean and median values alone are
-insufficient to establish that the distribution is symmetric.
+The final snapshot has median neighborhood size `r last_neighborhood$median`.
+Its mean, median, and quartiles describe location and spread. Similar mean and
+median values alone are insufficient to establish that the distribution is
+symmetric.
 
 ## Repeated collaboration
 
-Define repeated-pair count as the total number of pair occurrences
-across tribunals minus the number of distinct pairs. Repeated-edge count
-is the number of tribunals minus the number of distinct three-arbitrator
-panels. These statistics count additional occurrences, not just the
-number of pairs or panels that recur.
+The repeated-pair count is the total number of pair occurrences across
+tribunals minus the number of distinct pairs. Repeated-edge count is the
+number of tribunals minus the number of distinct three-arbitrator panels.
+These statistics count additional occurrences, not just the number of pairs or
+panels that recur.
 
 The assignment null of Coupette et al. (2024) processes arbitrators in
 decreasing hyperdegree and assigns each to available tribunal seats.
@@ -473,10 +471,10 @@ close_cases <- hg_edge_centrality(tribunals_active, s = 1,
 n_shared <- length(intersect(central_cases$edge, close_cases$edge))
 ```
 
-Of the ten tribunals highest in betweenness, `r n_shared` also appear
-among the ten highest in closeness. Select the ten highest-betweenness
-tribunals with `hg_subset(edges = ...)` and color them by economic sector.
-This follows the display in Figure 6a of Coupette et al. (2024).
+Of the ten tribunals highest in betweenness, `r n_shared` also appear among
+the ten highest in closeness. The ten highest-betweenness tribunals are
+selected with `hg_subset(edges = ...)` and colored by economic sector. This
+follows the display in Figure 6a of Coupette et al. (2024).
 
 ```{r icsid-central}
 central_tribunals <- hg_subset(tribunals_active, edges = central_cases)
@@ -506,12 +504,12 @@ can contain up to four distinct three-node hyperedges. The labels Y, T,
 and O denote configurations with exactly two, three, and four of these
 hyperedges. The census first collapses repeated identical tribunals.
 
-The configuration randomization exchanges members between hyperedge pairs.
-It preserves degrees and edge sizes before duplicate-edge collapse;
-collapse can change the degrees in the simple hypergraphs used for the
-census. The following comparison uses 300 draws on the aggregate of all
-tribunals. It therefore uses a different null model from the assignment
-test in the preceding section.
+The configuration randomization exchanges members between hyperedge pairs. It
+preserves degrees and edge sizes before duplicate-edge collapse. Collapse can
+change the degrees in the simple hypergraphs used for the census. The
+following comparison uses 300 draws on the aggregate of all tribunals. It
+therefore uses a different null model from the assignment test in the
+preceding section.
 
 ```{r icsid-motifs}
 motifs <- hg_motifs(tribunals_all, n = 300, seed = 1)
@@ -576,11 +574,11 @@ et al. 2020) alternates a weighted clique projection, Louvain graph
 partitioning, and updates to hyperedge weights. It does not guarantee
 the global optimum of the reported hypergraph modularity.
 
-Use 20 seeds to examine optimization variation. The reported medoid is
-the run with the greatest summed adjusted mutual information with the
-other runs. Graph modularity has a known resolution limit (Fortunato and
-Barthélemy 2007), so inspect the sizes and stability of the resulting
-communities rather than treating one partition as uniquely determined.
+The analysis uses 20 seeds to examine optimization variation. The reported
+medoid is the run with the greatest summed adjusted mutual information with
+the other runs. Graph modularity has a known resolution limit (Fortunato and
+Barthélemy 2007), so the sizes and stability of the resulting communities are
+examined, and one partition is not treated as uniquely determined.
 
 ```{r icsid-irmm}
 irmm <- hg_communities(tribunals_all, type = "irmm", seeds = 1:20,
@@ -655,11 +653,11 @@ The `r n_central_arbitrators` displayed arbitrators belong to
 This compares a line-graph centrality ranking with a node partition;
 the two analyses describe different structural features.
 
-Infomap minimizes the description length of a random walk on a graph
-(Rosvall and Bergstrom 2008). The default `hg_communities()` applies it
-to the association projection, where a hyperedge of size d adds
-1/(d−1) to each pairwise edge among its members. This differs from
-ordinary shared-hyperedge counts when hyperedge sizes vary.
+Infomap minimizes the description length of a random walk on a graph (Rosvall
+and Bergstrom 2008). The default `hg_communities()` call applies Infomap to
+the association projection, where a hyperedge of size d adds 1/(d−1) to each
+pairwise edge among its members. This differs from ordinary shared-hyperedge
+counts when hyperedge sizes vary.
 
 ```{r icsid-infomap}
 infomap <- hg_communities(tribunals_all, seeds = 1:20, n_runs = 20)
@@ -672,14 +670,13 @@ infomap_modularity <- hg_modularity(tribunals_all, infomap)
 infomap_ami <- hg_get(infomap, what = "ami")
 ```
 
-The Infomap medoid has `r nrow(infomap_sizes)` communities, with
-largest size `r max(infomap_sizes$n_nodes)`. Its observed edge
-contribution is `r sprintf("%.2f", infomap_modularity$edge_contribution)`,
-reference contribution is `r sprintf("%.2f", infomap_modularity$degree_tax)`,
-and hypergraph modularity is
-`r sprintf("%.3f", infomap_modularity$modularity)`.
+The Infomap medoid has `r nrow(infomap_sizes)` communities, with largest size
+`r max(infomap_sizes$n_nodes)`. Its observed edge contribution is
+`r sprintf("%.2f", infomap_modularity$edge_contribution)`, reference
+contribution is `r sprintf("%.2f", infomap_modularity$degree_tax)`, and
+hypergraph modularity is `r sprintf("%.3f", infomap_modularity$modularity)`.
 Median agreement across Infomap runs is
-`r sprintf("%.2f", median(infomap_ami$ami))`. Compare the medoids
+`r sprintf("%.2f", median(infomap_ami$ami))`. The medoids are compared
 directly to assess how much the two objectives change the partition.
 
 ```{r icsid-agreement}
@@ -728,12 +725,12 @@ backward <- hypergraph_temporal(backward_citations, node = "cited",
 backward_all <- hg_snapshot(backward, mode = "cumulative")
 ```
 
-Each representation is fitted with five seeds and five Infomap
-trials per seed. The source study uses 50 seeds and 100 trials, so this
-tutorial explores a smaller optimization ensemble. Use
-`method = "citation"` for citation graphs,
-`duplicate_edges = "collapse"` for collapsed repeated observations,
-and `self_association = TRUE` to include the citing-decision term.
+Each representation is fitted with five seeds and five Infomap trials per
+seed. The source study uses 50 seeds and 100 trials, so this tutorial explores
+a smaller optimization ensemble. The citation graphs use
+`method = "citation"`, the collapsed repeated observations use
+`duplicate_edges = "collapse"`, and `self_association = TRUE` includes the
+citing-decision term.
 
 ```{r gfcc-communities-graphs, eval = has_igraph}
 communities_bg <- hg_communities(backward_all, n_runs = 5, trials = 5,
@@ -790,25 +787,23 @@ model_row <- function(m, col) unlist(subset(compare_summary, model == m, select 
 Without self-association, the medoids contain
 `r comma(model_row("bh", "n_singletons"))` (`bh`) and
 `r comma(model_row("mh", "n_singletons"))` (`mh`) singleton communities.
-Uncited decisions have no membership connections in these association
-graphs. Adding self-association gives
-`r comma(model_row("bhs", "n_singletons"))` singletons for `bhs`, compared
-with `r comma(model_row("bg", "n_singletons"))` in the binary citation
-graph. Singleton communities need not all be isolated vertices, so inspect
-the graph when attributing their origin. The plot follows Figure 8b of
-Coupette et al. (2024).
+Uncited decisions have no membership connections in these association graphs.
+Adding self-association gives `r comma(model_row("bhs", "n_singletons"))`
+singletons for `bhs`, compared with `r comma(model_row("bg", "n_singletons"))`
+in the binary citation graph. Singleton communities need not all be isolated
+vertices, so attributing their origin requires the graph itself. The plot
+follows Figure 8b of Coupette et al. (2024).
 
 ```{r gfcc-compare-plot, eval = has_igraph, fig.height = 4}
 plot(comparison)
 ```
 
-The community-size distributions differ particularly at the smallest
-and largest sizes. Largest-community sizes are
-`r model_row("bg", "largest_size")` for `bg`,
-`r model_row("bgu", "largest_size")` for `bgu`, and
-`r model_row("mh", "largest_size")` for `mh`. Use adjusted mutual
-information and the adjusted Rand index to compare membership directly;
-similar size distributions alone do not imply similar partitions.
+The community-size distributions differ particularly at the smallest and
+largest sizes. Largest-community sizes are `r model_row("bg", "largest_size")`
+for `bg`, `r model_row("bgu", "largest_size")` for `bgu`, and
+`r model_row("mh", "largest_size")` for `mh`. Adjusted mutual information and
+the adjusted Rand index compare membership directly; similar size
+distributions alone do not imply similar partitions.
 
 ```{r gfcc-similarity, eval = has_igraph, fig.width = 6, fig.height = 5}
 plot(comparison, what = "similarity")

@@ -6,107 +6,126 @@
 \alias{hypergraphs-package}
 \title{hypergraphs: Higher-Order Network Analysis}
 \description{
-A higher-order network is a network in which a relation binds more than
-two nodes at once or depends on more than the current node. The
-literature describes three structures for such relations: memory
-networks, simplicial complexes and hypergraphs. The package covers all
-three, together with text hypergraphs, which represent a corpus as a
-hypergraph. The works that define the structures are listed under
-References.
+Higher-order networks represent relations that involve more than two
+nodes simultaneously or transitions that depend on previously visited
+nodes as well as the current node. The hypergraphs package provides
+tools for constructing and analyzing memory networks, simplicial
+complexes and hypergraphs, including text hypergraphs for representing
+document corpora.
 }
 \section{Families}{
 
 
 \describe{
-\item{Memory networks}{A node is a state paired with the states visited
-just before it, so the probability of the next step depends on the
-path by which the current state was reached. The networks are
-estimated from categorical sequences given in long, wide, list or
-model form (see \link{sequence-input}). Constructors \code{\link[=hon]{hon()}}, \code{\link[=honem]{honem()}},
-\code{\link[=mogen]{mogen()}} and \code{\link[=hypa]{hypa()}}; order selection \code{\link[=markov_order]{markov_order()}}, \code{\link[=memory]{memory()}}
-and \code{\link[=hg_markov_stability]{hg_markov_stability()}}; inference \code{\link[=hg_bootstrap]{hg_bootstrap()}} and
-\code{\link[=hg_compare]{hg_compare()}}; measures \code{\link[=hg_centrality]{hg_centrality()}} and \code{\link[=hg_communities]{hg_communities()}}.}
-\item{Simplicial complexes}{A simplex is a set of nodes that are all
-related to each other, and a complex contains every subset of each of
-its simplices. Constructor \code{\link[=simplicial]{simplicial()}}; measures \code{\link[=hg_betti]{hg_betti()}},
-\code{\link[=hg_euler]{hg_euler()}}, \code{\link[=hg_degree]{hg_degree()}} and \code{\link[=hg_qanalysis]{hg_qanalysis()}}; persistent homology
-\code{\link[=hg_homology]{hg_homology()}}, \code{\link[=hg_landscape]{hg_landscape()}}, \code{\link[=hg_bottleneck]{hg_bottleneck()}} and
-\code{\link[=hg_wasserstein]{hg_wasserstein()}}.}
-\item{Hypergraphs}{A hyperedge is an arbitrary set of nodes, and its
-subsets need not be hyperedges. The main constructor \code{\link[=hypergraph]{hypergraph()}}
-selects one of \code{\link[=hypergraph_membership]{hypergraph_membership()}}, \code{\link[=hypergraph_window]{hypergraph_window()}},
-\code{\link[=hypergraph_cliques]{hypergraph_cliques()}} and \code{\link[=hypergraph_temporal]{hypergraph_temporal()}} from its input;
+\item{Memory networks}{Nodes represent a state together with its
+preceding states, allowing the probability of the next transition
+to depend on the path taken to reach the current state. Memory
+networks are estimated from categorical sequences supplied in long,
+wide, list or model form (see \link{sequence-input}).
+Construction: \code{\link[=hon]{hon()}}, \code{\link[=honem]{honem()}}, \code{\link[=mogen]{mogen()}} and \code{\link[=hypa]{hypa()}}.
+Order selection: \code{\link[=markov_order]{markov_order()}}, \code{\link[=memory]{memory()}} and
+\code{\link[=hg_markov_stability]{hg_markov_stability()}}.
+Inference: \code{\link[=hg_bootstrap]{hg_bootstrap()}} and \code{\link[=hg_compare]{hg_compare()}}.
+Network analysis: \code{\link[=hg_centrality]{hg_centrality()}} and \code{\link[=hg_communities]{hg_communities()}}.}
+\item{Simplicial complexes}{A simplex is a set of mutually related
+nodes. A simplicial complex contains every subset of each of its
+simplices.
+Construction: \code{\link[=simplicial]{simplicial()}}.
+Structural and topological measures: \code{\link[=hg_betti]{hg_betti()}}, \code{\link[=hg_euler]{hg_euler()}},
+\code{\link[=hg_degree]{hg_degree()}} and \code{\link[=hg_qanalysis]{hg_qanalysis()}}.
+Persistent homology: \code{\link[=hg_homology]{hg_homology()}}, \code{\link[=hg_landscape]{hg_landscape()}},
+\code{\link[=hg_bottleneck]{hg_bottleneck()}} and \code{\link[=hg_wasserstein]{hg_wasserstein()}}.}
+\item{Hypergraphs}{A hyperedge is an arbitrary set of nodes. Unlike
+a simplicial complex, a hypergraph need not contain all subsets of
+its hyperedges.
+Construction: \code{\link[=hypergraph]{hypergraph()}} selects among
+\code{\link[=hypergraph_membership]{hypergraph_membership()}}, \code{\link[=hypergraph_window]{hypergraph_window()}},
+\code{\link[=hypergraph_cliques]{hypergraph_cliques()}} and \code{\link[=hypergraph_temporal]{hypergraph_temporal()}} according to
+the input. Additional constructors and transformations include
 \code{\link[=knn_hypergraph]{knn_hypergraph()}}, \code{\link[=dual_hypergraph]{dual_hypergraph()}}, \code{\link[=random_hypergraph]{random_hypergraph()}},
-\code{\link[=hg_subset]{hg_subset()}} and \code{\link[=hg_backbone]{hg_backbone()}} build further hypergraphs.
-Descriptive measures
-\code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_representations]{hg_representations()}}, \code{\link[=hg_edges]{hg_edges()}},
-\code{\link[=hg_line_graph]{hg_line_graph()}}, \code{\link[=hg_transitivity]{hg_transitivity()}}, \code{\link[=hg_assortativity]{hg_assortativity()}},
-\code{\link[=hg_degree_correlation]{hg_degree_correlation()}} and \code{\link[=hg_motifs]{hg_motifs()}}; group comparison
-\code{\link[=hg_compare]{hg_compare()}}; centrality
-\code{\link[=hg_centrality]{hg_centrality()}}, \code{\link[=hg_pagerank]{hg_pagerank()}} and \code{\link[=hg_edge_centrality]{hg_edge_centrality()}};
-spectral methods \code{\link[=hg_laplacian]{hg_laplacian()}}, \code{\link[=hg_cluster]{hg_cluster()}} and \code{\link[=hg_classify]{hg_classify()}};
-communities \code{\link[=hg_communities]{hg_communities()}}, \code{\link[=hg_modularity]{hg_modularity()}}, \code{\link[=hg_mmsbm]{hg_mmsbm()}},
-\code{\link[=hg_community_quality]{hg_community_quality()}} and \code{\link[=hg_compare_communities]{hg_compare_communities()}}; null models
-\code{\link[=hg_null_test]{hg_null_test()}} and \code{\link[=hypa]{hypa()}}; time \code{\link[=hg_snapshot]{hg_snapshot()}}, \code{\link[=hg_snapshots]{hg_snapshots()}}
-and \code{\link[=hg_growth]{hg_growth()}}; projection \code{\link[=pairwise_network]{pairwise_network()}}.}
-\item{Text hypergraphs}{A corpus is a bipartite structure of documents
-and words, and so a hypergraph in either orientation: documents as
-nodes joined by shared words, or words as nodes joined by shared
-documents. Constructor \code{\link[=text_hypergraph]{text_hypergraph()}} (bag of words, token
-windows, sentences or embedding nearest neighbors), with
-\code{\link[=clean_text]{clean_text()}} and \code{\link[=stop_words_en]{stop_words_en()}} for preparation; keywords
-\code{\link[=hg_keywords]{hg_keywords()}}; topic models \code{\link[=hg_topics]{hg_topics()}} and \code{\link[=hg_topic_search]{hg_topic_search()}};
-clusters and their diagnostics \code{\link[=hg_cluster]{hg_cluster()}}, \code{\link[=hg_cocluster]{hg_cocluster()}},
+\code{\link[=hg_subset]{hg_subset()}} and \code{\link[=hg_backbone]{hg_backbone()}}.
+Descriptive measures: \code{\link[=hg_measures]{hg_measures()}}, \code{\link[=hg_representations]{hg_representations()}},
+\code{\link[=hg_edges]{hg_edges()}}, \code{\link[=hg_line_graph]{hg_line_graph()}}, \code{\link[=hg_transitivity]{hg_transitivity()}},
+\code{\link[=hg_assortativity]{hg_assortativity()}}, \code{\link[=hg_degree_correlation]{hg_degree_correlation()}} and \code{\link[=hg_motifs]{hg_motifs()}}.
+Group comparison: \code{\link[=hg_compare]{hg_compare()}}.
+Centrality: \code{\link[=hg_centrality]{hg_centrality()}}, \code{\link[=hg_pagerank]{hg_pagerank()}} and
+\code{\link[=hg_edge_centrality]{hg_edge_centrality()}}.
+Spectral methods: \code{\link[=hg_laplacian]{hg_laplacian()}}, \code{\link[=hg_cluster]{hg_cluster()}} and
+\code{\link[=hg_classify]{hg_classify()}}.
+Community analysis: \code{\link[=hg_communities]{hg_communities()}}, \code{\link[=hg_modularity]{hg_modularity()}},
+\code{\link[=hg_mmsbm]{hg_mmsbm()}}, \code{\link[=hg_community_quality]{hg_community_quality()}} and
+\code{\link[=hg_compare_communities]{hg_compare_communities()}}.
+Null models: \code{\link[=hg_null_test]{hg_null_test()}} and \code{\link[=hypa]{hypa()}}.
+Temporal analysis: \code{\link[=hg_snapshot]{hg_snapshot()}}, \code{\link[=hg_snapshots]{hg_snapshots()}} and
+\code{\link[=hg_growth]{hg_growth()}}.
+Pairwise projection: \code{\link[=pairwise_network]{pairwise_network()}}.}
+\item{Text hypergraphs}{The bipartite relationship between documents
+and words in a corpus can be represented as a hypergraph in either
+orientation: documents are nodes connected by shared words, or
+words are nodes connected by shared documents.
+Construction: \code{\link[=text_hypergraph]{text_hypergraph()}}, using bags of words, token
+windows, sentences or nearest neighbors in an embedding space.
+Text preparation: \code{\link[=clean_text]{clean_text()}} and \code{\link[=stop_words_en]{stop_words_en()}}.
+Keyword extraction: \code{\link[=hg_keywords]{hg_keywords()}}.
+Topic modeling: \code{\link[=hg_topics]{hg_topics()}} and \code{\link[=hg_topic_search]{hg_topic_search()}}.
+Clustering and diagnostics: \code{\link[=hg_cluster]{hg_cluster()}}, \code{\link[=hg_cocluster]{hg_cocluster()}},
 \code{\link[=hg_stability]{hg_stability()}}, \code{\link[=hg_agreement]{hg_agreement()}}, \code{\link[=hg_membership]{hg_membership()}},
-\code{\link[=hg_topic_quality]{hg_topic_quality()}} and \code{\link[=hg_topic_sizes]{hg_topic_sizes()}}; classification
-\code{\link[=hg_classify]{hg_classify()}} with \code{\link[=hg_seeds]{hg_seeds()}}; topic relations \code{\link[=topic_network]{topic_network()}};
-sequences of topics \code{\link[=hg_sequences]{hg_sequences()}}.}
+\code{\link[=hg_topic_quality]{hg_topic_quality()}} and \code{\link[=hg_topic_sizes]{hg_topic_sizes()}}.
+Classification: \code{\link[=hg_classify]{hg_classify()}} with \code{\link[=hg_seeds]{hg_seeds()}}.
+Topic relations: \code{\link[=topic_network]{topic_network()}}.
+Topic sequences: \code{\link[=hg_sequences]{hg_sequences()}}.}
 }
 }
 
 \section{Naming}{
 
 
-\code{\link[=hypergraph]{hypergraph()}} selects a constructor such as \code{\link[=hypergraph_membership]{hypergraph_membership()}}
-or \code{\link[=hypergraph_window]{hypergraph_window()}} from the input or an explicit \code{type}. Most
-analysis functions begin with \code{hg_}. \code{\link[=hg_centrality]{hg_centrality()}} and
-\code{\link[=hg_communities]{hg_communities()}} take a memory network or a hypergraph. \code{\link[=hypa]{hypa()}}
-accepts sequences or a hypergraph. \code{\link[=hg_compare]{hg_compare()}} compares groups of
-sequences or groups of hyperedges.
+\code{\link[=hypergraph]{hypergraph()}} selects the appropriate constructor, such as
+\code{\link[=hypergraph_membership]{hypergraph_membership()}} or \code{\link[=hypergraph_window]{hypergraph_window()}}, based on the input
+or an explicitly specified \code{type}. Most analysis functions have names
+beginning with \code{hg_}. \code{\link[=hg_centrality]{hg_centrality()}} and \code{\link[=hg_communities]{hg_communities()}} accept
+both memory networks and hypergraphs. \code{\link[=hypa]{hypa()}} accepts sequences or
+hypergraphs. \code{\link[=hg_compare]{hg_compare()}} compares groups of sequences or hyperedges.
 
-Read a data frame directly. For a fitted object, \code{\link[=hg_get]{hg_get()}} returns
-the primary table. Use \code{what} for a secondary table. Many methods
-support \code{sort_by} and \code{top} for ordering and truncation.
+Results returned as data frames can be accessed directly. For fitted
+objects, \code{\link[=hg_get]{hg_get()}} returns the primary results table by default.
+Use the \code{what} argument to select a secondary table. Many methods
+also support \code{sort_by} and \code{top} to sort results and limit the number
+of rows returned.
 }
 
 \section{Links between families}{
 
 
-A text hypergraph supports many hypergraph operations. Check each
-function's help for sparse storage and input requirements. \code{\link[=simplicial]{simplicial()}} with \code{type = "pathway"} builds a simplicial complex
-from a memory network, and \code{\link[=hypergraph_window]{hypergraph_window()}} builds a hypergraph from
-the same sequences. \code{\link[=pairwise_network]{pairwise_network()}} projects a hypergraph to a
-pairwise network. \code{\link[=hg_sequences]{hg_sequences()}} turns a clustered corpus into
-sequences for the memory family.
+Many hypergraph operations also support text hypergraphs. Consult
+individual function documentation for input requirements and support
+for sparse representations.
+
+\code{\link[=simplicial]{simplicial()}} with \code{type = "pathway"} constructs a simplicial complex
+from a memory network, while \code{\link[=hypergraph_window]{hypergraph_window()}} constructs a
+hypergraph from the same sequences. \code{\link[=pairwise_network]{pairwise_network()}} projects a
+hypergraph onto a pairwise network. \code{\link[=hg_sequences]{hg_sequences()}} converts a
+clustered corpus into sequences suitable for memory network analysis.
 }
 
 \section{Random numbers}{
 
 
-A function that draws random numbers takes a \code{seed}. With a seed
-supplied, the function seeds itself and restores \code{.Random.seed} when it
-returns, so the random numbers of the session continue as if the
-function had not been called. With \code{seed = NULL}, most functions draw
-from the stream of the session, and \code{\link[=set.seed]{set.seed()}} before the call
-reproduces the result; the help page of each function states which
-applies.
+Functions that use random numbers accept a \code{seed} argument. When a
+seed is supplied, the function sets its own seed and restores
+\code{.Random.seed} on exit, leaving the session's random number stream
+unchanged. With \code{seed = NULL}, most functions use the current session's
+random number stream, and calling \code{\link[=set.seed]{set.seed()}} before the function
+reproduces the result. See the individual function documentation for
+its random number behavior.
 
-One state of the generator lies outside \code{.Random.seed}. The Box-Muller
-normal generator, selected with \code{RNGkind(normal.kind = "Box-Muller")},
-produces two values at a time and keeps the second, and \code{\link[=set.seed]{set.seed()}}
-discards it. After a call with a seed, the next normal deviate of the
-session can therefore differ under that generator. The default normal
-generator keeps no such value.
+An exception concerns the Box-Muller normal random number generator,
+selected using \code{RNGkind(normal.kind = "Box-Muller")}. This generator
+produces pairs of normal deviates and caches the second value outside
+\code{.Random.seed}. Because \code{\link[=set.seed]{set.seed()}} discards the cached value, the
+next normal deviate generated in the session may differ after a
+function call with an explicit seed. The default normal random number
+generator does not cache such a value.
 }
 
 \seealso{
